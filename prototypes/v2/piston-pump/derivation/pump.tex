@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,tabularx,fancyhdr,xcolor}
+\usepackage[margin=23mm,headheight=15pt,headsep=9mm,footskip=12mm]{geometry}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal]{hyperref}
+\definecolor{ink}{HTML}{153449}
+\definecolor{accent}{HTML}{007575}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{ink}PEAR \quad / \quad MECH0073}
+\fancyhead[R]{\sffamily\color{accent}V2 PISTON PUMP \quad / \quad DESIGN STUDY}
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 15 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\color{accent}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\topic}[1]{\par\medskip{\large\bfseries\sffamily\color{accent}#1}\par\nobreak}
+\newcommand{\heading}[2]{\refstepcounter{section}{\sffamily\bfseries\color{accent}MODEL \thesection\quad / \quad #1}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}#2}\par\medskip}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\numberwithin{equation}{section}
+\raggedbottom
+\begin{document}
+\heading{DISPLACEMENT}{Where does each stroke deliver?}
+A single rod passes through one faceplate. Both faces can displace liquid, but only the selected delivery paths count towards a target. Before choosing a bore, mark the inlet, outlet and return paths on both half-strokes. The three cases below remain open for discussion [P1--P4].
+
+\topic{Geometry and conservation}
+Let $D$ be the bore, $d$ the rod diameter, $x$ the displacement towards the cap and $S$ the commanded stroke, all in mm. Assume flat faces, constant diameters, $0\le d<D$ and $0\le x\le S$. The cap and rod-side liquid areas in mm$^2$ are
+\begin{equation}
+ A_c=\frac{\pi D^2}{4},\qquad A_r=\frac{\pi(D^2-d^2)}{4}.
+\end{equation}
+Let $V_{c0},V_{r0}$ be the volumes at the start of advance in mL, including fixed passages and clearances. A slice of width $\mathrm{d}x$ removes liquid space from one side and adds it to the other. Since $1000\unit{mm^3}=1\unit{mL}$,
+\begin{equation}
+ V_c(x)=V_{c0}-A_c x/1000,\qquad V_r(x)=V_{r0}+A_r x/1000 .
+\end{equation}
+For rigid, full, incompressible chambers without bypass, $Q_{\rm out}-Q_{\rm in}=-\mathrm{d}V/\mathrm{d}t$ on each face, in mL/s for $t$ in seconds. With ideal directional valves the two wet chambers have the following flow magnitudes.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Motion & Cap side & Rod side\\\midrule
+Advance, $\dot x>0$ & Deliver $A_c|\dot x|/1000$ & Fill $A_r|\dot x|/1000$\\
+Return, $\dot x<0$ & Fill $A_c|\dot x|/1000$ & Deliver $A_r|\dot x|/1000$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Integrating over the delivering half of each cycle gives $A_i S/1000$ mL per face $i$. The difference is the volume swept by the rod.
+\begin{equation}
+ \Delta V_c-\Delta V_r=\frac{\pi d^2S}{4000},\qquad
+ \frac{\Delta V_r}{\Delta V_c}=1-(d/D)^2 .
+\end{equation}
+\topic{What the area ratio means}
+At the historical $D=60$ mm and $d=8$ mm [P3, \S6], the annulus displaces 98.22\% of the cap volume. With equal efficiencies, 5 L/min from the cap implies 4.911 L/min from the rod. Changing the duration of return changes its instantaneous flow, but does not change the difference per cycle.
+
+If the two paths are in series, periodic operation requires zero net accumulation in each intervening volume. Check for a balancing path or a change in effective delivery. In single action, define how the inactive chamber accommodates motion. A sealed, rigid, full chamber cannot change volume under these assumptions.
+\newpage
+\heading{SIZING}{Which case sets the barrel length?}
+Let $N$ be full advance--return cycles/min and $\eta_i$ the ratio of net delivered volume to swept volume on face $i$, with $0<\eta_i\le1$ in this screening model. Multiplication by $N$ converts the single delivery per face to a mean. With $10^6\unit{mm^3}=1\unit{L}$,
+\begin{equation}
+ \bar Q_i=k_i S,\qquad k_i=\frac{N\eta_i A_i}{10^6}
+ \quad [\mathrm{L\,min^{-1}\,mm^{-1}}].
+\end{equation}
+Use efficiency for cycle totals only. Modelling leakage and valve backflow explicitly later requires revisiting this factor to avoid counting the same losses twice [P3, P5].
+\begin{equation}
+ S_{\rm req}=\begin{cases}
+ Q_c^*/k_c & \text{cap delivery alone},\\
+ \max(Q_c^*/k_c,Q_r^*/k_r) & \text{two separate minimum flows},\\
+ Q_\Sigma^*/(k_c+k_r) & \text{one combined target}.
+ \end{cases}
+\end{equation}
+The starred targets are in L/min. For exact separate targets, the two required travels must coincide. For tolerance bands $[Q_i^-,Q_i^+]$, the intervals $[Q_i^-/k_i,Q_i^+/k_i]$ must overlap. This necessary check does not ensure periodic circuit balance.
+
+\topic{Comparison at the resting reference}
+Use $5$ L/min on each specified line or in total as stated, $D=60$ mm, $d=8$ mm and $\eta_c=\eta_r=0.90$ [P1--P3]. The efficiencies are assumptions. The table is regenerated by \code{examples.py}. Ejections are counted per delivery line per minute.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Routing & $N$ & $S$ (mm) & Cap (L/min) & Rod (L/min) & Ejections\\\midrule
+\csname @@input\endcsname cases.tex 
+\bottomrule
+\end{tabular*}
+\end{center}
+A shared line receives two ejections per cycle. At 35 cycles/min this gives 70 events/min, with different volumes. Unequal phase durations can also change the time between events. The pulse measured at the phantom depends on the loaded circuit [E1].
+
+\topic{From working travel to stock length}
+Over agreed cases $j$, take the maximum required stroke for a common starting datum. Add piston thickness $t_p$ and independent cap and rod allowances $c_c,c_r$ including protrusions, tolerances and stopping reserves. Add inward cap insertions $e_c,e_r$ only when converting between the two length datums. All lengths are in mm.
+\begin{equation}
+ L_{\rm inside,min}=\max_j S_j+t_p+c_c+c_r,\qquad
+ L_{\rm cut,min}=L_{\rm inside,min}+e_c+e_r .
+\end{equation}
+The V1 check uses 7 L/min at 40 cycles/min, cap only, $\eta_c=0.90$. It gives $194.44$ mL swept, $S=68.77$ mm and $L_{\rm inside,min}=83.77$ mm using 10 mm for the piston and 5 mm combined end space [P2, steps 5--6]. These allowances require fresh evidence for V2.
+\newpage
+\heading{MOTION AND LOADS}{Which limits need separate checks?}
+The remaining equations define the proposed model boundaries. The notebook compares stroke and mean delivery. The Python module also calculates internal length. No force, motor or valve rating follows from the examples.
+
+\topic{Timing, port demand and screw speed}
+For the smooth example used in the project handover [P2--P4], let $\alpha$ be the fraction of a cycle spent advancing without dwell. The phase durations are $T_a=60\alpha/N$ and $T_r=60(1-\alpha)/N$ seconds. Let $u$ run from 0 to 1 over a phase of duration $T_j$. Requiring rest and zero acceleration at both ends gives the example polynomial
+\begin{equation}
+ G=10u^3-15u^4+6u^5,\quad G'=30u^2(1-u)^2,\quad
+ G''=60u(1-u)(1-2u).
+\end{equation}
+With $x=SG$ on advance and $S(1-G)$ on return, the chain rule gives $v=\pm SG'/T_j$ in mm/s and $a=\pm SG''/T_j^2$ in mm/s$^2$. The extrema occur at $u=1/2$ for speed and $(3\pm\sqrt{3})/6$ for acceleration. Hence
+\begin{equation}
+ |v|_{\rm pk}=\frac{1.875S}{T_j},\quad
+ |a|_{\rm pk}=\frac{10S}{\sqrt{3}T_j^2},\quad
+ Q_{i,j,\rm pk}^{\rm geom}=\frac{60 A_i |v|_{\rm pk}}{10^6}\quad [\mathrm{L/min}].
+\end{equation}
+This is a geometric demand for each active inlet and outlet in its own phase. Predict actual opening and losses from pressure on both sides, available inlet head, line inertia and measured valve characteristics. Characterise closing delay and reverse volume separately.
+
+\topic{Signed force balance}
+Here only, convert areas to m$^2$, $a$ to m/s$^2$, velocity $v$ to m/s and screw lead $\lambda$ to m/rev. For cap and rod chamber gauge pressures $p_c,p_r$ in Pa on a common external datum, translating mass $m$ in kg and signed force $F_f$ needed to overcome friction, Newton's law gives
+\begin{equation}
+ F_{\rm drive}=m a+p_c A_c-p_r A_r+F_f,\qquad
+ n_m=\frac{60\,i\,v}{\lambda}.
+\end{equation}
+Here $i$ is motor revolutions per screw revolution and $n_m$ is in rev/min. A positive cap pressure resists advance. Equal gauge pressures leave a net pressure term on the rod area. Model breakaway separately at zero speed.
+
+With combined forward efficiency $\eta_{\rm drive}$, equating axial power to transmitted motor power gives the motoring contribution to motor torque in N\,m,
+\begin{equation}
+ M_{\rm axial}=\frac{F_{\rm drive}\lambda}{2\pi i\eta_{\rm drive}}.
+\end{equation}
+ Reversal requires separate backdrive and braking models. Add rotary inertia once, then compare simultaneous speed and torque, thermal duty and stopping distance with measured or documented limits [P3, \S\S5--8]. A sum of independent maxima is only a bounding case.
+
+\topic{What a wider bore can change}
+For a fixed cap-only duty and the same motion shape, substitute (2.1) into (3.2). At constant efficiency and advance fraction,
+\begin{equation}
+ S=\frac{10^6\bar Q_c}{N\eta_c A_c}
+ \quad\Longrightarrow\quad Q_{c,a,\rm pk}^{\rm geom}=\frac{1.875\bar Q_c}{\alpha\eta_c}.
+\end{equation}
+ A wider bore shortens the stroke and reduces screw speed. It does not reduce this peak port demand. At a fixed cap pressure it increases the cap force. Re-evaluate both faces when the routing changes.
+\newpage
+\heading{GEOMETRY AND EVIDENCE}{How should catalogue sizes enter CAD?}
+\topic{A first packing constraint}
+Consider two equal circular port openings of diameter $b$ on opposite sides of a central rod gland keep-out of diameter $g$. Assume all three lie inside the bore projection, share a diameter line and need a gap $w$ from gland to port and $e$ from port to bore edge. For a port centre at radius $r$, in mm,
+\begin{equation}
+ \frac{g+b}{2}+w \le r \le \frac{D-b}{2}-e
+ \quad\Longrightarrow\quad D\ge g+2b+2(w+e).
+\end{equation}
+This is a necessary check for this layout only. Keep the hydraulic equivalent opening, physical port, valve body, thread and tool access as separate dimensions. Test the six bolt positions, seal path and external fittings in their own planes. A recessed passage changes the assumed geometry.
+
+\topic{Coupled stock and seal selection}
+For a candidate tube outside diameter $D_o$, piston land diameter $D_p$, groove root $D_g$ and effective installed ring section $d_s$, a concentric rectangular piston groove gives
+\begin{equation}
+ t_{\rm wall}=(D_o-D)/2,\quad h=(D-D_g)/2,\quad
+ s=1-h/d_s,\quad t_{\rm groove}=(D_p-D_g)/2 .
+\end{equation}
+The squeeze fraction $s$ is lowest for maximum bore, minimum root and minimum effective section. Check the opposite corner too. Assess filled volume, material change, extrusion gap, finish and friction separately [P3, S1, S2]. Do not apply this piston geometry to rod and static face seals. Screen wall strength, distortion and seal support before ranking available stock. A missing tolerance leaves a candidate unresolved.
+
+\topic{Source register and limits}
+\small
+\textbf{P1} PEAR, \emph{PDS\_Pump.pdf}, hydraulic performance, p.~1. Project targets for compatible operating points. The 70 beats/min reference differs from the 75 used in P4.
+
+\textbf{P2} PEAR, \emph{Pump sizing \& procurement, Prototype V1 (revised)}, 3 Dec 2026, steps 1--7. Internal handover. Efficiency, timing and end spaces are hypotheses.
+
+\textbf{P3} PEAR, \emph{Parametric sizing of the PEAR piston pump}, 3 Dec 2026, \S\S1, 3--9. Internal calculation note. See especially (6.3) and Table 1. No measured V2 dimensions.
+
+\textbf{P4} PEAR, \emph{Pump\_Analytical\_Model.ipynb}, rev.~0.3, 2 Dec 2026, opening scope and \S\S2--6. Working motion model. Pressure boundary unresolved.
+
+\textbf{P5} PEAR, \href{https://github.com/UCL-PEAR-Group/PEAR-Tool/blob/ab757b74e49a5d3ce7e29f49e0c211225abf509b/prototypes/v1/design-1-piston-pump/research/restart/02_CONTINUITY_AND_PRESSURE_CONTROL.md}{V1 continuity and pressure control}, 25 Nov 2026, \S1. Ideal switching.
+
+\textbf{E1} Cameron et al., \href{https://doi.org/10.1371/journal.pone.0239604}{PLoS ONE 15 (2020), e0239604}. Mock aorta compliance experiment with a different pump. Supports separate measurement planes, with no direct parameter transfer.
+
+\textbf{E2} Feuchtm\"uller et al., \href{https://doi.org/10.3390/lubricants10040056}{Lubricants 10 (2022), 56}. Rod seal friction in mineral oil with polyurethane U-cups. Useful for test variables only. No blood analogue coefficients inferred.
+
+\textbf{S1} \href{https://www.iso.org/standard/85921.html}{ISO 3601-2:2025}, public scope only. Both hardware-first and ring-first approaches are covered. Full dimensional tables have not been checked.
+
+\textbf{S2} Parker Hannifin, \href{https://www.parker.com/content/dam/Parker-com/Literature/Praedifa/Catalogs/Catalog_O-Ring-Handbook_PTD5705-EN.pdf}{O-Ring Handbook PTD 5705 EN}, \S2.3, Figs.~2.13 and 2.15. Manufacturer guidance on dynamic seals. Verify against the chosen supplier drawing.
+\end{document}
