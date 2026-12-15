@@ -2,7 +2,7 @@
 
 [Design docket](DOCKET.md) · [Calculation note](derivation/pump.pdf) · [LaTeX](derivation/pump.tex) · [Review notebook](review.ipynb) · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2)
 
-Start by choosing what the return stroke does. The notebook compares cap-only delivery, minimum delivery on separate paths and joined outlets for the same physical piston. It is an exploratory sizing tool. No V2 hardware or clinical performance is established.
+Run the cycle explorer to compare single action, direct O₁ to I₂ transfer in both orientations, and parallel delivery. The rod-first configuration is displayed initially. The model calculates required geometric flows. It flags a direct-hose imbalance without assuming a bypass, a pressure response or a feasible filled stroke. The notebook uses symbolic dimensions and a dimensionless cycle viewer. The earlier worked cases remain in the branch history.
 
 ## Run from this directory
 
@@ -33,14 +33,15 @@ A TeX distribution with pdfLaTeX, Latin Modern and standard LaTeX packages is ne
 
 | Item | Status |
 | --- | --- |
-| [sizing.py](sizing.py) | Full and annular areas, three routing cases, per-line event count, mean flows, working stroke and minimum internal length for one case. |
-| [examples.py](examples.py) | Generates the comparison table from the same calculation functions used by the notebook. |
+| [cycle.py](cycle.py) | BDC/TDC calibration, reference motion, exposed areas, volumes, valve vectors, switched areas and transfer residual. See [cycle tests](tests/test_cycle.py). |
+| [sizing.py](sizing.py) | Historical three-case sizing comparison, per-line event count, mean flows, working stroke and minimum internal length for one case. |
+| [examples.py](examples.py) | Derives the transfer identities in SymPy and generates the normalised table for the working note. |
 | [tests](tests/test_sizing.py) | Historical arithmetic, area identity, consistency, limiting cases and invalid input checks. |
-| Motion and drive | Symbolic equations in the note. Hardware curves, time integration, pressure boundaries and braking remain open. |
+| Motion and drive | Implemented reference motion. Drive loads are symbolic. Hardware curves, coupled pressure and braking remain open. |
 | Catalogue, valve matrix and CAD | Decision logic proposed in the docket. No supplier selection, production dimensions or CAD export. |
 
 [The earlier V1 work](https://github.com/UCL-PEAR-Group/PEAR-Tool/tree/ab757b74e49a5d3ce7e29f49e0c211225abf509b/prototypes/v1/design-1-piston-pump) remains a reference. The internal project handover and original notebook are identified in the note by title and section.
 
 ## Software references
 
-[JupyterLab](https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html) hosts the notebook. [ipywidgets](https://ipywidgets.readthedocs.io/en/latest/examples/Using%20Interact.html) connects sliders and the routing selector to a single redraw function. [Matplotlib](https://matplotlib.org/stable/api/_as_gen/matplotlib.animation.FuncAnimation.html) handles the section and curve, with animation available if a time law is selected. NumPy supplies the bore sweep. SciPy is reserved for subsequent solver work. The interface has no independent sizing equations.
+[JupyterLab](https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html) hosts the notebook. [ipywidgets](https://ipywidgets.readthedocs.io/en/latest/examples/Using%20Interact.html) connects sliders and the routing selector to a single redraw function. [Matplotlib](https://matplotlib.org/stable/api/_as_gen/matplotlib.animation.FuncAnimation.html) handles the section and curve, with animation available if a time law is selected. NumPy supplies the time sweep. SymPy checks the symbolic geometry and transfer bounds. SciPy is reserved for subsequent solver work. The geometry and transfer logic are shared by the three plumbing configurations.

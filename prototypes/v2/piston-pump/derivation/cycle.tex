@@ -1,0 +1,137 @@
+\newpage
+\heading{PHYSICAL DATUMS}{Which areas change during a stroke?}
+The two endplates are perpendicular to the axis. Each has two fluid interfaces inside the bore projection. The rear plate also carries the moving rod. The pump is reconfigured manually by exchanging hoses and blanking or venting unused ports [P6]. The heart analogy identifies inlet and outlet functions only.
+
+\topic{Use one physical position for every routing}
+Define bottom dead centre (BDC) at maximum front volume, with the piston towards the rod end. Top dead centre (TDC) is the opposite reversal. These are the selected stroke limits. Mechanical end stops need their own margins. A stroke is one sweep. A full stroke is one advance plus one return, called a cycle here.
+
+For a carriage reading $y(t)$ with measured end readings $y_B,y_T$ in a common unit, assume linear travel and rigid coupling. This mapping also covers a reversed sensor axis.
+\begin{equation}
+ x(t)=S\,\frac{y(t)-y_B}{y_T-y_B},\qquad
+ x_{\rm BDC}=0,\quad x_{\rm TDC}=S,\qquad y_B\ne y_T .
+\end{equation}
+Check both directions for backlash or elastic error. If $y$ is a direct one-to-one travel measurement in mm, $S=|y_T-y_B|$. For the no-dwell reference motion, set $\tau=t\bmod T$ with $T=60/N$ seconds and use $G$ from (3.1).
+\begin{equation}
+ x(t)=\begin{cases}
+ S\,G(\tau/T_a) & 0\le \tau<T_a,\\
+ S\,[1-G((\tau-T_a)/T_r)] & T_a\le\tau<T.
+ \end{cases}
+\end{equation}
+\topic{Separate pressure area, exposed area and volume}
+Keep $c$ for the cap and $r$ for the rod end regardless of stage numbering. Let $g_c$ be the cap gap at TDC and $g_r$ the rod gap at BDC, both in mm. At a given time,
+\begin{equation}
+ L_c=g_c+S-x(t),\qquad L_r=g_r+x(t),\qquad
+ L_{\rm inside}=L_c+t_p+L_r .
+\end{equation}
+The constant projected piston areas $A_c,A_r$ in (1.1) convert travel into displacement. Exposed cylindrical surface areas in mm$^2$ follow from circumference times length.
+\begin{equation}
+ B_c(t)=\pi D L_c,\quad B_r(t)=\pi D L_r,\quad R_r(t)=\pi d L_r .
+\end{equation}
+Here $B_c,B_r$ are exposed bore wall areas and $R_r$ is the exposed rod surface. Their rear surfaces contact gas in single action. To obtain total wetted area, add the actual fixed faces and passages, subtract port openings and account for any recess or overlap.
+
+For net fixed pocket volumes $U_c,U_r$ in mL, the two free volumes are
+\begin{equation}
+ \mathcal V_c=U_c+A_cL_c/1000,\qquad \mathcal V_r=U_r+A_rL_r/1000.
+\end{equation}
+The sum $B_c+B_r$ stays constant. The sum of the free volumes falls by the rod volume on advance. These independent checks help detect a reversed datum or a missing rod term.
+\newpage
+\heading{VALVE STATES}{How does the plumbing change delivery?}
+Use the ordered binary vector $\mathbf V=(V_{I1},V_{I2},V_{O1},V_{O2})$. One denotes open and zero denotes closed. A manual change of hoses sets the circuit. The valve vector describes the four liquid ports at a particular instant.
+\begin{equation}
+ V_{Ij}+V_{Oj}\le1\quad(j=1,2),\qquad \sum_k V_k\le2 .
+\end{equation}
+The total bound alone would allow the inlet and outlet of the same chamber to open together. The first condition adds the intended exclusion per chamber. Each moving wet chamber uses one direction-matched port. The dry chamber uses neither liquid port.
+
+\topic{Map physical faces to stages before reading the vector}
+In direct transfer, stage 1 supplies stage 2 through $O_1\rightarrow I_2$. In the other modes, stage 1 is the cap end. Advance is always BDC to TDC. A rod-first transfer therefore takes place on return. A cycle may start at either reversal.
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Hose configuration & Stage 1 & Advance & Return\\\midrule
+Single, dry rear & Cap & $(0,0,1,0)$ & $(1,0,0,0)$\\
+Direct, cap feeds rod & Cap & $(0,1,1,0)$ & $(1,0,0,1)$\\
+Direct, rod feeds cap & Rod & $(1,0,0,1)$ & $(0,1,1,0)$\\
+Common inlet and outlet & Cap & $(0,1,1,0)$ & $(1,0,0,1)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+At zero speed the ideal model chooses $(0,0,0,0)$. Opening and closing lags must be checked for passive valves [E3]. The rear rod still moves in single action. Venting through a spare port allows the gas volume to change. A sealed gas pocket has a different pressure boundary. The vent is outside $\mathbf V$.
+
+\topic{From port state to flow demand}
+Let $a_j$ be the projected area of the face assigned to stage $j$ and $b_k$ the fully open passage area of valve $k$, in mm$^2$. In the ideal switch approximation,
+\begin{equation}
+ A_{k,\rm open}(t)=V_k(t)b_k,\qquad
+ q_k^{*}(t)=V_k(t)\,a_{j(k)}|\dot x|/1000\quad[\mathrm{mL/s}].
+\end{equation}
+The first expression describes a passage. The second gives the displacement flow required in that port's positive direction. The actual opening depends on lift and geometry. Pressure, inertia and losses determine whether this demand can be met. Matching positions on the outbound and return strokes can have different valve states.
+
+In single mode the circuit receives $O_1$. In parallel mode the two inlets share the supply and the outlets join downstream, giving $O_1+O_2$. In series the circuit receives only $O_2$ while $O_1$ feeds the same cylinder internally through the external hose. This internal transfer is excluded from the external delivery total.
+\newpage
+\heading{DIRECT TRANSFER}{When is rod displacement negligible?}
+With one hose linking $O_1$ to $I_2$, assume no make-up or bleed path. Define the signed residual as the source displacement minus the receiving space created. Over the transfer stroke, integration of (6.2) gives
+\begin{equation}
+ E=\int(q_{O1}^*-q_{I2}^*)\,\mathrm dt
+ =\frac{(a_1-a_2)S}{1000}
+ =\begin{cases}
+ +\pi d^2 S/4000 & \text{cap feeds rod},\\
+ -\pi d^2 S/4000 & \text{rod feeds cap}.
+ \end{cases}
+\end{equation}
+In a rigid, fully flooded lossless connection the same flow must leave $O_1$ and enter $I_2$. A non-zero residual flags incompatible demands. On the other stroke both ports are shut in the ideal schedule. Reversing the source changes the sign, and cannot restore the missing volume [E4].
+
+\topic{Which volume defines the error?}
+Normalise all quantities in this table by $W_c=A_c S/1000$, the full-bore swept volume in mL. The symbolic expressions come from \code{examples.py}.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Transfer & $O_1$ supply / $W_c$ & $I_2$ demand / $W_c$ & $E/W_c$\\\midrule
+\csname @@input\endcsname cases.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+For rod-first operation, $W_c$ is the receiving space. Let the allowed fractional shortfall be $\epsilon$, with $0\le\epsilon<1$. Dividing the missing volume by the required volume gives
+\begin{equation}
+ f=\frac{|E|}{W_c}=\frac{\pi d^2 S}{\pi D^2 S}=\left(\frac{d}{D}\right)^2,\qquad
+ \boxed{f\le\epsilon\ \Longleftrightarrow\ d\le D\sqrt{\epsilon}}.
+\end{equation}
+For cap-first transfer the receiving space is the annulus. The corresponding excess fraction is $d^2/(D^2-d^2)$, giving $d/D\le\sqrt{\epsilon/(1+\epsilon)}$. Changing the transfer direction preserves $|E|$ but changes the receiving denominator.
+
+Let $u=-\dot x>0$ during rod-first transfer. The instantaneous missing flow is $\pi d^2 u/4000$ mL/s. Dividing by the instantaneous cap demand gives the same $f$ whenever $u>0$. At reversal both rates vanish. The integrated fraction remains defined for $S>0$.
+
+\topic{A pressure check and a periodicity check}
+Define effective compliance $C_{\rm eff}=\mathrm dV_{\rm stored}/\mathrm dp$ in mL/mmHg across the connected volume. Neglecting flow losses and inertia, a constant positive compliance gives $\Delta p\simeq E/C_{\rm eff}$. Rod-first operation draws down pressure. For an allowable drop $\Delta p_{\rm allow}$ the storage screen is $\pi d^2 S/4000\le C_{\rm eff}\Delta p_{\rm allow}$. Check the minimum absolute pressure and actual filling [E5].
+
+For periodic operation the integral of net inflow to every storage volume must vanish over a cycle. A compliant hose alone cannot repeatedly supply a one-way deficit. Measure the two chamber pressures, transfer pressure and position together, then check repeatable filling and net delivered volume over independent cycles.
+\newpage
+\heading{TEST PLAN}{What would justify ignoring the mismatch?}
+\topic{1 \quad Set separate acceptance criteria}
+Choose the fraction of the flow error budget available to the rod after accounting for other errors and measurement uncertainty. Agree a permitted transfer pressure range, minimum fill and maximum cycle-to-cycle drift. A mean flow criterion alone does not establish acceptability.
+
+\topic{2 \quad Test the isolated transfer volume}
+Characterise stored liquid volume against pressure with the intended tubing, fittings, fluid, temperature and air removal procedure. Include only volumes connected during transfer. Estimate the available release between the starting pressure $p_0$ and the minimum acceptable transfer pressure $p_{\min}$. For rod-first operation a necessary storage check is
+\begin{equation}
+ V_{\rm available}=\int_{p_{\min}}^{p_0}C_{\rm eff}(p)\,\mathrm dp
+ \ \ge\ |E|.
+\end{equation}
+Combining with (7.2), the rod-first screen is $d\le\min(D\sqrt{\epsilon},\sqrt{4000V_{\rm available}/(\pi S)})$ for mm and mL. For the opposite direction, integrate from $p_0$ to the permitted upper pressure. The check concerns a single stroke under a lumped, quasi-static assumption. It does not establish pressure at the individual valves or replenishment on the following stroke.
+
+\topic{3 \quad Check where the replacement fluid comes from}
+Use $Q_{O1},Q_{I2}$ for actual port flows and $Q_b$ for any net external flow into the hose. The transfer line balance is
+\begin{equation}
+ \Delta V_{\rm hose}=\int_0^T (Q_{O1}-Q_{I2}+Q_b)\,\mathrm dt=0
+ \qquad\text{at periodic steady state}.
+\end{equation}
+The requested direct connection has $Q_b=0$. Distinguish actual port volumes from the geometric demands in (7.1). Measure any unintended flow during nominal closure. If the chamber contents adapt through compressibility or gas, verify the actual filled volume and delivered waveform too.
+
+If the direct case fails, compare an equal-area piston with a compensating rod against a defined make-up route for the shortfall. A second rod changes the endplate and adds a dynamic seal. A make-up route changes the circuit and may require another valve. Neither change is assumed in the present geometry.
+
+\topic{Additional sources and scope}
+\small
+\textbf{P6} PEAR V2 design discussion, 15 December 2026. Manually reconfigurable ports, single dry rear, direct series and common delivery. The reference direction and ideal closure at reversal are modelling choices.
+
+\textbf{E3} Wang et al., \href{https://doi.org/10.1371/journal.pone.0140396}{PLoS ONE 10 (2015), e0140396}, \S4.5. Industrial plunger-pump valve lift and lag. No opening times transferred to the rig.
+
+\textbf{E4} Ketelsen et al., \href{https://doi.org/10.3390/en12071293}{Energies 12 (2019), 1293}. Review of differential cylinders and rod flow compensation. The signs and magnitudes above follow from the present geometry.
+
+\textbf{E5} Rizzuto et al., \href{https://doi.org/10.1115/1.4065564}{J. Pressure Vessel Technology 146 (2024), 041404}. Suction cavitation modelling. No pressure threshold taken from that system.

@@ -1,28 +1,47 @@
-"""Rebuild the LaTeX table directly from the comparison cases."""
+"""Symbolic transfer identities and generated LaTeX table, without geometry defaults."""
 from pathlib import Path
 
-from sizing import Geometry, Route, size
+from sympy import Function, Symbol, diff, factor, pi, simplify, sqrt, symbols
 
 TABLE = Path(__file__).parent / 'derivation' / 'cases.tex'
+D, d, S, t = symbols("D d S t", positive=True)
+x = Function("x")(t)
+g_c, g_r = symbols("g_c g_r", nonnegative=True)
+U_c, U_r = symbols("U_c U_r", nonnegative=True)
+epsilon = Symbol("epsilon", positive=True)
 
-
-def rows():
-    for label, mode, rate in [
-        ('Cap only', Route.CAP, 70),
-        ('Separate minima', Route.SPLIT, 70),
-        ('Joined outlets', Route.JOINED, 70),
-        ('Joined outlets', Route.JOINED, 35),
-    ]:
-        case = size(Geometry(60, 8), mode, cycles_min=rate, flow_lpm=5, eta_cap=.90,
-                    eta_rod=None if mode == Route.CAP else .90,
-                    rod_min_lpm=5 if mode == Route.SPLIT else None)
-        rod = '---' if case.rod_lpm is None else f'{case.rod_lpm:.3f}'
-        yield (f'{label} & {rate} & {case.stroke_mm:.2f} & {case.cap_lpm:.3f} & '
-               f'{rod} & {case.events_per_min_per_line:g}' + r' \\')
+# Use coherent units: all lengths in the same unit and volumes in its cube.
+# The document converts mm³ to mL for the dimensional implementation.
+A_c = pi * D**2 / 4
+A_r = pi * (D**2 - d**2) / 4
+L_c = g_c + S - x
+L_r = g_r + x
+V_c = U_c + A_c * L_c
+V_r = U_r + A_r * L_r
+cap_sweep = simplify(V_c.subs(x, 0) - V_c.subs(x, S))
+rod_sweep = simplify(V_r.subs(x, S) - V_r.subs(x, 0))
+rod_first = simplify(rod_sweep - cap_sweep)
+cap_first = -rod_first
+deficit = simplify(-rod_first / cap_sweep)
+surplus = simplify(cap_first / rod_sweep)
+rod_max = D * sqrt(epsilon)
+rate_of_total_volume = factor(diff(V_c + V_r, t))
 
 
 def table():
-    return '\n'.join(rows()) + '\n'
+    """Give supply, demand and signed residual relative to cap swept volume."""
+    from sympy import latex
+    rows = []
+    for label, supply, demand in [
+        ("Cap to rod", cap_sweep, rod_sweep),
+        ("Rod to cap", rod_sweep, cap_sweep),
+    ]:
+        cells = [label]
+        for term in [supply, demand, supply - demand]:
+            value = simplify(term / cap_sweep)
+            cells.append("$" + latex(value) + "$")
+        rows.append(" & ".join(cells) + r" \\[4pt]")
+    return "\n".join(rows) + "\n"
 
 
 if __name__ == '__main__':

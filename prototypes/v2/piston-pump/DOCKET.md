@@ -2,25 +2,32 @@
 
 [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 15 December 2026 · Design discussion in progress
 
-## Start with one complete cycle
+## Decision 01 · Manually reconfigurable cylinder
 
-Draw the circuit with the piston moving towards the cap. Then reverse the motion. Mark which fluid goes to the phantom, which returns to the reservoir and where any displaced volume can accumulate. Give every target a measurement location and a sign. These are the open alternatives in the [working note](derivation/pump.pdf), pp. 1–2.
+**Agreed on 15 December 2026.** Use two perpendicular endplates, at least one inlet and one outlet on each, a moving rod through the rear plate, and manual hose and blanking-cap changes. Two wet modes use the same piston. A single stroke is one sweep. A full stroke or cycle comprises both sweeps. The cardiac names describe flow functions only.
 
-| Case | Advance | Return | Question that could rule it out |
+**Working conventions.** BDC is maximum cap volume. TDC is minimum cap volume. The physical datum stays fixed if the hoses are swapped. In direct transfer, number by stage, with O₁ feeding I₂ on the same cylinder. For the other modes, stage 1 is the cap. In single action the two rear liquid interfaces are inactive and the rear gas space can breathe through a vented blank. The rod remains free to move. A sealed gas volume needs its own pressure model.
+
+| Configuration | BDC to TDC | TDC to BDC | Circuit delivery |
 | --- | --- | --- | --- |
-| Single action | Cap delivers | Cap fills | Can the other chamber breathe or recirculate throughout travel? |
-| Separate paths | Cap delivers, annulus fills | Annulus delivers, cap fills | Can both paths accept the imposed timing and unequal volumes without cumulative drift? |
-| Joined outlets | Cap feeds common line | Annulus feeds common line | Can the loop produce the desired pulse shape with two ejections per cycle? |
+| Single, dry rear | 0010 | 1000 | O₁ |
+| Direct, cap supplies rod | 0110 | 1001 | O₂ on return |
+| Direct, rod supplies cap | 1001 | 0110 | O₂ on advance |
+| Parallel, shared inlet and outlet | 0110 | 1001 | O₁ and O₂ alternately |
 
-For switchable hardware, document which ports change between modes, the state of residual liquid or air and how the unit is primed. An inactive connection needs a defined boundary. A plugged liquid-filled chamber is incompatible with the rigid, incompressible baseline. A stored fluid volume can absorb a transient difference but needs a long-term balance.
+The ordered vector is (I₁, I₂, O₁, O₂). At most two liquid valves may be open. The ideal model opens only one per moving wet chamber and selects 0000 at rest. Actual check-valve motion needs testing. See [working note, pp. 5–8](derivation/pump.pdf).
 
-**Decision 01 is open.** Record the intended routing, required operating modes, any manual changeover, full mechanical cycles/min, target pulses/min and whether flow refers to each line or their sum. Check phasing between pulmonary and systemic paths. Revisit if averaging conceals unequal alternate pulses or changing reservoir levels.
+**Direct transfer is a design case under review.** No reservoir branch or bleed is assumed. Let D, d and S denote bore, rod diameter and one-way travel in a common unit. The cap demands πD²S/4 when the rod end supplies π(D²−d²)S/4. The shortfall relative to cap demand is (d/D)². Reversing the transfer changes the sign of the absolute residual. The receiving annulus then sees a relative surplus d²/(D²−d²). Changing timing alone cannot restore the missing volume. The geometric fraction is independent of stroke. The pressure response depends on the absolute volume and the connected compliance. A rigid, fully flooded, leak-free connection is incompatible with unequal moving areas. Keep the PDS mean flow allowance separate.
+
+**Modelling choice.** No dimensional example or acceptance threshold sets the design. Use the [symbolic derivation](derivation/pump.pdf) and [normalised notebook](review.ipynb) to investigate the geometric bound and the pressure and periodicity conditions. Hardware sizes in unit tests only serve arithmetic checks.
+
+**Open decisions.** Determine the allowable pressure range at each port and the flow error allocation. Measure the transfer line pressure–volume relation and establish how balance is restored over a full cycle. Compare equal-area or replenished arrangements only if needed. Confirm the requested cycle rate, external pulse rate and waveform for each configuration.
 
 ## What the V2 brief fixes
 
 | Starting point | What remains to prove |
 | --- | --- |
-| Lead screw and variable stroke | Confirm actual lead, mechanical travel, motor curve, gearbox, driver limits, backlash and moving inertia. The historical 8 mm/rev calculation is an example. |
+| Lead screw and variable stroke | Confirm actual lead, mechanical travel, motor curve, gearbox, driver limits, backlash and moving inertia. |
 | Double-acting capability with faceplate valves | Start with two ports per face. Compare direct threads, recessed seats and replaceable cartridges against one common pressure-loss and service envelope. |
 | Six-bolt clamping baseline | Check preload retention, plate bending between bolts, seal compression, port ligaments, tool access and fluid compatibility. V1 leakage alone does not establish the mechanism or the adequacy of six bolts. |
 | Model before Fusion | Preserve V1 as a comparison. No V1 bore, ring, safety allowance, duty corner or purchasing line is adopted automatically. |
