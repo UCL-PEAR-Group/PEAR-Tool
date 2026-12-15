@@ -305,3 +305,137 @@ With $L$ and $t_p$ constant, differentiating (G1.12) and (G1.13) with respect to
 {\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. These identities
 follow from the agreed geometry and apply even when one chamber is dry.}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.6\quad / \quad CROSS-SECTIONAL GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Machined diameters and clearance}\par
+Use the bore diameter $D$, rod diameter $d$ and radial clearance $g_{\mathrm{rad}}$
+as the three independent radial inputs at this stage. Assume rigid, concentric
+parts with a uniform circular bore and rod.
+
+\begin{nomenclature}
+$D_p$ & Outside diameter of the machined plunger land, excluding seals & m\\
+$d$ & Plunger rod diameter & m\\
+$g_{\mathrm{rad}}$ & One-sided radial gap between land and bore & m\\
+$A_b,\,A_p$ & Bore area and gross circular area of the plunger land & $\mathrm{m^2}$\\
+$A_g,\,A_{\mathrm{rod}}$ & Annular clearance area and solid rod area & $\mathrm{m^2}$\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink,
+ dim/.style={<->,draw=ink,semithick},ext/.style={draw=ink!60,thin}]
+\filldraw[draw=ink,fill=accent!19] (0,0) circle (1.64);
+\filldraw[draw=ink,fill=ink!10] (0,0) circle (1.30);
+\draw[ink!70,dash dot] (-1.82,0)--(1.82,0) (0,-1.85)--(0,1.85);
+\foreach \a in {-1,1}{
+ \draw[ext] (0,\a*1.64)--(-2.35,\a*1.64);
+ \draw[ext] (0,\a*1.30)--(2.35,\a*1.30);
+}
+\draw[dim] (-2.12,-1.64)--node[fill=white,inner sep=1.7pt]{$D$}(-2.12,1.64);
+\draw[dim] (2.12,-1.30)--node[fill=white,inner sep=1.7pt]{$D_p$}(2.12,1.30);
+\node at (.53,.54) {$A_p$};
+\draw[ink,<-] (1.02,1.04)--(1.60,1.80)--(2.04,1.80) node[right]{$A_g$};
+\begin{scope}[shift={(5.0,0)}]
+\filldraw[draw=ink,fill=ink!17] (0,.63) rectangle (4.15,1.45);
+\filldraw[draw=ink,fill=accent!19] (0,-.40) rectangle (4.15,.63);
+\filldraw[draw=ink,fill=ink!10] (0,-1.45) rectangle (4.15,-.40);
+\node[font=\sffamily\small] at (2.08,1.04) {Cylinder wall};
+\node[font=\sffamily\small] at (2.08,-.92) {Plunger land};
+\draw[dim] (1.32,-.40)--(1.32,.63);
+\node[right] at (1.42,.12){$g_{\mathrm{rad}}$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 5.} End view through a plunger land and enlarged local section.
+The gap is exaggerated. The seal and its groove lie outside this section.}
+
+\topic{1.6.1\quad Bore area}
+Integrate the polar area element over the circular bore defined in (G1.2).
+\begin{equation}
+ A_b=\int_0^{2\pi}\int_0^{D/2}r\,\mathrm{d}r\,\mathrm{d}\theta
+     =\boxed{\frac{\pi D^2}{4}} .
+\end{equation}
+\topic{1.6.2\quad Plunger diameter and area}
+The bore radius exceeds the land radius by one radial clearance. A diameter
+spans two such clearances, so the land diameter follows directly.
+\begin{align}
+ \frac{D}{2}&=\frac{D_p}{2}+g_{\mathrm{rad}}
+ \quad\Longrightarrow\quad\boxed{D_p=D-2g_{\mathrm{rad}}},\\
+ A_p&=\frac{\pi D_p^2}{4}=\frac{\pi}{4}\left(D-2g_{\mathrm{rad}}\right)^2 .
+\end{align}
+\topic{1.6.3\quad Annular clearance area}
+Subtract the land projection from the bore area and expand the square.
+\begin{equation}
+ A_g=A_b-A_p=\frac{\pi}{4}\left[D^2-(D-2g_{\mathrm{rad}})^2\right]
+ =\boxed{\pi g_{\mathrm{rad}}(D-g_{\mathrm{rad}})} .
+\end{equation}
+The seal interrupts the annulus. The area $A_g$ alone cannot predict leakage.
+
+\topic{1.6.4\quad Rod area}
+For a solid circular rod, the geometric constraints and area are
+\begin{equation}
+ 0<d<D_p<D,\qquad \boxed{A_{\mathrm{rod}}=\frac{\pi d^2}{4}} .
+\end{equation}
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 1.6\quad / \quad CROSS-SECTIONAL GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Effective displacement areas}\par
+Assume the seal moves with the plunger and prevents bypass. Each effective area
+is the magnitude of the geometric volume change per unit of axial travel.
+
+\begin{nomenclature}
+$A_c$ & Effective front displacement area on the cap side & $\mathrm{m^2}$\\
+$A_r$ & Effective rear displacement area on the rod side & $\mathrm{m^2}$\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \x/\lab in {0/Front,7.1/Rear}{
+ \filldraw[fill=accent!19,draw=ink,semithick] (\x,0) circle (1.77);
+ \node[font=\sffamily\bfseries\small] at (\x,2.14) {\lab};
+}
+\draw[ink!70,dashed] (0,0) circle (1.40);
+\node at (0,0) {$A_c$};
+\filldraw[fill=ink!22,draw=ink,semithick] (7.1,0) circle (.62);
+\node at (7.1,1.13) {$A_r$};
+\node at (7.1,0) {$A_{\mathrm{rod}}$};
+\draw[ink,<-] (1.05,.92)--(1.89,1.20)--(2.33,1.20) node[right] {$D_p$};
+\draw[ink,<-] (1.77,0)--(2.33,0) node[right] {$D$};
+\draw[ink,<-] (7.72,0)--(9.30,0) node[right] {$d$};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 6.} Teal shows swept area. The dashed circle marks the land and grey denotes the rod.}
+
+\topic{1.6.5\quad Front chamber}
+The moving sealed boundary spans the bore. A unit of travel sweeps the land
+projection and the surrounding annulus together. Using (G1.19),
+\begin{equation}
+ A_c=A_p+A_g=A_p+(A_b-A_p)=\boxed{A_b=\frac{\pi D^2}{4}} .
+\end{equation}
+At fixed bore, changing the clearance leaves this sum unchanged for an ideal seal.
+
+\topic{1.6.6\quad Rear chamber}
+The rod occupies part of each axial slice of the rear chamber. The remaining
+annulus determines the rear displacement per unit travel.
+\begin{equation}
+ A_r=A_b-A_{\mathrm{rod}}=\boxed{\frac{\pi}{4}(D^2-d^2)} .
+\end{equation}
+
+\topic{1.6.7\quad Consistency checks and design inputs}
+The manufactured section and hydraulic displacement areas give separate checks.
+\begin{align}
+ A_b &= A_p+A_g,\\
+ A_b &= A_r+A_{\mathrm{rod}}=A_c
+ \quad\Longrightarrow\quad\boxed{A_c-A_r=A_{\mathrm{rod}}}.
+\end{align}
+Equal travel gives unequal swept volumes. Derive $D_p$ from $D$ and $g_{\mathrm{rad}}$
+in CAD. The seal, tolerances and machining process may constrain the clearance.
+
+\medskip
+{\small\raggedright\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. For the corresponding
+rod-volume imbalance in single-rod drives see Ketelsen et al., \emph{Energies} 12 (2019),
+1293, Fig.~3 and discussion, \href{https://doi.org/10.3390/en12071293}{doi:10.3390/en12071293}.\par}
+\endgroup
