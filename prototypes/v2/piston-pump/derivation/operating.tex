@@ -402,7 +402,7 @@ chamber sweeps remain $A_r S_{\mathrm{op}}$ and $A_c S_{\mathrm{op}}$.
 1.3--1.4, 1.7--1.8. The centre for unequal end clearances remains under review.\par}
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.5\quad / \quad CHAMBER FILLING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.5\quad / \quad CHAMBER FILLING}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Is the chamber full of liquid?}\par
 Use a fully primed wet chamber as the ideal reference. In the rig, free gas can
 occupy some of the available space. The intentionally vented rear chamber in
@@ -457,7 +457,7 @@ If its state repeats each cycle, it cannot supply the recurring liquid shortfall
 in Mode III. See Section 1.8 and the sources on the following page.\par}
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.5\quad / \quad VOLUMETRIC EFFICIENCY \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.5\quad / \quad VOLUMETRIC EFFICIENCY}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}How much liquid reaches the outlet?}\par
 Use one complete mechanical cycle at periodic steady operation. Identify each
 physical chamber by $i=c,r$ even when its hydraulic stage number changes.
@@ -518,4 +518,199 @@ check-valve thresholds and gas compression in a micropump.
 [3] Jing et al., \href{https://doi.org/10.1038/s41598-024-73442-4}{Scientific Reports 14 (2024), 23580},
 gas and clearance in an oil--gas pump simulation.
 These mechanisms motivate tests. No operating coefficients transfer to PEAR.\par}
+\endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad DELIVERY ONSET \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}From reversal to inlet sealing}\par
+The front chamber discharges on advance and the wet rear on return.
+In Mode III the rear discharge stays inside the pump system.
+
+\begin{nomenclature}
+$t_{\mathrm{rev}},\,t_{\mathrm{end}}$ & Start and end of the discharge sweep & s\\
+$s_i(t)$ & Positive travel from the starting reversal & m\\
+$s_a$ & Travel already completed when the inlet seals at $t_a$ & m\\
+$x$ & Additional travel after inlet sealing & m\\
+$p_i(t),\,p_a$ & Absolute chamber pressure and its value at $t_a$ & Pa\\
+$p_d(t)$ & Absolute pressure just downstream of this outlet valve & Pa\\
+$\Delta p_{\mathrm{cr}}$ & Forward differential for incipient opening in the valve model & Pa\\
+$p_\star(t)$ & Absolute chamber pressure required to meet that differential & Pa\\
+$\Delta F_{\mathrm{hyd}}$ & Increase in resisting hydraulic force at the plunger & N\\
+\end{nomenclature}
+
+\topic{2.6.1\quad Locate the start of compression}
+Use actual reversals for tests. For a monotone sweep following (F2.21),
+\begin{equation}
+ s_i(t)=
+ \begin{cases}
+ z_p(t)-z^{\mathrm{op}}_{p,\mathrm{BDC}} & i=c \quad\text{(advance)},\\
+ z^{\mathrm{op}}_{p,\mathrm{TDC}}-z_p(t) & i=r \quad\text{(return)} .
+ \end{cases}
+\end{equation}
+After reversal the inlet can take time to seat [1]. Use the first sealed
+interval with both valves closed. During that interval set
+\begin{equation}
+ s_a=s_i(t_a),\qquad x=s_i(t)-s_a,\qquad p_a=p_i(t_a).
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\fill[ink!12] (0,0) rectangle (3.3,.84);
+\fill[accent!16] (3.3,0) rectangle (9,.84);
+\fill[ink!6] (9,0) rectangle (14,.84);
+\node at (1.65,.42){Inlet closing};
+\node at (6.15,.42){Both ports closed};
+\node at (11.5,.42){Valve response and flow};
+\draw[ink,->] (0,0)--(14.35,0) node[right]{$s_i$};
+\foreach \a/\lab in {0/0,3.3/s_a,9/{s_a+x_{\mathrm{cr}}},14/{S_{\mathrm{op}}}}{
+ \draw[ink] (\a,-.10)--(\a,.94);
+ \node[below] at (\a,-.10){$\lab$};
+}
+\draw[accent,<->,thick] (3.3,1.14)--node[fill=white,inner sep=2pt]{$x_{\mathrm{cr}}$}(9,1.14);
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 13.} Travel to the pressure threshold $x_{\mathrm{cr}}$ after inlet sealing. Widths are illustrative.}
+
+\topic{2.6.2\quad Compare pressures across the valve}
+Use a quasi-static opening criterion with local pressures at the two valve
+faces. Assume chamber pressure represents the upstream face while closed.
+\begin{equation}
+ p_i(t)-p_d(t)\ge\Delta p_{\mathrm{cr}}
+ \quad\Longleftrightarrow\quad
+ p_i(t)\ge p_\star(t)=p_d(t)+\Delta p_{\mathrm{cr}} .
+\end{equation}
+The pressure difference permits a shared gauge reference. The gas law requires
+absolute pressures. Measure locally and simultaneously under pulsatile load.
+
+Compare two valve options at equal downstream and opposite-chamber pressures.
+The additional force needed to reach the higher cracking differential is
+\[
+ \boxed{\Delta F_{\mathrm{hyd}}=
+ A_i\bigl(\Delta p_{\mathrm{cr},2}-\Delta p_{\mathrm{cr},1}\bigr)} .
+\]
+The gas volume affects the travel required to reach that force.
+
+{\small\raggedright\textbf{Basis.} Decision 07 and Sections 2.4--2.5. Match the opening
+criterion to the candidate valve's test definition [5]. Spring dynamics and
+flow resistance after opening require separate evidence [1].\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad GAS COMPRESSION \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Travel to the pressure threshold}\par
+Consider a fixed mass of trapped gas in pressure equilibrium with the liquid.
+Initially neglect liquid compression, deformation, leakage, phase change and
+valve motion. Assume both valves seal during the pressure rise and use a
+constant polytropic exponent over this interval [2, 4].
+
+\begin{nomenclature}
+$V_{g,a}$ & Gas volume in chamber $i$ when both valves seal & $\mathrm{m^3}$\\
+$n$ & Positive polytropic exponent for this compression & 1\\
+$x_{\mathrm{cr}}$ & Predicted travel from sealing to the pressure threshold & m\\
+$z_{p,\mathrm{cr}}$ & Predicted plunger coordinate at that threshold & m\\
+$C_{\mathrm{other},i}$ & Effective volume absorbed per unit pressure rise by liquid compression and structural deformation, excluding free gas & $\mathrm{m^3/Pa}$\\
+\end{nomenclature}
+
+\topic{2.6.3\quad Solve the closed interval}
+From (F2.26) and (F2.29), the chamber loses $A_i x$ of volume after sealing.
+For a positive gas volume the corresponding pressure is
+\begin{align}
+ V_{g,a}&=[1-\phi_i(t_a)]\mathcal V_i(t_a),\qquad V_{g,i}(t)=V_{g,a}-A_i x,\\
+ p_i(t)V_{g,i}(t)^n&=p_a V_{g,a}^n
+ \quad\Longrightarrow\quad
+ \boxed{p_i(t)=p_a\left(1-\frac{A_i x}{V_{g,a}}\right)^{-n}} .
+\end{align}
+Use (F2.37) only while $0\le A_i x<V_{g,a}$ and the valves remain closed.
+For a constant threshold $p_\star>p_a>0$, invert the pressure ratio.
+\begin{equation}
+ \boxed{x_{\mathrm{cr}}=\frac{V_{g,a}}{A_i}
+ \left[1-\left(\frac{p_a}{p_\star}\right)^{1/n}\right]},\qquad
+ z_{p,\mathrm{cr}}=
+ \begin{cases}
+ z_p(t_a)+x_{\mathrm{cr}} & i=c,\\
+ z_p(t_a)-x_{\mathrm{cr}} & i=r .
+ \end{cases}
+\end{equation}
+If $p_a\ge p_\star$, the pressure criterion already holds at sealing.
+For a time-dependent load, find the first crossing of (F2.35) using the
+synchronised $p_d(t)$ and $s_i(t)$. A crossing requires enough drive force.
+For stroke-driven delivery after the crossing, require
+$s_a+x_{\mathrm{cr}}<S_{\mathrm{op}}$.
+
+\topic{2.6.4\quad What if the pump is fully primed?}
+For a quasi-static estimate, add the volume absorbed by the liquid and walls
+over the pressure rise. Use a separately characterised local compliance.
+\begin{equation}
+ A_i x_{\mathrm{cr}}=V_{g,a}\left[1-\left(\frac{p_a}{p_\star}\right)^{1/n}\right]
+ +\int_{p_a}^{p_\star} C_{\mathrm{other},i}(p)\,\mathrm dp .
+\end{equation}
+For $V_{g,a}=0$ retain only the integral. Equation (F2.37) is singular in that
+limit. A measured compliance that already includes gas must be used alone.
+
+{\small\raggedright\textbf{Interpretation.} At fixed pressures, area and exponent, doubling
+the gas volume doubles its contribution to the required travel. The pressure
+differential required by the valve is unchanged. The result applies up to the
+threshold only. It does not predict a blocked-outlet peak pressure.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad DELIVERY MEASUREMENT \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Where does delivery begin?}\par
+Keep the predicted pressure crossing, physical lift and measured net forward
+flow as separate observations. Some manufacturers define cracking by the
+first detectable flow in a specific test [5]. The rig may use a different
+fluid, response time or flow threshold.
+
+\begin{nomenclature}
+$Q_{\mathrm{det}}$ & Positive flow detection threshold at the individual outlet & $\mathrm{m^3/s}$\\
+$\tau_{\mathrm{det}}$ & Required continuous time above the threshold & s\\
+$t_{\mathrm{del},i}$ & First qualifying forward-flow onset in this sweep & s\\
+$z_{p,\mathrm{del},i}$ & Measured mid-plane coordinate at delivery onset & m\\
+$\chi_i$ & Fraction of measured sweep completed by delivery onset & 1\\
+\end{nomenclature}
+
+\topic{2.6.5\quad Locate the first sustained forward flow}
+At the outlet just beyond the valve, use a calibrated signed flow trace on the
+same time base as position and pressure. Establish the detection threshold and
+duration from noise, bandwidth, sampling and the required time resolution.
+For a stroke starting with the outlet closed, one candidate rule is
+\begin{equation}
+ t_{\mathrm{del},i}=\inf\left\{t\in[t_{\mathrm{rev}},t_{\mathrm{end}}-\tau_{\mathrm{det}}]:
+ Q_{O,i}(u)>Q_{\mathrm{det}}\ \text{for all }u\in[t,t+\tau_{\mathrm{det}}]\right\}.
+\end{equation}
+Timestamp the start of the qualifying interval. If no interval qualifies,
+report no detectable delivery in this sweep. Flag flow already present at
+reversal separately. Preserve the raw trace and account for instrument delay.
+\begin{equation}
+ \boxed{z_{p,\mathrm{del},i}=z_p(t_{\mathrm{del},i})},\qquad
+ \boxed{\chi_i=\frac{s_i(t_{\mathrm{del},i})}{s_i(t_{\mathrm{end}})}} .
+\end{equation}
+Use the actual non-zero travel for that sweep. Record elapsed time
+$t_{\mathrm{del},i}-t_{\mathrm{rev}}$ as well. A position fraction and a time
+fraction generally differ under variable plunger speed.
+
+\topic{2.6.6\quad Compare the model with the rig}
+Measure local upstream and downstream pressures, signed branch flow and
+plunger position together. If available, use a separate lift signal.
+A pressure crossing without detectable flow calls for checks on response lag,
+the valve test definition, flow resolution and the remaining travel. The common
+outlet or phantom trace can include contributions from other branches or storage.
+
+Integrate the whole signed cycle for $\eta_{v,i}$ as in (F2.30). The travel
+remaining at first flow cannot by itself determine delivered volume.
+Avoid deducting the compression interval again from a measured efficiency.
+
+\topic{2.6.7\quad Intentional gas as a design option}
+A gas pocket stores work supplied during compression. A separate bladder or
+diaphragm accumulator can return previously stored energy [4]. Its location
+and initial pressure determine which side of a valve it affects. Retain a
+primed reference and discuss any extra compliance with the circuit team.
+
+{\small\raggedright\textbf{Evidence and limits.} [1]--[2] are listed in Section 2.5.
+[4] Costa and Sepehri, \href{https://doi.org/10.3389/fmech.2023.1163293}{Frontiers in Mechanical Engineering 9 (2023), 1163293},
+Section 2, gas storage and polytropic approximation.
+[5] Swagelok, \href{https://www.swagelok.com/downloads/WebCatalogs/EN/MS-02-440.pdf}{CH Series, MS-02-440}, p.~2,
+test terminology only. The measurement rule is proposed for PEAR. No numerical
+gas volume, exponent, valve threshold or detection limit has been assigned.\par}
 \endgroup

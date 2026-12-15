@@ -61,7 +61,13 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Geometric consequence.** Changing stroke position changes the residual chamber volumes. Equal travel still gives unequal ideal parallel delivery with a single rod. Only the rear gas space of Mode I is intentionally vented. Treat free gas in a wet chamber separately.
 
-**For review in Section 2.5.** Use a fully primed ideal baseline. Distinguish instantaneous liquid occupancy from net delivery over a complete cycle. Compare signed outlet volumes for the front and rear chambers under matched loading before adopting any volumetric efficiency. Combined flow alone cannot identify both efficiencies. No air fraction or efficiency value is assumed for the rig.
+## Decision 07 · Separate delivery efficiencies for the two chambers
+
+**Agreed on 15 December 2026.** Use a fully primed ideal reference. Keep instantaneous liquid occupancy separate from net delivery over a complete cycle. Retain individual front and rear volumetric efficiencies $\eta_{v,c}$ and $\eta_{v,r}$ at each operating condition. They may coincide. Compare signed outlet volumes under matched loading before assigning values. A combined cycle total alone cannot identify both efficiencies. No air fraction or efficiency value is assumed for the rig.
+
+**Delivery onset is a required output.** For each discharging chamber, locate measured forward flow relative to the actual plunger reversal. Keep the pressure threshold, any observed valve lift and detectable forward flow as separate events. Record the measurement plane, position, elapsed time, fraction of travel and uncertainty. In Mode III the rear event is internal transfer.
+
+**For review in [Section 2.6](derivation/operating.tex).** Test a closed-chamber compression model beginning at inlet sealing against synchronised pressure, position and signed outlet flow. The cracking differential and detection rule remain open. A deliberately retained gas pocket is a comparison case only. No air injection or accumulator has been adopted. Consult the circuit team before changing compliance.
 
 ## What the V2 brief fixes
 
