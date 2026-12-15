@@ -69,3 +69,94 @@ excludes both faceplate thicknesses.
 {\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026.
 The coordinate convention and moving reference are agreed project definitions.
 Pages labelled R retain earlier working models for separate review.}
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+{\sffamily\bfseries\color{accent}SECTION 1.3\quad / \quad SYSTEM GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Plunger faces and dead centres}\par
+The plunger is rigid, with two parallel faces normal to the bore axis. Bottom dead
+centre (BDC) is at the rod end and top dead centre (TDC) is at the cap end.
+Both refer to the same mid-plane.
+
+\begin{nomenclature}
+$t_p$ & Axial thickness between the two plunger faces & m\\
+$c_r,\,c_c$ & Minimum axial gaps at the rear and front respectively & m\\
+$z_{p,r}(t),\,z_{p,c}(t)$ & Rear and front plunger face coordinates & m\\
+$z_{p,\mathrm{BDC}},\,z_{p,\mathrm{TDC}}$ & Fixed mid-plane limits for the assembled cylinder & m\\
+$z^{\mathrm{op}}_{p,\mathrm{BDC}},\,z^{\mathrm{op}}_{p,\mathrm{TDC}}$ & Commanded mid-plane positions at the two reversals & m\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.91cm,>=latex,font=\small,
+ dim/.style={<->,line width=.5pt,draw=ink},
+ ext/.style={draw=ink!60,line width=.35pt}]
+% Two sections share the rod-end datum. Dimensions are schematic.
+\foreach \y/\p/\lab in {0/2.15/BDC,-2.25/10.35/TDC}{
+ \begin{scope}[shift={(0,\y)}]
+ \fill[accent!8] (0,-.55) rectangle (12.1,.55);
+ \fill[ink!16] (-.38,-.73) rectangle (0,.73);
+ \fill[ink!16] (12.1,-.73) rectangle (12.48,.73);
+ \fill[ink!18] (0,.55) rectangle (12.1,.73);
+ \fill[ink!18] (0,-.55) rectangle (12.1,-.73);
+ \draw[ink,line width=.65pt] (-.38,-.73) rectangle (12.48,.73);
+ \draw[ink,line width=.7pt] (0,-.55) rectangle (12.1,.55);
+ \draw[ink] (0,-.73)--(0,.73) (12.1,-.73)--(12.1,.73);
+ \filldraw[fill=ink!32,draw=ink] (-1.24,-.12) rectangle (\p-.70,.12);
+ \filldraw[fill=accent,draw=ink] (\p-.70,-.55) rectangle (\p+.70,.55);
+ \draw[white,thick,dashed] (\p,-.54)--(\p,.54);
+ \draw[ink,dashed] (\p,.55)--(\p,.87) (\p,-.55)--(\p,-.88);
+ \node[anchor=east,font=\sffamily\bfseries\small,text=ink] at (-1.36,0){\lab};
+ \end{scope}
+}
+\draw[ext] (0,.73)--(0,1.96) (12.1,.73)--(12.1,1.96);
+\draw[dim] (0,1.78)--node[fill=white,inner sep=2pt]{$L$}(12.1,1.78);
+\draw[ext] (1.45,.55)--(1.45,1.34) (2.85,.55)--(2.85,1.34);
+\draw[dim] (0,1.14)--node[above]{$c_r$}(1.45,1.14);
+\draw[dim] (1.45,1.14)--node[above]{$t_p$}(2.85,1.14);
+\node[font=\sffamily\small,text=ink] at (0,2.22) {Rod end \quad $z=0$};
+\node[font=\sffamily\small,text=ink] at (12.1,2.22) {Cap end \quad $z=L$};
+\draw[ext] (0,-.73)--(0,-1.36) (2.15,-.88)--(2.15,-1.36);
+\draw[dim] (0,-1.125)--(2.15,-1.125);
+\node[right,text=ink] at (2.18,-1.125) {$z_{p,\mathrm{BDC}}$};
+\draw[ext] (0,-2.98)--(0,-3.64) (10.35,-3.13)--(10.35,-3.64);
+\draw[dim] (0,-3.38)--node[fill=white,inner sep=2pt]{$z_{p,\mathrm{TDC}}$}(10.35,-3.38);
+\draw[ext] (11.05,-2.80)--(11.05,-3.64) (12.1,-2.98)--(12.1,-3.64);
+\draw[dim] (11.05,-3.38)--node[below]{$c_c$}(12.1,-3.38);
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 2.} Each clearance is measured from the inner faceplate plane
+to the adjacent plunger face. The dashed lines locate the mid-plane.}
+
+\topic{Fixed limits}
+Offset the mid-plane by half the thickness in each direction. At every position,
+\begin{equation}
+ z_{p,r}(t)=z_p(t)-\frac{t_p}{2},\qquad
+ z_{p,c}(t)=z_p(t)+\frac{t_p}{2},\qquad
+ z_{p,c}(t)-z_{p,r}(t)=t_p.
+\end{equation}
+The rear gap is smallest at BDC and the front gap at TDC. Their minima can differ.
+\begin{align}
+ z_{p,\mathrm{BDC}}-\frac{t_p}{2}=c_r
+ &\quad\Longrightarrow\quad \boxed{z_{p,\mathrm{BDC}}=c_r+\frac{t_p}{2}},\\
+ L-\left(z_{p,\mathrm{TDC}}+\frac{t_p}{2}\right)=c_c
+ &\quad\Longrightarrow\quad \boxed{z_{p,\mathrm{TDC}}=L-c_c-\frac{t_p}{2}} .
+\end{align}
+The permissible mid-plane coordinate consequently satisfies
+\begin{equation}
+ \boxed{c_r+\frac{t_p}{2}\leq z_p(t)\leq L-c_c-\frac{t_p}{2}} .
+\end{equation}
+
+\topic{Operating reversals}
+For a non-zero stroke, the controller selects two positions within these limits.
+\begin{equation}
+ z_{p,\mathrm{BDC}}\leq z^{\mathrm{op}}_{p,\mathrm{BDC}}
+ <z^{\mathrm{op}}_{p,\mathrm{TDC}}\leq z_{p,\mathrm{TDC}} .
+\end{equation}
+A later derivation will relate the commanded pair to the required flow rate and heart rate.
+
+{\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. End clearances remain symbolic.}
+\endgroup
