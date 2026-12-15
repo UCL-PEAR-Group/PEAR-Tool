@@ -209,7 +209,7 @@ Section 1.8 supplies the geometric volumes. The mean flow tolerance in
 \emph{PDS\_Pump.pdf}, P01, concerns a different quantity.\par}
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.3\quad / \quad CYLINDER SIZING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.3\quad / \quad CYLINDER SIZING}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Required travel at a chosen bore}\par
 Compare all three modes at the same bore, rod diameter, heartbeat frequency
 and mean pump delivery. Retain the ideal conditions of Section 2.1.
@@ -268,7 +268,7 @@ $f_h$. From (F2.1), $f_h=H/60$ for $H$ in beats per minute.
 Dividing a volume by an area gives a one-way length.\par}
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.3\quad / \quad CYLINDER SIZING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.3\quad / \quad CYLINDER SIZING}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Minimum internal cylinder length}\par
 Measure $L$ between the inner faceplate planes. The plunger thickness and
 the two minimum end gaps belong to the assembly. Only the available travel
@@ -279,7 +279,7 @@ $\Omega,\,j$ & Set of compatible design cases and an individual case & ---\\
 $S_{\mathrm{req},j}$ & Ideal one-way travel required by case $j$ & m\\
 $S_{\mathrm{req,max}}$ & Greatest required travel across the selected cases & m\\
 $L_{\min,\mathrm{geom}}$ & Minimum internal length with no spare travel & m\\
-$\lambda_{s,\lim}$ & Proposed upper bound on stroke utilisation & 1\\
+$\lambda_{s,\lim}$ & Upper bound on stroke utilisation, still open & 1\\
 $L_{\min,\mathrm{reserve}}$ & Minimum internal length with a travel reserve & m\\
 \end{nomenclature}
 
@@ -306,7 +306,7 @@ If the command must reverse at prescribed absolute positions, check both positio
 separately. Barrel cut length also depends on the end fittings.
 
 \topic{2.3.6\quad Retain spare travel}
-For review, limit the largest utilisation in (G1.11) to
+Limit the largest utilisation in (G1.11) to
 $0<\lambda_{s,\lim}<1$. Only the travel term scales with this choice.
 \begin{equation}
  \frac{S_{\mathrm{req,max}}}{L-t_p-c_r-c_c}\le\lambda_{s,\lim}
@@ -323,4 +323,199 @@ only. Check speed, force, filling and valve capacity under load separately.
 The maximum assumes the same plunger and end gaps across the selected cases.
 The case list, utilisation limit and correction for measured delivery losses
 remain open. No stock size or control setting is specified.\par}
+\endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 2.4\quad / \quad OPERATING REVERSALS}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}A symmetric stroke}\par
+Track the plunger mid-plane symmetrically about the cylinder midpoint.
+The two sweeps may have different speeds, durations and valve timing.
+
+\begin{nomenclature}
+$z_0$ & Midpoint of the commanded stroke & m\\
+$g$ & Minimum gap at each plate for a cylinder-centred stroke & m\\
+$z_{\mathrm{usable}}$ & Midpoint of the two geometric reversal limits & m\\
+\end{nomenclature}
+
+\topic{2.4.1\quad Set the commanded reversals}
+For prescribed travel $S_{\mathrm{op}}$, place the two reversals at
+\begin{equation}
+ \boxed{z^{\mathrm{op}}_{p,\mathrm{BDC}}=z_0-\frac{S_{\mathrm{op}}}{2}},\qquad
+ \boxed{z^{\mathrm{op}}_{p,\mathrm{TDC}}=z_0+\frac{S_{\mathrm{op}}}{2}} .
+\end{equation}
+With $z_0=L/2$, the two end gaps must satisfy the limits in (G1.4)--(G1.7).
+\begin{equation}
+ g=\frac{L-t_p-S_{\mathrm{op}}}{2}\ \ge\ \max(c_r,c_c)
+ \quad\Longleftrightarrow\quad
+ \boxed{S_{\mathrm{op}}\le L-t_p-2\max(c_r,c_c)} .
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \y/\p/\s in {0/3.25/BDC,-1.66/9.55/TDC}{
+ \fill[accent!7] (0,\y-.39) rectangle (12.8,\y+.39);
+ \draw[ink,thick] (0,\y-.39) rectangle (12.8,\y+.39);
+ \filldraw[fill=ink!22,draw=ink] (-.72,\y-.10) rectangle (\p-.6,\y+.10);
+ \filldraw[fill=accent,draw=ink] (\p-.6,\y-.39) rectangle (\p+.6,\y+.39);
+ \draw[white,thick,dashed] (\p,\y-.38)--(\p,\y+.38);
+ \node[anchor=east,font=\sffamily\bfseries\small] at (-.87,\y){\s};
+}
+\draw[ink,dashed] (6.4,-2.15)--(6.4,.95) node[above]{$z_0=L/2$};
+\draw[ink!55] (3.25,.39)--(3.25,.95) (9.55,-1.27)--(9.55,.95);
+\draw[ink,<->] (3.25,.76)--node[fill=white,inner sep=1.5pt]{$S_{\mathrm{op}}/2$}(6.4,.76);
+\draw[ink,<->] (6.4,.76)--node[fill=white,inner sep=1.5pt]{$S_{\mathrm{op}}/2$}(9.55,.76);
+\draw[ink!50] (0,-.39)--(0,-.98) (2.65,-.39)--(2.65,-.98)
+ (10.15,-1.27)--(10.15,-.66) (12.8,-1.27)--(12.8,-.66);
+\draw[ink,<->] (0,-.82)--node[fill=white,inner sep=1.5pt]{$g$}(2.65,-.82);
+\draw[ink,<->] (10.15,-.82)--node[fill=white,inner sep=1.5pt]{$g$}(12.8,-.82);
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 12.} The two chambers reach the same minimum axial gap at opposite reversals.}
+
+\topic{2.4.2\quad Check the two possible centres}
+For unequal clearances, centring on the permissible travel instead gives
+\begin{equation}
+ z_{\mathrm{usable}}=\frac{z_{p,\mathrm{BDC}}+z_{p,\mathrm{TDC}}}{2}
+ =\frac L2+\frac{c_r-c_c}{2}.
+\end{equation}
+This choice gives equal spare travel beyond both required clearances. The two
+centres coincide for $c_r=c_c$. To retain $z_0=L/2$ and the utilisation limit in
+(F2.20), both length constraints must hold for the largest required stroke.
+\begin{equation}
+ L\ge\max\!\left\{L_{\min,\mathrm{reserve}},\
+ t_p+2\max(c_r,c_c)+S_{\mathrm{req,max}}\right\}.
+\end{equation}
+
+\topic{2.4.3\quad What changes with placement?}
+For $z_0=L/2$ the residual volumes at the respective operating reversals are
+\begin{equation}
+ \mathcal V_r\bigl(z^{\mathrm{op}}_{p,\mathrm{BDC}}\bigr)=A_r g+U_r,\qquad
+ \mathcal V_c\bigl(z^{\mathrm{op}}_{p,\mathrm{TDC}}\bigr)=A_c g+U_c .
+\end{equation}
+Shifting both reversals together changes these residuals. Their individual
+chamber sweeps remain $A_r S_{\mathrm{op}}$ and $A_c S_{\mathrm{op}}$.
+
+{\small\raggedright\textbf{Basis.} Decisions 05--06, 15 December 2026, and Sections
+1.3--1.4, 1.7--1.8. The centre for unequal end clearances remains under review.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.5\quad / \quad CHAMBER FILLING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Is the chamber full of liquid?}\par
+Use a fully primed wet chamber as the ideal reference. In the rig, free gas can
+occupy some of the available space. The intentionally vented rear chamber in
+Mode I is outside this liquid balance.
+
+\begin{nomenclature}
+$V_{\ell,i}(t)$ & Liquid volume in wet chamber $i$ & $\mathrm{m^3}$\\
+$V_{g,i}(t)$ & Free gas volume in that chamber at its current pressure & $\mathrm{m^3}$\\
+$\phi_i(t)$ & Instantaneous liquid volume fraction & 1\\
+$Q_{I,i}(t),\,Q_{O,i}(t)$ & Signed liquid flow at the chamber inlet and outlet, positive into and out of the chamber respectively & $\mathrm{m^3/s}$\\
+$t_a,\,t_b$ & Start and end of an interval with both valves closed & s\\
+\end{nomenclature}
+
+\topic{2.5.1\quad What occupies the available volume?}
+For a liquid and free gas in a chamber of positive volume, write
+\begin{equation}
+ \mathcal V_i=V_{\ell,i}+V_{g,i},\qquad
+ \boxed{\phi_i(t)=\frac{V_{\ell,i}(t)}{\mathcal V_i(t)}
+ =1-\frac{V_{g,i}(t)}{\mathcal V_i(t)}} .
+\end{equation}
+A fully primed chamber can retain liquid at its minimum volume. The liquid in
+that residual space does not have to leave on each stroke. Dissolved gas is
+part of the liquid phase until it comes out of solution.
+
+\topic{2.5.2\quad How does the piston drive flow?}
+For this first balance assume constant liquid density, rigid walls and a fixed
+valve-seat boundary. Neglect leakage and mass exchange between phases.
+Differentiate (F2.26) and apply conservation of liquid volume.
+\begin{gather}
+ \dot V_{\ell,i}=Q_{I,i}-Q_{O,i}=\dot{\mathcal V}_i-\dot V_{g,i},\\
+ \boxed{Q_{O,i}-Q_{I,i}=-\dot{\mathcal V}_i+\dot V_{g,i}} .
+\end{gather}
+With no gas, piston displacement determines the net flow under these
+assumptions. Passive valve motion depends on pressure differences and valve
+dynamics. The plunger command alone does not specify both port flows [1].
+
+\topic{2.5.3\quad A closed-valve interval}
+Suppose the inlet has closed and the outlet has yet to open. Both flows vanish.
+If trapped gas is the only compressible volume, (F2.28) yields
+\begin{equation}
+ \dot V_{g,i}=\dot{\mathcal V}_i,\qquad
+ \mathcal V_i(t_a)-\mathcal V_i(t_b)=V_{g,i}(t_a)-V_{g,i}(t_b).
+\end{equation}
+The plunger can travel some distance compressing gas before chamber pressure
+reaches the outlet opening threshold. The gas can re-expand on the return
+motion before the inlet opens [2]. In the rigid, gas-free, incompressible
+limit, a finite stroke with both ports sealed is incompatible with this balance.
+Pressure prediction requires a separate model of compressibility and deformation.
+
+{\small\raggedright\textbf{Scope.} A pocket of compressed gas can store and release volume.
+If its state repeats each cycle, it cannot supply the recurring liquid shortfall
+in Mode III. See Section 1.8 and the sources on the following page.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.5\quad / \quad VOLUMETRIC EFFICIENCY \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}How much liquid reaches the outlet?}\par
+Use one complete mechanical cycle at periodic steady operation. Identify each
+physical chamber by $i=c,r$ even when its hydraulic stage number changes.
+At each outlet measure signed liquid flow, including any reverse flow.
+
+\begin{nomenclature}
+$V_{O,i}^{\mathrm{net}}$ & Net liquid delivered through outlet $i$ per cycle & $\mathrm{m^3}$\\
+$\eta_{v,i}$ & Volumetric efficiency of wet chamber $i$ at this duty & 1\\
+$\overline Q_{\mathrm{del}}$ & Actual mean net liquid delivery at the pump outlet & $\mathrm{m^3/s}$\\
+\end{nomenclature}
+
+\topic{2.5.4\quad Define a measurable efficiency}
+For positive swept volume, integrate from one operating BDC to the next.
+Use the actual stroke from the measured position for the denominator [1].
+\begin{equation}
+ V_{O,i}^{\mathrm{net}}=\int_{0}^{T_m}Q_{O,i}(t)\,\mathrm dt,\qquad
+ \boxed{\eta_{v,i}=\frac{V_{O,i}^{\mathrm{net}}}{W_i}
+ =\frac{V_{O,i}^{\mathrm{net}}}{A_iS_{\mathrm{op}}}} .
+\end{equation}
+The instantaneous fraction $\phi_i$ describes occupancy. A chamber can stay
+full of liquid and still lose net delivery through delayed valve closure or
+seal leakage. Conversely, a free gas fraction does not specify how much gas
+compresses or when the valves open [1--3].
+
+\topic{2.5.5\quad Return to the flow requirement}
+Multiply the external volume per cycle by the mechanical frequency. Assume the
+outlet branches join without additional net flow paths or storage drift.
+\begin{equation}
+ \overline Q_{\mathrm{del}}=
+ \begin{cases}
+ f_h\,\eta_{v,c}A_c S_{\mathrm{op}} & \text{I and III, front outlet only},\\[3pt]
+ \dfrac{f_h}{2}\left(\eta_{v,c}A_c+\eta_{v,r}A_r\right)S_{\mathrm{op}}
+ & \text{II, parallel outlets}.
+ \end{cases}
+\end{equation}
+In Mode III the rear outlet is internal. Its flow still has to satisfy the transfer
+balance. For Mode II at the target mean flow, inversion gives
+\begin{equation}
+ \boxed{S_{\mathrm{op}}=
+ \frac{2\overline Q}{f_h(\eta_{v,c} A_c+\eta_{v,r} A_r)}} .
+\end{equation}
+This relation can be implicit if efficiencies vary with stroke or load. Unit
+efficiencies recover Section 2.3. Use either measured overall losses or an
+explicit loss model for each mechanism, taking care to count each effect once.
+
+\topic{2.5.6\quad Identify the two contributions}
+Record position, chamber and port pressures, and signed outlet flows together
+at matched rate, stroke, inlet conditions and downstream load. A common meter
+identifies total delivery. Separating the chamber efficiencies requires branch
+flows or independently verified delivery windows without overlap. No numerical
+efficiency or air fraction has been selected.
+
+{\small\raggedright\textbf{Evidence and limits.}
+[1] Wang et al., \href{https://doi.org/10.1371/journal.pone.0140396}{PLoS ONE 10 (2015), e0140396},
+Eq.~(7), volumetric losses in a plunger pump.
+[2] Chappel, \href{https://doi.org/10.3390/encyclopedia4020052}{Encyclopedia 4 (2024), 818--835},
+check-valve thresholds and gas compression in a micropump.
+[3] Jing et al., \href{https://doi.org/10.1038/s41598-024-73442-4}{Scientific Reports 14 (2024), 23580},
+gas and clearance in an oil--gas pump simulation.
+These mechanisms motivate tests. No operating coefficients transfer to PEAR.\par}
 \endgroup

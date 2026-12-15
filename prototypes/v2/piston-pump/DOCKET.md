@@ -51,7 +51,17 @@ $$
 
 The difference between successive pulses divided by their mean is twice this value. Leave the admissible deviation unset until the physiological target and measurement procedure have been agreed. The PDS mean flow tolerance cannot supply this limit. Catalogue candidates can report their deviation now. Acceptance against this constraint remains open.
 
-**For review in Section 2.3.** Evaluate one-way plunger travel for each compatible operating case at the selected bore and rod diameter. A common cylinder must accommodate the largest requirement. Retain the two minimum end gaps and plunger thickness once. Consider a separate ceiling on travel utilisation to reserve stroke. No numerical margin, hardware dimensions, operating cases or motion law have been selected.
+## Decision 05 · Travel and spare capacity
+
+**Agreed on 15 December 2026.** Evaluate one-way plunger travel for each compatible operating case at the selected bore and rod diameter. A common cylinder must accommodate the largest requirement. Retain the two minimum end gaps and plunger thickness once. Use a separate ceiling on travel utilisation to reserve stroke. Check that the resulting interval fits at its commanded position. No numerical margin, hardware dimensions, case list or motion law have been selected.
+
+## Decision 06 · Begin with a symmetric stroke
+
+**Starting configuration.** Place the commanded BDC and TDC symmetrically. [Section 2.4](derivation/operating.tex) takes the centre of the cylinder between inner planes as the first reference. If end clearances differ, this differs from centring on the usable travel. Check the two limits separately and confirm the reference before programming the controller.
+
+**Geometric consequence.** Changing stroke position changes the residual chamber volumes. Equal travel still gives unequal ideal parallel delivery with a single rod. Only the rear gas space of Mode I is intentionally vented. Treat free gas in a wet chamber separately.
+
+**For review in Section 2.5.** Use a fully primed ideal baseline. Distinguish instantaneous liquid occupancy from net delivery over a complete cycle. Compare signed outlet volumes for the front and rear chambers under matched loading before adopting any volumetric efficiency. Combined flow alone cannot identify both efficiencies. No air fraction or efficiency value is assumed for the rig.
 
 ## What the V2 brief fixes
 
