@@ -833,3 +833,138 @@ deficit criterion alone cannot establish adequate pressure or replenishment.
 {\small\raggedright\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. These ratios and
 the plotted curves follow algebraically from Sections 1.4, 1.6 and 1.8.\par}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.10\quad / \quad EXPOSED AND WETTED AREAS}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Surfaces exposed by plunger travel}\par
+An exposed surface borders the contents of a chamber. Only a surface in contact
+with liquid contributes to wetted area. Use the same valve sealing planes as in
+Section 1.7 to delimit the pump.
+
+\begin{nomenclature}
+$B_r(t),\,B_c(t)$ & Rear and front bore wall areas between the reference faces & $\mathrm{m^2}$\\
+$R_r(t)$ & Lateral area of the exposed rod in the rear chamber & $\mathrm{m^2}$\\
+$P_r,\,P_c$ & Reference planar areas of the rear and front plunger faces & $\mathrm{m^2}$\\
+$\dot R_r(t)$ & Rate of change of exposed rod area & $\mathrm{m^2/s}$\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink,
+ dim/.style={<->,draw=ink,semithick},ext/.style={draw=ink!60,thin}]
+\filldraw[draw=ink,fill=accent!17] (0,0) rectangle (4.4,1.95);
+\filldraw[draw=ink,fill=ink!9] (4.4,0) rectangle (6,1.95);
+\filldraw[draw=ink,fill=accent!7] (6,0) rectangle (12.1,1.95);
+\foreach \x in {0,4.4,6,12.1} {\draw[ext] (\x,1.95)--(\x,2.78);}
+\draw[dim] (0,2.52)--node[fill=white,inner sep=2pt]{$L_r(t)$}(4.4,2.52);
+\draw[dim] (4.4,2.52)--node[fill=white,inner sep=2pt]{$t_p$}(6,2.52);
+\draw[dim] (6,2.52)--node[fill=white,inner sep=2pt]{$L_c(t)$}(12.1,2.52);
+\draw[dim] (-.45,0)--(-.45,1.95);
+\node[anchor=east] at (-.5,.975) {$\pi D$};
+\node[align=center] at (2.2,.975) {Rear wall\\$B_r(t)$};
+\node[rotate=90,font=\sffamily\small] at (5.2,.975) {Plunger};
+\node[align=center] at (9.05,.975) {Front wall\\$B_c(t)$};
+\filldraw[draw=ink,fill=ink!17] (0,-1.15) rectangle (4.4,-.50);
+\draw[ext,dashed] (0,0)--(0,-.50) (4.4,0)--(4.4,-.50);
+\draw[dim] (-.45,-1.15)--(-.45,-.50);
+\node[anchor=east] at (-.5,-.825) {$\pi d$};
+\node at (2.2,-.825) {Rod \quad $R_r(t)$};
+\draw[ink,->] (8.6,-.825)--(11.4,-.825) node[right]{$+z$};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 9.} Unwrapped bore and rod surfaces. Each rectangle has
+the axial length of its chamber and the circumference of its cylinder. The central
+strip marks the plunger span. Accessible surfaces within it are treated separately.}
+
+\topic{1.10.1\quad Internal cylinder wall}
+A strip of axial width $\mathrm dz$ has area $\mathrm dB=\pi D\,\mathrm dz$.
+Integrate between the physical boundaries in (G1.1) and (G1.3).
+\begin{align}
+ B_r(t)&=\int_{0}^{z_{p,r}(t)}\pi D\,\mathrm dz
+ =\pi D L_r(t)=\boxed{\pi D\left(z_p(t)-\frac{t_p}{2}\right)},\\
+ B_c(t)&=\int_{z_{p,c}(t)}^{L}\pi D\,\mathrm dz
+ =\pi D L_c(t)=\boxed{\pi D\left(L-z_p(t)-\frac{t_p}{2}\right)} .
+\end{align}
+The rear gains the same wall area that the front loses. From (G1.14),
+\begin{equation}
+ \boxed{B_r(t)+B_c(t)=\pi D(L-t_p)}.
+\end{equation}
+
+\topic{1.10.2\quad Exposed rod}
+The uniform rod spans the rear chamber. Its exposed lateral area and rate are
+\begin{equation}
+ R_r(t)=\pi dL_r(t)=\pi d\left(z_p(t)-\frac{t_p}{2}\right),\qquad
+ \boxed{\dot R_r(t)=\pi d\dot z_p(t)} .
+\end{equation}
+
+\topic{1.10.3\quad Plunger faces}
+Use the machined land diameter $D_p$ for the two flat reference faces. The rod
+occupies a circular footprint on the rear face.
+\begin{equation}
+ \boxed{P_c=\frac{\pi D_p^2}{4}},\qquad
+ \boxed{P_r=\frac{\pi}{4}(D_p^2-d^2)} .
+\end{equation}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 1.10\quad / \quad EXPOSED AND WETTED AREAS}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Which surfaces contact liquid?}\par
+\begin{nomenclature}
+$H_i,\,F_i$ & Removed or covered area and exposed planar area of plate $i$ & $\mathrm{m^2}$\\
+$K_{i,+},\,K_{i,-}$ & Additional surface and omitted reference surface magnitudes & $\mathrm{m^2}$\\
+$K_i$ & Signed area correction for chamber $i\in\{r,c\}$ & $\mathrm{m^2}$\\
+$\mathcal A_i(t)$ & Total exposed internal surface of chamber $i$ & $\mathrm{m^2}$\\
+$\mathcal A_{\mathrm{wet}}(t)$ & Total internal surface in contact with liquid & $\mathrm{m^2}$\\
+$\dot{\mathcal A}_{\mathrm{wet}}(t)$ & Rate of change of the wetted area & $\mathrm{m^2/s}$\\
+\end{nomenclature}
+
+\topic{1.10.4\quad Faceplates}
+Measure the union of openings and covered regions within each bore projection.
+The rear footprint depends on the assembled rod gland. Subtract each region once.
+\begin{equation}
+ \boxed{F_c=A_b-H_c},\qquad \boxed{F_r=A_b-H_r}.
+\end{equation}
+
+\topic{1.10.5\quad Correcting the reference surfaces}
+Add the accessible passage walls up to the valve seats, exposed seal surfaces,
+connected grooves and clearance surfaces, chamfers, fillets and fastener surfaces.
+Subtract the reference patches they replace, excluding anything already removed
+in $H_i$ or by the rod footprint in $P_r$.
+\begin{equation}
+ K_i=K_{i,+}-K_{i,-}.
+\end{equation}
+Take $K_i$ as constant over a stroke for each assembly. Ignore valve lift and
+seal deformation in this first area model. The volume corrections $U_i$ have
+different units and cannot supply these areas.
+
+\topic{1.10.6\quad Total exposed area}
+Sum the lateral, planar and corrected surfaces of each chamber.
+\begin{align}
+ \mathcal A_r(t)&=B_r(t)+R_r(t)+P_r+F_r+K_r \notag\\
+ &=\pi(D+d)\left(z_p(t)-\frac{t_p}{2}\right)+P_r+F_r+K_r,\\
+ \mathcal A_c(t)&=B_c(t)+P_c+F_c+K_c \notag\\
+ &=\pi D\left(L-z_p(t)-\frac{t_p}{2}\right)+P_c+F_c+K_c.
+\end{align}
+
+\topic{1.10.7\quad Wetted area by operating mode}
+Assume complete liquid filling of active chambers and an ideally dry vented rear.
+Exclude the external pipework, including the transfer hose.
+\begin{equation}
+ \mathcal A_{\mathrm{wet}}(t)=
+ \begin{cases}
+ \mathcal A_c(t) & \text{I. Single displacement},\\
+ \mathcal A_c(t)+\mathcal A_r(t) & \text{II. Parallel or III. Pseudo-pulmonary}.
+ \end{cases}
+\end{equation}
+For either two-liquid-chamber mode, combine (G1.54) and (G1.55) to obtain
+\begin{align}
+ \mathcal A_{\mathrm{wet}}(t)&=\pi D(L-t_p)+\pi d\left(z_p(t)-\frac{t_p}{2}\right)
+ +\sum_{i\in\{r,c\}}(P_i+F_i+K_i),\\
+ \dot{\mathcal A}_{\mathrm{wet}}(t)&=\boxed{\pi d\dot z_p(t)} .
+\end{align}
+{\small\raggedright\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. Only the rod changes
+the total wetted area under these assumptions. In Mode III, full filling remains conditional
+on the volume balance in Section 1.8.\par}
+\endgroup
