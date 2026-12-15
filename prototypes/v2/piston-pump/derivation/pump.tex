@@ -1,4 +1,5 @@
 \documentclass[11pt,a4paper]{article}
+\usepackage{tikz}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amsmath,booktabs,tabularx,fancyhdr,xcolor}
 \usepackage[margin=23mm,headheight=15pt,headsep=9mm,footskip=12mm]{geometry}
@@ -13,15 +14,29 @@
 \setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
 \renewcommand{\arraystretch}{1.2}
 \newcommand{\topic}[1]{\par\medskip{\large\bfseries\sffamily\color{accent}#1}\par\nobreak}
-\newcommand{\heading}[2]{\refstepcounter{section}{\sffamily\bfseries\color{accent}MODEL \thesection\quad / \quad #1}\par
+\newcounter{model}
+\newcommand{\heading}[2]{\refstepcounter{model}{\sffamily\bfseries\color{accent}MODEL \themodel\quad / \quad #1}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}#2}\par\medskip}
 \newcommand{\unit}[1]{\,\mathrm{#1}}
 \newcommand{\code}[1]{\texttt{#1}}
 \numberwithin{equation}{section}
 \raggedbottom
+\newenvironment{nomenclature}{%
+ \par\begingroup\small\renewcommand{\arraystretch}{1.22}
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{31mm}p{105mm}r@{}}
+ \toprule\textsf{\bfseries\color{accent}New symbols}&\textsf{\bfseries\color{accent}Definition}&\textsf{\bfseries\color{accent}SI unit}\\\midrule
+}{\bottomrule\end{tabular*}\par\endgroup}
 \begin{document}
+\input{geometry.tex}
+
+% Retain the earlier working models and their equation numbers as reference material.
+\clearpage
+\setcounter{page}{1}
+\renewcommand{\thepage}{R\arabic{page}}
+\fancyhead[R]{\sffamily\color{accent}EARLIER WORK \quad / \quad PENDING REVIEW}
+\numberwithin{equation}{model}
 \heading{DISPLACEMENT}{Where does each stroke deliver?}
-A single rod passes through one faceplate. Both faces can displace liquid, but only the selected delivery paths count towards a target. The agreed routing options are single, direct transfer and common delivery. See pages 5--8 for the stroke datums, four-port logic and direct transfer check [P6].
+A single rod passes through one faceplate. Both faces can displace liquid, but only the selected delivery paths count towards a target. The agreed routing options are single, direct transfer and common delivery. See Models 5--8 for the stroke datums, four-port logic and direct transfer check [P6].
 
 \topic{Geometry and conservation}
 Let $D$ be the bore, $d$ the rod diameter, $x$ the displacement towards the cap and $S$ the commanded stroke, all in mm. Assume flat faces, constant diameters, $0\le d<D$ and $0\le x\le S$. The cap and rod-side liquid areas in mm$^2$ are
@@ -66,12 +81,12 @@ Use efficiency for cycle totals only. Modelling leakage and valve backflow expli
  Q_\Sigma^*/(k_c+k_r) & \text{one combined target}.
  \end{cases}
 \end{equation}
-The starred targets are in L/min. Separate minima are a historical comparison only. Direct transfer requires the balance on page 7. For exact separate targets, the two required travels must coincide. For tolerance bands $[Q_i^-,Q_i^+]$, the intervals $[Q_i^-/k_i,Q_i^+/k_i]$ must overlap. This necessary check does not ensure periodic circuit balance.
+The starred targets are in L/min. Separate minima are a historical comparison only. Direct transfer requires the balance in Model 7. For exact separate targets, the two required travels must coincide. For tolerance bands $[Q_i^-,Q_i^+]$, the intervals $[Q_i^-/k_i,Q_i^+/k_i]$ must overlap. This necessary check does not ensure periodic circuit balance.
 
 \topic{Separate the number of strokes from the external pulse rate}
 Each face delivers once per full stroke. In single action and direct transfer, the external circuit sees one scheduled delivery per cycle. In the common-outlet configuration it sees two. If the desired rate is $H$ delivery events/min, the nominal mechanical rate is therefore $H$ or $H/2$ respectively. A combined outlet can have unequal alternate volumes and unequal intervals. Verify the waveform at the chosen measurement plane [E1].
 
-In rod-first transfer, $O_2$ is on the cap. Sizing from the cap target alone assumes complete filling. Check the transfer balance on page 7 before accepting this result.
+In rod-first transfer, $O_2$ is on the cap. Sizing from the cap target alone assumes complete filling. Check the transfer balance in Model 7 before accepting this result.
 
 \topic{From working travel to stock length}
 Over agreed cases $j$, take the maximum required stroke for a common starting datum. Add piston thickness $t_p$ and independent cap and rod allowances $c_c,c_r$ including protrusions, tolerances and stopping reserves. Add inward cap insertions $e_c,e_r$ only when converting between the two length datums. All lengths are in mm.

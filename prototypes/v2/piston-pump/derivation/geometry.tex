@@ -1,0 +1,71 @@
+\refstepcounter{section}
+\renewcommand{\theequation}{G\thesection.\arabic{equation}}
+{\sffamily\bfseries\color{accent}SECTION \thesection\quad / \quad SYSTEM GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Cylinder and plunger datums}\par
+The cylinder axis passes through the centre of the bore. Its intersection with the
+inner plane of the rod-side faceplate is the origin. Positive axial travel runs
+from this rear plane towards the front cap.
+
+\begin{nomenclature}
+$z,\,r,\,\theta$ & Axial coordinate, radial distance and azimuth & m, m, rad\\
+$L$ & Axial distance between the two inner faceplate planes & m\\
+$D$ & Internal diameter of the cylinder & m\\
+$\Pi_{\rm rear},\,\Pi_{\rm front}$ & Inner planes of the rod-side and cap-side faceplates & ---\\
+$t$ & Time & s\\
+$z_p(t)$ & Axial coordinate of the plunger mid-plane & m\\
+\end{nomenclature}
+
+\topic{1.1\quad Fixed geometry}
+The parallel faceplates are normal to the cylinder axis. Their inner planes are
+\begin{equation}
+  \Pi_{\rm rear}\colon z=0,\qquad \Pi_{\rm front}\colon z=L .
+\end{equation}
+Before accounting for the rod, plunger and ports, the bore envelope occupies
+\begin{equation}
+  0\leq z\leq L,\qquad 0\leq r\leq \frac{D}{2},\qquad 0\leq\theta<2\pi .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,
+ dim/.style={<->,line width=.55pt,draw=ink},
+ ext/.style={draw=ink!65,line width=.4pt}]
+\fill[accent!7] (0,-1.05) rectangle (11.7,1.05);
+\fill[ink!16] (-.40,-1.3) rectangle (12.1,1.3);
+\filldraw[fill=accent!7,draw=ink,thick] (0,-1.05) rectangle (11.7,1.05);
+\draw[ink,thick] (-.40,-1.3) rectangle (12.1,1.3);
+\draw[ink] (0,-1.3)--(0,1.3) (11.7,-1.3)--(11.7,1.3);
+\filldraw[fill=ink!27,draw=ink] (-1.3,-.15) rectangle (4.25,.15);
+\filldraw[fill=accent,draw=ink] (4.25,-1.05) rectangle (5.65,1.05);
+\draw[ink,dashed] (4.95,-1.98)--(4.95,1.48);
+\draw[white,dashed] (4.95,-1.04)--(4.95,1.04);
+\draw[ink,dash dot,->] (-1.55,0)--(13.15,0) node[right]{$+z$};
+\draw[ink,->] (0,0)--(0,.89) node[below right]{$+r$};
+\fill[ink] (0,0) circle (.055);
+\node[below right,text=ink] at (.06,-.17) {$z=0$};
+\node[below left,text=ink] at (11.67,-.17) {$z=L$};
+\draw[ext] (0,1.3)--(0,2.07) (11.7,1.3)--(11.7,2.07);
+\draw[dim] (0,1.91)--node[fill=white,inner sep=2pt]{$L$}(11.7,1.91);
+\node[text=ink] at (0,2.33) {$\Pi_{\rm rear}$};
+\node[text=ink] at (11.7,2.33) {$\Pi_{\rm front}$};
+\draw[ext] (12.1,1.05)--(12.87,1.05) (12.1,-1.05)--(12.87,-1.05);
+\draw[dim] (12.69,1.05)--(12.69,-1.05);
+\node[right,text=ink] at (12.7,.58) {$D$};
+\draw[ext] (0,-1.30)--(0,-1.98);
+\draw[dim] (0,-1.81)--node[fill=white,inner sep=2pt]{$z_p(t)$}(4.95,-1.81);
+\draw[ink,<-] (5.02,-1.58)--(5.75,-1.83)--(6.4,-1.83)
+ node[right,font=\sffamily\small] {Plunger mid-plane};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 1.} Axial section at an arbitrary position. The dashed line
+marks the plunger mid-plane. Ports, glands and seals are omitted for clarity.}
+
+\topic{1.2\quad Moving reference}
+Track the plane halfway between the two axial faces of the plunger. Its distance
+from the rear inner plane gives $z_p(t)$. The same reference applies on both
+sweeps and for either direction of fluid transfer. The internal length $L$
+excludes both faceplate thicknesses.
+
+\medskip
+{\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026.
+The coordinate convention and moving reference are agreed project definitions.
+Pages labelled R retain earlier working models for separate review.}
