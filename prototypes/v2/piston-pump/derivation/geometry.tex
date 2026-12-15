@@ -439,3 +439,148 @@ in CAD. The seal, tolerances and machining process may constrain the clearance.
 rod-volume imbalance in single-rod drives see Ketelsen et al., \emph{Energies} 12 (2019),
 1293, Fig.~3 and discussion, \href{https://doi.org/10.3390/en12071293}{doi:10.3390/en12071293}.\par}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.7\quad / \quad INSTANTANEOUS CHAMBER VOLUMES}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Where does each chamber end?}\par
+For each liquid port, place the chamber boundary at the valve sealing plane.
+The fixed plane remains the reference as the valve opens. Model the passage
+on the far side of that plane and the external pipework separately.
+
+\begin{nomenclature}
+$i$ & Chamber index, rear $r$ or front $c$ & ---\\
+$\mathcal V_r(t),\,\mathcal V_c(t)$ & Instantaneous rear and front chamber volumes & $\mathrm{m^3}$\\
+$U_{i,+}$ & Connected cavity volume outside the ideal chamber & $\mathrm{m^3}$\\
+$U_{i,-}$ & Solid volume intruding into the ideal chamber & $\mathrm{m^3}$\\
+$U_i$ & Signed correction to the ideal chamber volume & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{1.7.1\quad Count each feature once}
+Start with the space between the plunger face and the inner faceplate plane.
+For each chamber add the connected cavities outside this space and subtract
+obstructions inside it. Both component volumes are non-negative.
+\begin{equation}
+ \boxed{U_i=U_{i,+}-U_{i,-}},\qquad i\in\{r,c\}.
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink,
+ edge/.style={draw=ink,semithick},call/.style={draw=ink,thin,->}]
+% Section through one front port. The other ports follow the same convention.
+\filldraw[edge,fill=ink!16] (-.6,-1.57) rectangle (9.85,1.57);
+\filldraw[edge,fill=accent!7] (0,-1.25) rectangle (6.7,1.25);
+\filldraw[edge,fill=accent!78] (-.60,-1.25) rectangle (0,1.25);
+\filldraw[edge,fill=ink!12] (9.85,.05) rectangle (12.7,1.05);
+\filldraw[edge,fill=white] (8.72,.22) rectangle (12.7,.88);
+\fill[accent!38] (6.68,.22) rectangle (8.72,.88);
+\draw[edge] (6.7,.22)--(8.72,.22) (6.7,.88)--(8.72,.88);
+\filldraw[edge,fill=orange!36] (5.52,-.91) rectangle (6.7,-.23);
+\draw[ink,densely dashed] (6.7,-1.82)--(6.7,1.84);
+\draw[accent,line width=1.5pt] (8.72,.10)--(8.72,1.0);
+\node[font=\sffamily\small] at (2.62,.39) {Front chamber};
+\node at (2.62,-.12) {$A_cL_c(t)$};
+\node at (7.7,.55) {$U_{c,+}$};
+\node at (6.08,-.57) {$U_{c,-}$};
+\node[anchor=south] at (6.7,1.88) {Inner plane};
+\node[anchor=south west] at (8.68,1.88) {Valve sealing plane};
+\draw[call] (9.30,1.88)--(8.72,1.32)--(8.72,1.03);
+\node[font=\sffamily\small] at (11.28,.55) {External};
+\draw[call] (4.25,-1.95)--(4.7,-1.95)--(5.89,-.95);
+\node[anchor=east] at (4.24,-1.95) {Protruding part};
+\draw[call] (-.05,1.99)--(-.3,1.99)--(-.3,1.28);
+\node[anchor=west] at (-.05,1.99) {Plunger};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 7.} Section through one front port. The teal passage reaches
+the valve seat. The orange intrusion occupies space already included in the
+ideal cylinder. The moving valve element is omitted.}
+
+\medskip
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Treatment} & \textbf{Parts of the assembled geometry}\\\midrule
+Add to $U_{i,+}$ & Port bores up to the seats, connected recesses in the plunger
+and the accessible, unoccupied part of any seal groove.\\
+Subtract $U_{i,-}$ & Valve bodies, fastener heads and rod shoulders that project
+into the ideal volume. Count only the additional solid material.\\
+Already counted & Each end gap is part of $L_i(t)$. The uniform rod has already
+been removed from the rear area $A_r$.\\
+Exclude & Isolated pockets and passages beyond the valve boundaries. Assign
+the volume of a transfer hose to the connecting line.\\
+\bottomrule
+\end{tabularx}
+
+\topic{Modelling assumption}
+For a given assembly, take $U_r$ and $U_c$ as independent constants over a stroke.
+This neglects the volume change due to valve lift and seal deformation. Re-evaluate
+the corrections when a valve, blanking cap or internal feature changes.
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 1.7\quad / \quad INSTANTANEOUS CHAMBER VOLUMES}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Volumes at any plunger position}\par
+The expressions below give the space available to the chamber contents. In
+single action the rear space contains gas. Only the front chamber pumps liquid.
+
+\begin{nomenclature}
+$\mathcal V_{i,\min}$ & Minimum volume at the corresponding geometric limit & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{1.7.2\quad Rear chamber}
+Integrate the annular area from the rear inner plane to the rear plunger face.
+Using (G1.12) and (G1.22),
+\begin{equation}
+\begin{aligned}
+ \mathcal V_r(t)&=\int_0^{z_{p,r}(t)} A_r\,\mathrm dz+U_r=A_r L_r(t)+U_r\\
+ &=\boxed{\frac{\pi}{4}(D^2-d^2)\left(z_p(t)-\frac{t_p}{2}\right)+U_r}.
+\end{aligned}
+\end{equation}
+
+\topic{1.7.3\quad Front chamber}
+Integrate the full bore area from the front plunger face to the cap.
+Using (G1.13) and (G1.21),
+\begin{equation}
+\begin{aligned}
+ \mathcal V_c(t)&=\int_{z_{p,c}(t)}^L A_c\,\mathrm dz+U_c=A_c L_c(t)+U_c\\
+ &=\boxed{\frac{\pi D^2}{4}\left(L-z_p(t)-\frac{t_p}{2}\right)+U_c}.
+\end{aligned}
+\end{equation}
+
+\topic{1.7.4\quad Residual volumes}
+Substitute the limiting lengths from Section 1.5.4. Each minimum occurs at the
+end nearest its own faceplate.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Limit & Rear chamber & Front chamber\\\midrule
+BDC & $A_r c_r+U_r$ & $A_c(S_{\max}+c_c)+U_c$\\
+TDC & $A_r(S_{\max}+c_r)+U_r$ & $A_c c_c+U_c$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\begin{equation}
+ \boxed{\mathcal V_{r,\min}=A_r c_r+U_r},\qquad
+ \boxed{\mathcal V_{c,\min}=A_c c_c+U_c}.
+\end{equation}
+If a command reverses before a geometric limit, the corresponding chamber retains
+more volume. Its operating minimum follows from the actual reversal coordinate.
+
+\topic{1.7.5\quad Total volume and rate of change}
+Use $A_r=A_c-A_{\mathrm{rod}}$ and $L_r+L_c=L-t_p$ to eliminate the front length.
+\begin{align}
+ \mathcal V_r+\mathcal V_c
+ &=A_c(L-t_p)-A_{\mathrm{rod}}L_r+U_r+U_c,\\
+ \frac{\mathrm d}{\mathrm dt}(\mathcal V_r+\mathcal V_c)
+ &=\boxed{-A_{\mathrm{rod}}\dot z_p(t)} .
+\end{align}
+On advance, more rod enters the bore. The available volume falls by exactly the
+additional volume of rod inside the cylinder.
+
+\medskip
+{\small\raggedright\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. The seat planes and signed
+corrections are project definitions. Li, Helian and Lyu, \emph{Actuators} 15 (2026), 612,
+\href{https://doi.org/10.3390/act15110612}{doi:10.3390/act15110612}, Section 2.2 after Eq.~(4),
+give an analogous position-dependent volume model using a mid-stroke datum.\par}
+\endgroup
