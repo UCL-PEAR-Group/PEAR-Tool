@@ -709,3 +709,127 @@ Ketelsen et al., \href{https://doi.org/10.3390/en12071293}{Fig.~3 and discussion
 For suction cavitation see Rizzuto et al., \emph{J. Pressure Vessel Technol.} 146 (2024), 041404,
 \href{https://doi.org/10.1115/1.4065564}{doi:10.1115/1.4065564}. No pressure threshold is assumed.\par}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.9\quad / \quad DIMENSIONLESS GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Comparing cylinder geometries}\par
+Use the bore diameter $D$ as the reference length. Each ratio below follows
+from an existing dimension. The stroke utilisation $\lambda_s$ retains its
+definition from (G1.11).
+
+\begin{nomenclature}
+$\beta$ & Rod diameter divided by bore diameter & 1\\
+$\gamma$ & One-sided radial clearance divided by bore diameter & 1\\
+$\sigma$ & Maximum geometric stroke divided by bore diameter & 1\\
+\end{nomenclature}
+
+\topic{1.9.1\quad Rod and annular area}
+Set $\beta=d/D$, so $d=\beta D$. Dividing (G1.22) by the front area gives
+\begin{equation}
+ \frac{A_r}{A_c}
+ =\frac{\pi(D^2-d^2)/4}{\pi D^2/4}
+ =1-\frac{d^2}{D^2}=\boxed{1-\beta^2}.
+\end{equation}
+Both chambers experience the same one-way travel. For $S_{\mathrm{op}}>0$,
+\begin{equation}
+ \boxed{\frac{W_r}{W_c}=\frac{A_r S_{\mathrm{op}}}{A_c S_{\mathrm{op}}}
+       =1-\beta^2}.
+\end{equation}
+
+\topic{1.9.2\quad Plunger clearance}
+Set $\gamma=g_{\mathrm{rad}}/D$. Using (G1.17)--(G1.19), divide the land diameter
+by the bore diameter and each projected area by the full bore area.
+\begin{align}
+ \frac{D_p}{D}&=\frac{D-2g_{\mathrm{rad}}}{D}=1-2\gamma,\\
+ \frac{A_p}{A_b}&=(1-2\gamma)^2,\qquad
+ \frac{A_g}{A_b}=1-(1-2\gamma)^2=4\gamma(1-\gamma).
+\end{align}
+The two area fractions sum to one. The fit condition $0<d<D_p<D$ implies
+$0<\beta<1-2\gamma<1$. Retain the dimensional gap for machining and seal
+selection, since equal ratios can represent different absolute clearances.
+
+\topic{1.9.3\quad Stroke and volume scaling}
+Define $\sigma=S_{\max}/D$. The operating stroke is then
+\begin{equation}
+ \boxed{S_{\mathrm{op}}=\lambda_s S_{\max}=\lambda_s\sigma D}.
+\end{equation}
+Substitution into (G1.32), (G1.34) and (G1.35) gives the three swept volumes.
+\begin{align}
+ W_c&=\frac{\pi}{4}\lambda_s\sigma D^3,\\
+ W_r&=\frac{\pi}{4}(1-\beta^2)\lambda_s\sigma D^3,\\
+ W_{\mathrm{rod}}&=\frac{\pi}{4}\beta^2\lambda_s\sigma D^3 .
+\end{align}
+At fixed $\beta$, $\sigma$ and $\lambda_s$, all three volumes scale with $D^3$.
+Their dimensions are those of volume because all remaining factors are
+dimensionless. The identity $W_r+W_{\mathrm{rod}}=W_c$ holds at every scale.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 1.9\quad / \quad DIMENSIONLESS GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}How the rod limits filling}\par
+The selected pseudo-pulmonary connection supplies the front chamber from the
+rear. Use the front sweep as the reference demand on return.
+
+\begin{nomenclature}
+$\delta$ & Geometric shortfall relative to the front swept volume & 1\\
+$\delta_{\max}$ & Permissible fraction for the geometric check, still open & 1\\
+$d_{\max}$ & Upper rod diameter from the deficit criterion alone & m\\
+$d_{\min,\mathrm{structural}}$ & Lower rod diameter from future structural checks & m\\
+\end{nomenclature}
+
+\topic{1.9.4\quad Relative transfer deficit}
+For non-zero travel, (G1.38) gives a negative signed transfer balance. Define
+the deficit as a positive fraction of the required volume.
+\begin{equation}
+ \delta=\frac{-E_{\mathrm{tr}}}{W_c}
+ =\frac{W_c-W_r}{W_c}=1-(1-\beta^2)=\boxed{\beta^2}.
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=11.6cm,y=3.85cm,>=latex,font=\small,text=ink]
+\draw[ink!35,dashed] (0,1)--(1,1)--(1,0);
+\draw[ink,->] (0,0)--(1.065,0);
+\draw[ink,->] (0,0)--(0,1.13);
+\foreach \v/\lab in {0/0,0.5/{\frac12},1/1}{
+ \draw[ink] (\v,0)--(\v,-.023) node[below] {$\lab$};
+}
+\foreach \v/\lab in {0.5/{\frac12},1/1}{
+ \draw[ink] (0,\v)--(-.008,\v) node[left] {$\lab$};
+}
+\node[anchor=west,font=\sffamily\small] at (.016,1.125) {Fraction of front demand};
+\node[below] at (.5,-.158) {Rod-to-bore ratio $\beta=d/D$};
+\draw[accent,line width=1.4pt] plot[domain=0:1,samples=101] (\x,{1-\x*\x});
+\draw[ink,line width=1.2pt,dashed] plot[domain=0:1,samples=101] (\x,{\x*\x});
+\node[anchor=west,text=accent] at (.08,.78) {Rear supply $1-\beta^2$};
+\node[anchor=west] at (.08,.32) {Deficit $\beta^2$};
+\foreach \x/\y in {0/0,0/1,1/0,1/1}
+ \draw[draw=ink,fill=white] (\x,\y) circle[radius=1.8pt];
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 8.} The fractions sum to one for every non-zero stroke.
+The open circles are mathematical limits. The actual rod must fit within the
+machined land. No operating point or acceptance threshold has been selected.}
+
+\topic{Rod diameter constraint}
+For a specified upper limit $\delta_{\max}$, the rod must satisfy
+\begin{equation}
+ \frac{d^2}{D^2}\leq\delta_{\max}
+ \quad\Longrightarrow\quad
+ \boxed{d_{\max}=D\sqrt{\delta_{\max}}}.
+\end{equation}
+When the structural minimum is available, the two criteria can be combined.
+\begin{equation}
+ \boxed{d_{\min,\mathrm{structural}}\leq d\leq D\sqrt{\delta_{\max}}}
+ \qquad\text{with}\quad d<D_p .
+\end{equation}
+An empty interval rules out that combination of bore and requirements. A non-empty
+interval still requires checks on stocked sizes, seals and fabrication. The
+deficit criterion alone cannot establish adequate pressure or replenishment.
+
+\medskip
+{\small\raggedright\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. These ratios and
+the plotted curves follow algebraically from Sections 1.4, 1.6 and 1.8.\par}
+\endgroup
