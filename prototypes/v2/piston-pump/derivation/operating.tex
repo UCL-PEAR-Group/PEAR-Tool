@@ -138,3 +138,189 @@ speed alone preserves both geometric volumes. Check pulse spacing and
 individual net delivery separately from the mean. No tolerance for alternating
 pulse volumes has been assigned.
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 2.2\quad / \quad PARALLEL DISPLACEMENT}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}A bore constraint from unequal pulses}\par
+In Mode II a single rod reduces the volume discharged on return. Retain the
+resulting variation as a separate geometric check, even when the two sweeps
+together deliver exactly the requested mean flow.
+
+\begin{nomenclature}
+$\varepsilon_{\parallel}$ & Magnitude of each ideal pulse's departure from the pair mean, divided by that mean & 1\\
+$\varepsilon_{\parallel,\max}$ & Largest permissible fractional departure, still open & 1\\
+$D_{\min,\parallel}$ & Minimum bore from the parallel pulse criterion alone & m\\
+\end{nomenclature}
+
+\topic{2.2.1\quad Specify the reference volume}
+With positive travel and the assumptions of Section 2.1, use (F2.6) and the
+rod-to-bore ratio $\beta=d/D$ to write
+\begin{equation}
+ \varepsilon_{\parallel}
+ =\frac{W_c-W_r}{W_c+W_r}
+ =\frac{d^2}{2D^2-d^2}
+ =\boxed{\frac{\beta^2}{2-\beta^2}} .
+\end{equation}
+The peak-to-peak difference relative to the pair mean is
+$(W_c-W_r)/V_{\mathrm{SV}}=2\varepsilon_{\parallel}$. The transfer deficit
+$\delta$ in Mode III uses the front sweep as its denominator.
+\begin{center}
+\begin{tikzpicture}[x=11.5cm,y=3.65cm,>=latex,font=\small,text=ink]
+\foreach \v/\lab in {0.5/{\frac12},1/1}{
+ \draw[ink!20] (0,\v)--(1,\v) (\v,0)--(\v,1);
+ \node[left] at (0,\v){$\lab$};
+ \node[below] at (\v,0){$\lab$};
+}
+\draw[ink,->] (0,0)--(1.06,0) node[right]{$\beta$};
+\draw[ink,->] (0,0)--(0,1.12);
+\node[below left] at (0,0){$0$};
+\draw[ink,dashed,thick,domain=0:1,samples=101] plot (\x, {\x*\x});
+\draw[accent,very thick,domain=0:1,samples=101] plot (\x,{\x*\x/(2-\x*\x)});
+\draw[ink,fill=white] (1,1) circle[radius=1.8pt];
+\draw[ink,thin] (.29,.73)--(.6,.73)--(.75,.5625);
+\node[anchor=west] at (.025,.75){Mode III\quad $\delta=\beta^2$};
+\draw[accent,thin] (.79,.45388)--(.86,.22)--(.97,.22);
+\node[anchor=east,text=accent] at (.975,.11){Mode II\quad $\varepsilon_{\parallel}$};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 11.} Both fractions depend only on the rod-to-bore ratio.
+The open endpoint is the mathematical limit of zero annular area. Actual
+plunger and seal geometry further restricts the usable range.}
+
+\topic{2.2.2\quad Screen a candidate bore}
+For $0<d<D$ and a future limit $0<\varepsilon_{\parallel,\max}<1$, the
+denominator of (F2.7) is positive. Rearranging preserves the inequality.
+\begin{align}
+ \varepsilon_{\parallel}\le\varepsilon_{\parallel,\max}
+ &\iff (1+\varepsilon_{\parallel,\max})d^2
+       \le 2\varepsilon_{\parallel,\max}D^2,\\
+ D &\ge\boxed{D_{\min,\parallel}=
+ d\sqrt{\frac{1+\varepsilon_{\parallel,\max}}{2\varepsilon_{\parallel,\max}}}} .
+\end{align}
+Exact equality of both pulses requires equal displacement areas. Until a limit
+is chosen, report the deviation for each candidate and leave acceptance open.
+
+{\small\raggedright\textbf{Basis.} PEAR V2 decision 04, 15 December 2026.
+Section 1.8 supplies the geometric volumes. The mean flow tolerance in
+\emph{PDS\_Pump.pdf}, P01, concerns a different quantity.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.3\quad / \quad CYLINDER SIZING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Required travel at a chosen bore}\par
+Compare all three modes at the same bore, rod diameter, heartbeat frequency
+and mean pump delivery. Retain the ideal conditions of Section 2.1.
+
+\begin{nomenclature}
+$S_{\mathrm{req}}^{\mathrm I}$ & Required one-way plunger travel in single action & m\\
+$S_{\mathrm{req}}^{\mathrm {II}}$ & Required one-way plunger travel in parallel operation & m\\
+$S_{\mathrm{req}}^{\mathrm {III}}$ & Conditional one-way travel for rod-first transfer & m\\
+\end{nomenclature}
+
+\topic{2.3.1\quad Single displacement}
+The front chamber delivers once per mechanical cycle. At the operating point
+the plunger travels $S_{\mathrm{op}}=S_{\mathrm{req}}^{\mathrm I}$. Substitute
+the front swept area from Section 1.6 and the volume per heartbeat from (F2.3).
+\begin{align}
+ A_c S_{\mathrm{req}}^{\mathrm I}&=V_{\mathrm{SV}}=\frac{\overline Q}{f_h},\\
+ S_{\mathrm{req}}^{\mathrm I}
+ &=\frac{4V_{\mathrm{SV}}}{\pi D^2}
+ =\boxed{\frac{4\overline Q}{\pi f_h D^2}} .
+\end{align}
+
+\topic{2.3.2\quad Parallel displacement}
+Each cycle contains two intended deliveries. The same plunger passes between
+the same two operating positions, so both sweeps span the same distance.
+\begin{align}
+ (A_c+A_r)S_{\mathrm{req}}^{\mathrm{II}}
+ &=2V_{\mathrm{SV}}=\frac{2\overline Q}{f_h},\\
+ A_c+A_r&=\frac{\pi}{4}(2D^2-d^2),\\
+ S_{\mathrm{req}}^{\mathrm{II}}
+ &=\frac{8V_{\mathrm{SV}}}{\pi(2D^2-d^2)}
+ =\boxed{\frac{8\overline Q}{\pi f_h(2D^2-d^2)}} .
+\end{align}
+For the same positive duty, divide (F2.14) by (F2.11) and use (F2.7).
+\begin{equation}
+ \boxed{\frac{S_{\mathrm{req}}^{\mathrm{II}}}{S_{\mathrm{req}}^{\mathrm I}}
+ =\frac{2D^2}{2D^2-d^2}=1+\varepsilon_{\parallel}} .
+\end{equation}
+Parallel operation halves the required cycle frequency. Its extra travel per
+sweep exactly compensates for the rod's effect on mean delivery. The individual
+pulses still differ. For a vanishing rod diameter the required travels coincide.
+
+\topic{2.3.3\quad Pseudo-pulmonary displacement}
+With complete filling, the front chamber delivers once per cycle through $O_2$.
+The return stroke transfers liquid inside the pump system.
+\begin{equation}
+ S_{\mathrm{req}}^{\mathrm{III}}=S_{\mathrm{req}}^{\mathrm I}
+ \quad\text{only with full front delivery},\qquad
+ W_{\mathrm{rod}}=\frac{\pi d^2}{4}S_{\mathrm{req}}^{\mathrm{III}}
+ =\delta V_{\mathrm{SV}} .
+\end{equation}
+A sustained full front delivery requires the missing volume to be supplied
+each cycle. Treat this as conditional sizing until Decision 02 is resolved.
+
+{\small\raggedright\textbf{Units.} Use metres for diameters, $\mathrm{m^3/s}$ for flow and hertz for
+$f_h$. From (F2.1), $f_h=H/60$ for $H$ in beats per minute.
+Dividing a volume by an area gives a one-way length.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.3\quad / \quad CYLINDER SIZING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Minimum internal cylinder length}\par
+Measure $L$ between the inner faceplate planes. The plunger thickness and
+the two minimum end gaps belong to the assembly. Only the available travel
+contributes to the geometric displacement.
+
+\begin{nomenclature}
+$\Omega,\,j$ & Set of compatible design cases and an individual case & ---\\
+$S_{\mathrm{req},j}$ & Ideal one-way travel required by case $j$ & m\\
+$S_{\mathrm{req,max}}$ & Greatest required travel across the selected cases & m\\
+$L_{\min,\mathrm{geom}}$ & Minimum internal length with no spare travel & m\\
+$\lambda_{s,\lim}$ & Proposed upper bound on stroke utilisation & 1\\
+$L_{\min,\mathrm{reserve}}$ & Minimum internal length with a travel reserve & m\\
+\end{nomenclature}
+
+\topic{2.3.4\quad Identify the case that sets travel}
+Each case specifies the routing, flow, heart rate and load. Evaluate the relevant
+expression on the preceding page at a common candidate geometry, then take
+\begin{equation}
+ \boxed{S_{\mathrm{req,max}}(D,d)=
+ \max_{j\in\Omega} S_{\mathrm{req},j}(D,d)} .
+\end{equation}
+Within one mode the largest required volume per beat sets travel. Pair each
+flow with its specified rate. Do not combine independent range limits unless
+the resulting duty is required. Label any result relying on Mode III as conditional.
+
+\topic{2.3.5\quad Fit the plunger between the faceplates}
+From Section 1.4, $S_{\max}=L-t_p-c_r-c_c$. Provided the operating interval can
+be placed anywhere between the limiting reversals, it must satisfy
+\begin{gather}
+ S_{\mathrm{req,max}}\le L-t_p-c_r-c_c,\\
+ \boxed{L_{\min,\mathrm{geom}}=t_p+c_r+c_c+S_{\mathrm{req,max}}}.
+\end{gather}
+The two clearances are already included in the limiting BDC and TDC positions.
+If the command must reverse at prescribed absolute positions, check both positions
+separately. Barrel cut length also depends on the end fittings.
+
+\topic{2.3.6\quad Retain spare travel}
+For review, limit the largest utilisation in (G1.11) to
+$0<\lambda_{s,\lim}<1$. Only the travel term scales with this choice.
+\begin{equation}
+ \frac{S_{\mathrm{req,max}}}{L-t_p-c_r-c_c}\le\lambda_{s,\lim}
+ \quad\Longrightarrow\quad
+ \boxed{L_{\min,\mathrm{reserve}}=
+ t_p+c_r+c_c+\frac{S_{\mathrm{req,max}}}{\lambda_{s,\lim}}} .
+\end{equation}
+As the limit approaches unity, this recovers (F2.19). Re-evaluate the plunger
+thickness and gaps for each bore and seal assembly. This reserve covers travel
+only. Check speed, force, filling and valve capacity under load separately.
+
+\medskip
+{\small\raggedright\textbf{Basis and status.} Sections 1.3--1.4, 1.8 and 2.1--2.2.
+The maximum assumes the same plunger and end gaps across the selected cases.
+The case list, utilisation limit and correction for measured delivery losses
+remain open. No stock size or control setting is specified.\par}
+\endgroup

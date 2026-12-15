@@ -39,7 +39,19 @@ The deficit relative to the front demand for a non-zero stroke is $(d/D)^2$. A r
 
 **Operating point.** Specify heart rate and net mean flow at the pump delivery plane for each compatible case. Divide mean flow by beat frequency in consistent units to obtain the required mean volume per beat. Retain both individual pulse volumes in parallel. Use the full advance–return pair to check the mean. The circuit team calibrates the three-element Windkessel. The pump model still needs the resulting pressure load for valve and actuator calculations.
 
-**Open decisions.** Agree how much difference between successive parallel pulses is acceptable, independently of the mean flow tolerance. Verify pulse spacing and the signed waveform at the specified measurement plane. Select operating cases and capacity margins before fixing a bore, cylinder length or command law. The full-fill condition for Mode III remains open under Decision 02.
+**Checks.** Verify pulse spacing and the signed waveform at the specified measurement plane. The full-fill condition for Mode III remains open under Decision 02.
+
+## Decision 04 · Parallel pulse volume as a bore constraint
+
+**Agreed on 15 December 2026.** Retain the fractional departure of each ideal parallel pulse from the pair mean as a separate constraint. For bore diameter $D$ and rod diameter $d$ in the same units, [Section 2.2](derivation/operating.tex) gives
+
+$$
+\varepsilon_{\parallel}=\frac{d^2}{2D^2-d^2}.
+$$
+
+The difference between successive pulses divided by their mean is twice this value. Leave the admissible deviation unset until the physiological target and measurement procedure have been agreed. The PDS mean flow tolerance cannot supply this limit. Catalogue candidates can report their deviation now. Acceptance against this constraint remains open.
+
+**For review in Section 2.3.** Evaluate one-way plunger travel for each compatible operating case at the selected bore and rod diameter. A common cylinder must accommodate the largest requirement. Retain the two minimum end gaps and plunger thickness once. Consider a separate ceiling on travel utilisation to reserve stroke. No numerical margin, hardware dimensions, operating cases or motion law have been selected.
 
 ## What the V2 brief fixes
 
