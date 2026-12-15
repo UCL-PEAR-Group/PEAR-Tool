@@ -4,20 +4,32 @@
 
 ## Decision 01 · Manually reconfigurable cylinder
 
-**Agreed on 15 December 2026.** Use two perpendicular endplates, at least one inlet and one outlet on each, a moving rod through the rear plate, and manual hose and blanking-cap changes. Two wet modes use the same piston. A single stroke is one sweep. A full stroke or cycle comprises both sweeps. The cardiac names describe flow functions only.
+**Agreed on 15 December 2026.** Use two parallel endplates normal to the cylinder axis, at least one inlet and one outlet on each, a moving rod through the rear plate, and manual hose and blanking-cap changes. Two wet modes use the same piston. A single stroke is one sweep. A full stroke or cycle comprises both sweeps. The cardiac names describe flow functions only.
 
 **Working conventions.** BDC is maximum cap volume. TDC is minimum cap volume. The physical datum stays fixed if the hoses are swapped. In direct transfer, number by stage, with O₁ feeding I₂ on the same cylinder. For the other modes, stage 1 is the cap. In single action the two rear liquid interfaces are inactive and the rear gas space can breathe through a vented blank. The rod remains free to move. A sealed gas volume needs its own pressure model.
 
 | Configuration | BDC to TDC | TDC to BDC | Circuit delivery |
 | --- | --- | --- | --- |
 | Single, dry rear | 0010 | 1000 | O₁ |
-| Direct, cap supplies rod | 0110 | 1001 | O₂ on return |
-| Direct, rod supplies cap | 1001 | 0110 | O₂ on advance |
+| Direct, rod supplies cap (selected) | 1001 | 0110 | $O_2$ on advance, conditional on filling |
+| Direct, cap supplies rod (comparison) | 0110 | 1001 | $O_2$ on return, conditional on balance |
 | Parallel, shared inlet and outlet | 0110 | 1001 | O₁ and O₂ alternately |
 
-The ordered vector is (I₁, I₂, O₁, O₂). At most two liquid valves may be open. The ideal model opens only one per moving wet chamber and selects 0000 at rest. Actual check-valve motion needs testing. See [working note, pp. 5–8](derivation/pump.pdf).
+The ordered vector is $\mathbf V=(V_{I1},V_{I2},V_{O1},V_{O2})$. At most two liquid valves may be open. The ideal model opens only one per moving wet chamber and selects 0000 at rest. Actual check-valve motion needs testing. See [working note, Section 1.8 and earlier models on pp. R5–R8](derivation/pump.pdf).
 
-**Direct transfer is a design case under review.** No reservoir branch or bleed is assumed. Let D, d and S denote bore, rod diameter and one-way travel in a common unit. The cap demands πD²S/4 when the rod end supplies π(D²−d²)S/4. The shortfall relative to cap demand is (d/D)². Reversing the transfer changes the sign of the absolute residual. The receiving annulus then sees a relative surplus d²/(D²−d²). Changing timing alone cannot restore the missing volume. The geometric fraction is independent of stroke. The pressure response depends on the absolute volume and the connected compliance. A rigid, fully flooded, leak-free connection is incompatible with unequal moving areas. Keep the PDS mean flow allowance separate.
+## Decision 02 · Pseudo-pulmonary transfer from rear to front
+
+**Selected on 15 December 2026.** Use the rod side as stage 1 and the full-bore cap side as stage 2. During return the rear outlet $O_1$ feeds the front inlet $I_2$. During advance the rear fills through $I_1$ while the front discharges through $O_2$. This orientation avoids sending the larger sweep into the smaller receiving chamber. Retain the reverse case for comparison.
+
+**Volume balance.** As defined in [Section 1.8](derivation/pump.pdf), $d$ is rod diameter, $D$ is bore diameter and $S_{\mathrm{op}}$ is commanded travel, all in metres. The transfer imbalance in cubic metres is
+
+$$
+E_{\mathrm{tr}}=W_r-W_c=-\frac{\pi d^2}{4}S_{\mathrm{op}} .
+$$
+
+The deficit relative to the front demand for a non-zero stroke is $(d/D)^2$. A rigid, fully flooded direct hose cannot supply this shortfall from the rear chamber alone. The front sweep is a conditional gross outlet displacement. The net volume reaching the circuit depends on how filling is achieved.
+
+**Open engineering check.** Identify where the missing liquid comes from, verify that any temporary storage recovers over a cycle, and check minimum absolute pressure and actual filling. No replenishment path, permissible deficit or pressure limit has been chosen. Keep the PDS mean flow allowance separate.
 
 **Modelling choice.** No dimensional example or acceptance threshold sets the design. Use the [symbolic derivation](derivation/pump.pdf) and [normalised notebook](review.ipynb) to investigate the geometric bound and the pressure and periodicity conditions. Hardware sizes in unit tests only serve arithmetic checks.
 

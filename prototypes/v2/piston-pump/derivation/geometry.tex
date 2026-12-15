@@ -584,3 +584,128 @@ corrections are project definitions. Li, Helian and Lyu, \emph{Actuators} 15 (20
 \href{https://doi.org/10.3390/act15110612}{doi:10.3390/act15110612}, Section 2.2 after Eq.~(4),
 give an analogous position-dependent volume model using a mid-stroke datum.\par}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.8\quad / \quad SWEPT VOLUME AND DISPLACEMENT}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Swept volume of each chamber}\par
+For one sweep, take the larger chamber volume minus the smaller one at the two
+operating reversals. This gives a non-negative magnitude for either direction.
+One cycle includes both an advance and a return.
+
+\begin{nomenclature}
+$W_c,\,W_r$ & Front and rear swept volumes for one operating stroke & $\mathrm{m^3}$\\
+$W_{\mathrm{rod}}$ & Volume of rod entering or leaving the bore in one sweep & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{1.8.1\quad Front chamber}
+The front chamber contracts on advance. Evaluate (G1.27) at the operating BDC
+and TDC. Both positions refer to the same plunger mid-plane.
+\begin{equation}
+\begin{aligned}
+ W_c&=\mathcal V_c\bigl(z^{\mathrm{op}}_{p,\mathrm{BDC}}\bigr)
+       -\mathcal V_c\bigl(z^{\mathrm{op}}_{p,\mathrm{TDC}}\bigr)\\
+ &=A_c\left(L-z^{\mathrm{op}}_{p,\mathrm{BDC}}-\frac{t_p}{2}\right)+U_c\\
+ &\quad{}-A_c\left(L-z^{\mathrm{op}}_{p,\mathrm{TDC}}-\frac{t_p}{2}\right)-U_c\\
+ &=A_c\left(z^{\mathrm{op}}_{p,\mathrm{TDC}}-z^{\mathrm{op}}_{p,\mathrm{BDC}}\right).
+\end{aligned}
+\end{equation}
+Insert the stroke length from (G1.10) and the front displacement area from (G1.21).
+\begin{equation}
+ \boxed{W_c=A_c S_{\mathrm{op}}=\frac{\pi D^2}{4}S_{\mathrm{op}}}
+\end{equation}
+
+\topic{1.8.2\quad Rear chamber}
+The rear chamber contracts on return. Its largest volume occurs at operating
+TDC, so the order of the two evaluations of (G1.26) reverses.
+\begin{equation}
+\begin{aligned}
+ W_r&=\mathcal V_r\bigl(z^{\mathrm{op}}_{p,\mathrm{TDC}}\bigr)
+       -\mathcal V_r\bigl(z^{\mathrm{op}}_{p,\mathrm{BDC}}\bigr)\\
+ &=A_r\left(z^{\mathrm{op}}_{p,\mathrm{TDC}}-\frac{t_p}{2}\right)+U_r
+ -A_r\left(z^{\mathrm{op}}_{p,\mathrm{BDC}}-\frac{t_p}{2}\right)-U_r .
+\end{aligned}
+\end{equation}
+Using the annular area from (G1.22) gives
+\begin{equation}
+ \boxed{W_r=A_r S_{\mathrm{op}}=\frac{\pi}{4}(D^2-d^2)S_{\mathrm{op}}} .
+\end{equation}
+Fixed cavity corrections cancel. At fixed bore, rod diameter and commanded travel,
+changing stroke placement changes the residual volumes but leaves both sweeps
+unchanged. The plunger thickness and clearances still limit the available travel.
+
+\topic{1.8.3\quad Differential swept volume}
+Subtract the two results and apply the area identity (G1.24).
+\begin{equation}
+ \boxed{W_{\mathrm{rod}}=W_c-W_r=(A_c-A_r)S_{\mathrm{op}}
+ =\frac{\pi d^2}{4}S_{\mathrm{op}}}
+\end{equation}
+As a check, integrating (G1.30) over the advance gives a total volume change
+of $-W_{\mathrm{rod}}$. The return restores the original geometric volume.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 1.8\quad / \quad SWEPT VOLUME AND DISPLACEMENT}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Delivery and internal transfer}\par
+\begin{nomenclature}
+$I_j,\,O_j$ & Inlet and outlet of hydraulic stage $j\in\{1,2\}$ & ---\\
+$W_{\mathrm{out}}$ & Ideal gross external outlet volume per cycle, if fully filled & $\mathrm{m^3}$\\
+$E_{\mathrm{tr}}$ & Source sweep less receiving demand in one transfer & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{1.8.4\quad Displacement by operating mode}
+Assume ideal directional valves, incompressible liquid, complete filling and no
+bypass. Count each discharge to the external circuit once. A transfer from one
+chamber into the other stays inside the pump system.
+\begin{align}
+ \text{I. Single, rear vented}\qquad W_{\mathrm{out}}^{\mathrm{I}}
+ &= W_c=\frac{\pi D^2}{4}S_{\mathrm{op}},\\
+ \text{II. Parallel}\qquad W_{\mathrm{out}}^{\mathrm{II}}
+ &= W_c+W_r=\frac{\pi}{4}(2D^2-d^2)S_{\mathrm{op}} .
+\end{align}
+Single action delivers on advance. Parallel operation delivers on both sweeps,
+with a smaller discharge on return.
+
+\topic{III. Pseudo-pulmonary circulation}
+\textbf{Selected orientation.} The rear rod side is stage 1. The front cap side
+is stage 2. Connect $O_1$ to $I_2$ to avoid forcing a surplus into the smaller
+receiving volume. Keep the reverse orientation for comparison only.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Sweep & Rear chamber & Front chamber\\\midrule
+Advance & Fills through $I_1$ & Discharges through $O_2$\\
+Return & Supplies $W_r$ through $O_1$ & Requires $W_c$ through $I_2$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+On return, a negative transfer balance means a deficit. At full filling, the
+geometric displacement through $O_2$ on the next advance would be $W_c$.
+\begin{equation}
+ \boxed{E_{\mathrm{tr}}=W_r-W_c=-W_{\mathrm{rod}}=-\frac{\pi d^2}{4}S_{\mathrm{op}}}
+\end{equation}
+A rigid, liquid-filled hose alone cannot satisfy both demands for a non-zero rod
+and stroke. The full-fill outlet value is conditional. No make-up flow path has
+been selected.
+
+\topic{1.8.5\quad Imbalance relative to receiving demand}
+For $S_{\mathrm{op}}>0$, divide the mismatch magnitude by the receiving sweep.
+\begin{align}
+ \text{Rear to front, deficit}\qquad
+ \frac{W_c-W_r}{W_c}&=\boxed{\left(\frac{d}{D}\right)^2},\\
+ \text{Front to rear, surplus}\qquad
+ \frac{W_c-W_r}{W_r}&=\frac{d^2}{D^2-d^2}.
+\end{align}
+The selected orientation requires a source of the missing liquid each cycle.
+Check minimum absolute pressure during filling and verify that any volume
+released from storage is replenished over a cycle. Cavitation risk depends on
+pressure and fluid conditions.
+
+\medskip
+{\small\raggedright\textbf{Basis.} PEAR V2 design decision, 15 December 2026. For differential flow see
+Ketelsen et al., \href{https://doi.org/10.3390/en12071293}{Fig.~3 and discussion (2019)}.
+For suction cavitation see Rizzuto et al., \emph{J. Pressure Vessel Technol.} 146 (2024), 041404,
+\href{https://doi.org/10.1115/1.4065564}{doi:10.1115/1.4065564}. No pressure threshold is assumed.\par}
+\endgroup
