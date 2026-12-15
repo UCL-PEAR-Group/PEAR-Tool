@@ -21,13 +21,14 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \numberwithin{equation}{section}
 \raggedbottom
-\newenvironment{nomenclature}{%
+\newenvironment{nomenclature}[1][SI unit]{%
  \par\begingroup\small\renewcommand{\arraystretch}{1.22}
  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}p{31mm}p{105mm}r@{}}
- \toprule\textsf{\bfseries\color{accent}New symbols}&\textsf{\bfseries\color{accent}Definition}&\textsf{\bfseries\color{accent}SI unit}\\\midrule
+ \toprule\textsf{\bfseries\color{accent}New symbols}&\textsf{\bfseries\color{accent}Definition}&\textsf{\bfseries\color{accent}#1}\\\midrule
 }{\bottomrule\end{tabular*}\par\endgroup}
 \begin{document}
 \input{geometry.tex}
+\input{operating.tex}
 
 % Retain the earlier working models and their equation numbers as reference material.
 \clearpage
@@ -35,6 +36,7 @@
 \renewcommand{\thepage}{R\arabic{page}}
 \fancyhead[R]{\sffamily\color{accent}EARLIER WORK \quad / \quad PENDING REVIEW}
 \numberwithin{equation}{model}
+\renewcommand{\theHequation}{reference.\arabic{model}.\arabic{equation}}
 \heading{DISPLACEMENT}{Where does each stroke deliver?}
 A single rod passes through one faceplate. Both faces can displace liquid, but only the selected delivery paths count towards a target. The agreed routing options are single, direct transfer and common delivery. See Models 5--8 for the stroke datums, four-port logic and direct transfer check [P6].
 

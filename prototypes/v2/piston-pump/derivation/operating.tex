@@ -1,0 +1,140 @@
+\clearpage
+\refstepcounter{section}
+\renewcommand{\theequation}{F\thesection.\arabic{equation}}
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION \thesection.1\quad / \quad OPERATING REQUIREMENTS}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}From heart rate to delivered volume}\par
+One heartbeat represents one intended external delivery pulse. One mechanical
+cycle takes the plunger from operating BDC to TDC and back to BDC. A stroke
+is one sweep between the two reversals.
+
+\begin{nomenclature}[Unit]
+$H$ & Prescribed heart rate, with beats counted as events & $\mathrm{min^{-1}}$\\
+$f_h,\,T_h$ & Heartbeat frequency and target interval between beats & Hz, s\\
+$n_e$ & Intended external delivery events per mechanical cycle & 1\\
+$f_m,\,T_m$ & Mechanical cycle frequency and period & Hz, s\\
+$\overline Q$ & Required mean net flow at the pump delivery plane & $\mathrm{m^3/s}$\\
+$Q_{\mathrm{out}}(t)$ & Signed instantaneous flow at the same plane & $\mathrm{m^3/s}$\\
+$V_{\mathrm{SV}}$ & Required net volume per beat, averaged over a cycle & $\mathrm{m^3}$\\
+$V_{\mathrm{cyc}}^*$ & Required net external volume per mechanical cycle & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.1.1\quad Set the interval between delivery pulses}
+At a constant operating point with $H>0$, convert the rate from beats per
+minute to events per second. The expressions below use the numerical value of
+$H$ in beats per minute and time in seconds.
+\begin{equation}
+ f_h=\frac{H}{60},\qquad T_h=\frac{1}{f_h}=\frac{60}{H}.
+\end{equation}
+A complete mechanical cycle contains $n_e$ intended pulses. Counting events over
+that cycle gives $f_h=n_e f_m$, hence
+\begin{equation}
+ \boxed{f_m=\frac{H}{60n_e}},\qquad \boxed{T_m=n_eT_h=\frac{60n_e}{H}}.
+\end{equation}
+These relations fix the mean event rate. Uniform spacing also requires successive
+pulse onsets to be separated by $T_h$. The event count alone cannot ensure this.
+
+\topic{2.1.2\quad Integrate delivery over a complete cycle}
+Measure from one operating BDC to the next. When delivery meets the target,
+the signed integral equals the required cycle volume. Divide by the beat count.
+\begin{equation}
+ \int_0^{T_m} Q_{\mathrm{out}}(t)\,\mathrm dt
+ =V_{\mathrm{cyc}}^*=\overline Q\,T_m,\qquad
+ \boxed{V_{\mathrm{SV}}=\frac{V_{\mathrm{cyc}}^*}{n_e}
+ =\overline Q\,T_h=\frac{\overline Q}{f_h}} .
+\end{equation}
+Rearranging gives $\overline Q=f_h V_{\mathrm{SV}}$ and, for positive delivery,
+$f_h=\overline Q/V_{\mathrm{SV}}$. For the units used in the pump specification,
+\begin{equation}
+ \boxed{\frac{V_{\mathrm{SV}}}{\mathrm{mL}}=
+ 1000\,\frac{\overline Q/(\mathrm{L\,min^{-1}})}{H/(\mathrm{min^{-1}})}} .
+\end{equation}
+The factor converts litres to millilitres. Use cubic metres with the areas and
+travel in Section 1. A target specified at the phantom requires a separate
+flow balance if any branches intervene.
+
+\medskip
+{\small\raggedright\textbf{Basis.} PEAR V2 design decision, 15 December 2026,
+and PEAR \emph{PDS\_Pump.pdf}, p.~1, P01, P03, P09 and P10. The equations
+follow from pulse counting, the definition of mean flow and unit conversion.
+Select compatible rate, flow and load combinations.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.1\quad / \quad OPERATING REQUIREMENTS}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Which sweeps deliver a heartbeat?}\par
+The diagram below counts external discharges over one mechanical cycle.
+Column widths indicate the sequence only. Sweep durations and valve opening
+times remain to be determined.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,text=ink,>=latex]
+\node[anchor=west,font=\sffamily\bfseries\small] at (0,2.98){Configuration};
+\node at (6.55,2.98){Advance};
+\node at (11.05,2.98){Return};
+\node at (14.35,2.98){$n_e$};
+\foreach \y/\m/\ct in {2.32/{I\quad Single}/1,1.39/{II\quad Parallel}/2,0.46/{III\quad Rod first}/1}{
+ \node[anchor=west] at (0,\y){\m};
+ \node at (14.35,\y){$\ct$};
+ \fill[accent!13] (4.35,\y-.38) rectangle (8.75,\y+.38);
+ \node[text=accent] at (6.55,\y){Front delivery};
+}
+\fill[ink!6] (8.85,1.94) rectangle (13.25,2.70);
+\fill[accent!13] (8.85,1.01) rectangle (13.25,1.77);
+\fill[ink!6] (8.85,.08) rectangle (13.25,.84);
+\node at (11.05,2.32){Front filling};
+\node[text=accent] at (11.05,1.39){Rear delivery};
+\node at (11.05,.46){Transfer $O_1\to I_2$};
+\draw[ink,thin,->] (4.35,-.10)--(13.46,-.10);
+\foreach \x/\s in {4.35/BDC,8.80/TDC,13.25/BDC}{
+ \draw[ink] (\x,-.03)--(\x,-.17);
+ \node[below,font=\sffamily\footnotesize] at (\x,-.16){\s};
+}
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 10.} Shaded green cells denote intended delivery
+to the external circuit. In Mode III only the discharge through $O_2$ counts.}
+
+\topic{2.1.3\quad Translate the delivery target into plunger travel}
+Equate the required cycle volume in (F2.3) to the ideal displacement in
+Section 1.8. Assume complete filling, ideal valves, incompressible liquid,
+negligible leakage and the same two reversals for both sweeps.
+\begin{center}
+\renewcommand{\arraystretch}{1.65}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Mode & $f_m$ & $T_m$ & Volume balance & Ideal $S_{\mathrm{op}}$\\
+\midrule
+I\quad Single & $f_h$ & $T_h$ & $W_c=V_{\mathrm{SV}}$ &
+$\dfrac{V_{\mathrm{SV}}}{A_c}$\\[7pt]
+II\quad Parallel & $f_h/2$ & $2T_h$ & $W_c+W_r=2V_{\mathrm{SV}}$ &
+$\dfrac{2V_{\mathrm{SV}}}{A_c+A_r}$\\[7pt]
+III\quad Rod first$^{*}$ & $f_h$ & $T_h$ & $W_c=V_{\mathrm{SV}}$ &
+$\dfrac{V_{\mathrm{SV}}}{A_c}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small $^{*}$Conditional on restoring $W_{\mathrm{rod}}$ per cycle and achieving
+complete filling. The direct hose alone leaves the deficit in Section 1.8.
+No replenishment path has been adopted.}
+
+\topic{2.1.4\quad Check the individual pulses in parallel}
+The mean of the two ideal deliveries is $V_{\mathrm{SV}}$. Their difference is
+$W_{\mathrm{rod}}$. Solving for each pulse gives
+\begin{equation}
+ W_c=V_{\mathrm{SV}}+\frac{W_{\mathrm{rod}}}{2},\qquad
+ W_r=V_{\mathrm{SV}}-\frac{W_{\mathrm{rod}}}{2}.
+\end{equation}
+For positive travel, the fractional departure of each pulse from the mean is
+\begin{equation}
+ \boxed{\frac{W_c-V_{\mathrm{SV}}}{V_{\mathrm{SV}}}
+ =\frac{V_{\mathrm{SV}}-W_r}{V_{\mathrm{SV}}}
+ =\frac{A_c-A_r}{A_c+A_r}=\frac{d^2}{2D^2-d^2}} .
+\end{equation}
+As $d$ tends to zero the two pulses become equal. For a finite rod, changing
+speed alone preserves both geometric volumes. Check pulse spacing and
+individual net delivery separately from the mean. No tolerance for alternating
+pulse volumes has been assigned.
+\endgroup

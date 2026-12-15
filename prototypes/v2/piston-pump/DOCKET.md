@@ -33,7 +33,13 @@ The deficit relative to the front demand for a non-zero stroke is $(d/D)^2$. A r
 
 **Modelling choice.** No dimensional example or acceptance threshold sets the design. Use the [symbolic derivation](derivation/pump.pdf) and [normalised notebook](review.ipynb) to investigate the geometric bound and the pressure and periodicity conditions. Hardware sizes in unit tests only serve arithmetic checks.
 
-**Open decisions.** Determine the allowable pressure range at each port and the flow error allocation. Measure the transfer line pressure–volume relation and establish how balance is restored over a full cycle. Compare equal-area or replenished arrangements only if needed. Confirm the requested cycle rate, external pulse rate and waveform for each configuration.
+## Decision 03 · One heartbeat per intended external delivery pulse
+
+**Agreed on 15 December 2026.** One mechanical cycle comprises an advance and a return. Count one intended external beat per cycle in single and rod-first pseudo-pulmonary operation. Count two in parallel. The transfer from the rear outlet to the front inlet stays inside the unit. See [Section 2.1 of the derivation](derivation/operating.tex) and [the calculation note](derivation/pump.pdf).
+
+**Operating point.** Specify heart rate and net mean flow at the pump delivery plane for each compatible case. Divide mean flow by beat frequency in consistent units to obtain the required mean volume per beat. Retain both individual pulse volumes in parallel. Use the full advance–return pair to check the mean. The circuit team calibrates the three-element Windkessel. The pump model still needs the resulting pressure load for valve and actuator calculations.
+
+**Open decisions.** Agree how much difference between successive parallel pulses is acceptable, independently of the mean flow tolerance. Verify pulse spacing and the signed waveform at the specified measurement plane. Select operating cases and capacity margins before fixing a bore, cylinder length or command law. The full-fill condition for Mode III remains open under Decision 02.
 
 ## What the V2 brief fixes
 
