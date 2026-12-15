@@ -230,3 +230,78 @@ For a shorter stroke, the controller must also specify where the stroke lies.
 {\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. The choice of operating
 positions for a given flow rate and heart rate remains open.}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.5\quad / \quad SYSTEM GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Instantaneous chamber lengths}\par
+Each length runs from an inner plate to the adjacent plunger face. The rod stays at
+the rear regardless of how the hoses are connected.
+
+\begin{nomenclature}
+$L_r(t)$ & Rear chamber length on the rod side & m\\
+$L_c(t)$ & Front chamber length on the cap side & m\\
+$\dot L_r,\dot L_c,\dot z_p$ & Rates of change of the lengths and plunger position & $\mathrm{m/s}$\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink,
+ dim/.style={<->,draw=ink,semithick},ext/.style={draw=ink!60,thin}]
+\filldraw[draw=ink,fill=ink!15] (-.36,-.96) rectangle (12.36,.96);
+\filldraw[draw=ink,fill=accent!7] (0,-.75) rectangle (12,.75);
+\draw[ink] (0,-.96)--(0,.96) (12,-.96)--(12,.96);
+\filldraw[draw=ink,fill=ink!25] (-1.22,-.13) rectangle (4.3,.13);
+\filldraw[draw=ink,fill=accent] (4.3,-.75) rectangle (5.9,.75);
+\draw[white,dashed,thick] (5.1,-.74)--(5.1,.74);
+\draw[ink,dashed] (5.1,-.75)--(5.1,-1.72);
+\foreach \x in {0,4.3,5.9,12} {\draw[ext] (\x,.75)--(\x,1.73);}
+\draw[dim] (0,1.47)--node[fill=white,inner sep=2pt]{$L_r(t)$}(4.3,1.47);
+\draw[dim] (4.3,1.47)--node[fill=white,inner sep=2pt]{$t_p$}(5.9,1.47);
+\draw[dim] (5.9,1.47)--node[fill=white,inner sep=2pt]{$L_c(t)$}(12,1.47);
+\node[font=\sffamily\small] at (2.15,.42){Rear};
+\node[font=\sffamily\small] at (8.95,.42){Front};
+\draw[ext] (0,-.96)--(0,-1.72);
+\draw[dim] (0,-1.46)--node[fill=white,inner sep=2pt]{$z_p(t)$}(5.1,-1.46);
+\draw[ink,->] (9.6,-1.46)--(11.5,-1.46) node[right]{$+z$};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 4.} The two chamber lengths and the plunger thickness span the bore axially.}
+
+\topic{1.5.1--1.5.2\quad Rear and front chambers}
+Subtract each chamber's left boundary coordinate from its right one using (G1.3).
+\begin{align}
+ L_r(t)&=z_{p,r}(t)-0=\boxed{z_p(t)-\frac{t_p}{2}},\\
+ L_c(t)&=L-z_{p,c}(t)=\boxed{L-z_p(t)-\frac{t_p}{2}}.
+\end{align}
+
+\topic{1.5.3\quad Geometric consistency}
+Adding the two lengths cancels the position terms for any stroke placement.
+\begin{equation}
+ L_r(t)+L_c(t)=L-t_p \qquad\Longrightarrow\qquad
+ \boxed{L_r(t)+t_p+L_c(t)=L}.
+\end{equation}
+
+\topic{1.5.4\quad Geometric limits}
+Equations (G1.4) and (G1.5) give the extremes. A shorter stroke need not reach either.
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+Chamber & At BDC & At TDC & Permissible interval\\\midrule
+Rear & $c_r$ & $S_{\max}+c_r$ & $c_r\le L_r(t)\le S_{\max}+c_r$\\
+Front & $S_{\max}+c_c$ & $c_c$ & $c_c\le L_c(t)\le S_{\max}+c_c$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\topic{1.5.5\quad Rates of change}
+With $L$ and $t_p$ constant, differentiating (G1.12) and (G1.13) with respect to time gives
+\begin{equation}
+ \dot L_r(t)+\dot L_c(t)=0,\qquad
+ \boxed{\dot L_r(t)=-\dot L_c(t)=\dot z_p(t)} .
+\end{equation}
+{\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. These identities
+follow from the agreed geometry and apply even when one chamber is dry.}
+\endgroup
