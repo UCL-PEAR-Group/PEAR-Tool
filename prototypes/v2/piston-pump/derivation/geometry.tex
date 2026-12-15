@@ -160,3 +160,73 @@ A later derivation will relate the commanded pair to the required flow rate and 
 
 {\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. End clearances remain symbolic.}
 \endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 1.4\quad / \quad SYSTEM GEOMETRY}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Stroke length and utilisation}\par
+Measure stroke length as the distance the plunger mid-plane travels in one sweep.
+An advance and a return together form one cycle.
+
+\begin{nomenclature}
+$S_{\max}$ & Maximum one-way travel allowed by the cylinder geometry & m\\
+$S_{\mathrm{op}}$ & One-way travel between commanded reversals & m\\
+$\lambda_s$ & Fraction of the available travel used by the command & 1\\
+\end{nomenclature}
+
+\topic{1.4.1\quad Available travel}
+Subtract the rear limiting coordinate from the front limiting coordinate.
+Substitution of (G1.4) and (G1.5) gives
+\begin{equation}
+\begin{aligned}
+ S_{\max} &=z_{p,\mathrm{TDC}}-z_{p,\mathrm{BDC}}\\
+          &=\left(L-c_c-\frac{t_p}{2}\right)-\left(c_r+\frac{t_p}{2}\right)\\
+          &=\boxed{L-t_p-c_r-c_c}.
+\end{aligned}
+\end{equation}
+Positive travel requires $L>t_p+c_r+c_c$. If the required maximum travel is
+specified first, the internal faceplate separation follows directly.
+\begin{equation}
+ \boxed{L=S_{\max}+t_p+c_r+c_c}
+\end{equation}
+Each end clearance enters once. This geometric limit is independent of any
+additional restriction imposed by the drive.
+
+\topic{1.4.2\quad Operating stroke}
+The separation of the two commanded reversals gives the operating length.
+Equation (G1.7) covers motion. For a stationary command the two positions coincide.
+\begin{equation}
+ \boxed{S_{\mathrm{op}}=z^{\mathrm{op}}_{p,\mathrm{TDC}}-z^{\mathrm{op}}_{p,\mathrm{BDC}}}
+ \qquad 0\le S_{\mathrm{op}}\le S_{\max}.
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\draw[ink!70,dashed] (0,-1.44)--(0,.52) (12,-1.44)--(12,.52);
+\draw[ink,<->,semithick] (0,0)--node[fill=white,inner sep=2pt] {$S_{\max}$}(12,0);
+\node at (0,.71) {$z_{p,\mathrm{BDC}}$};
+\node at (12,.71) {$z_{p,\mathrm{TDC}}$};
+\foreach \y/\a/\b in {-.62/0/7,-1.29/3.5/10.5}{
+ \draw[ink!25,thick] (0,\y)--(12,\y);
+ \draw[accent,line width=1.5pt] (\a,\y)--node[fill=white,inner sep=2pt] {$S_{\mathrm{op}}$}(\b,\y);
+ \fill[accent] (\a,\y) circle (1.85pt) (\b,\y) circle (1.85pt);
+}
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 3.} Two commands of equal length at different positions.
+The first starts at the rear limit. The second leaves unused travel at both ends.}
+
+\topic{1.4.3\quad Stroke utilisation}
+For a cylinder with positive available travel, define the dimensionless ratio
+\begin{equation}
+ \boxed{\lambda_s=\frac{S_{\mathrm{op}}}{S_{\max}}}
+ \qquad 0\le\lambda_s\le 1 .
+\end{equation}
+At $\lambda_s=1$ both commanded reversals coincide with the geometric limits.
+For a shorter stroke, the controller must also specify where the stroke lies.
+
+{\small\textbf{Basis.} PEAR V2 design discussion, 15 December 2026. The choice of operating
+positions for a given flow rate and heart rate remains open.}
+\endgroup
