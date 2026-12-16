@@ -525,7 +525,7 @@ These mechanisms motivate tests. No operating coefficients transfer to PEAR.\par
 \setlength{\parskip}{4.5pt}
 \setlength{\abovedisplayskip}{6pt}
 \setlength{\belowdisplayskip}{6pt}
-{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad DELIVERY ONSET \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad DELIVERY ONSET}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}From reversal to inlet sealing}\par
 The front chamber discharges on advance and the wet rear on return.
 In Mode III the rear discharge stays inside the pump system.
@@ -598,7 +598,7 @@ criterion to the candidate valve's test definition [5]. Spring dynamics and
 flow resistance after opening require separate evidence [1].\par}
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad GAS COMPRESSION \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad GAS COMPRESSION}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Travel to the pressure threshold}\par
 Consider a fixed mass of trapped gas in pressure equilibrium with the liquid.
 Initially neglect liquid compression, deformation, leakage, phase change and
@@ -655,7 +655,7 @@ differential required by the valve is unchanged. The result applies up to the
 threshold only. It does not predict a blocked-outlet peak pressure.\par}
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad DELIVERY MEASUREMENT \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.6\quad / \quad DELIVERY MEASUREMENT}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Where does delivery begin?}\par
 Keep the predicted pressure crossing, physical lift and measured net forward
 flow as separate observations. Some manufacturers define cracking by the
@@ -713,4 +713,243 @@ Section 2, gas storage and polytropic approximation.
 [5] Swagelok, \href{https://www.swagelok.com/downloads/WebCatalogs/EN/MS-02-440.pdf}{CH Series, MS-02-440}, p.~2,
 test terminology only. The measurement rule is proposed for PEAR. No numerical
 gas volume, exponent, valve threshold or detection limit has been assigned.\par}
+\endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad SEALED CHAMBER \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Where does the displaced volume go?}\par
+Take one wet chamber $i$ from inlet sealing at $t_a$ until the outlet starts
+to open. Use the liquid and gas volumes at the actual sealing position.
+The front chamber compresses on advance and the rear on return. In either
+case $x$ is positive travel since sealing, as defined in (F2.34).
+
+\begin{nomenclature}
+$p$ & Absolute pressure in the selected chamber, short for $p_i$ & Pa\\
+$V_{\ell,a}$ & Volume of liquid in this chamber at inlet sealing & $\mathrm{m^3}$\\
+$V_{\mathrm{cav},i}$ & Actual enclosed volume up to the closed valve seats & $\mathrm{m^3}$\\
+$\Delta V_{s,i}$ & Change in enclosed volume due to deformation since sealing, positive for expansion & $\mathrm{m^3}$\\
+$\Delta V_{\ell,i},\Delta V_{g,i}$ & Decreases in liquid and free gas volumes since sealing & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.7.1\quad Fix the boundary and the reference state}
+Assume a uniform chamber pressure, fixed masses of liquid and gas, and no
+leakage or phase change. Include the seat passages and connected pockets from
+Section 1.7 once. The downstream circuit sets the opposing pressure across the
+closed valve. Its storage volume is outside the chamber.
+
+At sealing, measure the initial volume in the assembled, loaded state. Separate
+the rigid sweep of the plunger from any further displacement of the boundaries.
+\begin{align}
+ V_{\mathrm{cav},i}(0,p_a)&=V_{\ell,a}+V_{g,a},\\
+ V_{\mathrm{cav},i}(x,p)&=V_{\mathrm{cav},i}(0,p_a)-A_i x+\Delta V_{s,i}.
+\end{align}
+The cavity volume equals the sum of the current phase volumes [8].
+Substituting $V_{\mathrm{cav},i}(x,p)=V_{\ell,i}(p)+V_{g,i}(p)$ into (F2.43) gives
+\begin{equation}
+ \boxed{A_i x=
+ \underbrace{V_{\ell,a}-V_{\ell,i}(p)}_{\Delta V_{\ell,i}}
+ +\underbrace{V_{g,a}-V_{g,i}(p)}_{\Delta V_{g,i}}
+ +\Delta V_{s,i}} .
+\end{equation}
+Expansion has a positive sign because it provides additional space for the
+contents. Each term has dimensions of volume.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\draw[ink,<->,semithick] (0,1.12)--node[fill=white,inner sep=2pt]{Plunger displacement $A_i x$}(14,1.12);
+\foreach \a/\b/\colour/\lab in {0/5.1/ink!10/{Liquid $\Delta V_{\ell,i}$},5.1/9.4/accent!20/{Gas $\Delta V_{g,i}$},9.4/14/ink!18/{Structure $\Delta V_{s,i}$}}{
+ \filldraw[draw=ink!40,fill=\colour] (\a,0) rectangle (\b,.72);
+ \node at ({.5*(\a+\b)},.36){\lab};
+}
+\draw[ink!50] (0,.72)--(0,1.26) (14,.72)--(14,1.26);
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 14.} Volume balance during compression. The widths show
+the three contributions schematically. Their relative sizes remain unknown.}
+
+\topic{2.7.2\quad Scope of the first model}
+Treat $A_i$ as constant. Take boundary expansion to depend on chamber
+pressure at a representative plunger position near sealing, with the external
+and opposite-chamber pressures held fixed. This local approximation is
+appropriate only if the position and the other loads change little during
+compression. Section 2.7.9 describes how to relax it.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad THREE COMPLIANCES \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}How readily does pressure rise?}\par
+Define each compliance as the incremental volume taken up per unit increase
+in chamber pressure. Use the same pressure and reference state for all terms.
+The liquid and gas contract while the cavity can expand.
+
+\begin{nomenclature}
+$K_\ell(p)$ & Tangent bulk modulus of the liquid phase along the compression path, excluding free gas & Pa\\
+$C_{\ell,i},\,C_{g,i}$ & Liquid and gas contributions to compliance & $\mathrm{m^3/Pa}$\\
+$C_{s,i}$ & Structural contribution at fixed position and other loads & $\mathrm{m^3/Pa}$\\
+$C_{\mathrm{tot},i}$ & Total compliance during sealed compression & $\mathrm{m^3/Pa}$\\
+\end{nomenclature}
+
+\topic{2.7.3\quad Liquid compression}
+Use the tangent modulus for a fixed liquid mass [6]. The derivative follows
+the appropriate thermal path for the rate of compression.
+\begin{equation}
+ K_\ell(p)=-V_{\ell,i}(p)\frac{\mathrm dp}{\mathrm dV_{\ell,i}},
+ \qquad \boxed{C_{\ell,i}(p)=-\frac{\mathrm dV_{\ell,i}}{\mathrm dp}
+ =\frac{V_{\ell,i}(p)}{K_\ell(p)}} .
+\end{equation}
+Separating variables gives $\mathrm dV_{\ell,i}/V_{\ell,i}=-\mathrm dp/K_\ell(p)$.
+Integrating from the sealing state yields
+\begin{equation}
+ V_{\ell,i}(p)=V_{\ell,a}\exp\left[-\int_{p_a}^{p}
+ \frac{\mathrm dq}{K_\ell(q)}\right].
+\end{equation}
+Here $q$ is a pressure integration variable in Pa. Use properties for the
+actual blood analogue at the test temperature and composition.
+
+\topic{2.7.4\quad Gas compression}
+For a trapped pocket retain the fixed-mass polytropic law from (F2.37) [4].
+Only the pressure--volume relation carries over. Liquid and wall deformation
+now share the stroke with the gas. Use absolute pressure.
+\begin{equation}
+ V_{g,i}(p)=V_{g,a}\left(\frac{p_a}{p}\right)^{1/n},\qquad
+ \boxed{C_{g,i}(p)=-\frac{\mathrm dV_{g,i}}{\mathrm dp}=\frac{V_{g,i}(p)}{np}} .
+\end{equation}
+Set $C_{g,i}=0$ for a chamber with no free gas. For a positive liquid volume,
+the gas contribution exceeds the liquid contribution precisely when
+\[
+ C_{g,i}>C_{\ell,i}\quad\Longleftrightarrow\quad
+ \frac{V_{g,i}(p)}{V_{\ell,i}(p)}>\frac{np}{K_\ell(p)} .
+\]
+This comparison excludes the compliance of the structure.
+
+\topic{2.7.5\quad Structural expansion and total compliance}
+At fixed position, let $C_{s,i}=\partial V_{\mathrm{cav},i}/\partial p$.
+Include the barrel, plates, seals and any passages on the chamber side of
+the seats [7]. Differentiate (F2.44) under the assumptions of Section 2.7.2.
+\begin{equation}
+ \boxed{C_{\mathrm{tot},i}(p)=A_i\frac{\mathrm dx}{\mathrm dp}
+ =\frac{V_{\ell,i}(p)}{K_\ell(p)}+\frac{V_{g,i}(p)}{np}+C_{s,i}(p)} .
+\end{equation}
+Thus $C_{\mathrm{other},i}=C_{\ell,i}+C_{s,i}$ in (F2.39). A fluid modulus
+measured on an aerated mixture may already include the gas contribution.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad PRESSURE AND TRAVEL \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Predicting the opening position}\par
+Start with $p=p_a$ at $x=0$. During the sealed interval, the pressure rise
+depends on how much volume the three mechanisms can absorb. Apply the
+relations independently to the front and rear chambers.
+
+\begin{nomenclature}
+$C_{a,i}$ & Total compliance evaluated at the sealing state & $\mathrm{m^3/Pa}$\\
+$\Delta p_\star$ & Positive rise from sealing pressure to the local threshold & Pa\\
+$k_{\mathrm{hyd},i}$ & Local axial hydraulic stiffness from the selected chamber & $\mathrm{N/m}$\\
+\end{nomenclature}
+
+\topic{2.7.6\quad Nonlinear pressure and the valve threshold}
+For positive total compliance, (F2.48) gives a monotone relation. Given
+travel, solve the integral for pressure. Given a pressure, evaluate the
+integral for travel.
+\begin{equation}
+ \boxed{\frac{\mathrm dp}{\mathrm dx}=\frac{A_i}{C_{\mathrm{tot},i}(p)}},
+ \qquad \boxed{A_i x=\int_{p_a}^{p} C_{\mathrm{tot},i}(q)\,\mathrm dq}.
+\end{equation}
+For a constant threshold $p_\star=p_d+\Delta p_{\mathrm{cr}}>p_a$, use
+(F2.44), (F2.46) and (F2.47) to obtain the required travel after sealing.
+\begin{equation}
+\begin{aligned}
+ A_i x_{\mathrm{cr}}={}&V_{\ell,a}\left[1-\exp\left(-\int_{p_a}^{p_\star}
+                  \frac{\mathrm dq}{K_\ell(q)}\right)\right]\\
+ &+V_{g,a}\left[1-\left(\frac{p_a}{p_\star}\right)^{1/n}\right]
+ +\int_{p_a}^{p_\star} C_{s,i}(q)\,\mathrm dq .
+\end{aligned}
+\end{equation}
+If the downstream pressure varies, use the first crossing of (F2.35) along
+the plunger trajectory. Stop the closed model at opening. For a threshold
+already met at sealing, the required additional pressure rise is zero.
+
+\topic{2.7.7\quad Local approximation for design comparisons}
+If compliance changes little over $\Delta p_\star=p_\star-p_a$, set
+$C_{a,i}=C_{\mathrm{tot},i}(p_a)$. The first-order approximation is
+\begin{equation}
+ \boxed{p(x)\simeq p_a+\frac{A_i x}{C_{a,i}}},\qquad
+ \boxed{x_{\mathrm{cr}}\simeq\frac{C_{a,i}\Delta p_\star}{A_i}} .
+\end{equation}
+Pressure times area is force. At fixed opposite pressure the corresponding
+incremental stiffness resisting compression is
+\begin{equation}
+ k_{\mathrm{hyd},i}=A_i\frac{\mathrm dp}{\mathrm dx}
+ =\boxed{\frac{A_i^2}{C_{\mathrm{tot},i}(p)}} .
+\end{equation}
+This stiffness is local to one sealed chamber. The drive and carriage have
+their own mechanical deformations.
+
+\topic{2.7.8\quad Limiting checks}
+With rigid walls and a constant liquid modulus, a gas-free chamber gives
+$x_{\mathrm{cr}}=(V_{\ell,a}/A_i)[1-\exp(-\Delta p_\star/K_\ell)]$.
+An incompressible liquid and rigid walls recover (F2.38) when gas is present.
+If all compliances vanish, a finite sealed stroke is inadmissible.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad MODEL INPUTS \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}From chamber deformation to a test}\par
+Two routes can supply the pressure--volume relation. A component model
+separates design contributions. A measured curve for the complete chamber
+captures their combined effect for that assembly and operating condition.
+
+\begin{nomenclature}
+$p_1,\,p_2$ & Chamber pressures at two nearby mechanical load states & Pa\\
+$V_1,\,V_2$ & Enclosed cavity volumes at those states with position held fixed & $\mathrm{m^3}$\\
+$x_1,\,x_2$ & Measured plunger travel at two points in a sealed interval & m\\
+\end{nomenclature}
+
+\topic{2.7.9\quad Identify structural compliance using FEA}
+Hold the plunger mid-plane at its sealing coordinate. Include the actual
+constraints, contact, bolt preload and seal state. Apply pressure differences
+across the loaded surfaces. Hold external pressure and the opposite chamber
+load fixed. Extract the enclosed volume to the same seat boundaries at
+$p_2>p_1$ [8]. The structural slope near the midpoint is
+\begin{equation}
+ \boxed{C_{s,i}\simeq\frac{V_2-V_1}{p_2-p_1}} .
+\end{equation}
+Compare slopes under mesh refinement and smaller pressure increments.
+Repeat at other sealing positions. If position or the opposite pressure changes
+appreciably, evaluate the cavity volume along the actual load path. Use
+$\Delta V_{s,i}=V_{\mathrm{cav},i}(x,p)-V_{\mathrm{cav},i}(0,p_a)+A_i x$
+in (F2.44) to remove the rigid sweep.
+
+\topic{2.7.10\quad Estimate the total from a measured trace}
+For a monotone sealed interval with negligible leakage, use actual plunger
+motion relative to the barrel and synchronised chamber pressure.
+\begin{equation}
+ \boxed{C_{\mathrm{tot},i}\simeq A_i\frac{x_2-x_1}{p_2-p_1}} .
+\end{equation}
+Use a local fit across resolved samples and report its uncertainty. A carriage
+encoder may include drive compliance or backlash. Characterise that offset.
+Use the total curve directly or identify contributions separately. Adding an
+FEA slope to the measured total would count structural expansion twice.
+
+\topic{2.7.11\quad What to compare across designs}
+For the same liquid, negligible gas and stiff walls, (F2.51) reduces to
+\begin{equation}
+ x_{\mathrm{cr}}\simeq
+ \frac{V_{\ell,a}}{A_i}\frac{\Delta p_\star}{K_\ell(p_a)} .
+\end{equation}
+If the initial liquid volume scales with area at fixed chamber length,
+the area cancels. A wider bore alone need not reduce the pressure-building
+travel. Compare the actual retained volume, including the valve passages.
+
+Reserve separate rate and load cases to test the predicted pressure crossing
+against the measured one. Compare first sustained flow independently using
+(F2.40). Neither comparison is a substitute for the other.
+
+{\small\raggedright\textbf{Evidence and limits.} [4] Gas model, Section 2.6.
+[6] Za\l{}uski, \href{https://doi.org/10.3390/en15010298}{Energies 15 (2022), 298},
+Eqs.~(5)--(7), tangent modulus.
+[7] Feng et al., \href{https://doi.org/10.5545/sv-jme.2017.4313}{J. Mech. Eng. 63 (2017), 447--456},
+hydraulic cylinder compliance mechanisms.
+[8] Dassault Syst\`emes, \href{https://docs.software.vt.edu/abaqusv2026/English/SIMACAETHERefMap/simathe-c-fluidelem.htm}{Abaqus 2026, Hydrostatic fluid calculations},
+cavity volume constraint. No oil properties or measured results were imported.\par}
 \endgroup

@@ -67,7 +67,13 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Delivery onset is a required output.** For each discharging chamber, locate measured forward flow relative to the actual plunger reversal. Keep the pressure threshold, any observed valve lift and detectable forward flow as separate events. Record the measurement plane, position, elapsed time, fraction of travel and uncertainty. In Mode III the rear event is internal transfer.
 
-**For review in [Section 2.6](derivation/operating.tex).** Test a closed-chamber compression model beginning at inlet sealing against synchronised pressure, position and signed outlet flow. The cracking differential and detection rule remain open. A deliberately retained gas pocket is a comparison case only. No air injection or accumulator has been adopted. Consult the circuit team before changing compliance.
+## Decision 08 · Reference pressure build-up to inlet sealing
+
+**Modelling basis, 15 December 2026.** Follow each discharging chamber from inlet sealing to the outlet pressure threshold. Compare the predicted plunger position with synchronised pressure, position and signed outlet flow. The valve differential and flow detection rule remain open. A deliberately retained gas pocket is a comparison case only. No air injection or accumulator has been adopted. Consult the circuit team before changing compliance.
+
+**For review in [Section 2.7](derivation/operating.tex).** Partition the displaced volume between liquid compression, gas compression and expansion of the pressure boundary. Keep the opposite chamber load explicit if it changes appreciably. Exclude the downstream circuit while the outlet valve is closed. Use either a measured total compliance or a sum of separately identified contributions for a given chamber.
+
+**Evidence needed.** Record the actual fluid composition and temperature, gas state, plunger coordinate, chamber and downstream pressure histories, opposite-side load, seal configuration and faceplate preload. The structural calculation needs the change in enclosed volume with pressure at fixed plunger position. Reserve independent cases for checking threshold travel and actual flow onset. No FEA output, measured compliance or efficiency is assumed.
 
 ## What the V2 brief fixes
 
