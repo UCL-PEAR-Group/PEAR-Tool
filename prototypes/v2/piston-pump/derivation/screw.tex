@@ -1,0 +1,191 @@
+% Section 2.18. Historical fit studies verify geometry only.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\screwtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.18\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\screwtitle{ROTATING ASSEMBLY}{Inertia of the finished lead screw}
+The screw spins about its longitudinal axis. Its axial mass moment
+$J_s$ enters (F2.173) directly because the motor and screw turn together.
+Use only the material remaining after machining. Treat the coupling and
+the translating brass nut separately.
+
+\begin{nomenclature}
+$m_{\rm scr},\rho_{\rm scr}$ & Finished screw mass and uniform material density & kg, $\mathrm{kg/m^3}$\\
+$V_{\rm scr},W_{\rm scr}$ & Volume and integral of squared radius over volume & $\mathrm{m^3}$, $\mathrm{m^5}$\\
+$d_j,L_j$ & Diameter and axial length of each smooth solid section & m\\
+$L_{\rm th},D_s(x)$ & Fully formed thread length and local diameter function over one axial pitch & m\\
+$x,z$ & Axial coordinate in the profile and axial station on the screw & m\\
+$\theta,R(z,\theta)$ & Angle about the screw axis and local surface radius & rad, m\\
+$V_{\rm th},W_{\rm th}$ & Threaded section contributions to $V_{\rm scr}$ and $W_{\rm scr}$ & $\mathrm{m^3}$, $\mathrm{m^5}$\\
+$B_n$ & Pitch average of the $n$th power of this diameter & $\mathrm{m^n}$\\
+\end{nomenclature}
+
+\topic{2.18.1\quad Separate material from geometry}
+By (F2.175), with $r_\perp$ measured from the screw axis [48],
+\begin{equation}
+ W_{\rm scr}=\int_{V_{\rm scr}} r_\perp^2\,\mathrm dV,\qquad
+ \boxed{J_s=\rho_{\rm scr} W_{\rm scr}
+        =m_{\rm scr}\frac{W_{\rm scr}}{V_{\rm scr}}}.
+\end{equation}
+The second form uses a weighed screw and the dimensions of that same
+part. $W_{\rm scr}/V_{\rm scr}$ is the squared radius of gyration.
+Using mass alone cannot establish where the material sits.
+
+\topic{2.18.2\quad Account for the six starts exactly}
+Let $D_s(x)$ be twice the surface radius along an axial line at a fixed
+angle, repeated with pitch $p_s$. For a uniform helix at axial station
+$z$ and azimuth $\theta$, the surface radius is
+\begin{equation}
+ R(z,\theta)=\tfrac12 D_s\!\left(z-\frac{\ell\theta}{2\pi}\right),
+ \qquad B_n=\frac{1}{p_s}\int_0^{p_s}D_s(x)^n\,\mathrm dx .
+\end{equation}
+Rotating through a full circle advances this argument by one lead in
+magnitude. Since $\ell=6p_s$ [44], its angular average spans exactly
+six complete pitches. The sign of the helix and starting phase cancel.
+Radial integration gives
+\begin{equation}
+ \frac{\mathrm dV_{\rm th}}{\mathrm dz}
+ =\int_0^{2\pi}\frac{R^2}{2}\,\mathrm d\theta=\frac{\pi B_2}{4},
+ \qquad
+ \frac{\mathrm dW_{\rm th}}{\mathrm dz}
+ =\int_0^{2\pi}\frac{R^4}{4}\,\mathrm d\theta=\frac{\pi B_4}{32}.
+\end{equation}
+Add the smooth sections of (F2.176). For sharp shoulders and a fully
+formed thread between them,
+\begin{equation}
+ \boxed{V_{\rm scr}=\frac{\pi}{4}\left(\sum_jL_jd_j^2+L_{\rm th}B_2\right)},
+ \qquad
+ \boxed{J_s=\frac{\pi\rho_{\rm scr}}{32}
+ \left(\sum_jL_jd_j^4+L_{\rm th}B_4\right)}.
+\end{equation}
+The thread length may be a fractional number of pitches. Model runout,
+reliefs, chamfers and non-concentric features separately. Do not
+multiply by the number of starts again.
+
+\clearpage
+\screwtitle{THREAD PROFILE}{Which dimensions control the thread term?}
+Use an axial section of the external screw. The pitch determines the
+repeat distance. The root, crest and flanks determine how much material
+lies near the outside of the screw. The motion conversion still uses
+the full lead in (F2.169).
+
+\begin{nomenclature}
+$d_-,d_+$ & Diameters at the thread root and crest respectively & m\\
+$w_-,w_+$ & Axial widths of the flat root and flat crest over one pitch & m\\
+$w_f$ & Combined axial projection of both flanks in one pitch & m\\
+$y,F_n$ & Diameter along a straight flank and mean of its $n$th power & m, $\mathrm{m^n}$\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink,>=latex]
+\fill[accent!10] (1,-.5)--(1,0)--(3,0)--(4.6,1.65)--(8.2,1.65)--(9.8,0)--(11.8,0)--(11.8,-.5)--cycle;
+\draw[accent,very thick] (1,0)--(3,0)--(4.6,1.65)--(8.2,1.65)--(9.8,0)--(11.8,0);
+\foreach \xx/\yy in {1/0,3/0,4.6/1.65,8.2/1.65,9.8/0,11.8/0}{
+ \draw[ink!55,dotted] (\xx,\yy)--(\xx,2.57);}
+\foreach \xa/\xb/\txt in {1/3/{$w_-/2$},3/4.6/{$w_f/2$},4.6/8.2/{$w_+$},8.2/9.8/{$w_f/2$},9.8/11.8/{$w_-/2$}}{
+ \draw[ink,<->] (\xa,2.36)--(\xb,2.36);
+ \node at ({(\xa+\xb)/2},2.77){\txt};}
+\draw[ink!55,dotted] (8.2,1.65)--(12.2,1.65);
+\node[anchor=west] at (12.2,1.65){$d_+/2$};
+\node[anchor=west] at (12.2,0){$d_-/2$};
+\draw[ink,<->] (1,-.84)--node[fill=white]{Pitch $p_s$}(11.8,-.84);
+\node at (6.4,.83){Material};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 24.} One pitch in an ideal symmetric axial section.
+The radial labels give distances from the axis. The sketch omits corner
+radii and carries no assumed production dimensions.\par}
+
+\topic{2.18.3\quad Integrate the straight flanks}
+For a piecewise linear trapezoid the local diameter varies linearly
+on either flank. Change the integration variable from axial position to
+diameter $y$. For $n=2$ and $4$,
+\begin{equation}
+ F_n=\frac{1}{d_+-d_-}\int_{d_-}^{d_+}y^n\,\mathrm dy
+ =\frac{d_+^{n+1}-d_-^{n+1}}{(n+1)(d_+-d_-)} .
+\end{equation}
+Weight the three contributions by their axial widths.
+\begin{equation}
+ \boxed{B_n=\frac{w_-d_-^n+w_+d_+^n+w_f F_n}{p_s}},
+ \qquad w_-+w_++w_f=p_s .
+\end{equation}
+If the diameters coincide, $B_n=d_+^n$ and (F2.181) becomes the
+solid shaft formula. For rounded flanks use the measured profile in
+(F2.179). The fourth power must be averaged before it enters the inertia.
+
+\topic{2.18.4\quad Distinguish catalogue and CAD evidence}
+Ooznest specifies a trapezoidal thread [44]. ISO 2901 [49] defines the
+basic and design profiles. Its scope alone cannot establish the actual
+dimensions of this stock. The supplied STEP geometry [50] has a
+simplified section. Axial probes from radius 5.1 to 5.9 mm give
+alternating intervals of about 1 mm at each tested radius.
+Use this rectangular approximation only to check the archived CAD.
+
+{\small\raggedright [49] \href{https://www.iso.org/standard/68337.html}{ISO 2901:2016}, published scope.
+[50] Ooznest, \href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/}{TR12$\times$12--2P product listing},
+archived \texttt{Lead-Screw-Tr12x12-2P-(6-Start).step}. See p.~73 for
+the numerical comparison.\par}
+
+\clearpage
+\screwtitle{NUMERICAL VERIFICATION}{How closely does the model match CAD?}
+Use the end dimensions from PEAR's earlier fit studies [46] as test
+geometry. Dimensions on this
+page are in mm unless stated. Both cases retain 165 mm of thread from
+the nominal 300 mm blank. Neither defines the V2 machining dimensions.
+
+\begin{nomenclature}[Unit]
+$L_6,L_8$ & Tip length at diameter 6 and combined journal length at diameter 8 & mm\\
+$\epsilon_W$ & Absolute difference in $W_{\rm scr}$ divided by the CAD result & 1\\
+\end{nomenclature}
+
+\topic{2.18.5\quad Use the geometric profile in the archived solid}
+The cylindrical surfaces of [50] and the Rev.~C STEP give $d_-=10$
+and $d_+=12$. For the CAD check use equal widths of 1 mm and
+zero projected flank width. From (F2.183),
+\begin{equation}
+ B_2=\frac{10^2+12^2}{2}=122\,\mathrm{mm^2},\qquad
+ B_4=\frac{10^4+12^4}{2}=15\,368\,\mathrm{mm^4}.
+\end{equation}
+For these two cases only, (F2.181) reduces to
+\begin{equation}
+ W_{\rm scr}=\frac{\pi}{32}
+ \left(6^4 L_6+8^4 L_8+165 B_4\right)
+ \quad\text{in }\mathrm{mm^5}.
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.25}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{Geometry check} & \textbf{Rev.~C STEP} & \textbf{Rev.~F trial}\\
+\midrule
+Tip $L_6$ & 14 & 14\\
+Two journals $L_8$ & $25.3+17.0$ & $19.3+14.0$\\
+Total finished length & 221.3 & 212.3\\
+Analytical volume ($\mathrm{mm^3}$) & 18\,332.14 & 17\,879.75\\
+CAD volume ($\mathrm{mm^3}$) & 18\,332.14 & 17\,879.75\\
+Analytical $W_{\rm scr}$ ($\mathrm{mm^5}$) & 267\,734.85 & 264\,115.74\\
+CAD $W_{\rm scr}$ ($\mathrm{mm^5}$) & 267\,734.98 & 264\,115.86\\
+Relative difference $\epsilon_W$ & $0.000047\%$ & $0.000047\%$\\
+\bottomrule
+\end{tabular*}\par}
+Rev.~F uses the two 9 mm insertions on p.~3 of [46]. Its numerical solid
+was reconstructed in memory from Rev.~C, preserving the thread. Both
+are checks of the same simplified profile. Digits show numerical
+agreement only. See \texttt{screw-check.md} for inputs and convergence.
+
+\topic{2.18.6\quad Apply the result to the drive}
+The thread supplies $92.98\%$ of $W_{\rm scr}$ in Rev.~C. Holding
+density and journals fixed, replacing the thread by a smooth 12 mm
+cylinder raises the predicted screw inertia by $32.48\%$. The two
+shorter Rev.~F journals instead reduce it by $1.35\%$ relative to Rev.~C.
+
+Use $1\,\mathrm{mm^5}=10^{-15}\,\mathrm{m^5}$ in (F2.178). For the
+actual drive, establish the finished stations, thread section and mass
+or density before adopting $J_s$. The CAD comparison does not establish
+the inertia of the physical part. Recalculate (F2.177) for both sweeps.
+\endgroup

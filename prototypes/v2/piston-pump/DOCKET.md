@@ -163,6 +163,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence still needed.** Obtain the coupling and finished screw polar mass moments about the rotation axis. Record whether the moving assembly was weighed with the nut and rod installed. Compare plunger displacement with screw rotation on reversal to check play and compliance. Resolve drive torque and pressure loads before using the mass bound as a CAD constraint.
 
+## For review · Lead screw inertia
+
+**16 December 2026.** [Section 2.18](derivation/screw.tex) of the [calculation note, pp. 71–73](derivation/pump.pdf) separates the fully formed thread from the turned ends. Average the fourth power of the local diameter over one pitch. One revolution samples all six pitches, so the thread contribution enters once.
+
+**Geometry check.** The [CAD comparison](derivation/screw-check.md) uses the archived Rev C screw and a reconstructed Rev F trial. Replacing the Rev C thread with a smooth 12 mm cylinder increases predicted screw inertia by 32.48% at fixed density. Shortening the journals to the Rev F trial lengths reduces it by 1.35%. Both checks use the simplified STEP thread.
+
+**Before assigning a V2 value.** Confirm the external thread section and finished axial dimensions, including reliefs and runout. Weigh the machined screw separately from the nut and coupling, or obtain a traceable material density. Update the rotating inertia and the plunger mass bound for both directions. Check actual stopping with representative loads.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
