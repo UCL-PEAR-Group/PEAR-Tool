@@ -145,6 +145,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **To agree.** Compare the two profiles at equal stroke and moving time. Set position and speed tolerances and the observation interval from tracking requirements and measurement uncertainty. Retain fault stopping as a separate case.
 
+## Decision 15 · Use the quintic as a reference motion
+
+**16 December 2026.** Retain the original quintic for analytical comparisons. [Section 2.16](derivation/braking.tex) of the [calculation note, pp. 64–67](derivation/pump.pdf) derives it from the commanded travel and zero velocity and acceleration at each end. It is the lowest-degree polynomial satisfying those conditions. The PEAR notebook [P4, §6] introduced it as a demonstration. It does not establish a physiological flow trace. Jerk can change abruptly at a dwell. No zero-jerk condition or final controller command has been selected.
+
+**Derived for review.** For the original quintic, maximum deceleration occurs at 78.9% of moving time, after 93.3% of travel. At fixed stroke and heart rate, the 40:60 Mode II case requires 2.25 times the peak deceleration of 60:40. Compare both directions with their own chamber pressures and losses. Use (F2.164) for the reference and (F2.166)–(F2.168) for the adjustable comparison. These tests give necessary limits under a stated bound on net opposing torque.
+
+**Still open.** Establish signed drive torque against speed and current during slowing, the screw transmission and total reflected inertia, and simultaneous pressure and friction loads. Check peak motor current across the entire sweep. Record actual stop, settling and overtravel independently. Neither the 17 ms motor constant nor the catalogue peak torque establishes the available stopping time. The notebook remains unchanged.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

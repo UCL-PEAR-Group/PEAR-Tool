@@ -1,0 +1,263 @@
+% The project has accepted a reference trajectory only. No drive limit is assigned.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\braketitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.16\quad / \quad #1}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\braketitle{REFERENCE MOTION}{Why use a fifth-degree polynomial?}
+Use a single smooth sweep as a benchmark for the motor and valves.
+The original PEAR notebook [P4, \S6, Eq.~(6.1)] introduced the curve
+as a demonstration. Here we justify it from the desired end conditions
+and keep its timing separate from the measured waveform of the rig.
+
+\begin{nomenclature}
+$c_0,\ldots,c_5$ & Coefficients of normalised displacement in this section & 1\\
+$j_p$ & Axial jerk, the time derivative of plunger acceleration & $\mathrm{m/s^3}$\\
+\end{nomenclature}
+
+\topic{2.16.1\quad Require smooth entry to and exit from a hold}
+For either direction, $u=(t-t_0)/T$ runs from zero to one over the
+moving time alone. The dimensionless $G$ measures travel from the
+departure point. A stationary hold has zero velocity and acceleration.
+Matching both quantities at each end of the sweep gives [38]
+\begin{equation}
+ \begin{array}{c|ccc}
+ &G&G'&G''\\ \hline
+ u=0&0&0&0\\
+ u=1&1&0&0
+ \end{array}
+ \qquad G(u)=\sum_{k=0}^5 c_k u^k .
+\end{equation}
+The initial conditions give $c_0=c_1=c_2=0$. At the destination,
+\begin{equation}
+ \begin{bmatrix}1&1&1\\3&4&5\\6&12&20\end{bmatrix}
+ \begin{bmatrix}c_3\\c_4\\c_5\end{bmatrix}
+ =\begin{bmatrix}1\\0\\0\end{bmatrix}
+ \quad\Longrightarrow\quad
+ \begin{bmatrix}c_3\\c_4\\c_5\end{bmatrix}
+ =\begin{bmatrix}10\\-15\\6\end{bmatrix}.
+\end{equation}
+The matrix determinant is $2$. The solution is unique through degree
+five and $c_5\ne0$, so no lower-degree polynomial satisfies this set.
+The resulting 3--4--5 motion law [42] gives
+\begin{equation}
+ \boxed{G(u)=10u^3-15u^4+6u^5},\qquad
+ G'(u)=30u^2(1-u)^2\ge0 .
+\end{equation}
+Thus travel is monotone in the prescribed direction. Integrating $G'$
+from zero to one returns one complete sweep, and scaling by $S_{\rm op}$
+recovers the commanded travel.
+
+\topic{2.16.2\quad State the limitation at the join}
+On the moving side, $G'''=60(1-6u+6u^2)$, giving
+\begin{equation}
+ j_p=\frac{\sigma S_{\rm op}}{T^3}G'''(u),\qquad
+ j_p(t_0^+)=j_p((t_0+T)^-)=\frac{60\sigma S_{\rm op}}{T^3}.
+\end{equation}
+Jerk therefore jumps at a stationary hold. A separate zero-jerk
+requirement would change the interpolation problem. For comparison,
+simple harmonic displacement $(1-\cos\pi u)/2$ has non-zero end
+accelerations. Although its one-sided jerk vanishes there, joining it
+to a hold produces an acceleration jump.
+
+{\small\raggedright\textbf{Basis.} Decision 15. [38] Lynch and Park, cited on p.~60.
+[42] P.~W. Jensen, \href{https://api.pageplace.de/preview/DT0400.9781000103298_A40252873/preview-9781000103298_A40252873.pdf\#page=44}{\emph{Cam Design and Manufacture}, 2nd ed., p.~23, Eqs.~(2.10a--b)}.
+The normalised curve transfers to time here. No cam drive is assumed.\par}
+
+\clearpage
+\braketitle{DECELERATION\quad / \quad FOR REVIEW}{Where is the greatest braking demand?}
+For the original quintic, peak speed occurs halfway through a sweep.
+The largest opposing \emph{net} torque occurs later for fixed reflected
+inertia. The peak in motor current can occur at a different time.
+
+\begin{nomenclature}
+$u_d$ & Fraction of moving time at maximum deceleration magnitude & 1\\
+$z_d$ & Commanded plunger mid-plane position at this instant & m\\
+\end{nomenclature}
+
+\topic{2.16.3\quad Locate the peak on the falling speed curve}
+By (F2.140), $G''<0$ on the second half. Set $G'''=0$ there and
+substitute the later root into (F2.138) and (F2.141).
+\begin{equation}
+ u_d=\frac{3+\sqrt3}{6},\qquad
+ G(u_d)=\frac12+\frac{\sqrt3}{4},\qquad
+ \frac{G'(u_d)}{G'(1/2)}=\frac{4}{9}.
+\end{equation}
+Only $1/2-\sqrt3/4$ of the commanded stroke remains. Evaluate the
+following at the same instant on each sweep.
+\begin{equation}
+ z_d=z_p(t_0)+\sigma S_{\rm op}G(u_d),\qquad
+ \boxed{a_{\downarrow,*}=\frac{10}{\sqrt3}\frac{S_{\rm op}}{T^2}} .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\pgfmathsetmacro{\ud}{(3+sqrt(3))/6}
+\pgfmathsetmacro{\xd}{14*\ud}
+\fill[accent!6] (7,0) rectangle (14,3.4);
+\foreach \xx/\lab in {0/{0},7/{0.50},14/{1}}{
+ \draw[ink!22] (\xx,3.4)--(\xx,0) node[below,text=ink]{$\lab$};}
+\foreach \yy/\lab in {0/{0},1.5/{0.5},3/{1}}{
+ \draw[ink!22] (14,\yy)--(0,\yy) node[left,text=ink]{$\lab$};}
+\draw[ink!70] (0,3.4)--(0,0)--(14,0);
+\draw[accent,very thick,domain=0:1,samples=120,variable=\u]
+ plot ({14*\u},{48*\u*\u*(1-\u)*(1-\u)});
+\draw[ink,very thick,dash pattern=on 4pt off 2pt,domain=.5:1,samples=70,variable=\u]
+ plot ({14*\u},{18*sqrt(3)*\u*(1-\u)*(2*\u-1)});
+\draw[ink!70,densely dotted,thick] (\xd,3.38)--(\xd,0)
+ node[below,text=ink]{$u_d\simeq0.789$};
+\fill[ink] (\xd,3) circle (.065);
+\fill[accent] (\xd,{4/3}) circle (.065);
+\fill[accent] (7,3) circle (.065);
+\node[anchor=west,accent,fill=white,inner sep=1pt] at (11.29,1.43){$4/9$};
+\node at (7,-.88){Fraction of moving time, $u$};
+\draw[accent,very thick] (.1,3.92)--(.98,3.92);
+\node[anchor=west] at (1,3.92){Speed divided by peak speed};
+\draw[ink,very thick,dash pattern=on 4pt off 2pt] (6.75,3.92)--(7.6,3.92);
+\node[anchor=west] at (7.66,3.92){Deceleration divided by its peak};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 22.} Each signal uses its own maximum. The dashed curve
+shows the slowing half only. The shaded interval is inside the sweep.
+The stationary dwell follows the right edge.\par}
+
+\topic{2.16.4\quad Compare at matched travel and heart rate}
+Mode II uses $T=sT_h$. Changing systole from $60\%$ to $40\%$ of
+each beat gives
+\begin{equation}
+ \frac{v_*(0.40)}{v_*(0.60)}=\frac{3}{2},\qquad
+ \frac{a_{\downarrow,*}(0.40)}{a_{\downarrow,*}(0.60)}
+ =\left(\frac{3}{2}\right)^2=\frac94 .
+\end{equation}
+Use the same geometry, transmission and travel in this comparison.
+Check the pressure traces at peak speed, at $u_d$ and throughout the
+rest of each sweep. Real valve flow may lag the displacement rate.
+
+\clearpage
+\braketitle{DRIVE LIMIT\quad / \quad FOR REVIEW}{How quickly can the plunger slow down?}
+For a positive stroke and a rigid transmission, $k_z$ converts motor
+angle into travel. Use the total motor-referred inertia in (F2.148).
+The benchmark fixes $t_\downarrow=T/2$. The first check is whether that
+time could accommodate the required travel.
+
+\begin{nomenclature}
+$M_{\rm loss}$ & Signed torque required to overcome friction and transmission losses at the motor & N\,m\\
+$M_{\rm opp}$ & Net torque opposing the present direction of rotation & N\,m\\
+$a_{\lim,\downarrow}$ & Upper bound on attainable plunger deceleration for this sweep & $\mathrm{m/s^2}$\\
+$t_{\downarrow,\rm lb}$ & Lower bound on the deceleration duration for this profile & s\\
+\end{nomenclature}
+
+\topic{2.16.5\quad Account for both pressure forces}
+Take positive rotation towards the cap and pressures relative to the
+same external datum. Include the rear gas pressure in Mode I. For rigid
+kinematics, virtual work gives the load torque at the motor. Refer
+losses to the shaft once. Using (F2.149) and [41],
+\begin{equation}
+ M_L=k_z(A_c p_c^g-A_r p_r^g)+M_{\rm loss},\qquad
+ \boxed{M_{\rm opp}=\sigma(M_L-M_e)=-\sigma J_{\rm eq}\dot\omega_m}.
+\end{equation}
+During slowing, $M_{\rm opp}>0$. With $A_c p_c^g>A_r p_r^g$ the pressure
+term assists stopping on advance and hinders it on return. Evaluate the
+pressures afresh for each direction. Inertia already enters $J_{\rm eq}$.
+
+\topic{2.16.6\quad Bound the time and the permissible stroke}
+Let $M_{\lim,\downarrow}>0$ bound the net opposing torque over the
+candidate slowing interval. By (F2.160) and (F2.162),
+\begin{equation}
+ \frac{10S_{\rm op}}{\sqrt3\,T^2}
+ \le a_{\lim,\downarrow}=\frac{k_z M_{\lim,\downarrow}}{J_{\rm eq}} .
+\end{equation}
+With $T=2t_\downarrow$, the equivalent time and travel tests are
+\begin{equation}
+ \boxed{t_\downarrow\ge t_{\downarrow,\rm lb}
+ =\sqrt{\frac{5J_{\rm eq}S_{\rm op}}{2\sqrt3\,k_z M_{\lim,\downarrow}}}},
+ \qquad
+ \boxed{S_{\rm op}\le\frac{\sqrt3}{10}a_{\lim,\downarrow}T^2}.
+\end{equation}
+The quantity under the radical has units of seconds squared.
+For Mode II use $T=60s/H$ in seconds and test both directions at the
+same travel. The smaller travel limit controls. Re-evaluate the bound
+if speed, load or geometry changes.
+
+{\small\renewcommand{\arraystretch}{1.18}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{At 180 beats/min [12]} & \textbf{40:60} & \textbf{50:50} & \textbf{60:40}\\
+\midrule
+Slowing duration (ms) & 66.7 & 83.3 & 100.0\\
+$a_{\downarrow,*}/S_{\rm op}$ ($\mathrm{s^{-2}}$) & 324.76 & 207.85 & 144.34\\
+\bottomrule
+\end{tabular*}\par}
+Multiply the second row by travel in metres for the required peak
+deceleration in $\mathrm{m/s^2}$. No stroke or load is assigned here.
+
+\topic{2.16.7\quad Check feasibility at each instant}
+For the commanded speed history, calculate $M_e=M_L+J_{\rm eq}\dot\omega_m$
+and compare it with the signed motor and driver limits at that speed.
+The RS leaflet [39] gives typical and limiting shaft torques. It does
+not specify the net opposing torque of the loaded assembly. Passing
+(F2.164) alone cannot establish tracking or clearance.
+
+\clearpage
+\braketitle{ADJUSTABLE RAMP\quad / \quad FOR REVIEW}{If the stopping time is a free variable}
+Keep the same stroke and move duration. Fix $0<t_\uparrow<T$ and use
+the adjustable ramps on p.~60. The remaining time can be divided
+between cruise and slowing. Changing that division changes peak speed,
+so it must also enter the calculation of braking time.
+
+\begin{nomenclature}
+$b$ & Fraction of a ramp's speed--time rectangle left unfilled & 1\\
+$B$ & Time remaining after the acceleration ramp's area correction & s\\
+$C$ & Required travel scaled by ramp slope and deceleration limit & $\mathrm{s^2}$\\
+$T_{\rm rem}$ & Time available for cruise and slowing on this move & s\\
+\end{nomenclature}
+
+\topic{2.16.8\quad Eliminate the unknown peak speed}
+For $C_h=8/15$ and $K_h=8/(3\sqrt3)$ in (F2.142)--(F2.144), put
+\begin{equation}
+ b=1-C_h=\frac7{15},\quad B=T-bt_\uparrow,\quad
+ C=\frac{K_h S_{\rm op}}{a_{\lim,\downarrow}},\quad T_{\rm rem}=T-t_\uparrow .
+\end{equation}
+The speed is $v_*=S_{\rm op}/(B-bt_\downarrow)$. Substitute this speed
+in (F2.150) using the same positive upper bound throughout the comparison.
+\begin{equation}
+ \boxed{t_\downarrow(B-bt_\downarrow)\ge C},\qquad
+ 0<t_\downarrow\le T_{\rm rem} .
+\end{equation}
+The left side increases across the allowed interval. Its derivative
+is at least $B-2bT_{\rm rem}=(T+7t_\uparrow)/15>0$. The last possible point,
+with no cruise, therefore gives the first rejection test.
+\begin{equation}
+ \boxed{C\le C_h T T_{\rm rem}} .
+\end{equation}
+If the inequality fails, the specified acceleration time leaves no
+admissible braking ramp under this bound. Otherwise the smaller root,
+written to avoid subtraction of nearby quantities, gives
+\begin{equation}
+ \boxed{t_{\downarrow,\rm lb}=
+ \frac{2C}{B+\sqrt{B^2-4bC}}},\qquad
+ t_{\downarrow,\rm lb}\le t_\downarrow\le T_{\rm rem} .
+\end{equation}
+
+\topic{2.16.9\quad Interpret the interval}
+At equality in (F2.167) the only candidate has zero cruise. Putting
+$t_\uparrow=t_\downarrow=T/2$ in (F2.166) recovers (F2.163).
+As the allowed deceleration grows without bound, the lower time tends
+to zero. This limit provides an algebra check only.
+
+Recompute speed and required acceleration on the rising ramp before
+retaining a candidate. Apply the checks on p.~66 throughout the move.
+Where the load changes with ramp timing, enforce the actual torque
+envelope for each candidate. The interval above excludes impossible
+times under a common bound. The shortest achievable loaded stop
+remains a measurement and drive-model question.
+
+{\small\raggedright\textbf{Evidence.} Equations (F2.159)--(F2.168) are
+derived here from Sections 2.14--2.15. See [39] and [41] on p.~63.
+Retain the separate measurements of first stop, settling and overtravel.\par}
+\endgroup
