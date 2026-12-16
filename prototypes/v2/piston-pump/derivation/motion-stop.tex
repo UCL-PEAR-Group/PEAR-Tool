@@ -1,0 +1,325 @@
+% Analytical review only. No change to the motion used in cycle.py.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\stoptitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.15\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\stoptitle{PLUNGER MOTION}{When should the plunger slow down?}
+Plan to reach the operating dead centre at zero speed. The plunger
+continues to displace fluid while slowing down. Count this interval once
+inside the sweep. A dwell starts at the commanded end of travel.
+
+\begin{nomenclature}
+$T,t_0,u$ & Duration of this move, start time and fraction of moving time elapsed & s, s, 1\\
+$G(u),\sigma$ & Fraction of travel completed and direction sign & 1\\
+$t_\uparrow,t_f,t_\downarrow$ & Time accelerating, at constant speed and decelerating & s\\
+$u_b$ & Fraction of moving time elapsed when slowing starts & 1\\
+$v_*,x_\downarrow$ & Peak speed and distance travelled during deceleration & $\mathrm{m/s}$, m\\
+\end{nomenclature}
+
+\topic{2.15.1\quad Specify either sweep}
+Choose $T=T_A$ or $T_R$ from Section 2.13. Use $\sigma=+1$ from operating
+BDC or $-1$ from operating TDC. Write $u=(t-t_0)/T$ and prescribe
+$G(0)=0$, $G(1)=1$, $G'\ge0$ and $G'(0)=G'(1)=0$. Then [38]
+\begin{equation}
+ z_p(t)=z_p(t_0)+\sigma S_{\rm op}G(u),\qquad
+ \dot z_p=\frac{\sigma S_{\rm op}}{T}G'(u),\qquad
+ \ddot z_p=\frac{\sigma S_{\rm op}}{T^2}G''(u).
+\end{equation}
+Primes denote derivatives with respect to $u$. For a single speed peak
+or plateau, $T=t_\uparrow+t_f+t_\downarrow$. With
+deceleration starting at $u_b=1-t_\downarrow/T$, the remaining travel is
+\begin{equation}
+ \boxed{x_\downarrow=S_{\rm op}[1-G(u_b)]
+ =\int_{t_0+T-t_\downarrow}^{t_0+T}|\dot z_p|\,\mathrm dt}.
+\end{equation}
+The commanded plunger coordinate when slowing begins is
+$z^{\rm op}_{p,\rm TDC}-x_\downarrow$ on advance and
+$z^{\rm op}_{p,\rm BDC}+x_\downarrow$ on return. On either move,
+the time from departure to this point is $T-t_\downarrow$.
+
+\topic{2.15.2\quad Review the existing quintic reference}
+Take the moving part of (3.1) on p.~R3 [P4]. The quintic also gives zero
+acceleration at both ends. Append the agreed Mode II dwell separately.
+\begin{equation}
+ G=10u^3-15u^4+6u^5,\quad G'=30u^2(1-u)^2,\quad
+ G''=60u(1-u)(1-2u).
+\end{equation}
+The sign of $G''$ changes at $u=1/2$. Since $G(1/2)=1/2$,
+\begin{equation}
+ \boxed{t_\downarrow=T/2,\qquad x_\downarrow=S_{\rm op}/2,\qquad
+ v_*=\frac{15S_{\rm op}}{8T}} .
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\fill[ink!6] (0,0) rectangle (3.5,2.1);
+\fill[accent!13] (3.5,0) rectangle (7,2.1);
+\fill[ink!3] (7,0) rectangle (14,2.1);
+\foreach \xx/\lbl in {0/{0},3.5/{T/2},7/{T},14/{T_h}}{
+ \draw[ink!40] (\xx,2.1)--(\xx,0) node[below,text=ink]{$\lbl$};}
+\draw[ink!60] (0,0)--(14,0);
+\draw[accent,very thick,domain=0:1,samples=90,variable=\u]
+ plot ({7*\u},{1.48*16*\u*\u*(1-\u)*(1-\u)})--(14,0);
+\node[anchor=east] at (0,1.48){$v_*$};
+\draw[ink!50,densely dashed] (0,1.48)--(3.5,1.48);
+\node at (1.75,1.82){Accelerate};
+\node at (5.25,1.82){Decelerate};
+\node at (10.5,1.82){Hold at TDC or BDC};
+\node at (10.5,.78){Zero commanded speed};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 21.} Commanded speed magnitude over one Mode II beat at
+50:50. Time starts at departure. The area under each half of the moving
+curve equals half the travel. Valve closure has its own timing.\par}
+
+\clearpage
+\stoptitle{PROFILE COMPARISON}{Make deceleration time adjustable}
+The quintic links slowing time to half a sweep. To vary the timing without
+changing travel, split its speed curve at the peak and scale the two halves
+separately. A constant-speed segment may join them. This is a proposed
+comparison, with independent settings for advance and return.
+
+\begin{nomenclature}
+$w,h(w)$ & Local ramp fraction and fraction of peak speed on the rising ramp & 1\\
+$C_h,K_h$ & Mean ramp speed fraction and maximum ramp slope in local time & 1\\
+$a_{\downarrow,*}$ & Greatest deceleration magnitude on the falling ramp & $\mathrm{m/s^2}$\\
+\end{nomenclature}
+
+\topic{2.15.3\quad Preserve the area under the speed curve}
+Use $w$ from zero to one on each ramp. Speed magnitude is $v_*h(w)$
+on acceleration, $v_*$ during cruise and $v_*h(1-w)$ on deceleration.
+Require both ramps positive in duration and $t_\uparrow+t_\downarrow\le T$.
+For the split quintic, (F2.140) gives
+\begin{equation}
+ h(w)=\frac{G'(w/2)}{G'(1/2)}=w^2(2-w)^2,\qquad
+ C_h=\int_0^1h(w)\,\mathrm dw=\frac{8}{15}.
+\end{equation}
+Integrate over all three intervals. This also works for another increasing
+ramp with $h(0)=0$, $h(1)=1$ and its own $C_h$.
+\begin{equation}
+ S_{\rm op}=v_*[t_f+C_h(t_\uparrow+t_\downarrow)]
+ \quad\Longrightarrow\quad
+ \boxed{v_*=\frac{S_{\rm op}}{T-(1-C_h)(t_\uparrow+t_\downarrow)}} .
+\end{equation}
+The rising slope $h'=4w(2-w)(1-w)$ peaks at $1-1/\sqrt{3}$. The falling
+ramp covers the same fraction of its speed--time rectangle. Thus
+\begin{equation}
+ \boxed{x_\downarrow=C_hv_*t_\downarrow},\qquad
+ \boxed{a_{\downarrow,*}=K_h\frac{v_*}{t_\downarrow}},\qquad
+ K_h=\max h'=\frac{8}{3\sqrt{3}} .
+\end{equation}
+
+\topic{2.15.4\quad Compare the same travel and moving time}
+{\small\renewcommand{\arraystretch}{1.3}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Speed profile} & $C_h$ & $K_h$ & \textbf{Acceleration at a hold}\\
+\midrule
+Linear ramps with cruise & $1/2$ & $1$ & Jumps to zero\\
+Split quintic with optional cruise & $8/15$ & $8/(3\sqrt3)$ & Reaches zero continuously\\
+Original quintic & $8/15$ & $8/(3\sqrt3)$ & Reaches zero continuously\\
+\bottomrule
+\end{tabular*}\par}
+Use $t_\uparrow=t_\downarrow=T/2$ to recover the original quintic exactly.
+The linear case gives a transparent comparison [38]. At the same ramp
+times its smaller slope factor comes with discontinuities in acceleration.
+The split quintic has continuous acceleration, but jerk can jump at joins.
+
+At fixed travel, move time and acceleration duration, shortening the
+falling ramp reduces peak speed but raises peak deceleration for the split
+quintic. In (F2.144) the denominator of the deceleration is proportional
+to $t_\downarrow[T-(7/15)(t_\uparrow+t_\downarrow)]$, which increases
+throughout the admissible range. Keep a separate allowance for overtravel.
+\par\smallskip
+{\small\raggedright [38] Lynch and Park, \href{https://modernrobotics.northwestern.edu/nu-gm-book-resource/9-1-and-9-2-point-to-point-trajectories-part-2-of-2/}{\emph{Modern Robotics}, Sections 9.1--9.2, part 2},
+time scaling and end conditions. The adjustable split and its integrals
+are derived here from the project reference.\par}
+
+\clearpage
+\stoptitle{BEAT AND FLOW}{How much time is available to stop?}
+For each Mode II beat, use $T=sT_h$ and allow a dwell $(1-s)T_h$ at
+the destination. A Mode I return instead occupies its own diastolic
+window under (F2.123). A reversal can pass through zero speed without
+any finite dwell. Keep the Mode III transfer balance separate.
+
+\begin{nomenclature}
+$k_v,k_a$ & Peak speed and peak acceleration factors for a given normalised command & 1\\
+$q^{\rm geom}_{i,*}$ & Peak volumetric displacement rate of face $i$ on this move & $\mathrm{m^3/s}$\\
+\end{nomenclature}
+
+\topic{2.15.5\quad Time the original quintic at the upper rate}
+At $H=180$ beats/min [12], $T_h=1/3$ s. Apply (F2.141) to either
+Mode II sweep. The deceleration column is part of the move column.
+
+{\small\renewcommand{\arraystretch}{1.3}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Sys. to dia.} & \textbf{Move} & \textbf{Accelerate} & \textbf{Decelerate} & \textbf{Dwell}\\
+\midrule
+40:60 & 133.3 ms & 66.7 ms & 66.7 ms & 200.0 ms\\
+50:50 & 166.7 ms & 83.3 ms & 83.3 ms & 166.7 ms\\
+60:40 & 200.0 ms & 100.0 ms & 100.0 ms & 133.3 ms\\
+\bottomrule
+\end{tabular*}\par}
+Values are rounded individually. These are command timings only.
+For any compatible $H$, multiply the unrounded durations by the ratio
+of the original rate to the new rate. No flow or load has been assigned
+to the upper rate.
+
+\topic{2.15.6\quad Check the displacement rate of each face}
+Let $k_v=\max G'$ and $k_a=\max|G''|$. Differentiating travel gives
+\begin{equation}
+ q^{\rm geom}_{i,*}=A_i v_*=\frac{k_v A_i S_{\rm op}}{T},
+ \qquad \max|\ddot z_p|=\frac{k_a S_{\rm op}}{T^2}.
+\end{equation}
+For Mode II use the required travel in (F2.32), $T=sT_h$ and $f_h=1/T_h$.
+Both faces share the velocity. One fills while the other delivers.
+\begin{equation}
+ \boxed{q^{\rm geom}_{i,*}=
+ \frac{2 k_v A_i\overline Q}{s(\eta_{v,c}A_c+\eta_{v,r}A_r)}} .
+\end{equation}
+For the original quintic, $k_v=15/8$ and $k_a=10/\sqrt{3}$.
+Under ideal instantaneous switching with rigid walls, incompressible
+liquid, no gas and no leaks, the port flow follows the swept volume rate.
+At $7$ L/min mean
+and 40:60 the resulting cap peak for either move is
+\begin{equation}
+ q^{\rm geom}_{c,*}=\frac{(15/8)(17.5)}{1-(d/D)^2/2}\,\mathrm{L/min}
+ \qquad(\eta_{v,c}=\eta_{v,r}=1).
+\end{equation}
+This is a separate flow comparison. Use the actual forward window and
+signed volume for a real valve. Cycle efficiency alone cannot determine
+instantaneous valve flow or its peak.
+
+\textbf{Rate sensitivity.} At fixed mean flow, geometry, efficiencies,
+split and normalised shape, $S_{\rm op}\propto H^{-1}$ and $T\propto H^{-1}$.
+Peak speed stays constant while peak acceleration rises in proportion to
+$H$. The shorter stroke still demands faster braking.
+
+\clearpage
+\stoptitle{MOTOR AND LOAD}{Can the drive follow the commanded stop?}
+The supplied RS 263-5995 leaflet [39] gives a mechanical time constant
+of $17$ ms. This characterises rotor response [40]. A loaded plunger
+requires a separate torque and travel balance. Neither the commanded
+stop nor the time to settle is given by the leaflet.
+
+\begin{nomenclature}[Unit]
+$J_m,J_{\rm rot},J_{\rm eq}$ & Rotor, rotating assembly and total inertia at motor & $\mathrm{kg\,m^2}$\\
+$\ell,g_m$ & Screw lead and motor turns per screw turn & m/rev, 1\\
+$k_z$ & Travel per motor radian & m/rad\\
+$\omega_m$ & Motor angular velocity & rad/s\\
+$M_e,M_L$ & Electromagnetic torque and signed load torque & N\,m\\
+$M_{J_m,*},M_{\lim,\downarrow}$ & Peak rotor inertia torque magnitude and upper bound on net opposing torque at the motor & N\,m\\
+$n_*$ & Motor speed magnitude at the start of slowing & rev/min\\
+\end{nomenclature}
+
+\topic{2.15.7\quad Separate documented ratings from demand}
+{\small\renewcommand{\arraystretch}{1.22}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
+\toprule
+\textbf{Published quantity [39]} & \textbf{Value in the calculation}\\
+\midrule
+Typical no-load speed at $24$ V & $2300$ rev/min\\
+Rated operating point at $24$ V & $1600$ rev/min at $0.12$ N\,m\\
+Typical peak torque at $24$ V & $0.27$ N\,m\\
+Maximum continuous and peak limits & $0.14$ and $0.36$ N\,m respectively\\
+Rotor inertia & $0.214$ kg\,cm$^2=2.14\times10^{-5}$ kg\,m$^2$\\
+\bottomrule
+\end{tabular*}\par}
+None of these torque entries specifies the available braking torque
+throughout a reversal. Check driver limits and repeated operation.
+
+\topic{2.15.8\quad Refer the motion to the motor shaft}
+For a rigid transmission of fixed ratio choose positive motor speed
+on advance. With total rotating inertia reflected to the motor denoted by
+$J_{\rm rot}$ (including the rotor) and translating mass $m$,
+\begin{equation}
+ k_z=\frac{\ell}{2\pi g_m},\qquad
+ \omega_m=\frac{\dot z_p}{k_z},\qquad J_{\rm eq}=J_{\rm rot}+m k_z^2 .
+\end{equation}
+Include pressure, friction and transmission losses in $M_L$ with their
+signs. Exclude inertia already counted in $J_{\rm eq}$. For the brushed
+motor [41], integrating from the start of slowing to rest gives
+\begin{equation}
+ J_{\rm eq}\dot\omega_m=M_e-M_L,\qquad
+ \boxed{\int_{\rm slowing}(M_L-M_e)\,\mathrm dt
+ =J_{\rm eq}\omega_{m,\rm start}} .
+\end{equation}
+For the split quintic, (F2.144) gives a necessary limit from peak
+net torque. Use a positive bound valid for the move. Check the actual
+torque at each speed as well.
+\begin{equation}
+ \boxed{t_\downarrow\ge\frac{K_h J_{\rm eq} v_*}{k_z M_{\lim,\downarrow}}} .
+\end{equation}
+For scale, normalise the rotor contribution to the rated speed.
+\begin{equation}
+ M_{J_m,*}=J_m\frac{8}{3\sqrt3}\frac{2\pi n_*}{60 t_\downarrow}
+ \simeq 0.0828\,\mathrm{N\,m}
+ \left(\frac{n_*}{1600}\right)\left(\frac{(1/15)\,\mathrm{s}}{t_\downarrow}\right).
+\end{equation}
+The reference duration is the 40:60 case on p.~61. This is the rotor
+term only. Chamber pressure can help or oppose the stop. Verify the
+complete signed demand over the sweep.
+
+\clearpage
+\stoptitle{VERIFICATION}{Measure where the plunger comes to rest}
+An operating dead centre is a position target. Check peak excursion
+against the fixed limits in Section 1.3 throughout slowdown, dwell and
+reversal. Measure position at the plunger, or establish the carriage
+offset and its direction-dependent error first.
+
+\begin{nomenclature}
+$t_b^{\rm cmd},t_e^{\rm cmd}$ & Commanded start of slowing and end of motion & s\\
+$t_z,t_{\rm set}$ & First observed stop and first settled instant & s\\
+$t_{\rm stop,obs}$ & Time from the slowing command to the observed stop & s\\
+$e_z,e_v,T_{\rm obs}$ & Position and speed tolerances and required in-band observation interval & m, $\mathrm{m/s}$, s\\
+$z_e,\Delta z_+$ & Intended endpoint and largest excursion beyond it in the direction of travel & m\\
+\end{nomenclature}
+
+\topic{2.15.9\quad Define the events before testing}
+Use $t_b^{\rm cmd}=t_0+T-t_\downarrow$ and $t_e^{\rm cmd}=t_0+T$.
+From the last speed peak, find the first zero crossing, or the first
+entry into a declared near-zero band for a stop without a crossing.
+Report the chosen rule, threshold and sampling uncertainty with $t_z$.
+\begin{equation}
+ t_{\rm stop,obs}=t_z-t_b^{\rm cmd},\qquad
+ t_z-t_e^{\rm cmd}=t_{\rm stop,obs}-t_\downarrow .
+\end{equation}
+The first interval includes control latency. A positive second interval
+means a late stop. Record actual deceleration onset separately.
+For a scheduled hold, find the earliest $t_{\rm set}$ at or after the
+commanded endpoint for which both conditions below hold throughout
+$[t_{\rm set},t_{\rm set}+T_{\rm obs}]$ before the next departure.
+\begin{equation}
+ |z_p(t)-z_e|\le e_z,\qquad |\dot z_p(t)|\le e_v .
+\end{equation}
+Check for later drift throughout the remaining hold. Without enough
+observation time report settling as unresolved. For an immediate reversal,
+assess the turning point directly. A single zero crossing does not
+establish a stable hold.
+
+\topic{2.15.10\quad Keep the geometric margin independent}
+Over the approach and subsequent reversal, evaluate
+\begin{equation}
+ \Delta z_+=\max_t\max\{0,\sigma[z_p(t)-z_e]\},\qquad
+ z_{p,\rm BDC}\le z_p(t)\le z_{p,\rm TDC}.
+\end{equation}
+Include measurement uncertainty and the specified clearances. Record
+position, drive command, armature current, both pressures and signed
+port flows on one clock. Track closure and reverse volume separately.
+Repeat across both directions and matched loads. Reserve independent
+conditions to check predictions. A fault stop needs its own assessment.
+
+{\small\raggedright\textbf{Sources for pp.~62--63.}
+[39] RS Components, \href{https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf}{V10751, 263-5995}, December 1999, p.~2,
+checked against the supplied sheet.
+[40] maxon, \href{https://www.maxongroup.com/medias/sys_master/root/9416688926750/Brosch-IDX-56-BLDC-Motor-0525-EN.pdf}{motor terminology}, item 15, definition only.
+[41] Lin et al., \href{https://doi.org/10.1038/s41467-024-53924-9}{\emph{Nature Communications} 15 (2024), 9506},
+Eqs.~(15)--(18), brushed motor balance only. The measurement rules here
+are proposals. No acceptance tolerances or measured stops are assumed.\par}
+\endgroup

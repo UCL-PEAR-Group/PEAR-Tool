@@ -135,6 +135,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification still needed.** Measure cap and rod delivery onset separately, including any flow during holds. Compare the two consecutive pulse spacings and signed branch volumes. A position hold cannot guarantee valve closure or a particular phantom waveform. Check the downstream response with the Windkessel team. The motion profile, installed capacities, pressure limits and design reserve remain open.
 
+## For review · Plunger motion and stopping time
+
+**16 December 2026.** [Section 2.15](derivation/motion-stop.tex) of the [working note, pp. 59–63](derivation/pump.pdf) separates deceleration within the stroke, dwell at the endpoint and measured settling. Keep Decisions 13 and 14. No motion profile or braking duration has been adopted for the rig. The notebook still uses the original no-dwell reference.
+
+**Comparison.** The original quintic slows over half the travel and half the moving time. The proposed split quintic permits independent acceleration and deceleration times and optional cruise. At fixed travel, move time and acceleration time, a shorter slowdown reduces the peak geometric flow but increases the peak deceleration. Check both faces and retain admissible port pressure, reverse flow and seating delay as separate measurements.
+
+**Drive evidence.** The supplied [RS 263-5995 instruction leaflet V10751](https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf) gives the rotor inertia and a 17 ms motor time constant. Measure loaded stopping and overtravel in both directions. Confirm the screw lead and ratio, reflected inertia, selected braking mode, available drive current, chamber loads and friction before applying (F2.150). Check the actual torque envelope and sustained duty separately.
+
+**To agree.** Compare the two profiles at equal stroke and moving time. Set position and speed tolerances and the observation interval from tracking requirements and measurement uncertainty. Retain fault stopping as a separate case.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
