@@ -54,6 +54,7 @@ brief.write("impeller-brief.pdf")
 | Motion and drive | Implemented reference motion. Drive loads are symbolic. Hardware curves, coupled pressure and braking remain open. |
 | [Valve mechanisms and bore](derivation/valve-bore.tex) | Section 2.9 derives the pressure, flow and bore constraints for review. The full flow range applies in each mode. The numerical bore and valve choice remain open. |
 | [Impeller pressure and flow](derivation/impeller.tex) | Section 2.10 defines the return and supply pressure taps, filling constraint and required pressure rise for review. Numerical limits need paired return and feed data. |
+| [Inlet opening and filling](derivation/filling.tex) | Section 2.11 links plunger return, pressure at the chamber and inside the inlet, and liquid volume per fill. The equivalent diameter bound is conditional on quasi-steady flow. No physical size has been selected. |
 | Catalogue and CAD | Decision logic proposed in the docket. No supplier selection, production dimensions or CAD export. |
 
 [The earlier V1 work](https://github.com/UCL-PEAR-Group/PEAR-Tool/tree/ab757b74e49a5d3ce7e29f49e0c211225abf509b/prototypes/v1/design-1-piston-pump) remains a reference. The internal project handover and original notebook are identified in the note by title and section.

@@ -99,6 +99,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Open calculation.** Determine the signed return pressure and feed-line drop for each compatible mode, flow, rate and loading case. Then report the smallest and largest required mean impeller rises and the instantaneous peak separately. A prescribed inlet mean leaves the peak and the available valve differential undetermined. Verify the signed flow and pressure at the aortic phantom with the circuit team.
 
+## For review · When can the inlet fill the cap?
+
+**16 December 2026.** [Section 2.11](derivation/filling.tex) of the [calculation note, pp. 46–49](derivation/pump.pdf) starts with Mode I because a single wet chamber has to cover the full delivery range. Treat outlet sealing, threshold crossing and first sustained positive inlet flow as distinct events. Use the TDC reference and actual plunger position at each event.
+
+**Proposed comparison.** Check the drive and chamber pressure floor and the local minimum within the installed inlet during the same sweep. The valve can recover pressure between its narrowest passage and the chamber. A chamber reading alone cannot verify local conditions. Compare the required liquid volume with the maximum attainable forward volume. The quasi-steady bound on effective diameter is a screening calculation. Keep the physical bore, the moving gap and the interface size separate.
+
+**What stays open.** The 14 L/min result in Decision 10 bounds the larger port peak. Establish the forward inlet interval and pressure history before assigning an inlet peak. Obtain the actual fluid and gas state, chamber suction and assembly limits, local pressure evidence, available force on return, and any rear gas pressure. Pair these with the supply conditions in Decision 11. No pressure allocation, waveform, valve coefficient or product has been fixed. Return to the other modes before selecting a common bore.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

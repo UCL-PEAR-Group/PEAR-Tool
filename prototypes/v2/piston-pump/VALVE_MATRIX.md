@@ -14,6 +14,17 @@
 
 At the upper setpoint in Mode I, the larger of the two forward port peaks is at least 14 L/min for separate filling and ejection intervals. No proposed capacity reserve is included. Do not qualify either port from this number alone.
 
+## Inlet checks before ranking
+
+Use [Section 2.11](derivation/filling.tex) of the [calculation note, pp. 46–49](derivation/pump.pdf) for the single wet chamber. Keep a separate result for each inlet and duty. Missing evidence remains unknown.
+
+| Check | Inputs to retain | Decision |
+|---|---|---|
+| Pressure threshold | Outlet sealing, local pressure difference, first lift where observable, first sustained forward flow and plunger position | Can the passive inlet reach its opening threshold before the chamber reaches its limit? For an actuated valve measure the commanded opening and its delay. |
+| Pressure during filling | Chamber floor including return force, local pressure minimum inside the port, absolute datum and uncertainty | Record the smaller pressure margin and when it occurs. A downstream measurement alone cannot resolve pressure recovery. |
+| Volume and timing | Actual forward interval, signed inlet flow, delivered volume and pressure history | Compare the integrated capacity with the required liquid volume. Apply the quasi-steady bound only if justified, then verify the full transient trace. |
+| Bore and fit | Installed flow curve, known opening state, measured bore and mounting drawing | Compare hydraulic capacity at the same duty. Use the measured dimensions for the CAD envelope. |
+
 ## First comparison
 
 The entries below describe effects to investigate. Use the [test criteria](#test-criteria) for pass, fail or unknown. The numerical scores in previous workbooks are outside this decision.

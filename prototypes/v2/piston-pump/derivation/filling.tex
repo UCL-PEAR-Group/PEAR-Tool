@@ -1,0 +1,253 @@
+% Mode I first. No flow waveform, valve coefficient or pressure allocation selected.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\filltitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.11\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\filltitle{INLET OPENING}{When can the inlet first open?}
+Start with Mode I. On return from TDC to BDC, the cap chamber expands.
+Locate outlet sealing, the inlet pressure threshold and first forward flow
+separately. Their positions determine how much of the return remains for filling.
+
+\begin{nomenclature}
+$t_s,y$ & Outlet sealing time on return and subsequent cap expansion travel & s, m\\
+$p_U,p_{\rm seal}$ & Gauge pressures at the installed inlet entrance and in the cap at sealing & Pa\\
+$p_{\rm atm}$ & Absolute atmospheric pressure at the rig & Pa\\
+$p_{\rm ch,lim}^{\rm abs}$ & Minimum permitted absolute pressure at the chamber tap & Pa\\
+$\Delta p_{\rm cr,I}$ & Installed inlet opening differential under the stated test conditions & Pa\\
+$t_{\rm cr,I}$ & First admissible inlet threshold time on this sweep & s\\
+\end{nomenclature}
+
+\topic{2.11.1\quad Find the allowable pressure interval}
+Take gauge pressures relative to atmosphere, with the exposed rod at
+atmospheric pressure. Use physical static pressure at each station after
+correcting sensor height. Include elevation in the path balance once.
+Combining the fluid and assembly limit with the return force bound (F2.73),
+\begin{equation}
+ \boxed{p_{F,\min}=\max\!\left\{
+ p_{\rm ch,lim}^{\rm abs}-p_{\rm atm},\
+ \frac{A_r p_R^g-F_H}{A_c}\right\}},\qquad
+ p_U=p_{\rm in}-\ell_I .
+\end{equation}
+For a passive valve under a quasi-static cracking test, take the downstream
+face pressure as $p_F$ while seated. Refer cracking to $U$ and $F$, including any static offsets. The pressure condition is
+\begin{equation}
+ p_{F,\min}\le p_F\le p_U-\Delta p_{\rm cr,I}
+ \quad\Longrightarrow\quad
+ \boxed{\Delta p_{\rm cr,I}\le B_I=p_U-p_{F,\min}} .
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink,>=latex]
+\fill[ink!7] (0,0) rectangle (3.9,.6);
+\fill[accent!19] (3.9,0) rectangle (9.35,.6);
+\fill[ink!7] (9.35,0) rectangle (14.9,.6);
+\node at (1.95,.3){Below chamber limit};
+\node[accent] at (6.625,.3){Opening possible};
+\node at (12.125,.3){Below cracking differential};
+\draw[->,ink,thick] (0,0)--(15.2,0) node[right]{$p_F$};
+\foreach \x/\lab in {3.9/{p_{F,\min}},9.35/{p_U-\Delta p_{\rm cr,I}}}{
+ \draw[ink,thick] (\x,-.11)--(\x,.68);
+ \node[below] at (\x,-.07){$\lab$};}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 18.} One instant with a positive opening interval.
+The interval vanishes if the cracking differential exceeds the available pressure.}
+
+\topic{2.11.2\quad Relate opening to the plunger datum}
+For a sealed interval with negligible leakage, let $p_{\rm seal}=p_F(t_s)$.
+Apply (F2.59) with increasing $y$. For positive compliance depending on
+pressure along the sealed path, at fixed atmospheric pressure,
+\begin{equation}
+ y=z_p(t_s)-z_p(t),\qquad
+ \boxed{A_c y(t)=\int_{p_F(t)}^{p_{\rm seal}} C_{\rm tot,c}(p_{\rm atm}+q)\,\mathrm dq}.
+\end{equation}
+Here $q$ is a gauge pressure in Pa. Search for the first threshold crossing
+$t_{\rm cr,I}$ before violating the floor. For constant compliance the
+travel to a crossing from below the cracking differential is
+\begin{equation}
+ y(t_{\rm cr,I})=\frac{C_{\rm tot,c}}{A_c}
+ \left[p_{\rm seal}-p_U(t_{\rm cr,I})+\Delta p_{\rm cr,I}\right].
+\end{equation}
+If already satisfied at sealing, the threshold travel is zero. If no sealed
+interval exists, use the signed flows directly. Check valve motion and flow
+onset independently [5,9].
+
+\clearpage
+\filltitle{FILLING PRESSURE}{Which pressure limits the inlet?}
+A chamber tap may miss the lowest pressure inside a valve [13,27].
+Check the chamber and the local passage simultaneously. The installed
+port spans the entrance $U$ to the chamber $F$, including the agreed adapters.
+
+\begin{nomenclature}
+$u_F$ & Plunger speed away from the cap on the return sweep & $\mathrm{m/s}$\\
+$p_X$ & Lowest local gauge pressure inside the installed inlet at this instant & Pa\\
+$p_{\rm loc,lim}^{\rm abs}$ & Minimum acceptable absolute pressure within the inlet passage & Pa\\
+$D_X$ & Pressure depression from the port entrance to the local minimum & Pa\\
+$p_{\rm in,req}$ & Necessary external inlet pressure for the two checks at the specified state & Pa\\
+$M_I$ & Smaller of the simultaneous chamber and local pressure margins & Pa\\
+\end{nomenclature}
+
+\topic{2.11.3\quad Recover the flow that the inlet must pass}
+With $u_F=-\dot z_p$ on return, substitute $Q_{p,c}=-A_c u_F$ into
+(F2.59) and solve for signed flow at the fixed cap inlet plane.
+\begin{equation}
+ \boxed{Q_{I,c}=A_c u_F+C_{\rm tot,c}\dot p_F+Q_{O,c}+Q_{L,c}} .
+\end{equation}
+For an isolated, leak-free chamber with both ports shut the first two
+terms cancel. For a rigid, incompressible, gas-free fill with the outlet
+sealed and no leakage, $Q_{I,c}=A_c u_F$. A negative pressure slope releases
+stored volume. Later recovery can increase demand above the swept rate.
+Keep the displacement of any moving valve boundary separate as in (F2.66).
+
+\topic{2.11.4\quad Compare both possible limiting locations}
+At a specified flow, direction of motion and opening state, let
+$\Delta p_{I,\rm req}=p_U-p_F$ and $D_X=p_U-p_X$. Use the same tap
+locations and fluid throughout. Substitution into the two pressure limits gives
+\begin{align}
+ p_{\rm in}&\ge\ell_I+\Delta p_{I,\rm req}+p_{F,\min},\\
+ p_{\rm in}&\ge\ell_I+D_X+p_{\rm loc,lim}^{\rm abs}-p_{\rm atm}.
+\end{align}
+Both paths start at $U$. Taking the more demanding condition extends (F2.87).
+\begin{equation}
+ \boxed{p_{\rm in,req}=\ell_I+
+ \max\!\left\{p_{F,\min}+\Delta p_{I,\rm req},\
+ p_{\rm loc,lim}^{\rm abs}-p_{\rm atm}+D_X\right\}} .
+\end{equation}
+\begin{equation}
+ \boxed{M_I=p_{\rm in}-p_{\rm in,req}
+ =\min\!\left\{p_F-p_{F,\min},\ p_X+p_{\rm atm}-p_{\rm loc,lim}^{\rm abs}\right\}} .
+\end{equation}
+Check $M_I\ge0$ throughout filling and report its minimum with the time,
+flow and plunger position. Apply (F2.88) with this new requirement for a
+given inlet ripple. Recompute the state if a change in supply changes lift
+or flow. A passing margin still requires the specified net delivered volume.
+
+{\small\raggedright\textbf{Evidence and limits.} [13] modelled local vapour in a pump.
+[27] Samaee et al., \href{https://doi.org/10.1016/j.xjon.2022.01.003}{JTCVS Open 9 (2022), 28--38},
+Fig.~2 and Data Postprocessing, measured pressure recovery in a different
+pulsatile valve rig. Neither supplies a PEAR pressure limit. Establish limits
+from the actual liquid, gas content, operating temperature and component
+ratings. A vapour-pressure check alone cannot certify bubble-free filling.\par}
+
+\clearpage
+\filltitle{INLET CAPACITY}{How large must the opening be?}
+The inlet has to replace the net cycle volume while forward flow is possible.
+No assumption about equal sweep times, a sinusoidal drive or a fixed
+pressure drop is needed to bound its peak.
+
+\begin{nomenclature}
+$\phi_I$ & Fraction of the mechanical cycle with forward inlet flow & 1\\
+$\Gamma_I$ & Ratio of peak forward inlet flow to net mean delivery & 1\\
+$t_q$ & Time of a maximum forward inlet flow & s\\
+$K_{b,I,\max}$ & Largest permissible steady inlet coefficient at a specified duty & 1\\
+$\rho_0$ & Project reference density for the dimensional conversion below & $\mathrm{kg/m^3}$\\
+\end{nomenclature}
+
+\topic{2.11.5\quad Isolate the inlet from the two-port bound}
+Take a periodic Mode I cycle with a single source, no bypass and no
+external leakage. Use a common reference density. By (F2.76),
+\begin{equation}
+ \phi_I=\frac{\tau_I}{T_m},\qquad
+ \overline Q T_m\le Q_{I,\rm pk}\tau_I
+ \quad\Longrightarrow\quad
+ \boxed{\Gamma_I=\frac{Q_{I,\rm pk}}{\overline Q}\ge\frac{1}{\phi_I}} .
+\end{equation}
+At the upper P01 setpoint the inlet must reach at least
+$(7/\phi_I)\,\mathrm{L/min}$. The earlier $14\,\mathrm{L/min}$ bound applies
+to the larger of the two port peaks. Geometric symmetry alone cannot
+determine $\phi_I$. Include opening lag, any reverse volume and the actual
+pulse shape when obtaining $\Gamma_I$.
+
+\topic{2.11.6\quad Specify what a mechanism must achieve}
+For forward, quasi-steady comparisons at matched tap areas and elevations,
+use (F2.80)--(F2.81) with $B_I>0$ and $K_{b,I}>0$. At each required positive flow $Q_I$
+the measured complete-port coefficient must satisfy
+\begin{equation}
+ \boxed{K_{b,I}\le K_{b,I,\max}=
+ \frac{\pi^2 d_b^4 B_I}{8\rho Q_I^2}}
+ \quad\Longleftrightarrow\quad
+ \boxed{\frac{d_b}{K_{b,I}^{1/4}}\ge
+ d_{\rm eq,req}=\left(\frac{8\rho Q_I^2}{\pi^2 B_I}\right)^{1/4}} .
+\end{equation}
+Compare at the same flow, fluid and opening. Do not add the cracking
+pressure to a measured total differential. For transient operation use
+the actual paired pressure and flow traces in (F2.102)--(F2.103).
+
+\topic{2.11.7\quad Put metric and inch candidates on one scale}
+At the $7\,\mathrm{L/min}$ setpoint insert $Q_I(t_q)=\Gamma_I(7/60\,000)$
+in $\mathrm{m^3/s}$. Use $\rho_0=1051\,\mathrm{kg/m^3}$ at $37\,^\circ\mathrm C$
+as the BMF screening reference [28]. With the conversions in [15],
+\begin{equation}
+ \boxed{d_{\rm eq,req}(t_q)\simeq
+ (17.17\,\mathrm{mm})\sqrt{\Gamma_I}
+ \left(\frac{\rho}{\rho_0}\,\frac{1\,\mathrm{mmHg}}{B_I(t_q)}\right)^{1/4}} .
+\end{equation}
+For inches replace the prefactor by $0.6761\,\mathrm{in}$. These are unit
+factors. The pressure allowance and peak ratio are still unknown. Check the
+whole fill because $Q_I^2/B_I$ can peak away from $t_q$. Doubling demand at
+fixed allowance multiplies the required equivalent diameter by $\sqrt{2}$.
+
+{\small\raggedright [28] PEAR, \emph{PDS -- BMF.pdf}, B01--B03, p.~1.
+Use the measured batch density and rheology for qualification.
+[14] reports a flow-dependent coefficient in steady water tests.
+Record a physical bore only after checking the installed mechanism, local
+pressure and all other duties in Section 2.9.\par}
+
+\clearpage
+\filltitle{VOLUME PER FILL}{Can we screen before choosing a waveform?}
+Yes, conditionally. Overestimate the time and pressure available to fill
+the cap. If even this optimistic case cannot replace the delivered liquid,
+that opening is too small under the stated flow model. Passing the check
+leaves the instantaneous test on p.~47 open.
+
+\begin{nomenclature}
+$\mathcal W_I$ & Set of times containing all possible forward inlet flow in a cycle & s\\
+$\widehat B_I$ & Upper bound on the available inlet differential during that window & Pa\\
+$A_{\rm eq}(t)$ & Effective area of the complete installed inlet at its current opening & $\mathrm{m^2}$\\
+$A_{\rm eq,max}$ & Largest attainable effective area over the window & $\mathrm{m^2}$\\
+$J_I$ & Integral of the available equivalent flow speed over the window & m\\
+$d_{\rm eq,max}$ & Diameter of a circle of area $A_{\rm eq,max}$ & m\\
+\end{nomenclature}
+
+\topic{2.11.8\quad Bound the liquid admitted per cycle}
+Use the Mode I volume balance of (F2.104) with constant density. For
+quasi-steady forward flow between the matched taps of (F2.105),
+$A_{\rm eq}=A_{\rm ref,b}/\sqrt{K_{b,I}}$. Write $[x]_+=\max(x,0)$.
+For any valid envelope $\widehat B_I\ge B_I$ on the window,
+\begin{align}
+ [Q_I(t)]_+&\le A_{\rm eq,max}\sqrt{2[\widehat B_I(t)]_+/\rho},\\
+ \overline Q T_m&\le \int_{\mathcal W_I}[Q_I(t)]_+\,\mathrm dt
+ \le A_{\rm eq,max}\underbrace{\int_{\mathcal W_I}
+ \sqrt{2[\widehat B_I(t)]_+/\rho}\,\mathrm dt}_{J_I}.
+\end{align}
+Since $A_{\rm eq,max}=\pi d_{\rm eq,max}^2/4$, for $J_I>0$,
+\begin{equation}
+ \boxed{d_{\rm eq,max}\ge
+ \sqrt{\frac{4\overline Q T_m}{\pi J_I}}} .
+\end{equation}
+Volume divided by length is area. A zero integral cannot support positive
+delivery in this model. Use the whole return only if it contains every
+possible forward interval. Otherwise extend the window, up to the whole
+cycle if necessary. The PDS cycle mean alone cannot supply $\widehat B_I$.
+
+\topic{2.11.9\quad Interpret the limit}
+For a constant positive allowance $B$ in Pa over exactly the forward time
+$\tau_I$, (F2.109) reduces to
+\begin{equation}
+ \boxed{d_{\rm eq,max}\ge
+ \left(\frac{8\rho\,\overline Q^{\,2}}{\pi^2 B\,\phi_I^2}\right)^{1/4}} .
+\end{equation}
+Halving the forward time at fixed cycle volume and allowance raises this
+bound by $\sqrt{2}$. Equality needs the maximum area and the full pressure
+allowance throughout the window, with no reflux. If appreciable inertia or
+moving boundaries invalidate the steady relation, integrate the measured
+or dynamically predicted forward capacity instead.
+
+{\small\raggedright\textbf{Use in the matrix.} Equations (F2.107)--(F2.110)
+follow from (F2.76) and (F2.80). Record the full window, pressure evidence
+and limits of the approximation. Check flow, local pressure and the opening
+delay together. A larger fixed bore alone cannot guarantee adequate lift.\par}
+\endgroup
