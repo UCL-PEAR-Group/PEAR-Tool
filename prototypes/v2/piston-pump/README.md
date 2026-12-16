@@ -56,7 +56,10 @@ brief.write("impeller-brief.pdf")
 | [Impeller pressure and flow](derivation/impeller.tex) | Section 2.10 defines the return and supply pressure taps, filling constraint and required pressure rise for review. Numerical limits need paired return and feed data. |
 | [Inlet opening and filling](derivation/filling.tex) | Section 2.11 links plunger return, pressure at the chamber and inside the inlet, and liquid volume per fill. The equivalent diameter bound is conditional on quasi-steady flow. No physical size has been selected. |
 | [Cycle timing and suction](derivation/cycle-limits.tex) | Section 2.12 bounds the return time from the complete mechanical cycle and assigns the pressure on each side of the barrel, cap and seals. The material comparison is conditional on the installed assembly. |
+| [Systolic and diastolic timing](derivation/phase-cases.tex) | Section 2.13 compares 40:60, 50:50 and 60:40, systole first. The [timing table](derivation/phase-cases.csv) contains the three cases at each integer rate from 40 to 180 beats/min. |
 | Catalogue and CAD | Decision logic proposed in the docket. No supplier selection, production dimensions or CAD export. |
+
+For the timing table, use equations (F2.122) and (F2.125). Multiply durations in seconds by 1,000 for milliseconds. The Mode I inlet and outlet columns give dimensionless lower bounds on peak flow divided by mean delivery. Mode II has two beats per cycle. Decimal places preserve arithmetic for import. Pair each rate with a compatible load before using a row as a test case.
 
 [The earlier V1 work](https://github.com/UCL-PEAR-Group/PEAR-Tool/tree/ab757b74e49a5d3ce7e29f49e0c211225abf509b/prototypes/v1/design-1-piston-pump) remains a reference. The internal project handover and original notebook are identified in the note by title and section.
 

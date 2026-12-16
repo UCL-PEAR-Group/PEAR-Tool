@@ -1,0 +1,197 @@
+% Decision 13. Names always list systole first. No physiological rate law fitted.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\phasetitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.13\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\phasetitle{BEAT TIMING}{Three timing cases at each heart rate}
+Write every ratio in the order \textbf{systole to diastole}. Decision 13
+compares both orientations of the unequal split and the equal split at
+each compatible rate. Keep net flow, load and fluid conditions matched
+within a comparison. Do not assign a ratio from heart rate alone.
+
+\begin{nomenclature}
+$s$ & Fraction of one beat allocated to systole & 1\\
+$T_{\rm sys},T_{\rm dia}$ & Nominal systolic and diastolic intervals of one beat & s\\
+$\alpha$ & Fraction of the total moving time spent advancing & 1\\
+\end{nomenclature}
+
+\topic{2.13.1\quad Define the two intervals}
+Use the numerical heart rate $H$ in beats/min. With $T_h=60/H$ seconds
+from (F2.1), select $s$ independently for each comparison.
+\begin{equation}
+ \boxed{s\in\{0.40,0.50,0.60\}},\qquad
+ \boxed{T_{\rm sys}=sT_h},\qquad
+ \boxed{T_{\rm dia}=(1-s)T_h}.
+\end{equation}
+By construction $T_{\rm sys}+T_{\rm dia}=T_h$. The mechanical period
+is $T_m=n_eT_h$, so two intended pulses require two sets of intervals.
+
+\topic{2.13.2\quad Compare durations in milliseconds}
+{\small\renewcommand{\arraystretch}{1.27}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\toprule
+\textbf{Rate} & \textbf{Beat} & \multicolumn{2}{c}{\textbf{40:60}} &
+\multicolumn{2}{c}{\textbf{50:50}} & \multicolumn{2}{c}{\textbf{60:40}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+beats/min & $T_h$ & Sys. & Dia. & Sys. & Dia. & Sys. & Dia.\\\midrule
+40  & 1500.0 & 600.0 & 900.0 & 750.0 & 750.0 & 900.0 & 600.0\\
+60  & 1000.0 & 400.0 & 600.0 & 500.0 & 500.0 & 600.0 & 400.0\\
+70  & 857.1 & 342.9 & 514.3 & 428.6 & 428.6 & 514.3 & 342.9\\
+80  & 750.0 & 300.0 & 450.0 & 375.0 & 375.0 & 450.0 & 300.0\\
+100 & 600.0 & 240.0 & 360.0 & 300.0 & 300.0 & 360.0 & 240.0\\
+120 & 500.0 & 200.0 & 300.0 & 250.0 & 250.0 & 300.0 & 200.0\\
+180 & 333.3 & 133.3 & 200.0 & 166.7 & 166.7 & 200.0 & 133.3\\
+\bottomrule
+\end{tabular*}\par}
+Rates are PDS reference points [12]. Values are rounded separately for
+display. The companion \texttt{phase-cases.csv} covers every integer rate
+from 40 to 180. Use (F2.122) at full precision for any rate. These times
+alone do not qualify a rate and load combination.
+
+\topic{2.13.3\quad Separate the physiological and mechanical clocks}
+A pilot study of 200 healthy adults at 50--100 beats/min reported a mean
+diastolic fraction of $0.58\pm0.04$ [35]. A separate echocardiographic
+study distinguished isovolumic contraction, ejection and isovolumic
+relaxation [36]. Valve flow need not occupy an entire physiological phase.
+A pulmonary mock loop used an equal split as a pump setting [37]. The
+three PEAR cases are idealised engineering comparisons. None defines
+a universal physiological waveform or a transition rate.
+
+{\small\raggedright [35] Bachani et al.,
+\href{https://doi.org/10.1016/j.ihj.2025.02.005}{Indian Heart J. 77 (2025), 73--77}, Methods and Results.
+[36] Alhakak et al., \href{https://doi.org/10.1007/s00392-023-02269-2}{Clin. Res. Cardiol. 114 (2025), 430--442},
+Tissue Doppler imaging.
+[37] Knoops et al., \href{https://doi.org/10.1111/aor.12809}{Artif. Organs 41 (2017), 637--646},
+Pump. Timing cases selected on 16 December 2026.\par}
+
+\clearpage
+\phasetitle{SINGLE CHAMBER}{Which valve needs the larger flow capacity?}
+In Mode I use one beat per cycle. As an ideal reference, assign the
+advance to systole and the return to diastole, with no holds. With a
+fixed stroke the two velocities can differ while the travel stays equal.
+
+\begin{nomenclature}
+$f_j$ & Fraction of the beat assigned to the forward window of port $j$ & 1\\
+$q_{j,\rm lb}$ & Lower bound on the peak forward flow at that port & $\mathrm{m^3/s}$\\
+$d_{\rm eq,lb}$ & Lower bound on maximum effective diameter for constant pressure allowance & m\\
+\end{nomenclature}
+
+\topic{2.13.4\quad Map the beat to available travel time}
+From (F2.111), define $\alpha=T_A/(T_m-D_t)$. In the ideal Mode I reference,
+\begin{equation}
+ \boxed{\alpha=s,\quad T_A=sT_h,\quad T_R=(1-s)T_h}.
+\end{equation}
+If a hold follows each sweep within its assigned phase, instead use
+$T_A=sT_h-D_T$ and $T_R=(1-s)T_h-D_B$. For positive moving time, the
+mechanical test in (F2.116) requires
+\begin{equation}
+ \boxed{\frac{L_A+D_T}{T_h}\le s\le
+ 1-\frac{L_R+D_B}{T_h}} .
+\end{equation}
+Evaluate $L_A$ and $L_R$ at the candidate timing. This test assumes
+forward flow stays in the assigned sweep. Check actual flow separately.
+
+\topic{2.13.5\quad Divide cycle volume by the available window}
+Use (F2.76) under its periodic, single-source assumptions. If the positive
+flow duration satisfies $\tau_j\le f_jT_h$, then
+\begin{equation}
+ \overline Q T_h\le Q_{j,\rm pk}\tau_j
+ \quad\Longrightarrow\quad
+ \boxed{Q_{j,\rm pk}\ge q_{j,\rm lb}=\frac{\overline Q}{f_j}},
+ \qquad f_I=1-s,\quad f_O=s .
+\end{equation}
+{\small\renewcommand{\arraystretch}{1.3}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{Mean delivery} & \multicolumn{2}{c}{\textbf{40:60}} &
+\multicolumn{2}{c}{\textbf{50:50}} & \multicolumn{2}{c}{\textbf{60:40}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+L/min & Inlet & Outlet & Inlet & Outlet & Inlet & Outlet\\\midrule
+2 & 3.33 & 5.00 & 4.00 & 4.00 & 5.00 & 3.33\\
+5 & 8.33 & 12.50 & 10.00 & 10.00 & 12.50 & 8.33\\
+7 & 11.67 & 17.50 & 14.00 & 14.00 & 17.50 & 11.67\\
+\bottomrule
+\end{tabular*}\par}
+All six columns are peak lower bounds in $\mathrm{L/min}$, rounded for
+display. At the upper setpoint each port reaches its strongest bound in a
+different case. The beat period cancels. Absolute valve delays can still
+matter through (F2.117). Do not pair every mean with every rate by default.
+
+\topic{2.13.6\quad Translate timing into an equivalent diameter}
+At the same mean and the same constant positive pressure allowance,
+(F2.110) gives $d_{\rm eq,lb}\propto f_j^{-1/2}$ for the full window.
+\begin{equation}
+ \boxed{\frac{d_{\rm eq,lb}(0.40)}{d_{\rm eq,lb}(0.50)}
+ =\sqrt{\frac{0.50}{0.40}}\simeq1.118}.
+\end{equation}
+The increase of $11.8\%$ concerns the quasi-steady equivalent diameter
+bound. Actual bore selection still requires the installed response, usable
+pressure, timing and local minimum from Sections 2.9--2.12.
+
+\clearpage
+\phasetitle{TWO WET CHAMBERS}{Keep the two pulses evenly spaced}
+Mode II delivers one pulse on each sweep. Mode III delivers only on
+advance. A split belongs to each intended beat. It cannot be applied
+unchanged to a pair of delivery pulses.
+
+\begin{nomenclature}
+$\lambda_c,\lambda_r$ & Delays from sweep start to cap and rear delivery onset, respectively & s\\
+$V_j^{\rm net}$ & Signed liquid volume through port $j$ per mechanical cycle & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.13.7\quad Parallel delivery}
+For periodic delays and one onset per sweep, the time from cap delivery
+to rear delivery and back to the next cap delivery must satisfy
+\begin{align}
+ T_A+D_T+\lambda_r-\lambda_c&=T_h,\\
+ T_R+D_B+\lambda_c-\lambda_r&=T_h .
+\end{align}
+Adding gives $T_m=2T_h$. For equal onset delays, one ideal comparison
+schedule uses a moving sweep followed by a hold on each beat.
+\begin{equation}
+ \boxed{T_A=T_R=sT_h,\qquad D_T=D_B=(1-s)T_h,\qquad\alpha=1/2}.
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\node at (5.25,1.00){First beat};
+\node at (11.75,1.00){Second beat};
+\foreach \y/\fracS/\lab in {.48/.4/{40:60},-.22/.5/{50:50},-.92/.6/{60:40}}{
+ \node[anchor=east] at (1.7,\y){\lab};
+ \foreach \x/\motion in {2/Advance,8.5/Return}{
+  \fill[accent!18] (\x,\y-.26) rectangle ({\x+6.5*\fracS},\y+.26);
+  \fill[ink!7] ({\x+6.5*\fracS},\y-.26) rectangle (\x+6.5,\y+.26);
+  \node[text=accent] at ({\x+3.25*\fracS},\y){\motion};
+  \node at ({\x+3.25*(1+\fracS)},\y){Hold};
+ }}
+\foreach \x/\labelx in {2/{0},8.5/{T_h},15/{2T_h}}{
+ \draw[ink!50] (\x,.77)--(\x,-1.23);
+ \node[below] at (\x,-1.23){$\labelx$};}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 20.} Candidate Mode II motion. Bar widths are proportional to
+time. Actual valve motion and phantom flow require independent checks.}
+
+During each move one chamber fills while the other ejects. If flow stays
+within those moves and each chamber balances independently, the two ports
+of chamber $i$ must each pass $2w_i\overline Q T_h$ net per cycle.
+\begin{equation}
+ \boxed{Q_{j,\rm pk}\ge \frac{2w_i\overline Q}{s}},\quad
+ j\in\{I_i,O_i\},\quad i\in\{c,r\}.
+\end{equation}
+For ideal displacement $2w_c=1+\varepsilon_{\parallel}$ by (F2.6).
+The cap peak bound at $s=0.40$ and $7\,\mathrm{L/min}$ is therefore
+$17.5(1+\varepsilon_{\parallel})\,\mathrm{L/min}$. The common valve check
+must include this case. Downstream flow can continue during a plunger hold.
+
+\topic{2.13.8\quad Rod-to-cap transfer}
+In Mode III use one beat, with $I_1$ and $O_2$ on advance and $O_1$ and
+$I_2$ on return. For the ideal phase assignment,
+$Q_{j,\rm pk}\ge V_j^{\rm net}/(f_jT_h)$ for positive net forward volume,
+where $f_j=s$ for the external pair and $f_j=1-s$ for the transfer pair.
+Use each actual volume. Changing the timing cannot replace the missing
+rod volume in Decision 02. No transfer duty is qualified here.
+\endgroup

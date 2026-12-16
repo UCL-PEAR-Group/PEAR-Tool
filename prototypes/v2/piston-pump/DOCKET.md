@@ -117,6 +117,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next evidence.** Establish paired motion and signed port flow histories, including any end holds or flow across reversal. Compare cap and rear pressure traces against the actual geometry, supported length, tolerances, preload, liquid condition, gas ingress and drive limits. Keep any missing pressure rating unknown. Test whether the required fill can be achieved above ambient before requiring a vacuum capability.
 
+## Decision 13 · Three timing splits at each compatible heart rate
+
+**Agreed on 16 December 2026.** Compare 40:60, 50:50 and 60:40 at every compatible rate. Write systole first throughout. Keep the rate, net flow, load and fluid fixed within a comparison. Vary the split independently of rate. These are idealised cases. No physiological transition heart rate has been assigned.
+
+**Derived.** [Section 2.13](derivation/phase-cases.tex) of the [calculation note, pp. 54–56](derivation/pump.pdf) gives the beat intervals and the individual valve bounds. The [timing table](derivation/phase-cases.csv) samples every integer rate from 40 to 180 beats/min. Its time entries are arithmetic results. The PDS still requires matching the flow and loading for each qualified case.
+
+**Mode I.** For the ideal comparison put the advance within systole and the return within diastole. At 7 L/min the short ejection window requires at least 17.5 L/min peak at the outlet in 40:60. The short filling window gives the same lower bound at the inlet in 60:40. Both bounds assume positive flow remains in the respective windows. Opening delays and finite acceleration can raise either requirement.
+
+**For review.** In Mode II compare a sweep followed by a hold on each beat to preserve equal pulse spacing. Confirm the actual delays before fixing the commands. Test the larger cap pulse and concurrent inlet and outlet together. In Mode III the external inlet and outlet operate during advance, with internal transfer on return. Retain the separate balance in Decision 02.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

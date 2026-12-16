@@ -12,7 +12,17 @@
 | II · Parallel | Cap ejects while rear fills | Rear ejects while cap fills | The two simultaneously open ports exceed the available drive force together, or the alternating waveform misses its target. |
 | III · Rod to cap | Rear fills while cap ejects | Rear outlet feeds cap inlet | Both transfer valves and the line must work in series. First establish where the rod-volume deficit goes in a periodic solution. |
 
-At the upper setpoint in Mode I, the larger of the two forward port peaks is at least 14 L/min for separate filling and ejection intervals. No proposed capacity reserve is included. Do not qualify either port from this number alone.
+## Timing comparison at fixed mean delivery
+
+[Decision 13](DOCKET.md) compares all three rows at each compatible rate. Ratios list systole first. These Mode I peak lower bounds use 7 L/min net mean, a periodic cycle with no bypass or external leakage, and positive flow confined to the assigned phase. The [timing table](derivation/phase-cases.csv) gives the multipliers for other mean flows.
+
+| Systole to diastole | Inlet lower bound (L/min) | Outlet lower bound (L/min) | Shorter window |
+|---|---:|---:|---|
+| 40:60 | 11.67 | 17.50 | Ejection |
+| 50:50 | 14.00 | 14.00 | Equal |
+| 60:40 | 17.50 | 11.67 | Filling |
+
+Record the measured forward interval and signed volume for each port. These values are rounded arithmetic bounds with no reserve. The installed port may need greater capacity. In Mode II the valve on the larger displacement side can exceed the Mode I bound when each sweep occupies only the systolic interval. In Mode III use the actual volume through each port. See [Section 2.13](derivation/phase-cases.tex) before selecting a common bore.
 
 ## Inlet checks before ranking
 
