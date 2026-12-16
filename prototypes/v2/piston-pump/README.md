@@ -1,6 +1,6 @@
 # PEAR · V2 piston pump
 
-[Design docket](DOCKET.md) · [Calculation note](derivation/pump.pdf) · [LaTeX](derivation/pump.tex) · [Review notebook](review.ipynb) · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2)
+[Design docket](DOCKET.md) · [Valve mechanism matrix](VALVE_MATRIX.md) · [Calculation note](derivation/pump.pdf) · [LaTeX](derivation/pump.tex) · [Review notebook](review.ipynb) · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2)
 
 Run the cycle explorer to compare single action, direct O₁ to I₂ transfer in both orientations, and parallel delivery. The rod-first configuration is displayed initially. The model calculates required geometric flows. It flags a direct-hose imbalance without assuming a bypass, a pressure response or a feasible filled stroke. The notebook uses symbolic dimensions and a dimensionless cycle viewer. The earlier worked cases remain in the branch history.
 
@@ -38,7 +38,8 @@ A TeX distribution with pdfLaTeX, Latin Modern and standard LaTeX packages is ne
 | [examples.py](examples.py) | Derives the transfer identities in SymPy and generates the normalised table for the working note. |
 | [tests](tests/test_sizing.py) | Historical arithmetic, area identity, consistency, limiting cases and invalid input checks. |
 | Motion and drive | Implemented reference motion. Drive loads are symbolic. Hardware curves, coupled pressure and braking remain open. |
-| Catalogue, valve matrix and CAD | Decision logic proposed in the docket. No supplier selection, production dimensions or CAD export. |
+| [Valve mechanisms and bore](derivation/valve-bore.tex) | Section 2.9 derives the pressure, flow and bore constraints for review. The full flow range applies in each mode. The numerical bore and valve choice remain open. |
+| Catalogue and CAD | Decision logic proposed in the docket. No supplier selection, production dimensions or CAD export. |
 
 [The earlier V1 work](https://github.com/UCL-PEAR-Group/PEAR-Tool/tree/ab757b74e49a5d3ce7e29f49e0c211225abf509b/prototypes/v1/design-1-piston-pump) remains a reference. The internal project handover and original notebook are identified in the note by title and section.
 

@@ -77,7 +77,19 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence needed.** Record the actual fluid composition and temperature, gas state, plunger coordinate, chamber and downstream pressure histories, opposite-side load, seal configuration and faceplate preload. The structural calculation needs the change in enclosed volume with pressure at fixed plunger position. Reserve independent cases for checking threshold travel and actual flow onset. No FEA output, measured compliance or efficiency is assumed.
 
-## For review · From outlet opening to delivery
+## Decision 10 · Full mean flow range in each mode
+
+**Agreed on 16 December 2026.** Require 2–7 L/min net external mean delivery in single, parallel and rod-to-cap operation. Select compatible rate and load combinations. Verify each configuration independently. Leave the additional design reserve open. Pause the disc dynamics work and select the mechanism before choosing a product.
+
+**Independent sizing basis.** P05 leaves the port differential open. Derive filling and ejection allowances from the simultaneous boundary pressures, chamber limits, drive force and the rest of the installed path. Include the paired force constraint when both faces are wet. The two ports in the transfer path share one pressure difference. Do not adopt the previous trial allocation, its timing law, a universal loss coefficient or any earlier ranking.
+
+**First necessary condition.** With no overlap in forward flow, Mode I must move a full cycle volume through each port. At 7 L/min, at least one must reach 14 L/min or more. This is a lower bound on the larger of two peaks. Actual peak flow and valve diameter remain open. The series mode has the same bound only with periodic balance through its four ports and no other source. Resolve Decision 02 before treating that mode as feasible.
+
+**For review.** [Section 2.9](derivation/valve-bore.tex) and [the working derivation, pp. 34–40](derivation/pump.pdf) give the pressure limits, flow bounds, dual-unit reference table and mechanism matrix. Keep the nominal interface, measured fixed bore, effective area and installation envelope separate. Use the [working matrix](VALVE_MATRIX.md) to record evidence for each direction before ranking.
+
+**Next calculation.** Establish the usable inlet pressure throughout filling for a specified inlet boundary, including the proposed impeller, and determine the chamber pressure floor. Check the local seat separately. Confirm the drive force available during the same interval. A prescribed mean cannot supply either instantaneous limit.
+
+## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
 

@@ -1,0 +1,443 @@
+% Keep the bore comparison independent of the disc example in Section 2.8.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\valvetitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.9\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\valvetitle{PORT PRESSURES}{What pressure can each port use?}
+Pause the disc model. Define the duty at the boundaries of the installed
+port, including its adapters. The pump specification sets the conditions to
+be achieved in the circuit. P05 leaves the pressure allocation open [12].
+The respective mean inlet and outlet ranges of $4$--$20$ and
+$60$--$120\,\mathrm{mmHg}$ gauge do not fix instantaneous pressures.
+Determine the admissible differential separately for each direction.
+
+\begin{nomenclature}
+$p_{\rm in},p_{\rm out}$ & Instantaneous pressure at the pump inlet and outlet planes & Pa\\
+$p_F,p_E$ & Pressure in a chamber filling or ejecting, respectively & Pa\\
+$\ell_I,\ell_O$ & Signed pressure changes required by the rest of each path & Pa\\
+$\Delta p_I,\Delta p_O$ & Upstream minus downstream pressure across each port & Pa\\
+$p_{F,\min},p_{E,\max}$ & Lowest admissible filling and highest admissible ejection chamber pressures & Pa\\
+$B_I,B_O$ & Upper bounds on the port differentials from chamber limits & Pa\\
+\end{nomenclature}
+
+\topic{2.9.1\quad Place the pressure taps}
+Use a common pressure datum. Arrows show the intended direction of flow.
+The two paths can operate on different sweeps.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \yy/\role/\up/\down/\first/\second in
+ {0/Fill/{p_{\rm in}}/{p_F}/{\ell_I}/{\Delta p_I},
+ -1.15/Eject/{p_E}/{p_{\rm out}}/{\Delta p_O}/{\ell_O}}{
+ \node[anchor=east,font=\sffamily\bfseries\small,text=accent] at (.65,\yy){\role};
+ \node[draw=ink!40,fill=ink!4,minimum width=2.05cm,minimum height=7.3mm] at (2.15,\yy){$\up$};
+ \node[draw=ink!40,fill=ink!4,minimum width=2.05cm,minimum height=7.3mm] at (13.15,\yy){$\down$};
+ \draw[->,ink,thick] (3.2,\yy)--(5,\yy);
+ \draw[->,ink,thick] (6.7,\yy)--(8.6,\yy);
+ \draw[->,ink,thick] (10.3,\yy)--(12.1,\yy);
+ \node at (5.85,\yy){$\first$};
+ \node at (9.45,\yy){$\second$};
+}
+\draw[draw=accent,thick] (8.6,-.36) rectangle (10.3,.36);
+\draw[draw=accent,thick] (5,-1.51) rectangle (6.7,-.79);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 16.} Teal boxes mark the installed ports. Include elevation,
+changes in speed, acceleration and fittings outside the boxes in $\ell_j$ with
+their signs. Use zero only where no other path lies between the boundaries.}
+
+\begin{equation}
+ p_F=p_{\rm in}-\ell_I-\Delta p_I,\qquad
+ p_E=p_{\rm out}+\ell_O+\Delta p_O .
+\end{equation}
+Enforcing $p_F\ge p_{F,\min}$ and $p_E\le p_{E,\max}$ gives
+\begin{equation}
+ \boxed{\Delta p_I\le B_I=p_{\rm in}-\ell_I-p_{F,\min}},\qquad
+ \boxed{\Delta p_O\le B_O=p_{E,\max}-p_{\rm out}-\ell_O}.
+\end{equation}
+
+\topic{2.9.2\quad Establish the chamber limits}
+Use the lowest allowed \emph{absolute} pressure for reliable filling, considering
+the fluid at temperature, gas release, local cavitation and suction ratings.
+Check the throat separately. A computational study found that a chamber tap
+can miss local vapour formation at the seat [13]. Convert to the common datum.
+For ejection, establish the chamber ceiling from the actual assembly limits,
+transients, protection and uncertainty. Do not use a target outlet peak as a
+chamber rating. The drive can tighten both limits (p.~35).
+
+{\small\raggedright\textbf{Interpretation.} A non-positive allowance leaves no margin
+for a positive steady drop at that instant. A transient tap differential can
+also include recoverable energy. Check the signed waveform separately [12].\par}
+
+\clearpage
+\valvetitle{DRIVE LIMIT}{How does the drive constrain the valves?}
+Resolve forces along the current sweep. Use gauge pressure relative to the
+pressure around the exposed rod. Denote gauge values by a superscript $g$.
+
+
+\begin{nomenclature}
+$F_{\lim}$ & Available axial drive force at this speed and direction & N\\
+$m,a$ & Translating mass and acceleration along the sweep & kg, $\mathrm{m/s^2}$\\
+$F_{\rm res}$ & Mechanical resistance, positive when opposing this sweep & N\\
+$F_H$ & Axial force remaining for hydraulic loading & N\\
+$p_R^g$ & Rear gas pressure relative to the external datum in Mode I & Pa\\
+$A_E,A_F$ & Projected areas on the ejecting and filling sides & $\mathrm{m^2}$\\
+$F_{\rm rem}$ & Force left for both ports after the rest of the hydraulic load & N\\
+$\ell_{12}$ & Signed transfer line differential outside both ports & Pa\\
+\end{nomenclature}
+
+\topic{2.9.3\quad Single wet chamber}
+From Newton's law, consistent with the signed balance in Model 3,
+\begin{equation}
+ \boxed{F_H=F_{\lim}-ma-F_{\rm res}} .
+\end{equation}
+Obtain $F_{\lim}$ from the force--speed envelope, including drive limits and
+rotary inertia once. Check motoring and braking separately. Use measured
+seal breakaway and running resistance. A vented rear can still develop
+backpressure. The advance and return limits are
+\begin{align}
+ A_c p_E^g-A_r p_R^g&\le F_H
+ \quad\Longrightarrow\quad
+ p_E^g\le\frac{F_H+A_r p_R^g}{A_c},\\
+ A_r p_R^g-A_c p_F^g&\le F_H
+ \quad\Longrightarrow\quad
+ p_F^g\ge\frac{A_r p_R^g-F_H}{A_c}.
+\end{align}
+For (F2.70), take the smaller of the mechanical and assembly ceilings and
+the larger of the mechanical and filling floors. Evaluate at the same time
+as the external load. If sizing the drive, reverse this calculation to
+find the force each candidate port would require.
+
+\topic{2.9.4\quad Parallel operation}
+On a parallel sweep, $A_Ep_E^g-A_Fp_F^g\le F_H$. Substituting (F2.69) gives
+\begin{gather}
+ F_{\rm rem}=F_H-A_E(p_{\rm out}^g+\ell_O)+A_F(p_{\rm in}^g-\ell_I),\\
+ \boxed{A_E\Delta p_O+A_F\Delta p_I\le F_{\rm rem}} .
+\end{gather}
+Apply (F2.70) and (F2.75) together. Swap the cap and rod-side areas at
+reversal. No fixed split between the two ports is assumed.
+
+
+\topic{2.9.5\quad Rod-to-cap transfer}
+On return in Mode III, the pressure difference between chambers supplies
+two ports in series. With the rod side ejecting and the cap side filling,
+\[
+ \Delta p_{O1}+\Delta p_{I2}=p_r^g-p_c^g-\ell_{12}
+ \le \frac{F_H+(A_c-A_r)p_c^g}{A_r}-\ell_{12}.
+\]
+The bound follows from $A_rp_r^g-A_cp_c^g\le F_H$. Check both chamber
+limits as well. On advance, (F2.75) applies to the external ports.
+
+\clearpage
+\valvetitle{FLOW CAPACITY}{What follows without a waveform?}
+Every mode must cover the full P01 mean range of $2$ to $7\,\mathrm{L/min}$ at compatible loads (V2 decision, 16 December 2026).
+The rate range is $40$ to $180\,\mathrm{beats/min}$ [12]. The result below
+requires neither a stroke profile nor a prescribed ratio of sweep durations.
+
+\begin{nomenclature}
+$j,\tau_j$ & Port index and total time in forward flow per cycle & 1, s\\
+$Q_j$ & Signed flow in the intended forward direction through port $j$ & $\mathrm{m^3/s}$\\
+$Q_{j,\rm pk}$ & Maximum forward rate through that port in one cycle & $\mathrm{m^3/s}$\\
+$Q_{\rm pk}$ & Largest individual port peak in the configuration & $\mathrm{m^3/s}$\\
+$w_i$ & Share of net parallel delivery supplied by chamber $i$ & 1\\
+\end{nomenclature}
+
+\topic{2.9.6\quad One active chamber}
+Take a periodic cycle with a single inlet $I$ and outlet $O$, no bypass and
+flows at a common reference density. Use separate forward-flow intervals
+for filling and ejection. This is the intended Mode I routing. An observed
+overlap requires rechecking this assumption. For either port,
+\begin{equation}
+ \overline Q T_m=\int_0^{T_m}Q_j\,\mathrm dt
+ \le\int_0^{T_m}\max(Q_j,0)\,\mathrm dt\le Q_{j,\rm pk}\tau_j .
+\end{equation}
+The two integrals of signed flow match by periodic mass balance. Adding
+the inequalities and using $\tau_I+\tau_O\le T_m$ gives
+\begin{equation}
+ 2\overline Q T_m\le Q_{\rm pk}(\tau_I+\tau_O)
+ \quad\Longrightarrow\quad\boxed{Q_{\rm pk}\ge 2\overline Q}.
+\end{equation}
+Equality requires continuous use of the cycle with rectangular forward
+pulses at the same peak and no reverse flow. Real switching and acceleration
+can raise the required peak. Either port can govern.
+
+\topic{2.9.7\quad Two active chambers}
+For Mode II, sum the external inlet and outlet integrals over all four ports.
+At most two paths conduct at once, so the sum of their forward times is at
+most $2T_m$. For separate chamber balances with no simultaneous filling
+and discharge on the same face, no bypass and no cross-leakage,
+apply (F2.77) to each share to obtain the sharper bound.
+\begin{equation}
+ \boxed{Q_{\rm pk}\ge\overline Q},\qquad
+ \boxed{Q_{\rm pk}\ge 2\overline Q\max(w_c,w_r)},\qquad w_c+w_r=1 .
+\end{equation}
+
+{\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Largest port peak, lower bound in $\mathrm{L/min}$} & \multicolumn{3}{c}{\textbf{Net mean in $\mathrm{L/min}$}}\\
+\cmidrule(l){2-4}
+ & $2$ & $5$ & $7$\\\midrule
+Mode I, separate forward intervals & $4$ & $10$ & $14$\\
+Mode II, at most two paths in forward flow & $2$ & $5$ & $7$\\
+Mode III, periodic through four ports only & $4$ & $10$ & $14$\\
+\bottomrule
+\end{tabular*}\par}
+\topic{2.9.8\quad Internal transfer is a separate duty}
+With a periodic series path and no other supply or bypass, each of the four
+ports must pass $\overline Q T_m$ net. At most two conduct simultaneously.
+Summing (F2.76) gives $4\overline Q T_m\le 2T_m Q_{\rm pk}$. The rod
+displacement deficit in Decision 02 still needs a solution. Recompute the
+four integrals if a make-up path is added. A larger port alone cannot
+supply missing liquid.
+
+{\small\raggedright All table entries are lower bounds at the exact setpoint,
+before any capacity reserve. Test each mode separately. A shared valve must
+meet every applicable duty, including the distinct inlet head constraints.\par}
+
+\clearpage
+\valvetitle{COMMON BORE}{From capacity to a bore constraint}
+Use the same reference planes and fluid for every mechanism. Define $d_b$
+at a fixed circular passage. Record the moving opening, minimum internal area,
+adapter bores and the faceplate cut-out separately. A slit or an annulus need
+not have a single physical diameter.
+
+\begin{nomenclature}
+$d_b,A_{\rm ref,b}$ & Physical reference bore and its circular area & m, $\mathrm{m^2}$\\
+$q_{j,\lim}$ & Upper bound on attainable forward flow in the allowed states & $\mathrm{m^3/s}$\\
+$u_{j,\lim}$ & Corresponding mean speed at the reference section & $\mathrm{m/s}$\\
+$K_{b,j}$ & Steady port pressure coefficient referred to the bore speed & 1\\
+$d_{\rm eq,req}$ & Required diameter of a circle having the effective flow area & m\\
+\end{nomenclature}
+
+\topic{2.9.9\quad An initial test without choosing the sweep timing}
+For Mode I, each phase must last at least $\overline Q T_m/q_{j,\lim}$
+by (F2.76). Divide the sum by $T_m$. For a common bore use
+$q_{j,\lim}=A_{\rm ref,b}u_{j,\lim}$ with $A_{\rm ref,b}=\pi d_b^2/4$.
+\begin{equation}
+ \boxed{\frac{\overline Q}{q_{I,\lim}}+\frac{\overline Q}{q_{O,\lim}}\le1}
+ \quad\Longrightarrow\quad
+ \boxed{d_b\ge\sqrt{\frac{4\overline Q}{\pi}
+ \left(\frac{1}{u_{I,\lim}}+\frac{1}{u_{O,\lim}}\right)}} .
+\end{equation}
+This is necessary, even if timing can be optimised. Use actual achievable
+capacity bounds for the paired loads, including opening behaviour. A speed
+limit must have evidence. Capacity can itself depend on bore. Passing this
+test cannot establish timing feasibility. Check measured flow windows next.
+
+\topic{2.9.10\quad Compare mechanisms at paired pressure and flow}
+For steady forward tests with equal tap areas and elevations, use $K_{b,j}$
+from the complete port measured at the required flow $Q_j>0$ [14].
+For positive available pressure $B_j$, rearrange the pressure criterion.
+\begin{align}
+ \Delta p_j&=K_{b,j}\frac{\rho}{2}
+      \left(\frac{4Q_j}{\pi d_b^2}\right)^2\le B_j,\\
+ d_{\rm eq,req}&=\left(\frac{8\rho Q_j^2}{\pi^2 B_j}\right)^{1/4},
+ \qquad\boxed{d_b\ge K_{b,j}^{1/4}d_{\rm eq,req}} .
+\end{align}
+This definition of effective area uses the installed-port test planes.
+Compare $\Delta p_j(Q_j)$ directly when available. Avoid subtracting the
+opening differential again. $K_{b,j}$ can vary with flow, size, fluid and
+opening. No universal coefficient has been assigned. Check all concurrent
+conditions, including (F2.75), before accepting any size.
+
+{\small\raggedright\textbf{Check.} At fixed flow and coefficient, doubling bore
+quarters speed and divides the differential by sixteen. A larger valve that
+opens less may depart from this trend. Pulsatile acceptance uses synchronised
+pressure and flow, including onset, closure and any reversal.\par}
+
+\clearpage
+\valvetitle{DIMENSIONS}{Metric and inch bores on one basis}
+For a measured diameter, $1\,\mathrm{in}=25.4\,\mathrm{mm}$ exactly [15].
+Keep DN, nominal pipe size and threaded interfaces in separate fields.
+ISO 6708 defines DN as a designation [16]. Obtain the inside dimensions
+of each passage from a drawing or measurement.
+
+\begin{nomenclature}
+$u_{\rm lb}$ & Lower bound on the largest bore-mean speed for equal bores & $\mathrm{m/s}$\\
+$d_{b,\min}$ & Smallest physical reference bore meeting the applicable tests & m\\
+$d_{b,\max}$ & Largest physical reference bore fitting the selected layout & m\\
+\end{nomenclature}
+
+\topic{2.9.11\quad Read a size without assigning it a pressure loss}
+The table evaluates (F2.77) at the required Mode I upper flow target. It gives the minimum peak speed that at least
+one of two equal bores must accommodate. The entries are geometric reference
+points, with no assumption about available products or acceptable speeds.
+\begin{equation}
+ \boxed{u_{\rm lb}(d_b)=\frac{8\overline Q}{\pi d_b^2}},\qquad
+ 7\,\mathrm{L/min}=\frac{7}{60\,000}\,\mathrm{m^3/s}.
+\end{equation}
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}rrr@{\hspace{10mm}}rrr@{}}
+\toprule
+\multicolumn{3}{c}{\textbf{Metric reference}}&
+\multicolumn{3}{c}{\textbf{Inch reference}}\\
+\cmidrule(r){1-3}\cmidrule(l){4-6}
+mm & in & $u_{\rm lb}$ (m/s) & in & mm & $u_{\rm lb}$ (m/s)\\
+\midrule
+12 & 0.4724 & 2.063 & 1/2 & 12.7 & 1.842\\
+15 & 0.5906 & 1.320 & 5/8 & 15.875 & 1.179\\
+16 & 0.6299 & 1.161 & 3/4 & 19.05 & 0.819\\
+20 & 0.7874 & 0.743 & 7/8 & 22.225 & 0.601\\
+22 & 0.8661 & 0.614 & 1 & 25.4 & 0.460\\
+25 & 0.9843 & 0.475 & $1\,1/8$ & 28.575 & 0.364\\
+28 & 1.1024 & 0.379 & $1\,1/4$ & 31.75 & 0.295\\
+32 & 1.2598 & 0.290 & $1\,1/2$ & 38.1 & 0.205\\
+40 & 1.5748 & 0.186 & 2 & 50.8 & 0.115\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\textbf{Table note.} Read the two series independently. For example,
+a measured $3/4$ inch bore is $19.05$ mm. A nominal $3/4$ inch connection
+does not supply that measurement. For a different flow target, scale the
+speed in proportion to $\overline Q$.\par}
+
+\topic{2.9.12\quad Close the range using the faceplate}
+The hydraulic test supplies a conditional lower bound. In the symmetric rod
+plate layout of Model 4, $D$ is the cylinder ID, $g$ the central gland
+diameter, $w$ the gland-to-port clearance, $e$ the edge clearance and $b$
+the circular installation opening, all in consistent length units.
+\begin{equation}
+ b\le \frac{D-g}{2}-w-e,\qquad
+ \boxed{D\ge g+2b+2(w+e)} .
+\end{equation}
+Relate $b$ to $d_b$ using each mechanism's actual housing. If $D$ is
+free, this gives a lower bound on the cylinder ID. A finite upper valve size
+requires a constrained envelope. Check independent seal, bolt and tool
+access on both plates. Discrete admissible sizes can have gaps between
+$d_{b,\min}$ and $d_{b,\max}$. The table edges are not design limits.
+
+\clearpage
+\valvetitle{DESIGN MATRIX}{Which mechanisms merit comparison?}
+Assess the inlet and outlet separately. Keep one common test definition for
+all mechanisms and allow different mechanisms on the two paths. The table
+lists engineering hypotheses for the PEAR layout. No family has demonstrated
+the complete duty. No product, weight or numerical score is assigned [17--19].
+
+\topic{2.9.13\quad PDS mechanism matrix}
+{\small
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{30mm}*{3}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+\textbf{Mechanism} & \textbf{Filling and opening} & \textbf{Forward capacity} &
+\textbf{Closure and fit}\\
+\midrule
+Guided poppet &
+Measure preload and sliding resistance in both orientations. &
+Check annular opening and guide restriction at actual lift. &
+Test short travel against seal rebound. Allow guide removal.\\
+\addlinespace[3pt]
+Axial flat disc &
+Check seat adhesion and spring load at first sustained flow. &
+Compare curtain, port and cage. Retain Section 2.8 only for this case. &
+Measure impact, reverse volume and lift-stop clearance.\\
+\addlinespace[3pt]
+Flexible duckbill &
+Measure lip separation after dwell and repeated cleaning. &
+Use the pressure-dependent slit area and measured curve [18]. &
+Check fatigue, lip sealing at low head and housing depth.\\
+\addlinespace[3pt]
+Flexible umbrella &
+Characterise installed skirt preload and wet adhesion. &
+Measure the holes and skirt gap together on the actual carrier. &
+Check reseating, retention, crevices and replaceability.\\
+\addlinespace[3pt]
+Single hinged flap &
+Test the hinge and gravity bias at both port orientations. &
+Check the sweep angle needed to clear the passage. &
+Check reverse volume, impact and space for rotation.\\
+\addlinespace[3pt]
+Twin hinged plates &
+Measure both opening thresholds and any asymmetry. &
+Include the post, springs and both leaves in the curve. &
+Check synchrony, cleanability and hinge clearance.\\
+\addlinespace[3pt]
+Free ball in cage &
+Resolve buoyancy and gravity relative to the seat. &
+Characterise the clearance around the ball and retainer. &
+Measure travel and bounce. Confirm cage and tool access.\\
+\addlinespace[3pt]
+Actuated shut-off &
+Command opening against the actual differential. Verify delay. &
+Match the complete open passage to the same pressure test. &
+Verify power, timing, interlocks, reverse flow and fault state.\\
+\bottomrule
+\end{tabularx}\par}
+
+\topic{2.9.14\quad What makes a solution applicable?}
+Passive checks are eligible for the pressure-driven concept. Carry a
+controlled valve as an alternative if the required timing cannot be met
+passively. An open controlled valve can conduct in either direction.
+The controller must enforce routing and demonstrate a safe state [12].
+
+Compare matched installed bore first, then compare the smallest feasible
+installation for each family at the same duty. Record unknowns explicitly.
+Passing one size or orientation does not qualify a whole mechanism.
+
+\clearpage
+\valvetitle{EVIDENCE}{How a candidate earns a pass}
+For each mechanism, operating mode and flow direction, retain the physical
+drawing, fluid, orientation and raw time traces. Use separate outcomes for
+each test. Record \emph{pass}, \emph{fail} or \emph{unknown} with a reason.
+
+\topic{2.9.15\quad Conditions for selection}
+{\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{37mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{PDS concern [12]} & \textbf{Evidence needed before selection}\\
+\midrule
+Delivery and timing \newline P01, P03, P09, P10 &
+Demonstrate each mode across the required mean range. Check at 2, 5 and
+7 L/min with agreed rate and load pairs. Use net signed volume and include
+expanded uncertainty in the $\pm2\%$ mean-flow criterion.\\
+\addlinespace
+Pressure and filling \newline P02, P05--P08 &
+Obtain synchronised pressure, flow and plunger traces. Check chamber limits,
+throat pressure, drive reserve and the paired phantom waveform. Measure
+first sustained flow separately from pressure crossing.\\
+\addlinespace
+Reverse flow \newline P04, P05 &
+Report reverse volume per closure, seated leakage and closure delay.
+Separate pump reflux from intended phantom reversal. Set a limit only
+after assessing waveform and volume sensitivity.\\
+\addlinespace
+Assembly and fluid \newline G03, G05, E01, M01--03 &
+Inspect the installed bore, adapters, six bolts, rod gland, minimum wall,
+drainage, tool access and seals. Test the intended blood-mimicking fluid
+and cleaner. Repeat after cycling and refitting.\\
+\addlinespace
+Protection and drive \newline S01, S04, E02--04 &
+Check component ratings, operating and fault bounds, leak containment,
+drive reserve and total supply demand. Include actuation power if used.\\
+\bottomrule
+\end{tabularx}\par}
+Reserve independent load and rate cases for validation. Rank feasible
+solutions later by measured pressure margin, reversal, package size,
+service effort, manufacturing route and cost. V2 weights remain open.
+
+\topic{2.9.16\quad Sources and limits}
+{\small\raggedright
+[12] PEAR, \emph{PDS\_Pump.pdf}, pp.~1--3, 5. \emph{Pump PDS Rev.~0.13/L10},
+P05 and fluid interfaces, G03. MECH0073 decision, 16 December 2026,
+extends the full mean range to all modes. No inherited trial settings used.\par
+[13] Iannetti, Stickland and Dempster,
+\href{https://doi.org/10.17265/2332-8215/2015.01.005}{J. Hydraulic Engineering 1 (2015), 47--59},
+Figs.~7--11. Numerical evidence for checking local pressures separately.\par
+[14] Carpintero et al.,
+\href{https://doi.org/10.3390/w15132475}{Water 15 (2023), 2475}, Figs.~4--6.
+Steady water tests on one check valve. No coefficient carried over.\par
+[15] NIST, \href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{SP 811, Appendix B.8}, inch to metre conversion.
+[16] \href{https://www.iso.org/standard/21274.html}{ISO 6708:1995}, Sec.~2, definition and notes on DN.\par
+[17] PEAR, \emph{Valve Type Design Matrix}, Type matrix and Score basis.
+Mechanism inventory only. See also [9--10] for disc and poppet geometry.\par
+[18] Lee, Wilkinson and Wood,
+\href{https://doi.org/10.1080/00221686.2001.9628291}{J. Hydraulic Research (2001)}, abstract.
+Flexible opening concept in a different application.\par
+[19] Lee et al.,
+\href{https://doi.org/10.5293/IJFMS.2008.1.1.140}{Int. J. Fluid Machinery and Systems 1 (2008), 140--147}, abstract.
+Transient comparison motivates testing travel and inertia. No family rank transferred.\par}
+\endgroup
