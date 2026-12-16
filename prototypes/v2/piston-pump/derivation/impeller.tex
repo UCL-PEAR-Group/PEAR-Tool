@@ -1,0 +1,309 @@
+% External supply interface only. The rotor and control design lie outside this note.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\supplytitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.10\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\supplytitle{FILLING PRESSURE}{Which pressure enters the pump?}
+The return line feeds the variable-speed impeller. Its discharge supplies
+the piston unit. In Mode III it feeds the external rod-side inlet $I_1$.
+The cap inlet $I_2$ receives internal transfer from $O_1$. Measure the two
+inlet pressures separately. The impeller designer needs a pressure--flow
+requirement at the impeller ports.
+
+\topic{2.10.1\quad Identify the physiological analogue}
+For a chamber delivering to the aorta, use pressure just upstream of the
+mitral valve as the filling analogue. Pulmonary arterial wedge pressure
+(PAWP) estimates left atrial loading under appropriate measurement
+conditions [20]. It does not resolve the instantaneous transvalvular gradient.
+For a chamber representing the right ventricle use right atrial pressure
+(RAP). A pulmonary arterial pressure is a different measurement.
+
+{\small\renewcommand{\arraystretch}{1.28}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Healthy group aged 60--80 [21]} & \textbf{Heart rate} & \textbf{RAP} & \textbf{Wedge pressure}\\
+Supine condition & beats/min & mmHg & mmHg\\\midrule
+Rest & 62 & 5 (4--6) & 8 (7--9)\\
+Exercise at 25\% of peak oxygen uptake & 86 & 10 (9--12) & 19 (17--21)\\
+Exercise at 50\% of peak oxygen uptake & 102 & 10 (8--12) & 19 (17--22)\\
+\bottomrule
+\end{tabular*}\par}
+{\small\raggedright Wolsk et al., Tables 1--2. Group means with 95\% confidence intervals
+for pressure, 20 older participants. Resting wedge pressure was read at
+end-expiration, exercise pressure averaged over 10 s. Workloads came from
+an upright test. The group overlaps part of the project age range.\par}
+
+The two exercise stages had different heart rates and the same rounded mean
+wedge pressure. Do not fit a pressure law to heart rate alone. Zeder et al.
+estimated a supine resting PAWP of $9.4\pm1.8\,\mathrm{mmHg}$ (mean and SD,
+960 subjects in 49 studies) [22]. This supports the scale of the resting
+reference. Neither data set prescribes a complete PEAR operating case.
+
+\topic{2.10.2\quad Set the engineering boundary}
+Keep the PDS external inlet target of $4$--$20\,\mathrm{mmHg}$ cycle-mean
+gauge at the pump inlet tap [12]. The reference pair is $10/90\,\mathrm{mmHg}$
+inlet/outlet, with $15/110\,\mathrm{mmHg}$ an elevated example. The broader
+preload range was explored in a bench comparator [23]. It is a capability
+range. Preserve each paired case and its position in the circuit.
+
+In Modes I and II the external tap represents the supply to the systemic
+pumping chamber or chambers. In Mode III apply the equipment requirement
+at $I_1$ and evaluate left-sided filling independently at $I_2$. Matching
+one reading cannot establish both atrial analogues. This assignment is
+proposed for the reconfigurable unit. The PDS specifies systemic inlet
+loading, so the team still needs to agree the right-sided loading in
+Mode III and the target at the systemic inlet $I_2$.
+
+{\small\raggedright\textbf{Evidence.} [20] Belkin et al.,
+\href{https://doi.org/10.1161/HHF.0000000000000088}{AHA scientific statement, Filling Pressures}.
+[21] Wolsk et al., \href{https://doi.org/10.1016/j.jchf.2016.10.012}{JACC: Heart Failure, Tables 1--2}.
+[22] Zeder et al., \href{https://doi.org/10.1183/13993003.00967-2024}{Eur. Respir. J. 64 (2024), Table 1}.
+[23] Arfaee et al., \href{https://doi.org/10.1038/s41467-025-60372-6}{Nature Communications 16 (2025), Fig.~3}.
+No pressure waveform or speed map has been transferred.\par}
+
+\clearpage
+\supplytitle{PRESSURE BALANCE}{Two pumps in one closed loop}
+Use simultaneous static pressures referred to a common gauge datum. Each
+pressure difference includes the effects between its own two taps. The
+external pump inlet and outlet retain $p_{\rm in}$ and $p_{\rm out}$ from
+Section 2.9. Use absolute pressure for checks involving vapour formation.
+
+\begin{nomenclature}
+$p_S,p_D$ & Impeller suction and discharge pressures at the unit ports & Pa\\
+$p_A$ & Pressure at the declared aortic phantom inlet & Pa\\
+$G_B,G_P$ & Signed static pressure rises across impeller and piston units & Pa\\
+$D_f,D_a,D_r$ & Signed pressure drops along feed, outlet-to-aorta and return paths & Pa\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \x/\name/\sym in {0.65/Suction/p_S,4.1/Discharge/p_D,7.55/Piston inlet/p_{\rm in},11.0/Piston outlet/p_{\rm out},14.45/Aorta/p_A}{
+ \node[anchor=south,font=\sffamily\bfseries\small] at (\x,.45){\name};
+ \node[minimum height=.74cm,minimum width=1.88cm,fill=ink!5,draw=ink!50] at (\x,0){$\sym$};
+}
+\foreach \x/\g/\t/\clr in {0.65/+G_B/Impeller/accent,4.1/-D_f/Feed/ink,7.55/+G_P/Piston/accent,11.0/-D_a/Outlet/ink}{
+ \draw[->,thick,\clr] (\x+.95,0)--node[above]{$\g$}node[below,font=\sffamily\footnotesize]{\t}(\x+2.49,0);
+}
+\draw[->,ink,thick,rounded corners=4pt] (14.45,-.38)--(14.45,-1.25)
+ --node[fill=white,font=\sffamily\small]{Remaining circuit and return \quad $-D_r$}(.65,-1.25)--(.65,-.38);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 17.} Pressure taps follow the selected path. The piston block
+contains the installed valves. Place each fitting or circuit element in
+exactly one interval. A branch may carry a different local flow.\par}
+
+\topic{2.10.3\quad Work from the supply and from the aorta}
+By definition, $G_B=p_D-p_S$, $G_P=p_{\rm out}-p_{\rm in}$,
+$D_f=p_D-p_{\rm in}$, $D_a=p_{\rm out}-p_A$ and $D_r=p_A-p_S$.
+Adding the consecutive differences gives two equivalent expressions.
+\begin{align}
+ \boxed{G_B}&=p_{\rm in}-p_S+D_f,\\
+ \boxed{G_B}&=p_A-p_S+D_f+D_a-G_P .
+\end{align}
+The second expression subtracts the pressure rise already provided by
+the driven piston. The internal valve drops determine chamber pressures
+and drive load through (F2.69)--(F2.75). Adding them again to a measured
+external piston rise would count them twice.
+
+\begin{equation}
+ \boxed{G_B+G_P=D_f+D_a+D_r},\qquad
+ \boxed{p_{\rm out}^{*}=p_A^{*}+D_a} .
+\end{equation}
+Stars denote targets. The loop identity checks pressure accounting, even
+during a closed-valve interval. It cannot predict flow by itself. A
+pressure difference across a closed port implies no through-flow power
+when its flow is zero.
+
+\topic{2.10.4\quad Check the paired mean pressures}
+For the PDS nominal pair, the mean static rise across the piston unit is
+$90-10=80\,\mathrm{mmHg}$. The elevated example gives $110-15=95\,\mathrm{mmHg}$.
+These values refer to the piston taps. The circuit team must check
+$p_A(t)$ and signed flow with the calibrated three-element Windkessel
+and phantom [24]. Specify the return pressure or liquid charge and
+compliance state as well. Circuit differences alone leave a common pressure
+offset undetermined.
+
+{\small\raggedright [24] \href{https://doi.org/10.1007/s10439-014-1087-4}{Arterial Pressure and Flow Wave Analysis Using Time-Domain 1-D Hemodynamics},
+three-element Windkessel discussion. Pressure identities follow directly
+from the tap definitions.\par}
+
+\clearpage
+\supplytitle{MINIMUM SUPPLY}{Can the chamber fill on time?}
+Flow is the primary valve criterion. For each operating case use the
+required external inlet flow at the actual valve opening, including the
+effects of chamber storage and leakage. Keep the instantaneous pressure
+needed to admit flow separate from the cycle-mean inlet target.
+
+\begin{nomenclature}
+$k,\mathcal F_k$ & Duty case and set of times when external filling is required & 1, s\\
+$\bar p_{{\rm in},k}^{*}$ & Prescribed mean pump inlet gauge pressure for the case & Pa\\
+$r_k(t)$ & Zero-mean departure from the prescribed inlet mean & Pa\\
+$\Delta p_{I,\rm req}$ & Forward differential required for the specified inlet flow & Pa\\
+$p_{\rm need}$ & Instantaneous minimum pump inlet pressure for filling & Pa\\
+$\bar p_{\rm floor,k}$ & Necessary lower bound on the mean inlet setting & Pa\\
+\end{nomenclature}
+
+\topic{2.10.5\quad Invert the filling constraint}
+For a feasible forward flow trace, use $p_F\ge p_{F,\min}$ in (F2.69).
+Include the force limit (F2.73) where applicable. Use the signed external
+supply correction $\ell_I$ only between the piston inlet tap and the port.
+\begin{equation}
+ \boxed{p_{\rm in}(t)\ge p_{\rm need}(t)
+  = p_{F,\min}(t)+\ell_I(t)+\Delta p_{I,\rm req}(t)},\quad t\in\mathcal F_k .
+\end{equation}
+Use the measured or predicted installed pressure--flow response at the
+specified orientation and temperature. Check the local throat separately
+[13]. In parallel operation use the active branch or the largest simultaneous
+requirement and enforce (F2.75). In Mode III this bound covers external
+filling at $I_1$. Apply Section 2.9.5 to the internal transfer.
+
+\topic{2.10.6\quad Convert a filling minimum to a mean requirement}
+Write the target as $p_{\rm in}^*(t)=\bar p_{{\rm in},k}^{*}+r_k(t)$,
+where the average of $r_k$ over a full mechanical cycle is zero.
+For this specified ripple and flow, an admissible mean must satisfy
+\begin{equation}
+ \boxed{\bar p_{{\rm in},k}^{*}\ge\bar p_{\rm floor,k}
+  =\max_{t\in\mathcal F_k}\big[p_{\rm need}(t)-r_k(t)\big]} .
+\end{equation}
+If this lower bound exceeds the chosen target, the case is infeasible as
+specified. Revisit valve area, supply dynamics, stroke timing or losses.
+Raising the inlet target silently would change the test. A prescribed
+mean alone supplies no lower bound on instantaneous suction.
+
+\topic{2.10.7\quad Relate the requirement to the impeller}
+Substitution into (F2.84) yields a necessary filling condition
+\begin{equation}
+ \boxed{G_B(t)\ge p_{\rm need}(t)-p_S(t)+D_f(t)},\qquad t\in\mathcal F_k .
+\end{equation}
+While an external inlet is closed the flow demand can fall to zero. Still
+check the resulting inlet pressure peak. If the impeller is separated from
+the valve by storage, their instantaneous flow rates can differ. In Mode III
+verify the transfer volume balance independently of the pressure test.
+
+\clearpage
+\supplytitle{SPEED AND DUTY}{How much pressure rise is required?}
+For each case pair the routing, heart rate $H$, net mean delivery, target
+pressure traces, fluid state and load. Resolve the full mechanical cycle,
+including both beats in parallel operation. Use the same time and elevation
+references for all measurements.
+
+\begin{nomenclature}
+$Q_B,Q_f$ & Impeller and feed-line flow rates & $\mathrm{m^3/s}$\\
+$L_f,A_f^{\rm line}$ & Length and flow area of a uniform feed segment & m, $\mathrm{m^2}$\\
+$D_{\rm fr}$ & Signed friction and fitting drop in that segment & Pa\\
+$z_S,z_D,z_{\rm in}$ & Elevations of suction, discharge and piston inlet taps & m\\
+$g_0$ & Gravitational acceleration & $\mathrm{m/s^2}$\\
+$G_{B,k}^*,\bar G_{B,k}^*$ & Target instantaneous and mean static rise at the impeller & Pa\\
+$\mathcal K$ & Set of compatible operating cases & 1\\
+$u_S,u_D$ & Cross-sectional mean speeds at the impeller ports & $\mathrm{m/s}$\\
+$h_B$ & Total head across the impeller unit & m\\
+\end{nomenclature}
+
+\topic{2.10.8\quad Why the heart rate matters}
+For a rigid uniform feed segment, constant density and the same velocity
+profile at each end, axial momentum gives the first approximation [25]
+\begin{equation}
+ D_f(t)\simeq \rho g_0(z_{\rm in}-z_D)+D_{\rm fr}(t)
+     +\frac{\rho L_f}{A_f^{\rm line}}\frac{\mathrm dQ_f}{\mathrm dt}.
+\end{equation}
+The inertia term averages to zero for periodic flow. Its peaks can change
+with rate even at fixed mean flow. For a flow trace of fixed shape and
+amplitude, time compression increases its slope in proportion to cycle
+frequency. For compliant or branched lines measure $D_f$ or model their
+storage and local flows. Use the actual return pressure in every case.
+
+\topic{2.10.9\quad Supply paired pressure and flow data}
+From (F2.84), evaluate the following at the required duty, then average.
+\begin{align}
+ G_{B,k}^*(t)&=p_{{\rm in},k}^*(t)-p_{S,k}(t)+D_{f,k}(t),\\
+ \bar G_{B,k}^*&=\bar p_{{\rm in},k}^{*}-\bar p_{S,k}+\bar D_{f,k}.
+\end{align}
+Define the two ends of the required mean static range over the compatible
+case set. Retain $Q_B(t)$ with each rise and report the separate peak.
+\begin{equation}
+ \boxed{\left[\min_{k\in\mathcal K}\bar G_{B,k}^*,\
+               \max_{k\in\mathcal K}\bar G_{B,k}^*\right]},\qquad
+ \boxed{G_{B,\rm peak}^{*}=\max_{k\in\mathcal K,t}G_{B,k}^*(t)}.
+\end{equation}
+For a pump curve use total head. With unit kinetic-energy factors [26],
+\begin{equation}
+ \boxed{h_B=\frac{G_B}{\rho g_0}+z_D-z_S+
+             \frac{u_D^2-u_S^2}{2g_0}} .
+\end{equation}
+{\small\raggedright [25] Pfaller et al.,
+\href{https://doi.org/10.1002/cnm.3639}{Int. J. Numer. Method Biomed. Eng. 38 (2022), Sec.~2.3}.
+[26] Hydraulic Institute, \href{https://datatool.pumps.org/pump-fundamentals/sys-curves.html}{System curves} and
+\href{https://datatool.pumps.org/introduction-definitions-references/table-of-definitions}{total head definition}.
+Review low-flow and closed-path operation against the
+\href{https://datatool.pumps.org/pump-fundamentals/pump-curves}{pump curve}. A negative requested rise calls for a separate pressure-control strategy.\par}
+
+\clearpage
+\supplytitle{TEAM HANDOVER}{Impeller pressure and flow requirements}
+{\color{accent}\sffamily\bfseries Closed-loop return to piston inlet \quad / \quad 16 December 2026}\par
+The variable-speed impeller draws from the return line. Its discharge feeds
+the external piston inlet. In rod-to-cap mode this is $I_1$. Internal flow
+from $O_1$ supplies $I_2$. The impeller team owns the speed and hardware
+design. Verify the aortic trace with the piston and circuit teams.
+The transfer mode also needs an independent volume balance at $I_2$.
+
+\topic{External pump inlet targets}
+Cycle-mean gauge pressure at the piston unit, measured after the feed
+line and before the inlet valve. PDS-PUMP-001, P01--P03 and P06 [12].
+The last column is the entire tracking allowance including uncertainty.\par
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Piston inlet}} & \textbf{Outlet mean} & \textbf{Inlet tolerance}\\
+\cmidrule(lr){2-3}
+\textbf{Case} & mmHg & kPa & mmHg & mmHg\\\midrule
+Lower inlet setting & 4 & 0.533 & Pair by load & $\pm0.08$\\
+Resting reference & 10 & 1.333 & 90 & $\pm0.20$\\
+Elevated example & 15 & 2.000 & 110 & $\pm0.30$\\
+Upper inlet setting & 20 & 2.666 & Pair by load & $\pm0.40$\\
+\bottomrule
+\end{tabular*}\par}
+Every mode must support $2$--$7\,\mathrm{L/min}$ net delivery at compatible
+loads. The rate range is $40$--$180$ beats/min. Begin with $5\,\mathrm{L/min}$
+at $70$ beats/min. Qualify the remaining combinations individually.
+Use heart rate to identify a duty case alongside flow, routing and load.
+For rod-to-cap transfer, review the proposed supply range at $I_1$
+against the required systemic filling pressure at $I_2$.
+
+\topic{What the impeller must add}
+Use $p_S$ at the impeller suction, $p_D$ at its discharge and $p_{\rm in}$
+at the piston inlet, all in Pa on the same datum. For a feed-line drop
+$D_f=p_D-p_{\rm in}$, the required static rise and its cycle mean are
+\[
+ \boxed{G_B^*(t)=p_{\rm in}^*(t)-p_S(t)+D_f(t)},\qquad
+ \boxed{\bar G_B^*=\bar p_{\rm in}^*-\bar p_S+\bar D_f}.
+\]
+Report the minimum and maximum of these \emph{mean rises across cases}
+plus the peak instantaneous rise and the flow at each extreme. Convert
+to head with the port speeds, elevations and actual fluid density.
+The inlet settings above are downstream targets. Numerical impeller
+rise limits remain open until the return and feed conditions are available.
+
+\topic{Measurements to exchange}
+{\small\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\linewidth}{@{}p{32mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Team} & \textbf{Required data for each synchronised run}\\\midrule
+Circuit & Return pressure, filling or charge state, fluid temperature and density,
+tap elevations, downstream load and phantom pressure and signed flow.\\
+Piston & Mode, rate, net flow, inlet and outlet pressure traces, valve opening
+and reverse flow, chamber pressure minima and plunger position.\\
+Impeller & Suction and discharge pressure, signed flow, speed and feed-line
+drop. Check closed-inlet intervals, suction conditions and pressure peaks.\\
+\bottomrule
+\end{tabularx}\par}
+{\small\raggedright\textbf{Acceptance.} Compare mean inlet error plus expanded uncertainty with
+the tolerance above. Check filling during the sweep and the signed phantom
+waveform separately. Operating demands do not set safe pressure ratings or
+fault limits. See Section 2.10, equations (F2.84)--(F2.94), and NIST
+\href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{SP 811, Appendix B.8}
+for the pressure conversion.\par}
+\endgroup

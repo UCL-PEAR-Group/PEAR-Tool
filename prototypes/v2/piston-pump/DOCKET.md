@@ -89,6 +89,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next calculation.** Establish the usable inlet pressure throughout filling for a specified inlet boundary, including the proposed impeller, and determine the chamber pressure floor. Check the local seat separately. Confirm the drive force available during the same interval. A prescribed mean cannot supply either instantaneous limit.
 
+## Decision 11 · Variable-speed inlet supply
+
+**Agreed on 16 December 2026.** Use flow as the primary valve criterion. The closed-loop return feeds the variable-speed impeller. In rod-to-cap mode the impeller supplies the external rod-side inlet $I_1$. Flow from $O_1$ feeds $I_2$. The impeller designer owns the hardware and speed control. The piston team supplies pressure and flow requirements for each operating case, including its heart rate.
+
+**For review.** [Section 2.10](derivation/impeller.tex) of the [calculation note, pp. 41–45](derivation/pump.pdf) measures the supply after the feed line and before the external inlet valve. The PDS sets a systemic cycle-mean inlet range of 4–20 mmHg gauge. The proposed transfer-mode arrangement applies this range provisionally at $I_1$ and assesses systemic filling separately at $I_2$. Agree the two physiological targets independently. Check the unresolved volume deficit in Decision 02 as a separate condition.
+
+**Handover.** Use the [impeller brief](derivation/impeller-brief.pdf) to request synchronised suction, discharge and piston inlet pressures with signed impeller flow. Record tap elevations, charge and compliance state, downstream load, blood analogue properties and temperature. Resolve filling and closed-valve intervals, actual valve opening and chamber minima. Preserve the flow associated with each pressure extreme.
+
+**Open calculation.** Determine the signed return pressure and feed-line drop for each compatible mode, flow, rate and loading case. Then report the smallest and largest required mean impeller rises and the instantaneous peak separately. A prescribed inlet mean leaves the peak and the available valve differential undetermined. Verify the signed flow and pressure at the aortic phantom with the circuit team.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
