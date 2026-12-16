@@ -1,0 +1,253 @@
+% Timing and reverse differential limits. Keep all assembly ratings unassigned.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\limitstitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.12\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\limitstitle{MECHANICAL CYCLE}{How much of a cycle can the inlet use?}
+Start from the two reversals. Count one mechanical cycle from departure
+at operating BDC to the next departure there. Separate moving time from
+any hold at either reversal. A symmetric pair of positions leaves the
+times of the two sweeps free.
+
+\begin{nomenclature}
+$T_A,T_R$ & Time moving from BDC to TDC and from TDC to BDC & s\\
+$D_T,D_B,D_t$ & Holds at TDC and BDC and their combined duration & s\\
+$\delta_I$ & Total time during return with no positive inlet flow & s\\
+$\epsilon_I$ & Total time with positive inlet flow outside return & s\\
+\end{nomenclature}
+
+\topic{2.12.1\quad Allocate the mechanical period}
+With $H$ in beats/min and $n_e$ intended external beats per cycle,
+(F2.2) requires
+\begin{equation}
+ \boxed{T_m=\frac{60n_e}{H}=T_A+D_T+T_R+D_B},\qquad
+ D_t=D_T+D_B .
+\end{equation}
+Mode I fills the cap during return. Mode II also fills the rear during
+advance. In Mode III the impeller feeds the rear on advance. Return
+transfers liquid internally, subject to Decision 02.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink,>=latex]
+\foreach \a/\b/\name/\tt in {0/5.25/Advance/T_A,5.25/6.9/Hold/D_T,6.9/13.3/Return/T_R,13.3/14.9/Hold/D_B}{
+ \fill[ink!6] (\a,.1) rectangle (\b,.85);
+ \draw[ink!55] (\a,.1) rectangle (\b,.85);
+ \node at ({(\a+\b)/2},.475){\name\ $\tt$};}
+\node[anchor=west] at (0,1.17){BDC};
+\node at (6.075,1.17){TDC};
+\node at (14.1,1.17){BDC};
+\fill[ink!17] (6.9,-.85) rectangle (8.25,-.2);
+\fill[accent!18] (8.25,-.85) rectangle (12.6,-.2);
+\fill[ink!17] (12.6,-.85) rectangle (13.3,-.2);
+\node at (7.575,-.525){$Q_I=0$};
+\node[accent] at (10.425,-.525){Forward inlet flow};
+\node at (12.95,-.525){$0$};
+\node[anchor=east] at (6.6,-.525){Mode I inlet};
+\draw[<->,accent] (8.25,-1.13)--node[fill=white]{$\tau_I$}(12.6,-1.13);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 19.} An example of event order with inlet flow confined to
+return. Grey intervals contribute to $\delta_I$. Widths carry no numerical
+assumptions. Either hold can be zero.}
+
+\topic{2.12.2\quad Count actual forward flow}
+In Mode I, subtract the union of all intervals in return with $Q_I\le0$.
+Those times may include outlet closure, decompression and valve response.
+Add any measured forward flow time in the rest of the cycle [29].
+\begin{equation}
+ \boxed{\tau_I=T_R-\delta_I+\epsilon_I},\qquad
+ \boxed{\phi_I=1-\frac{T_A+D_t+\delta_I-\epsilon_I}{T_m}} .
+\end{equation}
+Use signed inlet flow and synchronised plunger position. Account for sensor
+lag and detection uncertainty. Overlapping causes contribute only once.
+Valve lift, reaching the cracking pressure and positive flow are distinct.
+For (F2.104), use all positive intervals and their signed cycle balance.
+
+{\small\raggedright\textbf{Basis.} [12] P01 and P03, Decisions 03, 06 and 12.
+[29] Pei et al., \href{https://doi.org/10.1016/j.ymssp.2015.06.013}{Mech. Syst. Signal Process. 66--67 (2016), 657--664},
+abstract and experimental preview. The authors measured valve motion in a
+different reciprocating pump. No time delay is transferred to PEAR.\par}
+
+\clearpage
+\limitstitle{TIMING CONSTRAINT}{Can both sweeps fit at the required rate?}
+Use Mode I at periodic operation with one wet chamber, no bypass or
+external leakage and a common reference density. Positive inlet and
+outlet flow are confined to return and advance respectively for this
+comparison. Use the full cycle integrals if either condition fails.
+
+\begin{nomenclature}
+$V_m$ & Required net liquid volume per Mode I mechanical cycle & $\mathrm{m^3}$\\
+$\delta_O$ & Total advance time with no positive outlet flow & s\\
+$T_{R,\rm drv},T_{A,\rm drv}$ & Minimum achievable moving times under drive limits for this travel and load & s\\
+$L_R,L_A$ & Lower bounds on the moving time of each sweep & s\\
+$M_t$ & Time remaining after accounting for both lower bounds and holds & s\\
+\end{nomenclature}
+
+\topic{2.12.3\quad Derive the time each port needs}
+Write $V_m=\overline Q T_m$. Let $q_{I,\lim}$ and $q_{O,\lim}$ be positive
+upper bounds on attainable forward flow under the paired conditions, as
+in (F2.79). Since each port must pass at least $V_m$ forward,
+\begin{align}
+ V_m &\le q_{I,\lim}(T_R-\delta_I),&
+ V_m &\le q_{O,\lim}(T_A-\delta_O).
+\end{align}
+The plunger moves and liquid flows concurrently. Take the larger time
+requirement on each sweep.
+\begin{align}
+ L_R &=\max\!\left(T_{R,\rm drv},\ \delta_I+V_m/q_{I,\lim}\right),\\
+ L_A &=\max\!\left(T_{A,\rm drv},\ \delta_O+V_m/q_{O,\lim}\right).
+\end{align}
+The drive bounds include the required travel, speed, acceleration, load
+and braking. If motion is already prescribed, test the actual times
+against these bounds with the reversals fixed.
+
+\topic{2.12.4\quad Keep the return time inside the available interval}
+Combine (F2.111) with the two lower bounds. A necessary condition is
+\begin{equation}
+ \boxed{L_R\le T_R\le T_m-D_t-L_A},\qquad
+ \boxed{M_t=T_m-D_t-L_A-L_R\ge0}.
+\end{equation}
+A negative margin rules out the proposed duty under these bounds. A
+non-negative margin still requires a feasible trajectory and valve response.
+Re-evaluate loads, delays and the two flow limits for each candidate timing.
+At a specified positive filling duration, (F2.104) becomes
+\begin{equation}
+ \boxed{Q_{I,\rm pk}\ge
+ \frac{\overline Q}{1-(T_A+D_t+\delta_I)/T_m}} .
+\end{equation}
+At fixed mean delivery and fixed time fractions this bound is independent
+of heart rate. A fixed delay in seconds consumes a growing fraction of a
+shorter cycle. With zero delays and holds, retaining only the hydraulic
+bounds in (F2.116) recovers (F2.79).
+
+{\small\raggedright\textbf{Limit.} At $180\,\mathrm{beats/min}$ the entire
+cycle lasts $1/3\,\mathrm{s}$ in Modes I and III and $2/3\,\mathrm{s}$ in
+Mode II [12]. This does not pair the highest rate with the highest flow.
+Parallel operation also requires correct spacing of the two pulses.\par}
+
+\clearpage
+\limitstitle{PRESSURE DIFFERENCES}{Which parts see the pressure difference?}
+Use the measured atmospheric pressure as the gauge datum. Each part
+constrains the difference between its own two sides. For Mode I, take
+the wet cap to have uniform pressure $p_F$ in gauge units and the rear
+gas pressure to be $p_R^g$. Account for offsets where a port, elevation
+or local restriction changes this pressure.
+
+\begin{nomenclature}
+$P_j$ & Permissible outside-minus-inside pressure for part or interface $j$ at the stated duty & Pa\\
+$p_{j,\rm opp}^g$ & Gauge pressure on the side opposite the wet cap & Pa\\
+$P_{\rm ext}$ & Smallest allowable reverse differential for cap boundaries exposed to atmosphere & Pa\\
+$P_{\rm pl}$ & Allowable rear-to-cap differential across the plunger and its dynamic sealing system & Pa\\
+$p_{\ell,\min}^{\rm abs}$ & Minimum acceptable absolute liquid pressure at the chamber tap & Pa\\
+\end{nomenclature}
+
+\topic{2.12.5\quad Assign a pressure pair to each boundary}
+For a qualified inward differential $P_j\ge0$,
+\begin{equation}
+ p_{j,\rm opp}^g-p_F\le P_j
+ \quad\Longleftrightarrow\quad
+ \boxed{p_F\ge p_{j,\rm opp}^g-P_j}.
+\end{equation}
+
+{\small\renewcommand{\arraystretch}{1.28}%
+\begin{tabularx}{\linewidth}{@{}p{41mm}p{32mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mode I boundary} & \textbf{Inward load} & \textbf{What to establish}\\\midrule
+Wet barrel & $-p_F$ & External stability, ovality and bore distortion along the sweep.\\
+Cap and its static joints & $-p_F$ & Plate deflection, port ligaments, seal contact and inward leakage.\\
+Plunger and its seals & $p_R^g-p_F$ & Gas ingress, bypass, wear and friction under motion.\\
+Rod gland to rear gas & $-p_R^g$ & Rear gas pressure and rod friction. The rod gland is separated from the wet cap.\\
+\bottomrule
+\end{tabularx}\par}
+Use $P_{\rm ext}=\min_j P_j$ only over the cap boundaries sharing atmospheric
+exposure and chamber pressure. Check the rear barrel, hoses and valves
+at their own pressures. A vent can have a finite pressure drop.
+
+\topic{2.12.6\quad Combine the bounds once}
+Substitute the first three paths into (F2.95). Keep the drive condition
+from (F2.73) and the local inlet passage check in (F2.102).
+\begin{equation}
+ \boxed{\displaystyle
+ p_{F,\min}=\max\!\left\{
+ p_{\ell,\min}^{\rm abs}-p_{\rm atm},\
+ -P_{\rm ext},\
+ p_R^g-P_{\rm pl},\
+ \frac{A_r p_R^g-F_H}{A_c}
+ \right\}} .
+\end{equation}
+The largest term sets the instantaneous floor. Negative gauge pressure
+is feasible only if every term permits it. Confirm the opposite loading
+direction independently. In wet rear operation, replace the gas pressure
+with the actual rear liquid pressure, include the rod gland's liquid
+boundary and use the paired drive balance (F2.75) or Section 2.9.5.
+
+{\small\raggedright\textbf{Basis.} [12] G03, G05, S01 and S04. An unspecified
+limit stays unknown. The operating outlet peak cannot supply a vacuum rating.\par}
+
+\clearpage
+\limitstitle{MATERIAL AND SEAL CHOICE}{Would a metal barrel improve filling?}
+With other limits fixed, increasing the barrel rating helps only when
+the barrel limits suction. Treat the barrel, cap, static seal and moving
+seals as separate design choices.
+
+\begin{nomenclature}
+$P_b$ & Allowable external pressure differential of the barrel & Pa\\
+$P_{\rm rest}$ & Smallest remaining allowance for suction relative to atmosphere, including drive and fluid & Pa\\
+$S_{\rm cap}$ & Maximum signed depression of the cap below atmosphere, $-p_{F,\min}$ & Pa\\
+\end{nomenclature}
+
+\topic{2.12.7\quad Identify the part that limits suction}
+Negate (F2.119) and collect all terms except the barrel into $P_{\rm rest}$.
+This includes $P_{\rm pl}-p_R^g$ and $(F_H-A_r p_R^g)/A_c$. A negative
+$P_{\rm rest}$ means a positive minimum gauge pressure is required.
+\begin{equation}
+ \boxed{S_{\rm cap}=\min(P_b,P_{\rm rest})},\qquad
+ \boxed{B_I=p_U+S_{\rm cap}} .
+\end{equation}
+At the same entrance pressure and other limits, the change in the valve
+allowance when replacing an acrylic barrel with a metal one is
+\begin{equation}
+ \boxed{\Delta B_I=
+ \min(P_{b,\rm metal},P_{\rm rest})-
+ \min(P_{b,\rm PMMA},P_{\rm rest})} .
+\end{equation}
+If both barrels exceed the remaining allowance the gain is zero. In a
+real swap, recompute compliance, sealing and friction. Even at the same
+pressure limits, (F2.97) shows how changed wall compliance alters the
+travel before opening. This can change $\delta_I$ and the timing check.
+
+\textbf{Design implication.} When $p_U$ is positive, the pressure
+difference $p_U-p_F$ can drive inlet flow while $p_F$ is still positive.
+Use the most demanding instant of the specified fill to determine whether
+sub-atmospheric chamber pressure is needed at all.
+
+\topic{2.12.8\quad Evidence for each candidate assembly}
+{\small\renewcommand{\arraystretch}{1.26}
+\begin{tabularx}{\linewidth}{@{}p{35mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Decision} & \textbf{Data or check required before assigning an allowance}\\\midrule
+Barrel [30--32] & Grade, minimum actual wall, unsupported length, end restraint,
+ovality, pressure distribution and temperature. Check instability and
+distortion. For acrylic (PMMA), assess creep over the load history.\\
+Cap and joint & Use the actual six-bolt pattern, preload, holes, gland lands and
+supports. Check deflection and sealing under both pressure directions.\\
+Seals [33--34] & Use the actual gland tolerances, finish, compound, fluid and
+speed. Assess air ingress separately from visible outward leaks.
+Measure breakaway and running force for the drive balance.\\
+\bottomrule
+\end{tabularx}\par}
+{\small\raggedright\textbf{Source limits.}
+[30] Lo Frano and Forasassi, \href{https://doi.org/10.1016/j.nucengdes.2008.09.004}{Nucl. Eng. Des. (2009)}
+and [31] Zhu et al., \href{https://doi.org/10.1016/j.tws.2018.04.016}{Thin-Walled Structures (2018)},
+abstracts and previews on external buckling of other shells.
+[32] He et al., \href{https://doi.org/10.3390/app14031040}{Appl. Sci. 14 (2024), 1040}, Secs.~4.2--4.3,
+PMMA viewport study under much higher loads.
+[33] Parker, \href{https://www.parker.com/content/dam/Parker-com/Literature/Praedifa/Catalogs/Catalog_O-Ring-Handbook_PTD5705-EN.pdf}{O-Ring Handbook PTD 5705}, Ch.~2 and Sec.~7.16,
+manufacturer guidance on reciprocating and vacuum applications.
+[34] Qin et al., \href{https://doi.org/10.1371/journal.pone.0280815}{PLOS ONE 18 (2023), e0280815},
+Figs.~5--12, friction tests. No pressure rating or friction value transferred.\par}
+\endgroup

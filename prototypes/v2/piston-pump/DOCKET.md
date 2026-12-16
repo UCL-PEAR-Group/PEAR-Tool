@@ -107,6 +107,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **What stays open.** The 14 L/min result in Decision 10 bounds the larger port peak. Establish the forward inlet interval and pressure history before assigning an inlet peak. Obtain the actual fluid and gas state, chamber suction and assembly limits, local pressure evidence, available force on return, and any rear gas pressure. Pair these with the supply conditions in Decision 11. No pressure allocation, waveform, valve coefficient or product has been fixed. Return to the other modes before selecting a common bore.
 
+## Decision 12 · Mechanical timing and suction limits
+
+**Agreed basis, 16 December 2026.** Constrain filling by the mechanical cycle. Derive allowable sub-atmospheric operation for each material, geometry and seal arrangement. Keep atmospheric pressure as the measured reference. No timing split, usable vacuum, seal class or material ranking has been selected.
+
+**For review.** [Section 2.12](derivation/cycle-limits.tex) of the [calculation note, pp. 50–53](derivation/pump.pdf) separates the two moving sweeps and any holds. Count actual forward flow within and outside each sweep. When the Mode I inlet and outlet each conduct forward only on their assigned sweep, bound each duration by the greater of its drive and fluid requirements. Moving and passing liquid can occur together. Reassess the bounds when candidate timing changes the load, delay or attainable flow.
+
+**Pressure boundaries.** Compare atmospheric pressure against the barrel, cap and static joints. Use rear gas pressure against liquid pressure at the Mode I plunger. The rod gland seals the rear chamber. Keep the local valve minimum, assembly, fluid and force checks separate. A barrel with a higher external pressure rating only increases the available suction if the barrel was limiting and other conditions are unchanged. Check how the material and seal choices alter compliance and friction as well.
+
+**Next evidence.** Establish paired motion and signed port flow histories, including any end holds or flow across reversal. Compare cap and rear pressure traces against the actual geometry, supported length, tolerances, preload, liquid condition, gas ingress and drive limits. Keep any missing pressure rating unknown. Test whether the required fill can be achieved above ambient before requiring a vacuum capability.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
