@@ -720,7 +720,7 @@ gas volume, exponent, valve threshold or detection limit has been assigned.\par}
 \setlength{\parskip}{4.5pt}
 \setlength{\abovedisplayskip}{6pt}
 \setlength{\belowdisplayskip}{6pt}
-{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad SEALED CHAMBER \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad SEALED CHAMBER}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Where does the displaced volume go?}\par
 Take one wet chamber $i$ from inlet sealing at $t_a$ until the outlet starts
 to open. Use the liquid and gas volumes at the actual sealing position.
@@ -778,7 +778,7 @@ appropriate only if the position and the other loads change little during
 compression. Section 2.7.9 describes how to relax it.
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad THREE COMPLIANCES \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad THREE COMPLIANCES}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}How readily does pressure rise?}\par
 Define each compliance as the incremental volume taken up per unit increase
 in chamber pressure. Use the same pressure and reference state for all terms.
@@ -836,7 +836,7 @@ Thus $C_{\mathrm{other},i}=C_{\ell,i}+C_{s,i}$ in (F2.39). A fluid modulus
 measured on an aerated mixture may already include the gas contribution.
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad PRESSURE AND TRAVEL \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad PRESSURE AND TRAVEL}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}Predicting the opening position}\par
 Start with $p=p_a$ at $x=0$. During the sealed interval, the pressure rise
 depends on how much volume the three mechanisms can absorb. Apply the
@@ -893,7 +893,7 @@ An incompressible liquid and rigid walls recover (F2.38) when gas is present.
 If all compliances vanish, a finite sealed stroke is inadmissible.
 
 \clearpage
-{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad MODEL INPUTS \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\color{accent}SECTION 2.7\quad / \quad MODEL INPUTS}\par
 {\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}From chamber deformation to a test}\par
 Two routes can supply the pressure--volume relation. A component model
 separates design contributions. A measured curve for the complete chamber
@@ -952,4 +952,259 @@ Eqs.~(5)--(7), tangent modulus.
 hydraulic cylinder compliance mechanisms.
 [8] Dassault Syst\`emes, \href{https://docs.software.vt.edu/abaqusv2026/English/SIMACAETHERefMap/simathe-c-fluidelem.htm}{Abaqus 2026, Hydrostatic fluid calculations},
 cavity volume constraint. No oil properties or measured results were imported.\par}
+\endgroup
+
+\clearpage
+\begingroup
+\setlength{\parskip}{4.5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+{\sffamily\bfseries\color{accent}SECTION 2.8\quad / \quad OUTLET OPENING \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}How much of the sweep becomes flow?}\par
+Once a port opens, the mass of liquid inside the chamber can change. Retain
+the local compliance from Section 2.7, evaluated at the current state. Replace
+the sealed volume balance with a liquid mass balance [9].
+
+\begin{nomenclature}
+$v_i$ & Plunger velocity, positive towards the selected chamber & $\mathrm{m/s}$\\
+$Q_{p,i}$ & Rate at which the plunger removes geometric volume & $\mathrm{m^3/s}$\\
+$Q_{L,i}$ & Net leakage out of the chamber outside the metered ports & $\mathrm{m^3/s}$\\
+$m_{\ell,i}$ & Mass of liquid in the selected chamber & kg\\
+$\rho$ & Liquid density at the chamber state & $\mathrm{kg/m^3}$\\
+$\dot p_i$ & Rate of change of chamber pressure & $\mathrm{Pa/s}$\\
+\end{nomenclature}
+
+\topic{2.8.1\quad Preserve the signs on both sweeps}
+Use fixed port planes and positive flow into the inlet and out of the outlet.
+The two faces of the plunger move together. Section 1.7 gives
+\begin{equation}
+ Q_{p,i}=A_i v_i,\qquad
+ v_c=\dot z_p,\qquad v_r=-\dot z_p .
+\end{equation}
+A positive $Q_{p,i}$ compresses the selected chamber. Opening a check valve
+changes the flow path. The projected plunger area stays the same.
+
+\topic{2.8.2\quad Account for changes in liquid mass}
+Express each port flow at the chamber density. Assume a spatially uniform
+pressure, no gas transport or phase change and the local structural assumptions
+of Section 2.7.2. The liquid occupies the cavity less any retained gas.
+\begin{align}
+ \frac{\dot m_{\ell,i}}{\rho}
+   &= Q_{I,i}-Q_{O,i}-Q_{L,i}
+    = \dot V_{\ell,i} + \frac{V_{\ell,i}}{K_\ell}\dot p_i ,\\
+ \dot V_{\ell,i}
+   &= -Q_{p,i}+(C_{s,i}+C_{g,i})\dot p_i .
+\end{align}
+The first line uses $m_{\ell,i}=\rho V_{\ell,i}$ and
+$\dot\rho/\rho=\dot p_i/K_\ell$ along the assumed thermal path.
+Combining the two lines yields
+\begin{equation}
+ \boxed{C_{\mathrm{tot},i}\dot p_i=Q_{p,i}+Q_{I,i}-Q_{O,i}-Q_{L,i}} .
+\end{equation}
+Leakage between the two chambers leaves one and enters the other. Use equal
+and opposite mass rates. Count reflux through a valve in its signed port flow.
+
+\topic{2.8.3\quad Isolate the outlet}
+With the inlet seated and negligible leakage, rearrange (F2.59).
+\begin{equation}
+ \boxed{Q_{O,i}=A_i v_i-C_{\mathrm{tot},i}\dot p_i} .
+\end{equation}
+During ejection, positive flow can coexist with rising pressure. At a smooth
+chamber pressure peak, $\dot p_i=0$ and $Q_{O,i}=A_i v_i$. The flow need
+not peak there. As pressure falls, stored volume can temporarily raise
+the outflow above the displacement rate.
+With both ports sealed, (F2.59) recovers (F2.49) for positive compliance.
+
+{\small\raggedright\textbf{Measurement plane.} Evaluate compliance at the current liquid volume.
+Here $Q_{O,i}$ crosses the fixed chamber exit. To use it directly at the meter
+in (F2.40), assume negligible change in the intervening liquid mass and
+the same density. Otherwise subtract the mass accumulation rate between
+planes from the outlet mass flow and divide by the density at the meter.
+See p.~33 for sources.\par}
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.8\quad / \quad VALVE GEOMETRY \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}From disc lift to open area}\par
+Use a circular, flat seat and an axially moving disc as a reference case.
+The routing vector $\mathbf V$ describes which path is intended to conduct.
+For an open path, lift determines the size of the available gap.
+
+\begin{nomenclature}
+$h,\,h_{\max}$ & Axial disc lift from its seat and mechanical lift limit & m\\
+$d_s$ & Diameter of the circular port at the idealised seat & m\\
+$A_{\mathrm{port}}$ & Circular area through the port & $\mathrm{m^2}$\\
+$A_{\mathrm{cur}}(h)$ & Lateral area of the cylindrical gap around the seat & $\mathrm{m^2}$\\
+$A_{\mathrm{ref}}(h)$ & Geometric reference area used to define the flow coefficient & $\mathrm{m^2}$\\
+$C_d,\,A_{\mathrm{eff}}$ & Discharge coefficient and effective flow area & $1,\ \mathrm{m^2}$\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=latex,text=ink]
+\fill[accent!9] (-1.65,-1.3) rectangle (1.65,0);
+\fill[accent!9] (-3.35,0) rectangle (3.35,.70);
+\foreach \sign in {-1,1}{
+ \filldraw[draw=ink,fill=ink!17] (\sign*1.65,-1.3) rectangle (\sign*3.35,0);
+ \draw[accent,line width=1.6pt] (\sign*1.65,0)--(\sign*1.65,.70);
+ \draw[accent,->,thick] (\sign*.80,-.92)--(\sign*.80,-.15)
+  to[out=90,in=180-90*(1-\sign)] (\sign*1.37,.35)--(\sign*3.13,.35);
+}
+\filldraw[draw=ink,fill=ink!72] (-2.38,.70) rectangle (2.38,1.10);
+\node[white,font=\sffamily\small] at (0,.90){Moving disc};
+\draw[ink!60,thin] (2.38,.70)--(3.93,.70) (3.35,0)--(3.93,0);
+\draw[ink,<->] (3.68,0)--node[right]{$h$}(3.68,.70);
+\draw[ink,<->] (-1.65,-1.06)--node[fill=accent!9,inner sep=2pt]{$d_s$}(1.65,-1.06);
+\node[anchor=north] at (0,-1.37){Section through the seat};
+\filldraw[fill=accent!14,draw=accent,thick] (5.4,-.7) rectangle (10.25,.54);
+\draw[ink,<->] (5.4,.90)--node[fill=white,inner sep=2pt]{$\pi d_s$}(10.25,.90);
+\draw[ink,<->] (10.57,-.7)--node[right]{$h$}(10.57,.54);
+\node at (7.825,-.08){$A_{\mathrm{cur}}=\pi d_s h$};
+\node[anchor=north] at (7.825,-1.37){Unwrapped gap};
+\end{tikzpicture}
+\end{center}
+{\small\color{ink}\textbf{Figure 15.} The two teal segments in section belong to one
+continuous circumferential opening. The disc moves away from the seat as $h$
+increases. The arrows indicate forward flow.}
+
+\topic{2.8.4\quad Find the geometric restriction}
+Unwrap the gap at the seat perimeter [9]. Compare its area to the port.
+\begin{equation}
+ A_{\mathrm{cur}}=\pi d_s h,\qquad A_{\mathrm{port}}=\frac{\pi d_s^2}{4},
+ \qquad \boxed{\frac{A_{\mathrm{cur}}}{A_{\mathrm{port}}}=\frac{4h}{d_s}} .
+\end{equation}
+For a preliminary screen with only these two restrictions, select
+\begin{equation}
+ A_{\mathrm{ref}}(h)=\min\{A_{\mathrm{cur}}(h),A_{\mathrm{port}}\},
+ \qquad \boxed{A_{\mathrm{eff}}=C_d A_{\mathrm{ref}}} .
+\end{equation}
+At $h=d_s/4$ the two geometric areas coincide. If $h_{\max}<d_s/4$, the
+gap stays smaller than the port throughout the lift. Equality alone proves
+neither full opening nor an acceptable pressure loss.
+
+\topic{2.8.5\quad Match the coefficient to the geometry}
+Changing the area convention changes $C_d$. Fit the product against the same
+pressure planes used for the test. Include cage, guide and fitting losses if
+those components lie between the taps. For a ball, conical seat or flexible
+element, obtain its own opening geometry or measure the assembled valve
+characteristic [10]. Keep the physical thread and tool envelope separate.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.8\quad / \quad PASSIVE VALVE RESPONSE \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}What sets the lift and the flow?}\par
+Use the instantaneous pressure difference across one outlet. It drives the disc
+and the flow through the available gap. The disc's projected pressure area,
+the open gap and the plunger area serve different purposes.
+
+\begin{nomenclature}
+$\Delta p_v$ & Chamber pressure less local downstream pressure & Pa\\
+$A_f$ & Projected area used in the pressure force model & $\mathrm{m^2}$\\
+$m_v,\,b_v$ & Moving mass and equivalent viscous damping & kg, $\mathrm{N\,s/m}$\\
+$F_0,\,k_v$ & Spring preload at the seat and linear spring stiffness & N, $\mathrm{N/m}$\\
+$F_{\mathrm{add}}$ & Additional signed force, positive in the opening direction & N\\
+$h_{\mathrm{qs}}$ & Quasi-static prediction of disc lift & m\\
+$Q_{\mathrm{gap}}$ & Signed flow through the opening relative to the moving disc & $\mathrm{m^3/s}$\\
+$A_m(h)$ & Signed volume displaced per unit lift at the fixed port plane & $\mathrm{m^2}$\\
+\end{nomenclature}
+
+\topic{2.8.6\quad Balance the forces on the disc}
+Set $\Delta p_v=p_i-p_d$. With positive lift away from the seat, Newton's law
+in free motion, $0<h<h_{\max}$, gives the candidate model [9]
+\begin{equation}
+ \boxed{m_v\ddot h+b_v\dot h+k_v h=A_f\Delta p_v-F_0+F_{\mathrm{add}}} .
+\end{equation}
+Include unresolved flow forces, friction or gravity in $F_{\mathrm{add}}$ only
+once. At the seat and stop, contact reactions enforce the lift limits.
+For a first static estimate with constant $A_f$, positive $k_v$ and no additional
+forces, set both time derivatives to zero.
+\begin{equation}
+ \boxed{h_{\mathrm{qs}}=\min\!\left\{h_{\max},
+ \max\!\left[0,\frac{A_f\Delta p_v-F_0}{k_v}\right]\right\}} .
+\end{equation}
+This idealised disc first unseats above $F_0/A_f$. A catalogue cracking
+pressure refers to its own detection test. A transient calculation must also
+account for inertia, seat release and contact at the stop.
+
+\topic{2.8.7\quad Calculate flow through the opening}
+For single-phase liquid in a quasi-steady orifice regime [9, 11], use
+\begin{equation}
+ \boxed{Q_{\mathrm{gap}}=C_d A_{\mathrm{ref}}(h)
+ \operatorname{sgn}(\Delta p_v)\sqrt{\frac{2|\Delta p_v|}{\rho}}} .
+\end{equation}
+Use the full local differential here. The spring already affects lift in (F2.63).
+Subtracting a cracking pressure again would change the model. Fit the
+coefficient against lift and flow regime. At very small pressure drops a
+viscous relation may be necessary. At zero lift the ideal seat seals.
+A disc that is still lifted can pass reverse flow.
+
+\topic{2.8.8\quad Account for disc motion}
+When lift enlarges the upstream space, the chamber must also supply that
+volume [9]. Neglect local storage in the short valve passage for this correction.
+\begin{equation}
+ \boxed{Q_{O,i}=Q_{\mathrm{gap}}+A_m(h)\dot h} .
+\end{equation}
+Obtain $A_m$ from the swept geometry at the chosen plane. Omit this term
+if the same moving volume is already included in the cavity calculation.
+
+\clearpage
+{\sffamily\bfseries\color{accent}SECTION 2.8\quad / \quad VALVE SELECTION \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{23}{27}\selectfont\color{ink}What must a valve demonstrate?}\par
+For one outlet, use the measured or modelled downstream pressure as a
+boundary condition from the circuit. Apply the same chamber equations to
+the other face with its own port geometry, compliance and local pressures.
+
+\begin{nomenclature}
+$Q_{\mathrm{gap}}^{*}(t)$ & Required positive through-gap flow at a selected instant & $\mathrm{m^3/s}$\\
+$\Delta p_{\mathrm{allow}}(t)$ & Available positive pressure drop across the candidate valve & Pa\\
+$A_{\mathrm{eff,req}}(t)$ & Minimum effective flow area for this pressure budget & $\mathrm{m^2}$\\
+\end{nomenclature}
+
+\topic{2.8.9\quad Couple chamber pressure to lift}
+For a closed inlet, negligible leakage and positive total compliance,
+substitute (F2.66) in (F2.60). The pressure equation becomes
+\begin{equation}
+ \boxed{\dot p_i=
+ \frac{A_i v_i-Q_{\mathrm{gap}}-A_m(h)\dot h}{C_{\mathrm{tot},i}}} .
+\end{equation}
+At rest on the seat, both outlet terms vanish and the sealed pressure rise
+is recovered. An open valve can still restrict flow enough for pressure to rise.
+When the disc returns to its starting lift, the integral of $A_m(h)\dot h$
+over the cycle vanishes for a single-valued swept geometry. The instantaneous
+effect on measured delivery onset can still be significant.
+
+\topic{2.8.10\quad Translate a duty into a hydraulic constraint}
+For a specified forward flow and pressure allowance in the regime of (F2.65),
+\begin{equation}
+ \boxed{A_{\mathrm{eff,req}}(t)=Q_{\mathrm{gap}}^{*}(t)
+ \sqrt{\frac{\rho}{2\Delta p_{\mathrm{allow}}(t)}}},\qquad
+ A_{\mathrm{eff}}(t)\ge A_{\mathrm{eff,req}}(t).
+\end{equation}
+Evaluate flow and allowance at the same instant. Check the attainable lift at
+that instant. A full-lift rating alone cannot establish transient suitability.
+Include the appropriate branch only and exclude any internal transfer from
+the external total. Flow targets and pressure budgets remain open.
+
+\topic{2.8.11\quad Evidence for the design matrix}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{30mm}X@{}}
+\toprule
+\textbf{Decision} & \textbf{Evidence to retain for each candidate}\\\midrule
+Catalogue valve & Complete pressure--flow curve, cracking and reseating tests,
+fluid, temperature, orientation and measurement planes. A steady curve gives
+a screening result only.\\
+Custom valve & Seat profile, lift stop, effective force area, preload,
+spring rate, moving mass and measured discharge coefficient.\\
+Dynamic fit & Synchronised plunger position, local pressures, lift if accessible
+and signed branch flow. Check onset, reverse volume, closure and peak loss
+on independent cases.\\
+CAD fit & Drawing of thread, body, counterbore, sealing land and tool clearance.
+Recheck the rod gland and six bolt positions.\\
+\bottomrule
+\end{tabularx}\par}
+
+{\small\raggedright\textbf{Evidence.} [9] Knutson and Van de Ven,
+\href{https://doi.org/10.1080/14399776.2016.1160718}{Int. J. Fluid Power 17 (2016), 114--124},
+Eqs.~(1), (11)--(14), (21)--(25).
+[10] Johnston et al., \href{https://doi.org/10.1243/PIME_PROC_1991_205_025_02}{Proc. IMechE (1991)},
+water tests on disc and poppet valves.
+[11] Borutzky et al., \href{https://doi.org/10.1016/S1569-190X(02)00092-8}{Simul. Model. Pract. Theory 10 (2002), 141--152}.
+No measured coefficients have been transferred to PEAR.\par}
 \endgroup

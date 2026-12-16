@@ -1,6 +1,6 @@
 # V2 pump design docket
 
-[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 15 December 2026 · Design discussion in progress
+[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 16 December 2026 · Design discussion in progress
 
 ## Decision 01 · Manually reconfigurable cylinder
 
@@ -71,9 +71,20 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Modelling basis, 15 December 2026.** Follow each discharging chamber from inlet sealing to the outlet pressure threshold. Compare the predicted plunger position with synchronised pressure, position and signed outlet flow. The valve differential and flow detection rule remain open. A deliberately retained gas pocket is a comparison case only. No air injection or accumulator has been adopted. Consult the circuit team before changing compliance.
 
-**For review in [Section 2.7](derivation/operating.tex).** Partition the displaced volume between liquid compression, gas compression and expansion of the pressure boundary. Keep the opposite chamber load explicit if it changes appreciably. Exclude the downstream circuit while the outlet valve is closed. Use either a measured total compliance or a sum of separately identified contributions for a given chamber.
+## Decision 09 · Chamber compliance
+
+**Modelling basis, 16 December 2026.** Partition the displaced volume between liquid compression, gas compression and expansion of the pressure boundary. Keep the opposite chamber load explicit if it changes appreciably. Exclude the downstream circuit while the outlet valve is closed. Use either a measured total compliance or a sum of separately identified contributions for a given chamber. Retain the nonlinear relation for the sealed interval and limit the linear approximation to small compliance changes.
 
 **Evidence needed.** Record the actual fluid composition and temperature, gas state, plunger coordinate, chamber and downstream pressure histories, opposite-side load, seal configuration and faceplate preload. The structural calculation needs the change in enclosed volume with pressure at fixed plunger position. Reserve independent cases for checking threshold travel and actual flow onset. No FEA output, measured compliance or efficiency is assumed.
+
+## For review · From outlet opening to delivery
+
+[Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
+
+- Keep differential pressure, lift, open passage area, effective flow area and external mounting dimensions distinct. The binary valve state records the intended route. A valve may be only partly open.
+- For a catalogue valve, start with measured pressure loss against flow for the complete part. For a custom valve, characterise the relationship between pressure, lift and gap flow. Avoid applying a spring threshold twice.
+- Compare pulse onset, peak pressure loss, signed volume and reverse flow against synchronised measurements. Distinguish moving-disc displacement from flow across the seat. Flag unintended valve overlap.
+- Confirm the pressure budget, motion profile and operating cases before calculating a minimum effective area. Where transient evidence is missing, record an unknown result in the matrix.
 
 ## What the V2 brief fixes
 
