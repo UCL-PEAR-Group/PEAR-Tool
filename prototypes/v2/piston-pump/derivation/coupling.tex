@@ -1,0 +1,212 @@
+% Section 2.19. The Rev F solid is a reconstructed fit study.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\couptitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.19\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+
+\couptitle{ROTATING ASSEMBLY}{Inertia of the flexible coupling}
+The RS PRO 132-159 couples the motor to the screw. With the shafts
+turning together, its inertia $J_c$ enters (F2.173) once at motor speed.
+Both shafts already contribute through their own inertias, including
+the portions inserted into the hubs.
+
+\begin{nomenclature}
+$m_h,m_f$ & Mass of the bare aluminium body and total mass of the installed set screws & kg\\
+$V_i,W_i$ & Part volume and integral of squared distance from the shaft axis over that volume & $\mathrm{m^3}$, $\mathrm{m^5}$\\
+$q_i$ & Squared radius of gyration of part $i$ about the shaft & $\mathrm{m^2}$\\
+$e_i,J_{G,i}$ & Offset of the part's centre of mass from the shaft and inertia about the parallel axis through that centre & m, $\mathrm{kg\,m^2}$\\
+\end{nomenclature}
+
+\topic{2.19.1\quad Identify the rotating material}
+The BCA four-beam body has a 25.4 mm outside diameter, 31.8 mm length
+and two 6 mm bores. The size table [51] specifies two M4 set screws per
+end, $120^\circ$ apart. Use that table over the generic listing [52].
+Check the installed count and radial positions on receipt.
+
+\begin{center}
+\begin{tikzpicture}[font=\small,text=ink,>=latex]
+\definecolor{fast}{HTML}{B45018}
+\begin{scope}[shift={(1.85,0)}]
+\filldraw[fill=accent!16,draw=accent,thick] (0,0) circle(1.42);
+\foreach \a in {0,120}{
+ \begin{scope}[rotate=\a]
+ \filldraw[fill=fast!75,draw=fast] (.335,-.19) rectangle(1.32,.19);
+ \draw[ink!80,densely dashed] (0,0)--(1.64,0);
+ \end{scope}}
+\filldraw[fill=white,draw=accent] (0,0) circle(.335);
+\fill[ink] (0,0) circle(.035);
+\draw[ink,<->] (.80,0) arc (0:120:.80);
+\node at (60:1.12) {$120^\circ$};
+\draw[ink,<-] (0,-.08)--(0,-.78)--(1.6,-.78) node[right] {Shaft axis};
+\end{scope}
+\begin{scope}[shift={(8.8,0)}]
+\filldraw[draw=accent,fill=accent!16,thick] (-1.95,-1.42) rectangle(1.95,1.42);
+\fill[white] (-1.95,-.335) rectangle (1.95,.335);
+\foreach \a in {-1,1}{
+ \filldraw[fill=fast!75,draw=fast] ({1.45*\a-.2},.335) rectangle ({1.45*\a+.2},1.32);
+ \filldraw[fill=ink!12,draw=ink!50] ({2.75*\a},-.315) rectangle ({.83*\a},.315);
+}
+\draw[ink,densely dashed] (-3.0,0)--(3.0,0);
+\draw[fast,<-] (-1.25,1)--(-.80,1) node[right,fast]{M4};
+\draw[ink,<-] (-2.34,-.32)--(-2.34,-1.62) node[below]{Motor shaft};
+\draw[ink,<-] (2.34,-.32)--(2.34,-1.62) node[below]{Screw tip};
+\node[accent] at (0,-.94){Body};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 25.} End view of one hub and a section through one
+screw per hub. Orange identifies the fasteners. The schematic omits slots,
+reliefs and threads. Shaft insertion is illustrative.\par}
+
+\topic{2.19.2\quad Use the shaft axis for every solid}
+For each homogeneous solid of mass $m_i$, integrate as in (F2.178).
+The parallel axis theorem gives a second check.
+\begin{equation}
+ W_i=\int_{V_i}r_\perp^2\,\mathrm dV,\qquad
+ q_i=\frac{W_i}{V_i},\qquad J_i=m_iq_i=J_{G,i}+m_ie_i^2 .
+\end{equation}
+The four screws in the Rev.~F study [53] have the same shape and radial
+placement. Rotation about the shaft or translation along it preserves
+$q_i$. Write $q_h$ for the body and $q_f$ for one such screw.
+\begin{equation}
+ J_c=m_hq_h+\sum_{i=1}^4m_iq_i,\qquad m_f=\sum_{i=1}^4m_i .
+\end{equation}
+\begin{equation}
+ \boxed{J_c=m_hq_h+m_fq_f\quad\text{for equal screw }q_i}
+\end{equation}
+Use (F2.187) if the radial seating differs. The total screw mass already
+counts all four fasteners.
+
+\clearpage
+\couptitle{NUMERICAL VERIFICATION}{How much braking capacity does it use?}
+The Rev.~F STEP [53] contains a slotted body and four simplified screws.
+Its flexure cuts, relief, fastener geometry and drilling positions were
+reconstructed. Use the following coefficients for this geometry only.
+
+\begin{nomenclature}
+$\rho_h$ & Mass density of the aluminium body & $\mathrm{kg/m^3}$\\
+$J_h$ & Body inertia about the shaft axis & $\mathrm{kg\,m^2}$\\
+$m_{c,\rm eq}$ & Translating mass with the same kinetic energy as the rotating coupling at the corresponding drive speed & kg\\
+$m_{ps,\max}$ & Upper limit for the mass of the plunger and carried seals for a given braking case & kg\\
+\end{nomenclature}
+
+\topic{2.19.3\quad Integrate the five solids}
+Use the common bore axis of the standalone STEP file. The table retains
+digits for numerical checks. The last row is a plain annulus with the
+catalogue dimensions, included as a check on the integration.
+\par{\small\renewcommand{\arraystretch}{1.3}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Solid} & $V_i$ ($\mathrm{mm^3}$) & $W_i$ ($\mathrm{mm^5}$) & $q_i$ ($\mathrm{mm^2}$)\\
+\midrule
+Body without screws & 13\,159.72 & 1\,137\,654.91 & 86.450\\
+One M4 screw & 98.55 & 5\,869.13 & 59.557\\
+Plain annulus & 15\,214.17 & 1\,295\,410.85 & 85.145\\
+\bottomrule
+\end{tabular*}\par}
+For equal density, using the uncut annulus would overstate the Rev.~F
+body inertia by $13.87\%$. With the mass of each group known, convert
+$\mathrm{mm^2}$ to $\mathrm{m^2}$ in (F2.188).
+\begin{equation}
+ \boxed{J_c^{\rm F}\simeq
+ (8.6450\times10^{-5}\,\mathrm{m^2})m_h+
+ (5.9557\times10^{-5}\,\mathrm{m^2})m_f}
+\end{equation}
+Use kilograms for both masses. Each gram of total fastener mass adds
+$5.96\times10^{-8}\,\mathrm{kg\,m^2}$. No screw alloy is assigned.
+
+\topic{2.19.4\quad Compare with the motor rotor}
+RS specifies aluminium 7075 [51]. Use the nominal density of
+$2\,800\,\mathrm{kg/m^3}$ at $20^\circ\mathrm C$ from [54] for a
+reference calculation. The alloy data sheet does not certify this part.
+\begin{equation}
+ m_h=\rho_hV_h\simeq36.85\,\mathrm g,\qquad
+ J_h=\rho_hW_h\simeq3.19\times10^{-6}\,\mathrm{kg\,m^2},\qquad
+ \frac{J_h}{J_m}\simeq14.9\% .
+\end{equation}
+This estimate excludes the fasteners. A second published 7075 density
+of $2\,810\,\mathrm{kg/m^3}$ [55] changes $J_h$ by $0.36\%$ at fixed
+geometry. That comparison does not bound the actual part uncertainty.
+
+\topic{2.19.5\quad Carry the result into the plunger limit}
+Equate $\tfrac12 J_c\omega_m^2$ and $\tfrac12 m_{c,\rm eq}v^2$,
+then use (F2.170) and (F2.177). For fixed braking torque and motion,
+\begin{equation}
+ \boxed{m_{c,\rm eq}=\frac{J_c}{k_z^2}},\qquad
+ \boxed{\Delta m_{ps,\max}=-\frac{\Delta J_c}{k_z^2}} .
+\end{equation}
+At 12 mm travel per turn, the modelled body alone uses the same
+inertia allowance as 0.873 kg of translating mass. Each gram of
+fasteners adds another 16.3 g equivalent. Include $J_c$ once in
+$J_{\rm rot}$. Adding $m_{c,\rm eq}$ to the moving assembly as well
+would count it twice.
+
+\clearpage
+\couptitle{HARDWARE CHECK}{How can we bound the actual inertia?}
+Weigh the bare body and the complete set of screws separately. Record their
+installed positions before disassembly. Check the measured envelope,
+slots and central bore against the CAD. If the geometry differs, the
+following bounds allow a first drive check without reconstructing the slots.
+
+\begin{nomenclature}
+$R_i,R_o,L_h$ & Minimum allowed material radius, maximum material radius and overall length of the body & m\\
+$b_h$ & Body material volume divided by $\pi L_h$ & $\mathrm{m^2}$\\
+$r_-,r_+$ & Minimum and maximum distances from the shaft axis to any material in the installed fasteners & m\\
+$J_{\rm ref}$ & Known axial inertia added during fixture calibration & $\mathrm{kg\,m^2}$\\
+$T_0,T_{\rm ref},T_c$ & Oscillation periods with fixture alone, with reference and with complete coupling, respectively & s\\
+\end{nomenclature}
+
+\topic{2.19.6\quad Bound the body and fasteners separately}
+For uniform density, the least possible inertia places the available
+body material as close to the shaft as the envelope permits. The
+largest places it at the outside. Each limiting shape is a full-length
+annulus. Equating its volume to $m_h/\rho_h$ gives
+\begin{equation}
+ b_h=\frac{m_h}{\pi\rho_h L_h},\qquad
+ 0\le b_h\le R_o^2-R_i^2 .
+\end{equation}
+An inner annulus ends at squared radius $R_i^2+b_h$. An outer annulus
+starts at $R_o^2-b_h$. By (F2.176), each has a squared radius of gyration
+equal to the mean of its two squared radii. Bound each fastener mass
+element by its possible radius and add both contributions.
+\begin{equation}
+ \boxed{m_h\left(R_i^2+\frac{b_h}{2}\right)+m_f r_-^2
+ \ \le\ J_c\ \le\
+ m_h\left(R_o^2-\frac{b_h}{2}\right)+m_f r_+^2}
+\end{equation}
+For the Rev.~F body volume, $R_i=3$ mm, $R_o=12.7$ mm and $L_h=31.8$ mm
+give $74.86\le q_h/(\mathrm{mm^2})\le95.43$. The CAD value lies inside.
+Check for protruding screws and propagate measurement tolerances before
+using the upper bound in (F2.177). Use the full radial range of the
+fasteners, including their edges.
+
+\topic{2.19.7\quad Resolve a close decision experimentally}
+If the bounds change the drive decision, measure axial inertia with a
+calibrated torsion pendulum. For a linear spring and negligible damping,
+squared period is proportional to total inertia [56]. Subtracting the
+fixture contribution and cancelling the same spring constant gives
+\begin{equation}
+ \boxed{J_c=J_{\rm ref}\frac{T_c^2-T_0^2}{T_{\rm ref}^2-T_0^2}} .
+\end{equation}
+Hold both hubs together on the same rigid, centred fixture. Confirm
+repeatability after remounting and check a separate reference near the
+expected inertia. The published experiment used larger inertias.
+Verify resolution here before relying on the result. Check relative
+hub motion and loaded stopping independently on both sweeps.
+
+{\small\raggedright\textbf{Sources.} [51] RS PRO,
+\href{https://docs.rs-online.com/8ab6/A700000011930141.pdf}{0132159, pp.~1--3}.
+[52] RS, \href{https://uk.rs-online.com/web/p/flexible-couplings/0132159}{product listing}.
+[53] PEAR, \emph{Coupling and mount}, Rev.~F, p.~1 and
+\texttt{PEAR\_RS\_132159\_F.step}, 13 Dec 2026. [54] Kaiser Aluminum,
+\href{https://online.kaiseraluminum.com/depot/PublicProductInformation/Document/1017/Kaiser_Aluminum_7075_Sheet_Coil_and_Plate.pdf}{7075, p.~2}.
+[55] GLEICH, \href{https://gleich.de/wp-content/uploads/2023/11/Data-Sheet-ALPLAN\%C2\%AE-7075-1.pdf}{ALPLAN 7075}.
+[56] L.~Klaus, \href{https://doi.org/10.1515/msr-2017-0002}{\emph{Meas.\ Sci.\ Rev.} 17 (2017), 9--18}, \S3.1.
+See \texttt{coupling-check.md} for the numerical checks.\par}
+\endgroup

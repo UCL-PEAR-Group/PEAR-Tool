@@ -171,6 +171,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Before assigning a V2 value.** Confirm the external thread section and finished axial dimensions, including reliefs and runout. Weigh the machined screw separately from the nut and coupling, or obtain a traceable material density. Update the rotating inertia and the plunger mass bound for both directions. Check actual stopping with representative loads.
 
+## For review · Flexible coupling inertia
+
+**16 December 2026.** [Section 2.19](derivation/coupling.tex) in the [calculation note, pp. 74–76](derivation/pump.pdf) uses the RS PRO 132-159 BCA coupling. The [size-specific data sheet, pp. 1–3](https://docs.rs-online.com/8ab6/A700000011930141.pdf) and Rev F both give two M4 set screws at each end. Confirm the hardware because the generic product description differs. Exclude the earlier Ruland donor and both shafts from the coupling mass.
+
+**What matters for braking.** The [Rev F fit study](derivation/coupling-check.md) gives an estimated body inertia equivalent to 0.873 kg of translating mass at 12 mm lead, plus 16.3 g equivalent per gram of installed set screws. This uses reconstructed cuts and a reference density for 7075 aluminium. Include the coupling once at motor speed. No total inertia or plunger mass limit has been accepted.
+
+**Before using the result.** Record screw seating, weigh the body and fasteners separately and check the geometry. Use the bounds in (F2.193) to test the braking margin. If the choice depends on the remaining uncertainty, measure axial inertia. Check relative hub rotation and loaded stopping on both sweeps before relying on the rigid drive approximation.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
