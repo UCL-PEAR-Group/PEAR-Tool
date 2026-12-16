@@ -153,6 +153,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Still open.** Establish signed drive torque against speed and current during slowing, the screw transmission and total reflected inertia, and simultaneous pressure and friction loads. Check peak motor current across the entire sweep. Record actual stop, settling and overtravel independently. Neither the 17 ms motor constant nor the catalogue peak torque establishes the available stopping time. The notebook remains unchanged.
 
+## Decision 16 · Ooznest direct drive and moving groups
+
+**16 December 2026.** Use the [TR12×12–2P screw](https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/) with the [round flanged brass nut](https://ooznest.co.uk/product/tr12x12-2p-lead-screw-round-flanged-nut-brass/). The nominal travel per turn is 12 mm. The motor, flexible coupling and screw share one angular velocity in the rigid model. The captive nut, carriage, moving bushes, connected rod, plunger and carried seals share one linear velocity. The gland and any seals retained by the endplates remain fixed. Include seal drag in the force balance.
+
+**Procurement record.** The selected item codes in Ooznest quote 681132 correspond to 200 mm stock. The later PEAR machining studies use the revised 300 mm blank. Use the finished screw geometry for inertia and check its usable travel separately. Neither stock value fixes V2 travel. Keep original quotes outside the repository.
+
+**Derived for review.** [Section 2.17](derivation/inertia.tex) in the [calculation note, pp. 68–70](derivation/pump.pdf) derives the motor-referred inertia from kinetic energy and bounds the unknown mass of the plunger and moving seals from available net braking torque. Check both directions and the full duty range. No plunger material, seal count or mass is assumed.
+
+**Evidence still needed.** Obtain the coupling and finished screw polar mass moments about the rotation axis. Record whether the moving assembly was weighed with the nut and rod installed. Compare plunger displacement with screw rotation on reversal to check play and compliance. Resolve drive torque and pressure loads before using the mass bound as a CAD constraint.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
@@ -166,7 +176,7 @@ The difference between successive pulses divided by their mean is twice this val
 
 | Starting point | What remains to prove |
 | --- | --- |
-| Lead screw and variable stroke | Confirm actual lead, mechanical travel, motor curve, gearbox, driver limits, backlash and moving inertia. |
+| Lead screw and variable stroke | Decision 16 sets a direct drive and nominal 12 mm lead. Verify measured travel per turn, usable stroke, motor curve, driver limits, backlash and moving inertia. |
 | Double-acting capability with faceplate valves | Start with two ports per face. Compare direct threads, recessed seats and replaceable cartridges against one common pressure-loss and service envelope. |
 | Six-bolt clamping baseline | Check preload retention, plate bending between bolts, seal compression, port ligaments, tool access and fluid compatibility. V1 leakage alone does not establish the mechanism or the adequacy of six bolts. |
 | Model before Fusion | Preserve V1 as a comparison. No V1 bore, ring, safety allowance, duty corner or purchasing line is adopted automatically. |

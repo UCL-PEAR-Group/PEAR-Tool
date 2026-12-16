@@ -1,0 +1,212 @@
+% Decision 16. Rigid kinematics and kinetic energy only. No assigned mass for the V2 piston.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\inertiatitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.17\quad / \quad #1}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\inertiatitle{DRIVE ASSEMBLY}{Which components move together?}
+Decision 16 uses the Ooznest TR12$\times$12--2P screw and its round
+flanged brass nut. The motor drives the screw directly. The guides
+prevent the carriage and attached nut from rotating. One motor angle
+therefore determines the axial position in the rigid reference model.
+
+\begin{nomenclature}[Unit]
+$p_s,N_s$ & Screw thread pitch and number of starts & m, 1\\
+$\omega_c,\omega_s$ & Coupling and screw angular velocities & rad/s\\
+$v$ & Axial velocity of the translating assembly, positive on advance & m/s\\
+\end{nomenclature}
+
+\topic{2.17.1\quad Convert rotation into translation}
+The quoted items [43] are \texttt{LS-TR12-12-2P-CTS} and
+\texttt{LSRFN-TR12-12-2P-B}. The supplier specifies a nominal diameter
+of 12 mm and six starts at 2 mm pitch [44,45]. For direct drive
+put $g_m=1$ in (F2.148).
+\begin{equation}
+ \ell=N_s p_s=0.012\,\mathrm{m/rev},\qquad
+ \boxed{k_z=\frac{\ell}{2\pi}\simeq1.90986\,\mathrm{mm/rad}} .
+\end{equation}
+Choose the positive motor direction to produce advance. With negligible
+relative twist, lost motion and axial play,
+\begin{equation}
+ \boxed{\omega_m=\omega_c=\omega_s},\qquad
+ \boxed{v=\dot z_p=k_z\omega_m},\qquad
+ \ddot z_p=k_z\dot\omega_m .
+\end{equation}
+One revolution gives 12 mm of nominal travel. Using the pitch in place
+of the lead would underestimate the inertia of the translating mass
+referred to the motor by a factor of 36.
+
+\topic{2.17.2\quad Assign each part to its moving group}
+{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\linewidth}{@{}p{28mm}X@{}}
+\toprule
+\textbf{Motion} & \textbf{Parts and treatment}\\
+\midrule
+Rotation & Motor rotor, coupling with its fasteners, finished screw and any collars or inner rings locked to the shaft. Sum axial mass moments of inertia.\\
+Translation & Carriage, captive nut, moving bushes and fasteners, rod and connectors, plunger and seals carried in its grooves. Sum moving masses.\\
+Fixed & Guide rails, motor housing, bearing housings, barrel, endplates, static seals and any rod seal retained by the gland. Exclude their mass from the moving set.\\
+\bottomrule
+\end{tabularx}\par}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\definecolor{spin}{HTML}{A5501A}
+\draw[ink!70,fill=ink!8] (0,0) rectangle (2.1,1.18);
+\fill[spin!65] (.33,.3) rectangle (1.8,.88);
+\draw[spin,line width=2.5pt] (1.8,.59)--(7.92,.59);
+\draw[spin,fill=spin!12,thick] (2.5,.27) rectangle (3.5,.91);
+\foreach \x in {2.72,2.91,3.1,3.29}{\draw[spin] (\x,.29)--(\x+.12,.88);}
+\foreach \x in {3.85,4.05,...,7.65}{\draw[spin] (\x,.39)--(\x+.13,.79);}
+\filldraw[accent,fill=accent!14,thick] (5.15,.08) rectangle (6.2,1.1);
+\filldraw[accent,fill=accent!14,thick] (5.4,.08) rectangle (5.95,-1.05);
+\draw[accent,line width=3.3pt] (5.92,-.81)--(12.7,-.81);
+\draw[ink!60,thick] (9.4,-1.49)--(14.68,-1.49)--(14.68,-.13)--(9.4,-.13);
+\filldraw[ink!70,fill=ink!12] (9.36,-1.52) rectangle (9.74,-1.02);
+\filldraw[ink!70,fill=ink!12] (9.36,-.60) rectangle (9.74,-.10);
+\fill[ink] (9.37,-1.02) rectangle (9.73,-.89);
+\fill[ink] (9.37,-.73) rectangle (9.73,-.6);
+\filldraw[accent,fill=accent!22,thick] (12.13,-1.42) rectangle (12.98,-.20);
+\fill[accent] (12.46,-1.49) rectangle (12.65,-.13);
+\node at (1.05,1.47) {Motor};
+\node at (3,1.47) {Coupling};
+\node at (5.68,1.47) {Nut};
+\node at (7.38,1.47) {Screw};
+\node[accent] at (5.67,-1.45){Carriage};
+\node[accent] at (7.57,-1.18){Rod};
+\draw[accent,->,thick] (6.35,-.35)--(8.33,-.35);
+\node at (9.52,.28){Fixed gland};
+\node[accent] at (12.55,.28){Plunger and seal};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 23.} Rotation in orange, translation in teal and fixed
+supports in grey. The arrow shows advance. This motion diagram omits
+guides and bearings. The seal shown illustrates location only.\par}
+A fixed gland can still resist the moving rod. Account for seal friction
+in (F2.162) and liquid reaction through chamber pressures. Check relative
+motion at reversal before relying on the rigid model. Components with
+different speeds, such as rolling elements, need their own energy term
+if significant.
+
+{\small\raggedright\textbf{Stock and finish.} [43] Ooznest quote 681132,
+9 December 2026, p.~1, lists 200 mm. The later PEAR stock revision is
+300 mm [46]. Both give the same lead. Neither fixes the finished V2
+shaft length or usable carriage travel. See the sources on p.~70.\par}
+
+\clearpage
+\inertiatitle{ENERGY BALANCE\quad / \quad FOR REVIEW}{Equivalent inertia at the motor}
+The linked parts share a motion coordinate. Their masses and axial
+inertias still contribute individually. Use either the assembled mass
+or the sum of distinct parts for each group.
+
+\begin{nomenclature}
+$J_c,J_s,J_o$ & Coupling, finished screw and other rotary contributions referred to the motor & $\mathrm{kg\,m^2}$\\
+$m_b,m_p,m_s$ & Moving assembly excluding the plunger and its seals, plunger body, and carried seals & kg\\
+$E_k,J_{\rm tr}$ & Total kinetic energy and equivalent inertia of the translating parts & J, $\mathrm{kg\,m^2}$\\
+\end{nomenclature}
+
+\topic{2.17.3\quad Derive the inertia from kinetic energy}
+The motor rotor inertia $J_m$ includes its shaft. Define $m_b$ to include
+the rod, carriage, brass nut and all remaining hardware that shares $v$.
+With $m$ and $J_{\rm rot}$ as in (F2.148), write
+\begin{equation}
+ J_{\rm rot}=J_m+J_c+J_s+J_o,\qquad m=m_b+m_p+m_s .
+\end{equation}
+Add the kinetic energies, following the energy balance of [47] for
+one directly driven axis. Substitute (F2.170) and identify the coefficient
+of $\omega_m^2/2$.
+\begin{equation}
+ E_k=\tfrac12 J_{\rm rot}\omega_m^2+\tfrac12 m v^2
+     =\tfrac12(J_{\rm rot}+m k_z^2)\omega_m^2
+     =\tfrac12 J_{\rm eq}\omega_m^2 .
+\end{equation}
+\begin{equation}
+ \boxed{J_{\rm eq}=J_m+J_c+J_s+J_o+
+ (m_b+m_p+m_s)\left(\frac{0.012\,\mathrm{m}}{2\pi}\right)^2} .
+\end{equation}
+Use actual moving mass, including the non-rotating nut. Do not apply
+the thread efficiency to stored kinetic energy. Include transmission
+losses in the signed load torque, and omit any second translational
+inertia term when using $J_{\rm eq}$ in the shaft balance.
+
+\topic{2.17.4\quad Quantify the effect of unknown mass}
+For the nominal screw lead, with $J_m=2.14\times10^{-5}\,\mathrm{kg\,m^2}$
+from [39], the conversion is
+\begin{equation}
+ \boxed{\frac{\partial J_{\rm eq}}{\partial m}=k_z^2
+ \simeq3.64756\times10^{-6}\,\mathrm{m^2}},\qquad
+ \frac{J_m}{k_z^2}\simeq 5.87\,\mathrm{kg}.
+\end{equation}
+Every additional 100 g moving with the carriage adds
+$3.65\times10^{-7}\,\mathrm{kg\,m^2}$, or about $1.70\%$ of the rotor's
+inertia alone. This sensitivity assigns no mass to the plunger.
+Ooznest lists 11.89 g for the nut [45]. Its provisional contribution
+is $4.34\times10^{-8}\,\mathrm{kg\,m^2}$. Verify it by weighing if
+using separate component masses. Omit this addition if the nut is
+already in a measured carriage assembly.
+
+{\small\raggedright\textbf{Checks.} The translating term $J_{\rm tr}=m k_z^2$
+vanishes at zero moving mass. Doubling the lead at fixed moving mass
+quadruples this term. Neither check changes the rotary contributions
+when the component inertias are held fixed.\par}
+
+\clearpage
+\inertiatitle{CAD AND BRAKING\quad / \quad FOR REVIEW}{How heavy can the plunger assembly be?}
+Keep the plunger body and carried seals as one unknown mass for the
+drive calculation. Their geometry, leakage and friction can be evaluated
+separately. No material, seal count or groove size is assumed.
+
+\begin{nomenclature}
+$m_{ps}$ & Combined mass of the plunger and seals moving with it & kg\\
+$\rho_j,V_j$ & Density and finished material volume of solid part $j$ & $\mathrm{kg/m^3}$, $\mathrm{m^3}$\\
+$r_\perp$ & Distance from the actual rotation axis & m\\
+$R_o,R_i$ & Outer and inner radii of a turned section & m\\
+$J_{\max,\downarrow}$ & Inertia ceiling from net braking torque on one sweep & $\mathrm{kg\,m^2}$\\
+\end{nomenclature}
+
+\topic{2.17.5\quad Connect the CAD mass properties}
+For homogeneous parts, integrate over the finished solid [48].
+Use the actual screw axis for the finished screw and coupling.
+\begin{equation}
+ m_j=\rho_j V_j,\qquad
+ J_j=\int_{V_j}r_\perp^2\rho_j\,\mathrm dV,\qquad
+ m_{ps}=m_p+m_s .
+\end{equation}
+For a turned solid of revolution, an axial slice of thickness
+$\mathrm dz$ with outer and inner radii $R_o(z)$ and $R_i(z)$ gives
+\begin{equation}
+ \mathrm dm_j=\pi\rho_j(R_o^2-R_i^2)\,\mathrm dz,\qquad
+ \mathrm dJ_j=\frac{\pi\rho_j}{2}(R_o^4-R_i^4)\,\mathrm dz .
+\end{equation}
+Use the mass integral for rod steps and plunger grooves. Account for
+cross-holes and inserts separately. A smooth major-diameter cylinder
+overstates the inertia of a threaded section of equal length and density.
+Use actual thread geometry or a documented bound. Include the coupling
+slots and hardware in its final mass properties.
+
+\topic{2.17.6\quad Set an upper bound before selecting material}
+Rearrange (F2.163) at the required peak deceleration on each sweep.
+For a given positive upper bound on net opposing torque,
+\begin{equation}
+ J_{\max,\downarrow}=\frac{k_z M_{\lim,\downarrow}}{a_{\downarrow,*}},
+ \qquad
+ \boxed{0\le m_{ps}\le
+ \frac{J_{\max,\downarrow}-J_{\rm rot}}{k_z^2}-m_b} .
+\end{equation}
+Take the smallest right-hand side across both directions and the
+required duties. A negative result rejects that drive and timing even
+before adding the plunger. A positive result still requires the full
+torque, speed and thermal checks. Recalculate when seal drag or pressure
+changes. Weigh the complete moving set once available.
+
+{\small\raggedright\textbf{Sources.} [44] Ooznest,
+\href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/}{TR12$\times$12--2P screw},
+[45] \href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-round-flanged-nut-brass/}{round flanged brass nut}, specification tables.
+[46] PEAR, \emph{Lead screw turning layout}, Rev.~C, p.~1 and
+\emph{Coupling and mount}, Rev.~F, p.~3, 13 December 2026, stock only.
+[47] Marzaroli et al., \href{https://doi.org/10.3390/machines7040067}{\emph{Machines} 7 (2019), 67}, Eq.~(2), energy method only.
+[48] \href{https://engineeringstatics.org/Chapter_10-mass-moment-of-inertia.html}{\emph{Engineering Statics}, \S10.8}, axial mass moment.\par}
+\endgroup
