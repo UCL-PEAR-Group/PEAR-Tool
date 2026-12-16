@@ -9,7 +9,7 @@
 | Mode | Advance | Return | What can rule a solution out |
 |---|---|---|---|
 | I · Single | Cap ejects | Cap fills | The two ports cannot pass the required cycle volume in the time available. Include both directions, even with unequal phase lengths. |
-| II · Parallel | Cap ejects while rear fills | Rear ejects while cap fills | The two simultaneously open ports exceed the available drive force together, or the alternating waveform misses its target. |
+| II · Parallel | Cap ejects while rear fills, then hold at TDC | Rear ejects while cap fills, then hold at BDC | The two simultaneously open ports exceed the available drive force together, or the alternating waveform misses its target. |
 | III · Rod to cap | Rear fills while cap ejects | Rear outlet feeds cap inlet | Both transfer valves and the line must work in series. First establish where the rod-volume deficit goes in a periodic solution. |
 
 ## Timing comparison at fixed mean delivery
@@ -23,6 +23,19 @@
 | 60:40 | 17.50 | 11.67 | Filling |
 
 Record the measured forward interval and signed volume for each port. These values are rounded arithmetic bounds with no reserve. The installed port may need greater capacity. In Mode II the valve on the larger displacement side can exceed the Mode I bound when each sweep occupies only the systolic interval. In Mode III use the actual volume through each port. See [Section 2.13](derivation/phase-cases.tex) before selecting a common bore.
+
+## Parallel delivery with a dwell after each sweep
+
+Apply [Decision 14](DOCKET.md) and [Section 2.14](derivation/parallel-duty.tex). Each chamber has one filling move and one delivery move per two beats. Compare the individual ports with their own available pressure. The table identifies the pair to check simultaneously on each move.
+
+| Move | Outlet | Inlet | Following hold |
+|---|---|---|---|
+| Advance | Cap O₁ | Rear I₂ | TDC |
+| Return | Rear O₂ | Cap I₁ | BDC |
+
+At 40:60 and 7 L/min mean, the cap-port peak lower bound is $17.5 b_c$ L/min and the rear-port bound is $17.5 b_r$ L/min when positive flow stays within each move and both chambers balance separately. Each factor is the chamber's net delivery per cycle divided by the mean volume per beat. Calculate the factors from individual branch measurements or (F2.133). Equal efficiency is a comparison case only.
+
+Record onset delay at both outlets and any flow during dwell. With flow outside a move, use the actual forward duration and net volume per port. Check each candidate against both simultaneous pressure loads and the waveform at the phantom before ranking.
 
 ## Inlet checks before ranking
 

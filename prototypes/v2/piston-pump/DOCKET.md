@@ -125,7 +125,15 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Mode I.** For the ideal comparison put the advance within systole and the return within diastole. At 7 L/min the short ejection window requires at least 17.5 L/min peak at the outlet in 40:60. The short filling window gives the same lower bound at the inlet in 60:40. Both bounds assume positive flow remains in the respective windows. Opening delays and finite acceleration can raise either requirement.
 
-**For review.** In Mode II compare a sweep followed by a hold on each beat to preserve equal pulse spacing. Confirm the actual delays before fixing the commands. Test the larger cap pulse and concurrent inlet and outlet together. In Mode III the external inlet and outlet operate during advance, with internal transfer on return. Retain the separate balance in Decision 02.
+**Routing.** Decision 14 resolves the proposed Mode II hold. In Mode III the external inlet and outlet operate during advance, with internal transfer on return. Retain the separate balance in Decision 02.
+
+## Decision 14 · Hold the plunger after each Mode II delivery
+
+**Agreed on 16 December 2026.** Advance during the first nominal systole, hold at TDC during diastole, return during the next nominal systole and hold at BDC for its diastole. This schedules two beats per mechanical cycle. The split applies to each beat. Retain all three splits from Decision 13.
+
+**Derived for review.** [Section 2.14](derivation/parallel-duty.tex) of the [calculation note, pp. 57–58](derivation/pump.pdf) keeps the chamber efficiencies separate. Both cap ports must pass the cap volume on opposite moves. With equal efficiencies, a non-zero rod and forward flow confined to each move, both cap port peak bounds exceed 17.5 L/min at 40:60 and 7 L/min mean. Equation (F2.137) relates the installed capacity to a necessary minimum cylinder ID under those assumptions. Use each port's pressure and flow evidence before constraining CAD.
+
+**Verification still needed.** Measure cap and rod delivery onset separately, including any flow during holds. Compare the two consecutive pulse spacings and signed branch volumes. A position hold cannot guarantee valve closure or a particular phantom waveform. Check the downstream response with the Windkessel team. The motion profile, installed capacities, pressure limits and design reserve remain open.
 
 ## On hold · From outlet opening to delivery
 

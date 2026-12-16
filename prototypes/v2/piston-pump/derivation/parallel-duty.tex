@@ -1,0 +1,122 @@
+% Decision 14 adopts the dwell. The hydraulic deductions are for review.
+\clearpage
+\begingroup
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\paralleltitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.14\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\paralleltitle{PARALLEL DELIVERY}{One sweep and one dwell per beat}
+Decision 14 adopts the schedule in Figure 20. In Mode II the full-bore
+cap is chamber 1 and the rear annulus is chamber 2. A single commanded
+travel $S_{\rm op}$ supplies both beats. The same systolic fraction $s$
+applies to each of them.
+
+\begin{nomenclature}
+$\Delta\lambda$ & Rear delivery onset delay minus cap delivery onset delay & s\\
+$T_{c r},T_{r c}$ & Intervals between successive cap and rear delivery onsets, in each direction & s\\
+$b_i$ & Net volume from chamber $i$ divided by mean volume per beat & 1\\
+\end{nomenclature}
+
+\topic{2.14.1\quad Command position and verify delivery}
+With $H$ in beats/min and $T_h=60/H$ seconds, (F2.129) gives
+\begin{equation}
+ \boxed{T_A=T_R=sT_h,\qquad D_T=D_B=(1-s)T_h,\qquad T_m=2T_h}.
+\end{equation}
+{\small\renewcommand{\arraystretch}{1.3}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+\textbf{Interval} & \textbf{Plunger} & \textbf{Intended liquid paths} & \textbf{Ideal vector}\\
+\midrule
+First move & BDC to TDC & $O_1$ delivers, $I_2$ fills & 0110\\
+First dwell & Hold at TDC & No swept volume & 0000\\
+Second move & TDC to BDC & $O_2$ delivers, $I_1$ fills & 1001\\
+Second dwell & Hold at BDC & No swept volume & 0000\\
+\bottomrule
+\end{tabular*}\par}
+The vector order is $(I_1,I_2,O_1,O_2)$. A hold commands zero plunger speed.
+Pressure relaxation, true valve closure and the signed aortic flow during
+a hold require separate checks with the circuit team [12,24].
+For periodic delays let $\Delta\lambda=\lambda_r-\lambda_c$. From (F2.127)--(F2.128),
+\begin{equation}
+ \boxed{T_{c r}=T_h+\Delta\lambda,\qquad T_{r c}=T_h-\Delta\lambda}.
+\end{equation}
+Equal command spacing gives equal pulse spacing only for equal delays.
+The two measured intervals must sum to $2T_h$ at periodic operation.
+
+\topic{2.14.2\quad Keep both chamber efficiencies}
+At the delivery target, $V_{O,c}^{\rm net}+V_{O,r}^{\rm net}=2\overline Q T_h$.
+Use (F2.30)--(F2.32) to cancel the common travel, with positive deliveries
+and no net storage drift at the outlet junction.
+\begin{equation}
+ \boxed{b_i=\frac{V_{O,i}^{\rm net}}{\overline Q T_h}
+ =2w_i=\frac{2\eta_{v,i}A_i}{\eta_{v,c}A_c+\eta_{v,r}A_r}},\qquad b_c+b_r=2 .
+\end{equation}
+Since $A_r/A_c=1-\beta^2$ with $\beta=d/D$, the cap has the larger
+net delivery precisely when
+\begin{equation}
+ \boxed{\eta_{v,c}>\eta_{v,r}(1-\beta^2)} .
+\end{equation}
+Record the two branch volumes over the same mechanical cycle. A common
+flow meter alone cannot resolve them if the valve flow windows overlap.
+
+\clearpage
+\paralleltitle{VALVE CAPACITY}{How does the rod affect the common valve?}
+For a periodic chamber without a third flow path or cross-leakage, its
+inlet and outlet pass the same net volume at a common reference density.
+Each port has its own forward duration $\tau_j$. Check them separately.
+
+\begin{nomenclature}
+$q_{i,\rm lb}$ & Lower bound on the peak at each port of chamber $i$ for the full moving window & $\mathrm{m^3/s}$\\
+$q_{c,\lim}$ & Smaller of the two installed cap port capacity limits at their respective duties & $\mathrm{m^3/s}$\\
+$D_{\min,Q}$ & Cylinder bore lower bound from cap valve capacity under the equal-efficiency comparison & m\\
+\end{nomenclature}
+
+\topic{2.14.3\quad Compare the four port demands}
+Apply (F2.76) to either port $j$ of chamber $i$. When forward flow stays
+within the assigned move, $\tau_j\le sT_h$ and
+\begin{equation}
+ \boxed{Q_{j,\rm pk}\ge
+ \frac{b_i\overline Q T_h}{\tau_j}\ge q_{i,\rm lb}
+ =\frac{b_i\overline Q}{s}} .
+\end{equation}
+If flow extends into dwell, use the complete measured $\tau_j$ in the
+first inequality. With cross-leakage, substitute each port's own net
+volume. The two peaks of one chamber occur on opposite moves.
+
+{\small\renewcommand{\arraystretch}{1.28}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Systole to diastole} & \textbf{Cap $I_1$ and $O_1$} & \textbf{Rear $I_2$ and $O_2$} & \textbf{Per port}\\
+\midrule
+40:60 & $17.50\,b_c$ & $17.50\,b_r$ & L/min\\
+50:50 & $14.00\,b_c$ & $14.00\,b_r$ & L/min\\
+60:40 & $(35/3)\,b_c$ & $(35/3)\,b_r$ & L/min\\
+\bottomrule
+\end{tabular*}\par}
+The table uses the P01 upper setpoint of $7\,\mathrm{L/min}$ [12].
+Recalculate $b_i$ for each duty. The two bounds are for individual ports.
+Do not add their values to obtain a peak delivery.
+
+\topic{2.14.4\quad Invert the cap constraint for the cylinder bore}
+For equal positive chamber efficiencies, (F2.133) gives
+\begin{equation}
+ b_c=1+\varepsilon_\parallel=\frac{2}{2-\beta^2},\qquad
+ b_r=1-\varepsilon_\parallel=\frac{2(1-\beta^2)}{2-\beta^2}.
+\end{equation}
+For $0<d<D$, each cap port therefore needs more than $17.5\,\mathrm{L/min}$
+peak capacity at 40:60 and the upper setpoint under the stated assumptions.
+A candidate must satisfy $q_{c,\lim}\ge q_{c,\rm lb}$. For a fixed positive
+rod diameter, treating capacity as fixed at the selected duty gives
+\begin{equation}
+ \boxed{D\ge D_{\min,Q}=
+ \frac{d}{\sqrt{2\left(1-\overline Q/(s q_{c,\lim})\right)}}},
+ \qquad q_{c,\lim}>\frac{\overline Q}{s}.
+\end{equation}
+At or below that capacity threshold no finite bore passes for $d>0$.
+As $d/D$ tends to zero, both factors tend to one. Always impose $D>d$.
+Recheck clearance, sealing, pulse imbalance, the paired drive force and
+actual pressure at each port. This necessary bound alone cannot size
+the drilled passage or qualify a valve.
+\endgroup
