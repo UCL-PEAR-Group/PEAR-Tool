@@ -1,0 +1,158 @@
+% Proposed load decomposition. The signed pressure term follows F2.220.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\definecolor{loadamber}{HTML}{A84416}
+\newcommand{\loadtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.23\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\loadtitle{PRESSURE LOAD}{Which way does pressure push?}
+Take positive travel towards the cap on both sweeps. Pressure acts
+inward on each face. The force on the moving assembly and the force
+the drive supplies to balance it have opposite signs.
+
+\begin{nomenclature}
+$F_{\rm fluid}$ & Net axial pressure force on the plunger and rod & N\\
+$F_{\rm hyd}$ & Signed drive force needed to balance pressure alone & N\\
+$P_{\rm hyd}$ & Mechanical power transferred to the chamber contents & W\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\fill[accent!9] (2.55,0) rectangle (7.45,2.55);
+\fill[loadamber!7] (8.41,0) rectangle (13.85,2.55);
+\draw[ink,line width=1.6pt] (2.55,0) rectangle (13.85,2.55);
+\filldraw[fill=ink!14,draw=ink] (0.05,1.08) rectangle (7.45,1.47);
+\filldraw[fill=ink!24,draw=ink,thick] (7.45,0) rectangle (8.41,2.55);
+\foreach \y in {0,2.39}{\fill[accent] (7.6,\y) rectangle (8.26,{\y+.16});}
+\foreach \y in {.85,1.47}{\fill[accent] (2.31,\y) rectangle (2.79,{\y+.23});}
+\draw[->,ink,thick] (.1,2.12)--(1.96,2.12) node[midway,above] {$+z_p$};
+\draw[->,ink,very thick] (0,1.275)--(1.49,1.275);
+\draw[->,accent,very thick] (5.04,1.95)--(7.4,1.95);
+\draw[->,accent,very thick] (5.04,.60)--(7.4,.60);
+\draw[->,loadamber,very thick] (10.82,1.275)--(8.46,1.275);
+\node[accent] at (4.0,1.95){$p_r^g A_r$};
+\node[loadamber] at (11.93,1.275){$p_c^g A_c$};
+\node at (4.96,2.93){Rod side};
+\node at (11.24,2.93){Cap side};
+\node at (7.93,2.93){Plunger};
+\node[anchor=west] at (0,.62){Drive};
+\draw[ink!70] (2.55,.86)--(2.55,-.28) node[below]{Rod gland};
+\draw[ink!70] (7.93,.04)--(7.93,-.28) node[below]{Plunger seals};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 28.} Pressure directions for positive gauge
+pressures. The two rear arrows together represent one annular force.
+Mechanical friction and inertia are omitted here. No seal profile is
+specified.\par}
+
+\topic{2.23.1\quad Use a common pressure reference}
+Use simultaneous face-averaged pressures in Pa relative to the pressure
+around the exposed rod. With the full cap area $A_c$ and rear annulus
+$A_r$ in $\mathrm{m^2}$, the pressure balance [62] gives
+\begin{equation}
+ F_{\rm fluid}=p_r^g A_r-p_c^g A_c,\qquad
+ \boxed{F_{\rm hyd}=-F_{\rm fluid}=p_c^g A_c-p_r^g A_r}.
+\end{equation}
+Using $A_r=A_c-A_{\rm rod}$ separates the effects of pressure difference
+and the area occupied by the rod.
+\begin{equation}
+ \boxed{F_{\rm hyd}=A_c(p_c^g-p_r^g)+A_{\rm rod}p_r^g},
+ \qquad P_{\rm hyd}=F_{\rm hyd}v .
+\end{equation}
+Equal gauge pressures $p^g$ leave $p^g A_{\rm rod}$ to balance.
+This vanishes for a rod of zero area. Positive $P_{\rm hyd}$ means the
+drive works against pressure. Negative $P_{\rm hyd}$ means pressure
+assists motion. For example, positive rear pressure helps advance and
+opposes return. A hold can require force at zero mechanical power.
+
+\topic{2.23.2\quad Locate the hydraulic losses}
+\par{\small\renewcommand{\arraystretch}{1.12}%
+\begin{tabularx}{\linewidth}{@{}p{31mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Configuration} & \textbf{Pressure acting on each face}\\
+\midrule
+I. Single & Include the rear gas pressure opposite the liquid. Verify the vent pressure on both sweeps.\\
+II. Parallel & Each chamber alternates between filling and delivery. Keep the face labels fixed when the active ports swap.\\
+III. Rod first & On return the rear supplies the cap through $O_1$ and $I_2$. Check both chamber pressures and the separate liquid deficit.\\
+\bottomrule
+\end{tabularx}\par}
+If chamber pressures are known, their resultants already include the
+effects of valve and line pressure changes. If only external taps are
+available, reconstruct the chamber pressures using Sections 2.6--2.10,
+including valve state and liquid acceleration. Count each effect once.
+
+{\small\raggedright [62] Jaiswal et al.,
+\href{https://doi.org/10.1007/s11071-021-06526-9}{\emph{Nonlinear Dynamics} 104 (2021), 3497--3515},
+Sec.~2.2.2, Eq.~(20). Signs here follow PEAR advance towards the cap.\par}
+
+\clearpage
+\loadtitle{MECHANICAL LOSSES}{Where does the remaining torque go?}
+Track the two sliding seal interfaces separately to investigate V1 drag.
+Keep losses along the carriage axis in newtons and rotary losses in
+newton metres until converting to one motor torque.
+
+\begin{nomenclature}
+$F_{\rm pl},F_{\rm gland}$ & Signed drive forces to overcome plunger seal drag and rod gland drag, respectively & N\\
+$F_{\rm guide}$ & Signed drive force to overcome guide and bush drag & N\\
+$M_{\rm thread}$ & Torque required to overcome screw and nut friction & N\,m\\
+$M_{\rm support}$ & Drag torque at the screw supports and other external rotating interfaces & N\,m\\
+$\widehat M_{\rm loss}$ & Combined loss torque inferred from measured signals & N\,m\\
+\end{nomenclature}
+
+\topic{2.23.3\quad Refer each contribution to the motor once}
+For the rigid direct drive $v=k_z\omega_m$. Equate powers to refer
+each axial loss to the motor. Use the signed demands below for sliding
+motion. Include the internal motor drag of (F2.210) only once.
+\begin{equation}
+ \boxed{M_{\rm loss}=
+ k_z(F_{\rm pl}+F_{\rm gland}+F_{\rm guide})
+ + M_{\rm thread}+M_{\rm support}+M_{\rm drag}} .
+\end{equation}
+The nut translates with the carriage. Its contact with the rotating
+screw still dissipates energy. If using a measured transmission
+efficiency, replace the losses it covers. Misalignment can increase
+contact loads at several interfaces. Avoid adding a second allowance
+where the measured drag already includes this effect.
+
+For a level axis and no other external axial load, (F2.220) becomes
+\begin{equation}
+ \boxed{M_{\rm req}=
+ \underbrace{k_z F_{\rm hyd}}_{\text{pressure}}+
+ \underbrace{M_{\rm loss}}_{\text{mechanical losses}}+
+ \underbrace{J_{\rm eq}a/k_z}_{\text{inertia}}}.
+\end{equation}
+If the axis is inclined, include the signed axial weight demand separately.
+The inertial term can change sign without any reversal of travel.
+For a purely dissipative sliding model $M_{\rm loss}\omega_m\ge0$.
+At rest, use a static friction range. Check breakaway in each direction
+separately from running drag [34,62,63].
+
+\topic{2.23.4\quad What can a drive test identify?}
+Once the torque constant and current measurement are calibrated,
+use synchronised signals to infer the combined losses.
+\begin{equation}
+ \widehat M_{\rm loss}=K_t i_a-k_z(p_c^g A_c-p_r^g A_r)
+                         -J_{\rm eq}a/k_z .
+\end{equation}
+This residual also contains sensor error and any omitted load.
+One current trace cannot identify the individual seals. Compare a guided
+carriage baseline, the rod through its gland, then the complete wetted
+assembly. Update inertia at every stage. Match position, speed, direction,
+pressure, alignment, lubrication, temperature and prior rest as closely
+as possible. Use separate seal tests if the comparison changes the load
+on another interface. Record both first motion and sustained sliding.
+
+{\small\raggedright\textbf{Evidence limits.} [34] Qin et al.,
+\href{https://doi.org/10.1371/journal.pone.0280815}{\emph{PLOS ONE} 18 (2023), e0280815},
+O-ring hardness and groove geometry. [63] Bai et al.,
+\href{https://doi.org/10.3390/ma17102427}{\emph{Materials} 17 (2024), 2427},
+Secs.~2--3, air tests with day-scale rests. Neither study supplies
+friction values for PEAR's liquid or brief Mode II holds.\par}
+\clearpage
+\endgroup

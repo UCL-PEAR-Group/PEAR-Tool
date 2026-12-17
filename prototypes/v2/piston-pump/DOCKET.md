@@ -203,6 +203,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Open acceptance conditions.** Identify the paired pressure and flow traces, timing, fluid condition and duration at which the option is to be demonstrated. Check signed motor and supply margins, thermal duty, filling and actual delivery. Resolve Mode III replenishment. No combined maximum pressure requirement, continuous-duty claim or reserve percentage is implied. Report unavailable evidence as unresolved.
 
+## For review · Pressure forces and mechanical resistance
+
+**17 December 2026.** [Section 2.23, pp. 87–88](derivation/pump.pdf) and the [LaTeX source](derivation/loads.tex) distinguish the pressure force on the moving assembly from the drive force that balances it. The cap and rod-side areas differ. The load can assist or oppose motion. Where face pressures are known, valve and pipe effects already enter through them.
+
+**Proposed breakdown.** Keep plunger seal, rod gland and guide drag as separate axial demands. Track screw and nut friction, screw support losses and motor drag as torques. Refer all contributions to the motor once. Keep inertia separate from dissipative losses. The balance assumes a level axis unless an axial weight term is included.
+
+**Evidence for V1 and V2.** Measure breakaway and running drag in both directions. Compare the guided carriage, rod through the gland and complete wetted assembly using synchronised current, motion and pressure data. Update moving inertia and account for changes in alignment and lubrication between tests. An aggregate torque residual cannot isolate a seal on its own. No friction law, O-ring configuration or coefficient has been selected.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
