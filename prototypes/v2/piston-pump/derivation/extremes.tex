@@ -1,0 +1,228 @@
+% Decision 18. Test the upper pair as a design capability.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\definecolor{stressorange}{HTML}{AE4817}
+\newcommand{\extremetitle}[3]{%
+{\sffamily\bfseries\color{accent}SECTION 2.22\quad / \quad #1 \quad / \quad #2}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#3}\par}
+\extremetitle{OPERATING EXTREMES}{DECISION 18}{Preserve the high-rate option}
+Carry $7\,\mathrm{L/min}$ at 180 beats/min through V2 sizing as a
+stress check in every mode. Use the transient electrical model for
+each sweep. Keep loaded acceptance conditional on the agreed pressure
+traces, duty duration and tests. The PDS [12, pp.~1, 5] pairs rate,
+flow and load individually.
+
+\begin{nomenclature}
+$j_*$ & Greatest absolute jerk on the moving part of a sweep, including its one-sided endpoint values & $\mathrm{m/s^3}$\\
+$r_H$ & Ratio of higher to lower heart rate in a matched comparison & 1\\
+\end{nomenclature}
+
+\topic{2.22.1\quad What must each beat deliver?}
+Using $H$ in beats/min, (F2.196) and the net beat volume of Section 2.1,
+\begin{equation}
+ f_h=\frac{180}{60}\,\mathrm{Hz}=3\,\mathrm{Hz},\qquad
+ T_h=\frac{1}{3}\,\mathrm s,\qquad
+ V_{\mathrm{SV}}=\frac{7000}{180}\,\mathrm{mL}\simeq38.89\,\mathrm{mL}.
+\end{equation}
+For a given mode use $S_{\rm op}=V_{\rm SV}/A_Q$ in consistent units.
+This volume is the mean per beat. In Mode II the two pulses can differ.
+Together they must deliver about $77.78$ mL per mechanical cycle.
+
+\par{\small\renewcommand{\arraystretch}{1.18}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Systole to diastole} & \textbf{I, III advance / return} &
+\textbf{II each move / hold} & \textbf{Shortest move}\\
+\midrule
+40:60 & 133.3 / 200.0 ms & 133.3 / 200.0 ms & I, III advance and II both\\
+50:50 & 166.7 / 166.7 ms & 166.7 / 166.7 ms & All equal\\
+60:40 & 200.0 / 133.3 ms & 200.0 / 133.3 ms & Return in I, III\\
+\bottomrule
+\end{tabular*}\par}
+One cycle takes 333.3 ms in I and III, or 666.7 ms in II. Mode III
+still needs periodic replenishment (Decision 02).
+
+\topic{2.22.2\quad Separate long travel from fast reversal}
+For the quintic, $\max_{0\le u\le1}|G'''(u)|=60$. Use $T=\xi/f_h$
+and differentiate (F2.138) once more. At any chosen mean flow,
+\begin{equation}
+ \boxed{j_*=\frac{60 S_{\rm op}}{T^3}
+ =\frac{60\,\overline Q f_h^2}{A_Q\xi^3}} .
+\end{equation}
+Keep mode, mean flow, effective delivery area $A_Q$ and moving fraction
+$\xi$ fixed. Divide (F2.196), (F2.197) and the jerk expression at
+two rates. With $r_H=180/40=4.5$, the ratios are
+\begin{equation}
+ \frac{S_{{\rm op},180}}{S_{{\rm op},40}}=\frac{1}{r_H},\quad
+ \frac{v_{*,180}}{v_{*,40}}=1,\quad
+ \frac{a_{*,180}}{a_{*,40}}=r_H,\quad
+ \frac{j_{*,180}}{j_{*,40}}=r_H^2=20.25 .
+\end{equation}
+At 7 L/min, 40 beats/min requires 175 mL/beat. Use it as a separate
+travel comparison, conditional on compatibility. Acceleration sets the
+inertial torque and jerk sets its rate of change. Pressure and friction
+can alter the total torque at either rate. Recalculate $A_Q$ if the
+efficiencies change.
+
+\topic{2.22.3\quad Link the fast sweep to valve selection}
+If Mode I expels the full beat volume during the 40\% advance, the
+window mean is 17.5 L/min. For a rigid, fully flooded chamber with
+instantaneous valves and no leakage the ideal peak outlet flow is
+\[
+ q^{\rm ideal}_{O_1,*}=\frac{15}{8}\,\frac{7}{0.40}\,\mathrm{L/min}
+ \simeq32.81\,\mathrm{L/min}.
+\]
+At 60:40 the same reference applies to filling. Valve delay and
+compliance can change the actual peak. See Section 2.15.6 for Mode II.
+
+
+\clearpage
+\extremetitle{VOLTAGE DEMAND}{FOR REVIEW}{When does the voltage peak?}
+The largest voltage demand can fall between peak acceleration and
+peak speed. Isolate the rotor contribution to locate this effect
+without selecting a bore, mass, circuit load or drive setting.
+
+\begin{nomenclature}
+$U_{\rm rot}$ & Terminal voltage in the rotor-only comparison & V\\
+$\omega_*$ & Maximum motor speed magnitude, $v_*/k_z$ & rad/s\\
+$\Phi(u)$ & Voltage relative to peak back EMF, signed along the sweep & 1\\
+\end{nomenclature}
+
+\topic{2.22.4\quad Isolate speed and rotor acceleration}
+Set $J_{\rm eq}=J_m$ and $M_L=0$ for this comparison only. Retain
+inductance and take derivatives inside the move. From (F2.206) and
+(F2.213), $i_a=J_m\dot\omega_m/K_t$. Substitution gives
+\begin{equation}
+ U_{\rm rot}=K_e\omega_m+\frac{J_m}{K_t}
+ (R_a\dot\omega_m+L_a\ddot\omega_m).
+\end{equation}
+Since $\omega_m=\sigma S_{\rm op}G'(u)/(k_z T)$ and
+$\max G'=15/8$, dividing by the peak back EMF removes the travel.
+\begin{equation}
+ \boxed{\Phi(u)=\frac{\sigma U_{\rm rot}}{K_e\omega_*}
+ =\frac{8}{15}\left[G'(u)+\frac{J_m}{K_e K_t}
+ \left(\frac{R_a}{T}G''(u)+\frac{L_a}{T^2}G'''(u)\right)\right]} .
+\end{equation}
+Use $T=0.40/3$ s, $J_m=2.14\times10^{-5}\,\mathrm{kg\,m^2}$ and the
+constants on p.~81. Evaluate both endpoints and each real root of
+$\Phi'(u)=0$ within the move. Keep the two torque constants separate.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\foreach \y/\lab in {-.2/-0.2,0/0,.5/0.5,1/1.0,1.2/1.2}{
+ \draw[ink!18] (0,{3*\y})--(13.8,{3*\y});
+ \node[anchor=east] at (-.05,{3*\y}){$\lab$};}
+\foreach \x/\lab in {0/0,25/25,50/50,75/75,100/100}{
+ \draw[ink!14] ({.138*\x},-.6)--({.138*\x},3.6);
+ \node[below] at ({.138*\x},-.6){$\lab$};}
+\draw[ink!55] (0,3.6)--(0,-.6);
+\draw[ink!60] (0,0)--(13.8,0);
+\draw[ink!70,densely dotted,thick] plot[domain=0:1,samples=101]
+ ({13.8*\x},{48*\x*\x*(1-\x)*(1-\x)});
+\draw[accent,very thick] plot[domain=0:1,samples=101]
+ ({13.8*\x},{3*(.02175731+\x*(4.39497629+\x*(2.55398344+\x*(-22.9489597+16*\x))))});
+\draw[stressorange,thick,dash pattern=on 4pt off 2pt] plot[domain=0:1,samples=101]
+ ({13.8*\x},{3*(.01998120+\x*(4.03620271+\x*(3.65161745+\x*(-23.6878202+16*\x))))});
+\fill[accent] (5.178,3.406) circle(.066);
+\fill[stressorange] (5.289,3.345) circle(.06);
+\draw[ink!70,densely dotted,thick] (0,4.13)--(.69,4.13);
+\node[right] at (.74,4.13){Speed ratio};
+\draw[accent,very thick] (4.43,4.13)--(5.12,4.13);
+\node[right] at (5.17,4.13){$\Phi$ with $K_t=0.090$};
+\draw[stressorange,thick,dash pattern=on 4pt off 2pt] (9.45,4.13)--(10.14,4.13);
+\node[right] at (10.19,4.13){$\Phi$ with $K_t=0.098$};
+\node at (6.9,-1.37){Elapsed fraction of moving time (\%)};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 27.} Dimensionless voltage and speed magnitude
+$|\omega_m|/\omega_*$. At 180 beats/min on the 40\% move, speed peaks
+at 66.7 ms. The dots mark the voltage maxima. Negative voltage during
+slowing requires checking the actual drive's braking behaviour.\par}
+
+\par{\small\renewcommand{\arraystretch}{1.12}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Source and $K_t$ (N\,m/A)} & \textbf{Time fraction} & \textbf{Time from start} & $\max\Phi$\\
+\midrule
+RS [39], 0.090 & 0.3752 & 50.0 ms & 1.135\\
+McLennan [58], 0.098 & 0.3833 & 51.1 ms & 1.115\\
+\bottomrule
+\end{tabular*}\par}
+These are model predictions for an isolated rotor. Neither curve
+sets a voltage limit for the pump. Restore screw, coupling, translating
+mass, drag and pressure before assessing the installed drive.
+
+{\small\raggedright\textbf{Basis.} Motor data [39,58], pp.~80--81.
+Armature and torque equations [59], Eqs.~(3)--(4). See
+\texttt{extremes-check.md} for independent numerical checks.\par}
+
+\clearpage
+\extremetitle{LOADED CAPABILITY}{FOR REVIEW}{Can the pump sustain this combination?}
+For each candidate, keep separate results for the agreed operating
+cases and the high-rate stress check. Flag a failed stress check before
+freezing the drive, bore or valve choice. Where a required input is
+missing, record the result as unresolved.
+
+\begin{nomenclature}[Unit]
+$\mathcal D_{\rm op}$ & Individually agreed duty cases with defined loading & set\\
+$\mathcal D_{\rm test}$ & High-rate comparisons, with load cases added as agreed & set\\
+$\kappa$ & One prescribed case in the set being checked & index\\
+$\delta_X(\kappa,t)$ & Smaller distance to the two signed limits of quantity $X$ & as $X$\\
+$\Delta_X(\mathcal D)$ & Least margin over a named set of complete duty histories & as $X$\\
+$\overline Q_{\rm meas},\mathcal U_Q$ & Measured net mean flow and its expanded uncertainty & L/min\\
+\end{nomenclature}
+
+\topic{2.22.5\quad Evaluate simultaneous loads}
+Use (F2.162) and (F2.198) with chamber gauge pressures on a common
+datum. At each instant, the rigid direct drive requires
+\begin{equation}
+ M_{\rm req}=k_z(A_c p_c^g-A_r p_r^g)+M_{\rm loss}
+                  +\frac{J_{\rm eq}}{k_z}a.
+\end{equation}
+The PDS [12, p.~1] gives systemic mean inlet and outlet ranges of
+4--20 and 60--120 mmHg gauge, and an intended instantaneous outlet
+peak up to 200 mmHg gauge. The port peak and the lowest mean inlet
+cannot supply a simultaneous piston pressure difference. Account for
+the impeller, valves, lines and downstream load. Include rear gas
+pressure in Mode I and both wet pressures in Modes II and III.
+
+\topic{2.22.6\quad Locate the tightest limit in each direction}
+For each case $\kappa$, use its own speed, current, pressure and loss
+history. Test $X=i_{\rm req}$ and $X=U_{\rm req}$ from
+(F2.213)--(F2.214) against their respective signed limits
+$(I_-,I_+)$ and $(U_-,U_+)$. Evaluate all terms at the same instant. Use one set $\mathcal D$ at a time.
+\begin{equation}
+ \delta_X(\kappa,t)=\min\{X-X_-,\ X_+-X\},
+ \qquad
+ \boxed{\Delta_X(\mathcal D)=\inf_{\kappa\in\mathcal D,\,t}\delta_X(\kappa,t)} .
+\end{equation}
+A negative margin rejects tracking for that specific limit and case.
+Zero leaves no headroom. Report the limiting mode, rate, split, sweep,
+time, plunger position and load separately for current and voltage.
+Assess motor torque and repeated thermal duty independently. Keep the
+PDS total supply limit of 5 A [12, pp.~3, 5] distinct from armature
+current. Include other simultaneous loads on the same supply.
+
+\topic{2.22.7\quad Demonstrate delivery under a declared load}
+Agree the pressure and flow traces at the measurement planes, liquid
+condition, duration and permitted tracking errors. Record signed net
+outlet flow over complete mechanical cycles, including holds. At
+7 L/min the PDS mean-flow criterion with expanded uncertainty is
+\begin{equation}
+ \left|\overline Q_{\rm meas}-7\,\mathrm{L/min}\right|
+ +\mathcal U_Q\le0.14\,\mathrm{L/min}.
+\end{equation}
+Also verify pulse timing, pressures, filling, travel, braking and temperature. Keep
+emergency stopping and fault pressure separate from the normal cycle.
+
+{\small\raggedright\textbf{Status.} One successful loaded case
+supports that case only. No all-load guarantee, extra design margin
+or numerical moving-mass limit has been set. Sources [12,41,59,61].\par}
+\clearpage
+\endgroup

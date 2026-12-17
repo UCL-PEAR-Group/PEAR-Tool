@@ -195,6 +195,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence still needed.** Use the [source comparison and measurement plan](derivation/motor-check.md) to identify the installed motor, drive limits and braking behaviour. Keep the two torque constants separate. Leave the supply, mass limit and design reserve open.
 
+## Decision 18 · Preserve the option of 7 L/min at 180 beats/min
+
+**17 December 2026.** Retain the combined upper flow and rate as an explicit design stress check. Assess each mode and all three timing splits. Keep the transient motor equation through acceleration, braking, holds and reversal. The steady characteristic is a preliminary comparison. Report whether a candidate would rule out this option before freezing its bore, valves or drive. The PDS requirement to agree the load for each operating combination remains in effect.
+
+**Derived for review.** [Section 2.22, pp. 84–86](derivation/pump.pdf) and the [calculation checks](derivation/extremes-check.md) give 38.89 mL per beat and a shortest move of 133.3 ms. At fixed effective area and split, going from 40 to 180 beats/min at the same flow multiplies acceleration by 4.5 and jerk by 20.25 while preserving peak speed. Use the low-rate comparison to check travel independently. Figure 27 isolates rotor inertia to show why checking peak speed alone can miss peak voltage.
+
+**Open acceptance conditions.** Identify the paired pressure and flow traces, timing, fluid condition and duration at which the option is to be demonstrated. Check signed motor and supply margins, thermal duty, filling and actual delivery. Resolve Mode III replenishment. No combined maximum pressure requirement, continuous-duty claim or reserve percentage is implied. Report unavailable evidence as unresolved.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
