@@ -187,6 +187,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Open inputs.** Confirm rate and loading combinations at 7 L/min, bore, rod, efficiencies, actual rotating inertias and the motoring and braking torque limits at speed. Obtain synchronised chamber pressures and friction data. The 180 beats/min capability does not assign a simultaneous 7 L/min duty. Resolve the transfer balance for Mode III. Recheck lower flows and the eventual reserve duties before releasing a mass target to CAD.
 
+## For review · Motor torque over the sweep
+
+**17 December 2026.** [Section 2.21, pp. 80–83](derivation/pump.pdf) separates the motor ratings, steady electromagnetic torque and shaft output. At 1,600 rev/min on a 24 V supply, McLennan gives 0.09 and 0.12 N·m with different reference amplifiers. With 24 V across the motor and the listed resistance and back EMF, the steady model gives 0.964 A. The two published torque constants give different results. Neither reproduces the higher shaft rating under these assumptions.
+
+**Proposed check.** Apply signed current and terminal voltage limits throughout the motion in Decision 17. Peak acceleration and deceleration both occur at four ninths of peak speed. At peak speed, acceleration vanishes but a changing current can still demand voltage. Check both sweeps and any holds with synchronised pressures and speed.
+
+**Evidence still needed.** Use the [source comparison and measurement plan](derivation/motor-check.md) to identify the installed motor, drive limits and braking behaviour. Keep the two torque constants separate. Leave the supply, mass limit and design reserve open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

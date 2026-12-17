@@ -1,0 +1,283 @@
+% Catalogue reconciliation and conditional torque model. No drive rating adopted.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\definecolor{motoramber}{HTML}{B4511A}
+\newcommand{\motortitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.21\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\motortitle{MOTOR EVIDENCE}{What do the published torques mean?}
+The RS leaflet [39] provides torque ratings for stock 263-5995.
+The mass check needs the torque left to change speed after the
+simultaneous load. That quantity changes throughout the sweep.
+
+\begin{nomenclature}
+$n$ & Signed shaft speed, positive on advance & rev/min\\
+$M_{\rm sh}$ & Torque transmitted at the motor output shaft & N\,m\\
+$P_{\rm sh}$ & Mechanical power at that shaft & W\\
+\end{nomenclature}
+
+\topic{2.21.1\quad Read each rating with its conditions}
+RS identifies the M66CE series and 24 V supply [57]. The McLennan
+M66CE-24 drawing and nominal performance [58] agree with the principal
+dimensions and speeds on the supplied leaflet. Confirm the winding and
+revision on the installed motor before assigning limits.
+
+\par{\small\renewcommand{\arraystretch}{1.32}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llp{77mm}@{}}
+\toprule
+\textbf{RS entry [39]} & \textbf{Torque} & \textbf{Interpretation}\\
+\midrule
+Rated at 24 V & $0.12\,\mathrm{N\,m}$ & Typical shaft point at 1\,600 rev/min.\\
+Peak at 24 V & $0.27\,\mathrm{N\,m}$ & Typical peak. Speed and duration unspecified.\\
+Maximum continuous & $0.14\,\mathrm{N\,m}$ & Limit subject to available drive and cooling.\\
+Maximum peak & $0.36\,\mathrm{N\,m}$ & Limiting value. No 24 V duty follows from it.\\
+\bottomrule
+\end{tabular*}\par}
+At the listed 24 V rated point, the shaft power is
+\begin{equation}
+ \omega_m=\frac{2\pi n}{60},\qquad
+ P_{\rm sh}=M_{\rm sh}\omega_m
+ =0.12\,\frac{2\pi(1600)}{60}\,\mathrm W\simeq20.1\,\mathrm W .
+\end{equation}
+McLennan lists 20 W continuous output in its 24 V column [58].
+The 30 W headline describes a different operating condition. The RS
+web field of 12 N\,m stall torque [57] conflicts with the technical
+sheets and is excluded.
+
+\topic{2.21.2\quad The amplifier changes the rated point}
+McLennan [58, p.~2] gives two sets of typical performance at a 24 V DC
+supply. Both list 2\,300 rev/min no-load and a peak of 0.27 N\,m.
+\par{\small\renewcommand{\arraystretch}{1.25}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Amplifier} & \textbf{Rated speed} & \textbf{Rated current} & \textbf{Rated torque}\\
+\midrule
+MSE421-30 & 1\,600 rev/min & 1.0 A & 0.09 N\,m\\
+MSE421-60 & 1\,600 rev/min & 1.3 A & 0.12 N\,m\\
+\bottomrule
+\end{tabular*}\par}
+These are reference combinations. Neither row establishes the
+performance of the PEAR drive. Distinguish the supply to the amplifier
+from the voltage delivered across the motor.
+
+\topic{2.21.3\quad Keep incompatible limits separate}
+The leaflet lists 40 V under limiting conditions [39]. The motor
+sheet lists 30 V maximum for the M66CE-24 [58]. Neither figure is an
+instruction to raise the supply. Keep 24 V as the catalogue reference.
+Do not combine higher-voltage ratings with the 24 V data.
+
+{\small\raggedright [39] RS V10751, p.~2, linked on p.~63.
+[57] RS, \href{https://uk.rs-online.com/web/p/servo-motors/2635995}{stock 263-5995}, specifications.
+[58] McLennan, \href{https://www.mclennan.co.uk/datasheet/1455}{\emph{M66 Low Inertia DC Servo Motor}, 1501}, pp.~1--3.\par}
+
+\clearpage
+\motortitle{TORQUE AND SPEED}{How does speed change available torque?}
+Use a linear brushed motor as a first electrical model [41,59].
+Positive current produces positive electromagnetic torque. The shaft
+output also depends on internal drag and acceleration of the rotor.
+
+\begin{nomenclature}
+$U_a,i_a$ & Signed motor terminal voltage and armature current & V, A\\
+$R_a,L_a$ & Armature circuit resistance and inductance & $\Omega$, H\\
+$K_e$ & Back electromotive force per angular speed & $\mathrm{V\,s/rad}$\\
+$K_t$ & Electromagnetic torque per ampere & $\mathrm{N\,m/A}$\\
+$\tau_e$ & Electrical time constant at fixed speed & s\\
+\end{nomenclature}
+
+\topic{2.21.4\quad Derive the constant-voltage characteristic}
+For fixed parameters, with brush voltage drop omitted in this first
+check, the circuit equation and torque law are
+\begin{equation}
+ U_a=R_ai_a+L_a\dot i_a+K_e\omega_m,\qquad \boxed{M_e=K_ti_a}.
+\end{equation}
+Set $\dot i_a=0$ for a steady electrical comparison and use [39,58].
+\begin{equation}
+ \boxed{M_e^{\rm ss}=\frac{K_t}{R_a}\left(U_a-K_e\omega_m\right)},\qquad
+ K_e=\frac{10.3}{1000(2\pi/60)}\simeq0.09836\,\mathrm{V\,s/rad}.
+\end{equation}
+Both sheets give $R_a=7.8\,\Omega$ and $L_a=5.0$ mH. They differ on
+$K_t$. For ideal conversion the numerical SI constants coincide [59].
+McLennan's 0.098 is closer to $K_e$ than the leaflet's 0.090.
+Retain both cases pending identification.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\foreach \y/\lab in {0/0,1.3/0.10,2.6/0.20,3.9/0.30}{
+ \draw[ink!20] (0,\y)--(13.8,\y);
+ \node[anchor=east] at (-.06,\y){$\lab$};}
+\foreach \x/\lab in {0/0,3/500,6/1000,9.6/1600,12/2000,13.8/2300}{
+ \draw[ink!15] (\x,0)--(\x,4.03);
+ \node[below] at (\x,0){$\lab$};}
+\draw[ink!70] (0,4.03)--(0,0)--(13.8,0);
+\draw[accent,very thick] (0,{13*.098*24/7.8})--(13.8,{13*.098*.31/7.8});
+\draw[ink,thick,dash pattern=on 4pt off 2pt] (0,{13*.090*24/7.8})--(13.8,{13*.090*.31/7.8});
+\draw[ink!40,dotted,thick] (9.6,0)--(9.6,3.6);
+\fill[motoramber] (9.6,1.56) circle (.08);
+\draw[motoramber,thick] (9.67,1.61)--(10.24,2.20) node[above right,inner sep=1pt] {Rated 0.12};
+\filldraw[draw=motoramber,fill=white,thick] (9.52,1.09) rectangle(9.68,1.25);
+\draw[motoramber,thick] (9.52,1.10)--(8.81,.64)--(8.42,.64)
+ node[left,inner sep=1pt] {Rated 0.09};
+\node[anchor=west] at (0,4.45){Torque (N\,m)};
+\draw[accent,very thick] (5.38,4.45)--(6.12,4.45);
+\node[anchor=west] at (6.17,4.45){$K_t=0.098$};
+\draw[ink,thick,dash pattern=on 4pt off 2pt] (10.02,4.45)--(10.76,4.45);
+\node[anchor=west] at (10.81,4.45){$K_t=0.090$};
+\node at (6.9,-.83){Motor speed (rev/min)};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 26.} Lines give ideal steady electromagnetic
+torque at 24 V \emph{across the motor}, before current and thermal
+limits. Orange markers are shaft ratings with the two amplifiers on
+p.~80. The line intercepts do not authorise a stall duty.\par}
+
+\begin{equation}
+ \tau_e=\frac{L_a}{R_a}\simeq0.641\,\mathrm{ms}.
+\end{equation}
+The 17 ms mechanical time constant [39] describes another response.
+Neither time constant gives the loaded stop time.
+
+{\small\raggedright [59] S.~Nguyen Thanh et al.,
+\href{https://doi.org/10.32985/ijeces.14.10.10}{\emph{Int.\ J.\ Electr.\ Comput.\ Eng.\ Syst.} 14 (2023), 1173--1181},
+Eqs.~(3)--(4). See [41] on p.~63 for the brushed motor balance.\par}
+
+\clearpage
+\motortitle{CATALOGUE CHECK}{Can we reproduce the rated torque?}
+Compare the catalogue rows with a steady 24 V across the armature.
+This tests whether we can combine the data in one model. It cannot
+identify the installed drive.
+
+\begin{nomenclature}
+$M_{\rm drag}$ & Signed torque needed to overcome internal motor drag & N\,m\\
+$U_-,U_+$ & Lower and upper attainable terminal voltage & V\\
+$I_-,I_+$ & Lower and upper permitted armature current & A\\
+$i_-^{\rm ss},i_+^{\rm ss}$ & Steady current limits at the specified signed speed & A\\
+\end{nomenclature}
+
+\topic{2.21.5\quad Check voltage and current independently}
+At 1\,600 rev/min, the back EMF is $10.3(1.6)=16.48$ V. First predict
+the current for a fixed terminal voltage. Then find the terminal
+voltage needed for the 1.3 A catalogue row [58], treating the quoted
+current as steady armature current.
+\begin{equation}
+ i_a^{\rm ss}=\frac{24-16.48}{7.8}\,\mathrm A\simeq0.964\,\mathrm A,
+ \qquad
+ U_a\big|_{1.3\,\mathrm A}=(16.48+7.8\times1.3)\,\mathrm V
+ =\boxed{26.62\,\mathrm V}.
+\end{equation}
+The 1.0 A row would need 24.28 V under the same assumptions. Compare
+the two $K_t$ values using the same voltage, speed and resistance.
+\par{\small\renewcommand{\arraystretch}{1.15}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+\textbf{Speed (rev/min)} & \textbf{Current (A)} & \textbf{$M_e^{\rm ss}$ [39] (N\,m)} & \textbf{$M_e^{\rm ss}$ [58] (N\,m)}\\
+\midrule
+711.11$^{*}$ & 2.138 & 0.1924 & 0.2095\\
+1\,000 & 1.756 & 0.1581 & 0.1721\\
+1\,600 & 0.964 & 0.0868 & 0.0945\\
+1\,800 & 0.700 & 0.0630 & 0.0686\\
+2\,000 & 0.436 & 0.0392 & 0.0427\\
+2\,300 & 0.040 & 0.0036 & 0.0039\\
+\bottomrule
+\end{tabular*}\par}
+{\small $^{*}$Speed at maximum acceleration if the sweep peaks at 1\,600 rev/min (p.~83).\par}
+These are conditional calculations before any current or thermal
+limit. The two columns illustrate sensitivity to a source discrepancy.
+They do not bound the true torque. For the isolated motor [41,60],
+\begin{equation}
+ M_{\rm sh}=M_e-J_m\dot\omega_m-M_{\rm drag}.
+\end{equation}
+Internal drag reduces steady output during forward motoring. Neither
+prediction can explain the 0.12 N\,m shaft rating under these conditions.
+At no external load, drag can still require current. Do not fit the
+curve by forcing electromagnetic torque to zero at 2\,300 rev/min.
+
+\topic{2.21.6\quad Apply the actual drive limits}
+For independent voltage and current intervals at a fixed speed,
+intersect the steady circuit law with the allowed current.
+\begin{equation}
+ i_-^{\rm ss}=\max\!\left(I_-,\frac{U_--K_e\omega_m}{R_a}\right),
+ \qquad
+ i_+^{\rm ss}=\min\!\left(I_+,\frac{U_+-K_e\omega_m}{R_a}\right).
+\end{equation}
+If $i_-^{\rm ss}>i_+^{\rm ss}$, no steady current is feasible. Otherwise
+$M_\pm^{\rm ss}=K_t i_\pm^{\rm ss}$. Check motor duty and heat separately.
+The positive curve alone gives no reverse or braking rating.
+
+{\small\raggedright [60] Portescap,
+\href{https://www.portescap.com/en/products/brush-dc-motors/brushed-dc-motor-basics}{\emph{Brushed DC Motor Basics}},
+Eqs.~(1)--(4), (9). General relations only. Motor inputs from [39,58].\par}
+
+\clearpage
+\motortitle{PUMP MOTION}{Check torque throughout each sweep}
+At maximum mean delivery, use the same travel, pressure history and
+timing as in the mass calculation. The two acceleration peaks occur
+at the same speed magnitude. The loads and currents can differ.
+
+\begin{nomenclature}
+$n_*$ & Peak shaft speed magnitude on the moving sweep & rev/min\\
+$j_p$ & Plunger jerk, the time derivative of acceleration & $\mathrm{m/s^3}$\\
+$M_{\rm req}$ & Electromagnetic torque required to track the sweep & N\,m\\
+$i_{\rm req},U_{\rm req}$ & Corresponding armature current and terminal voltage & A, V\\
+$U_b$ & Terminal voltage for speed and prescribed load alone & V\\
+\end{nomenclature}
+
+\topic{2.21.7\quad Locate the speed and acceleration peaks}
+For the 12 mm lead [44] and direct coupling, (F2.197) gives
+\begin{equation}
+ n_*=\frac{60v_*}{\ell}
+ =\frac{60}{\ell}\frac{15\,\overline Q_{\max}}{8 A_Q\xi},\qquad
+ \frac{|n(u)|}{n_*}=16u^2(1-u)^2 .
+\end{equation}
+Here $u$ is elapsed moving time divided by $T$. Evaluate the speed
+at the extrema of acceleration and at mid-sweep.
+\par{\small\renewcommand{\arraystretch}{1.27}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccc@{}}
+\toprule
+\textbf{Event} & \textbf{Moving fraction $u$} & $|n|/n_*$ & $\sigma a/a_*$\\
+\midrule
+Fastest increase in speed & $(3-\sqrt3)/6$ & $4/9$ & $+1$\\
+Peak speed & $1/2$ & $1$ & $0$\\
+Fastest decrease in speed & $(3+\sqrt3)/6$ & $4/9$ & $-1$\\
+\bottomrule
+\end{tabular*}\par}
+If the sweep peaks at the catalogue reference of 1\,600 rev/min, the
+plunger peaks at $0.320$ m/s. Both acceleration extrema then occur at
+about 711 rev/min. This comparison sets no design speed or bore.
+
+\topic{2.21.8\quad Check the requested current and voltage}
+On smooth intervals with fixed motor parameters, substitute (F2.198)
+into (F2.206). Count rotor inertia in $J_{\rm rot}$ and motor drag
+in $M_{\rm loss}$ once. Use electromagnetic torque throughout.
+\begin{equation}
+ M_{\rm req}=M_L+k_z(m_{\rm CR}+m_{\rm rot,eq})a,\qquad
+ i_{\rm req}=\frac{M_{\rm req}}{K_t}.
+\end{equation}
+With prescribed loads independent of mass, differentiate the torque.
+\begin{equation}
+ U_b=K_e\omega_m+\frac{R_a M_L+L_a\dot M_L}{K_t},\qquad
+ \boxed{U_{\rm req}=U_b+\frac{k_z(m_{\rm CR}+m_{\rm rot,eq})}{K_t}
+ (R_a a+L_a j_p)} .
+\end{equation}
+Check $I_-\le i_{\rm req}\le I_+$ and $U_-\le U_{\rm req}\le U_+$.
+At mid-sweep $a=0$ but $j_p=-30\sigma S_{\rm op}/T^3$.
+Mass disappears from the instantaneous torque test yet still affects
+the voltage needed to change current. At discontinuities solve (F2.206)
+with continuous current instead of differentiating a jump.
+
+\topic{2.21.9\quad Evidence before assigning a mass}
+Confirm the winding and driver. Measure terminal voltage, armature
+current, speed and both chamber pressures on a common clock. Check
+losses, braking capability and repeated thermal duty [61] across
+advance, return and holds. See \texttt{motor-check.md} for the checks.
+
+{\small\raggedright [61] Portescap,
+\href{https://www.portescap.com/-/media/project/automation-specialty/portescap/portescap/pdf/whitepapers/wp_reliability_estimation_of_coreless_brush_dc_en.pdf}{\emph{Coreless brush DC motor reliability}},
+p.~2, continuous and intermittent operation. No PEAR limit inferred.\par}
+\clearpage
+\endgroup
