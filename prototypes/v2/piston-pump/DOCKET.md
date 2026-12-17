@@ -1,6 +1,6 @@
 # V2 pump design docket
 
-[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 16 December 2026 · Design discussion in progress
+[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 17 December 2026 · Design discussion in progress
 
 ## Decision 01 · Manually reconfigurable cylinder
 
@@ -178,6 +178,14 @@ The difference between successive pulses divided by their mean is twice this val
 **What matters for braking.** The [Rev F fit study](derivation/coupling-check.md) gives an estimated body inertia equivalent to 0.873 kg of translating mass at 12 mm lead, plus 16.3 g equivalent per gram of installed set screws. This uses reconstructed cuts and a reference density for 7075 aluminium. Include the coupling once at motor speed. No total inertia or plunger mass limit has been accepted.
 
 **Before using the result.** Record screw seating, weigh the body and fasteners separately and check the geometry. Use the bounds in (F2.193) to test the braking margin. If the choice depends on the remaining uncertainty, measure axial inertia. Check relative hub rotation and loaded stopping on both sweeps before relying on the rigid drive approximation.
+
+## Decision 17 · One translating mass at maximum flow
+
+**17 December 2026.** Lump the moving carriage and rod into one mass. Set its upper bound from the maximum required net mean delivery of 7 L/min in each mode. Use the attached hardware, moving bushes, nut, plunger and carried seals once. If weighed without the plunger and its seals, the base assembly leaves a separate mass allowance for those parts. Fixed guides and glands stay outside the weighing boundary.
+
+**Derived for review.** [Section 2.20, pp. 77–79](derivation/pump.pdf) and the [calculation checks](derivation/mass-check.md) use the quintic reference and the three timing splits. At fixed net delivery, efficiency, geometry and moving fraction of a beat, increasing rate shortens travel, preserves peak speed and increases acceleration. Intersect the signed torque limits over advance, return and the required compatible duties. Check zero acceleration separately.
+
+**Open inputs.** Confirm rate and loading combinations at 7 L/min, bore, rod, efficiencies, actual rotating inertias and the motoring and braking torque limits at speed. Obtain synchronised chamber pressures and friction data. The 180 beats/min capability does not assign a simultaneous 7 L/min duty. Resolve the transfer balance for Mode III. Recheck lower flows and the eventual reserve duties before releasing a mass target to CAD.
 
 ## On hold · From outlet opening to delivery
 

@@ -1,0 +1,204 @@
+% Decision 17. One translating mass, conditional drive bounds.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\masstitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.20\quad / \quad #1 \quad / \quad #2}\par}
+\newcommand{\masspage}[1]{{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#1}\par}
+\masstitle{TRANSLATING ASSEMBLY}{DECISION 17}
+\masspage{One moving mass at maximum flow}
+How heavy can the moving assembly be while the drive follows the
+commanded motion and delivers the required net flow?
+
+\begin{nomenclature}
+$m_{\rm CR}$ & Complete moving carriage and rod assembly, including the plunger and carried seals & kg\\
+$\overline Q_{\max}$ & Maximum required net external cycle-mean flow & $\mathrm{m^3/s}$\\
+$A_Q$ & Mean net volume per beat divided by one-way travel & $\mathrm{m^2}$\\
+$\xi$ & Moving time for the sweep divided by one beat period & 1\\
+$a_*$ & Largest magnitude of the commanded axial acceleration on this sweep & $\mathrm{m/s^2}$\\
+\end{nomenclature}
+
+\topic{2.20.1\quad Weigh the moving assembly once}
+Use the existing mass $m$ in (F2.171). For a complete assembly weighed
+once, the captive nut, moving bushes, fasteners and rod are already
+included. Retain the split only to allocate the remaining mass in CAD.
+\begin{equation}
+ \boxed{m_{\rm CR}\equiv m=m_b+m_{ps}},\qquad
+ J_{\rm eq}=J_{\rm rot}+k_z^2 m_{\rm CR}.
+\end{equation}
+Keep the motor rotor, coupling and rotating lead screw in $J_{\rm rot}$.
+Fixed guides and the rod gland do not translate. Include seal drag in
+the load. Account for the liquid reaction through chamber pressures.
+
+\topic{2.20.2\quad Convert mean delivery into one-way travel}
+P01 [12] sets $\overline Q_{\max}=7\,\mathrm{L/min}
+=(7/60\,000)\,\mathrm{m^3/s}$. Use the mode-specific efficiencies at
+the candidate duty. Equations (F2.30)--(F2.32) give
+\begin{equation}
+ A_Q=\begin{cases}
+ \eta_{v,c}A_c & \text{I and III, cap delivery},\\[2pt]
+ (\eta_{v,c}A_c+\eta_{v,r}A_r)/2 & \text{II, two beats per cycle},
+ \end{cases}
+ \qquad \boxed{S_{\rm op}=\frac{\overline Q_{\max}}{f_h A_Q}} .
+\end{equation}
+$A_Q$ converts mean delivery to travel. Use the actual face areas for
+pressure forces. Mode III remains conditional on periodic filling
+(Decision 02). Reassess efficiencies if the required travel changes.
+
+\topic{2.20.3\quad Separate travel, speed and acceleration}
+Set $\xi=T/T_h$ for each moving sweep, excluding any stationary hold.
+For the quintic, the peak magnitudes on the rising and falling ramps
+are equal. Substitute (F2.196) into (F2.141) and (F2.160).
+\begin{equation}
+ T=\frac{\xi}{f_h},\qquad
+ \boxed{v_*=\frac{15\,\overline Q_{\max}}{8 A_Q\xi}},\qquad
+ \boxed{a_*=\frac{10\,\overline Q_{\max} f_h}{\sqrt3\, A_Q\xi^2}} .
+\end{equation}
+At fixed mean flow, $A_Q$ and $\xi$, doubling heart rate halves the
+travel, preserves peak speed and doubles peak acceleration. Low rates
+can govern barrel length while high rates govern inertia.
+
+{\small\textbf{Mode comparison.} Match flow, rate, moving fraction and
+geometry. Assume equal efficiencies only for this comparison.
+Using $\beta=d/D$ in (F2.196)--(F2.197) gives
+\[
+ \frac{a_*^{\rm II}}{a_*^{\rm I}}
+ =\frac{2A_c}{A_c+A_r}=\frac{2}{2-\beta^2}.
+\]
+The non-zero rod raises the peak acceleration in Mode II. The ratio
+tends to one as the rod diameter tends to zero. Check loads separately.\par}
+
+\clearpage
+\masstitle{MASS LIMIT}{FOR REVIEW}
+\masspage{How much mass can the drive accelerate?}
+Evaluate both acceleration peaks on each sweep. The available torque
+depends on direction, speed and simultaneous chamber pressures.
+A single published peak motor torque cannot supply this input.
+
+\begin{nomenclature}
+$a$ & Signed plunger acceleration, positive towards the cap & $\mathrm{m/s^2}$\\
+$M_-,M_+$ & Lower and upper attainable signed motor torque at this instant & N\,m\\
+$M_a$ & Net torque available in the direction of the required acceleration & N\,m\\
+$m_{\rm rot,eq}$ & Equivalent translating mass of all rotary contributions & kg\\
+$C_7$ & Mass coefficient for the stated flow, lead and table units & kg\\
+\end{nomenclature}
+
+\topic{2.20.4\quad Subtract the load in the correct direction}
+For $a=\ddot z_p\ne0$, use the pressure and loss term $M_L$ of
+(F2.162). Substitution into the motor balance [41] gives
+\begin{equation}
+ M_e-M_L=k_z(m_{\rm CR}+m_{\rm rot,eq})a,\qquad
+ m_{\rm rot,eq}=\frac{J_{\rm rot}}{k_z^2},\qquad
+ M_a=\begin{cases}M_+-M_L & a>0,\\M_L-M_- & a<0.\end{cases}
+\end{equation}
+The acceleration sign reverses within each sweep. At each peak,
+$k_z(m_{\rm CR}+m_{\rm rot,eq})a_*\le M_a$. Inserting (F2.197) gives
+a necessary upper limit for this instant.
+\begin{equation}
+ \boxed{m_{\rm CR}\le
+ \frac{\sqrt3\,A_Q\,\xi^2 M_a}{10\,k_z\,\overline Q_{\max}f_h}
+ -\frac{J_{\rm rot}}{k_z^2}}
+\end{equation}
+A negative right-hand side rejects the duty even before adding a
+translating load. At fixed $M_a$, $A_Q$ and rate, shortening the move
+from half a beat to $40\%$ leaves $64\%$ of the combined mass allowance.
+Subtract the rotary term afterwards.
+
+\topic{2.20.5\quad Compare rates without choosing a bore}
+For 12 mm travel per turn [44] and $7\,\mathrm{L/min}$, use the table
+at either acceleration peak. Read $C_7$ in kg. The two ratios are
+dimensionless. All entries are conditional timing comparisons.
+\begin{equation}
+ m_{\rm CR}+m_{\rm rot,eq}\le C_7
+ \left(\frac{A_Q}{1\,\mathrm{cm^2}}\right)
+ \left(\frac{M_a}{1\,\mathrm{N\,cm}}\right).
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.16}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+\textbf{Rate (beats/min)} & \textbf{mL/beat} & $\xi=0.40$ & $\xi=0.50$ & $\xi=0.60$\\
+\midrule
+40  & 175.00 & 0.18656 & 0.29150 & 0.41976\\
+60  & 116.67 & 0.12437 & 0.19434 & 0.27984\\
+70  & 100.00 & 0.10661 & 0.16657 & 0.23987\\
+80  & 87.50  & 0.09328 & 0.14575 & 0.20988\\
+100 & 70.00  & 0.07462 & 0.11660 & 0.16791\\
+120 & 58.33  & 0.06219 & 0.09717 & 0.13992\\
+180 & 38.89  & 0.04146 & 0.06478 & 0.09328\\
+\bottomrule
+\end{tabular*}\par}
+For Modes I and III without holds, use $\xi=s$ on advance and
+$\xi=1-s$ on return. Mode II uses $\xi=s$ in both directions, each
+followed by its own hold. Use (F2.199) for other moving durations.
+PDS compatibility still applies at every rate [12].
+
+\clearpage
+\masstitle{COMPLETE CYCLE}{FOR REVIEW}
+\masspage{Which case sets the common limit?}
+A smaller acceleration can be more demanding if less motor torque
+remains after the pressure and friction loads. Test the entire command
+before setting a mass target in CAD.
+
+\begin{nomenclature}
+$\mathcal D_7$ & Required compatible duties at the upper flow setpoint, including mode, timing, rate and load & set\\
+$\Omega_7$ & Pairs of duty and time in $\mathcal D_7$ for which $a\ne0$ & set\\
+$x_-,x_+$ & Masses at which the lower and upper motor torque limits are reached at a given instant & kg\\
+$m_{\rm lo},m_{\rm hi}$ & Common lower and upper limits from the signed torque test & kg\\
+\end{nomenclature}
+
+\topic{2.20.6\quad Intersect the signed torque limits}
+At each instant use the same load, speed and supply conditions for both
+limits. Assume prescribed kinematics and load histories independent
+of the trial mass. For the rigid drive,
+\begin{equation}
+ M_-\le M_L+k_z(m_{\rm CR}+m_{\rm rot,eq})a\le M_+ .
+\end{equation}
+For non-zero $a$, divide by the signed factor $k_z a$. Sorting the
+endpoints accounts for the reversal of the inequalities when $a<0$.
+\begin{equation}
+ x_\pm=\frac{M_\pm-M_L}{k_z a}-m_{\rm rot,eq},\qquad
+ \min(x_-,x_+)\le m_{\rm CR}\le\max(x_-,x_+).
+\end{equation}
+One assembly must satisfy every interval. For a non-empty set of
+compatible duties with both sweeps included,
+\begin{equation}
+ \boxed{m_{\rm lo}=\max\!\left(0,\sup_{\Omega_7}\min(x_-,x_+)\right)},
+ \qquad
+ \boxed{m_{\rm hi}=\inf_{\Omega_7}\max(x_-,x_+)} .
+\end{equation}
+An empty intersection rejects the duty set. At $a=0$, including
+peak speed and any hold, require $M_-\le M_L\le M_+$ directly.
+Changing mass cannot fix a failed zero-acceleration check for a
+prescribed load. If friction or pressure changes with mass, update the
+loads and solve (F2.201) again.
+
+\topic{2.20.7\quad Allocate the remaining mass in CAD}
+If the carriage and rod were weighed without the plunger and carried
+seals, use the base mass $m_b$ from Section 2.17. The remaining interval is
+\begin{equation}
+ \boxed{\max(0,m_{\rm lo}-m_b)\le m_{ps}\le m_{\rm hi}-m_b}.
+\end{equation}
+If the complete assembly was weighed, compare that mass directly with
+the limits in (F2.203). The motor rotor alone uses 5.87 kg equivalent
+[39]. Include the coupling, finished screw and any other rotary parts
+through $J_{\rm rot}$ once.
+
+\topic{2.20.8\quad Record the governing point}
+Record the mode, rate, split, sweep, plunger position, current, shaft
+speed and chamber pressures at the tightest limit. Check time resolution
+near reversals and valve events. Repeat for lower flows and any agreed
+reserve duties. A more adverse load may govern there. Check electrical
+tracking, thermal duty, filling, available travel and actual stopping
+separately. No numerical mass limit has been assigned.
+
+{\small\raggedright\textbf{Basis.} PEAR \emph{PDS\_Pump.pdf} [12],
+pp.~1, 5. Decisions 02, 07, 10, 13--17. Motor and drive sources
+[39,41] on p.~63 and [44] on p.~70. See \texttt{mass-check.md} for
+the unit conversion, limiting cases and verification.\par}
+\clearpage
+\endgroup
