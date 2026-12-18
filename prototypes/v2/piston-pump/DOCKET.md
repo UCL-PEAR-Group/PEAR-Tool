@@ -1,6 +1,6 @@
 # V2 pump design docket
 
-[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 17 December 2026 · Design discussion in progress
+[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 18 December 2026 · Design discussion in progress
 
 ## Decision 01 · Manually reconfigurable cylinder
 
@@ -222,6 +222,16 @@ The difference between successive pulses divided by their mean is twice this val
 **Checks.** The six intended valve vectors match Decision 01. The force balance is invariant to a common datum change. Equal positive gauge pressures push the plunger towards the rod. For a sealed wet pair, one face compresses as the other expands and their local stiffnesses add. A constant common pressure increase changes the peak load but contributes zero net work around a closed position cycle. These are analytical checks. Loaded assistance has yet to be measured.
 
 **Evidence still needed.** Agree simultaneous pressure and signed flow traces at the inlet, outlet and both chambers. Include plunger position, valve transitions and the rear gas pressure for Mode I. Confirm representative tap locations, quantify uncertainty around the force sign change and reserve independent rate and loading cases for validation. No pressure setpoint, seal law or motor margin has been adopted.
+
+## Decision 19 · Only the external rod is exposed to atmosphere
+
+**Agreed on 18 December 2026.** Correct A6 in [Section 2.24, p. 89](derivation/pump.pdf). Only the rod segment outside the gland is exposed to room air. Both face pressures use that local atmospheric reference. A6 leaves the two chamber pressures unspecified. The rod gland seals the rod. A vent in a rear blank is a separate path.
+
+**Mode I derivation for review.** [Section 2.25, pp. 93–95](derivation/pump.pdf) and [its LaTeX source](derivation/mode-i.tex) keep the liquid pressure at the cap and gas pressure at the rear through motion, valve switching and holds. Figure 30 shows the vented arrangement. Equation (F2.240) tests whether the combined pressures assist return with the inlet open. Filling and minimum absolute pressure require their own checks.
+
+**Vent comparison for review.** The ideal reference draws air in on advance and expels it on return. For the same flow, area ratio and efficiency, the shorter moving interval sets the higher reference air demand. Reversing the split swaps the demanding direction. Resolve real vent pressure by measurement or a gas balance. Keep a sealed blank as a separate comparison. No vent hardware, flow coefficient, thermal law or force allowance has been selected.
+
+**Check before simplifying.** Record rear gauge pressure, cap pressure and plunger position on a common time base for each intended timing and load. Include reversals and holds. Bound pressure measurement error and annular area tolerances. Apply (F2.246) against the agreed allowable force error before omitting the rear term. The nominal flow and upper rate combination remains a stress check under Decision 18.
 
 ## On hold · From outlet opening to delivery
 

@@ -1,7 +1,7 @@
 % Pressure on the two faces. No new geometry, valve or load ratings.
 \clearpage
 \begingroup
-\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
 \setlength{\parskip}{4pt}
 \setlength{\abovedisplayskip}{6pt}
 \setlength{\belowdisplayskip}{6pt}
@@ -18,7 +18,7 @@ or remains seated. Predicting the two pressures requires additional
 assumptions about the flow paths and stored volume.
 
 \begin{nomenclature}
-$p_x$ & Absolute pressure outside the rod gland & Pa\\
+$p_x$ & Local absolute pressure surrounding the external rod & Pa\\
 $p_i,\ p_i^g$ & Absolute and gauge pressures averaged over the effective projected face of chamber $i$ & Pa\\
 $r_A$ & Rear annular area divided by cap area & 1\\
 \end{nomenclature}
@@ -32,7 +32,7 @@ $r_A$ & Rear annular area divided by cap area & 1\\
 Agreed geometry & One axial rod exits at the rear. The plunger mid-plane is the motion reference. Advance runs from operating BDC towards TDC at the cap. Both positions retain the clearances of Section 1.\\
 Effective areas & Treat the sealed plunger as a rigid moving boundary across the bore. Include the pressure transmitted through its carried seals. Use the swept areas, independent of valve lift. Revisit if the exposed pressure boundaries change.\\
 Pressure field & Use the axial pressure resultants. A single tap per chamber represents its face mean only if spatial gradients, elevation and timing errors are negligible or corrected. Check near port jets and reversals.\\
-External reference & Both faces share the pressure outside the rod gland. Use local ambient for a rod exposed to the room. If the rod runs inside a pressurised enclosure, measure that pressure.\\
+A6. Exposed rod & Of the moving rod and plunger, only the rod segment outside the gland is exposed to room air. Set $p_x=p_{\rm atm}$. This sets the gauge reference. A6 leaves both chamber pressures unspecified.\\
 Separate terms & Exclude shear, seal friction, gravity and solid inertia from the pressure term. Retain them where applicable in the drive balance. No liquid property, efficiency or gas fraction is needed to convert measured pressures to force.\\
 \bottomrule
 \end{tabularx}\par}
@@ -44,26 +44,30 @@ For bore $D$, rod diameter $d$ and $\beta=d/D$, use Sections 1.6--1.9.
  r_A=\frac{A_r}{A_c}=1-\beta^2,\quad p_i^g=p_i-p_x .
 \end{equation}
 For a positive virtual advance $\delta z_p$, the cap loses $A_c\delta z_p$
-and the rear gains $A_r\delta z_p$ of geometric volume. The exterior
-acts over the remaining rod area. Pressure work on the assembly gives
+and the rear gains $A_r\delta z_p$ of geometric volume. Write pressure
+work relative to ambient and expand the gauge terms [62,66].
 \begin{equation}
- F_{\rm fluid}\,\delta z_p=
- \big[-p_c A_c+p_r A_r+p_x(A_c-A_r)\big]\delta z_p .
+ \begin{aligned}
+ F_{\rm fluid}\,\delta z_p&=(-p_c^g A_c+p_r^g A_r)\delta z_p\\
+ &=\big[-p_c A_c+p_r A_r+p_x(A_c-A_r)\big]\delta z_p .
+ \end{aligned}
 \end{equation}
-Hence the drive contribution balancing pressure is
+The $p_x A_{\rm rod}$ term is the ambient reference correction. Pressure
+on the straight cylindrical rod surface acts radially. Do not add a
+second axial load at the carriage joint. The balancing drive force is
 \begin{equation}
  \boxed{F_{\rm hyd}=-F_{\rm fluid}=A_c(p_c^g-r_A p_r^g)} .
 \end{equation}
-Use Pa and $\mathrm{m^2}$ to obtain N. The areas of bare plunger
-material, the wetted surfaces and the effective delivery area $A_Q$
-serve different calculations. Applying volumetric efficiency here
-would change the estimated thrust without changing the pressure.
+Use the projected areas in $\mathrm{m^2}$ and pressures in Pa for force
+in N. Neither the wetted area nor the effective delivery area $A_Q$
+sets pressure thrust.
 
 {\small\raggedright\textbf{Basis.} Equation (F2.223), p.~87. Jaiswal
-et al. [62], Eq.~(20). Use absolute pressures for gas compression and
-vapour checks, as in Sections 2.7 and 2.9.\par}
+et al. [62], Eq.~(20). Yu et al. [66], Eq.~(9), p.~94 of this note.
+Use absolute pressures for gas and vapour calculations.\par}
 
 \clearpage
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
 \pressuretitle{ASSISTANCE}{When does the fluid help the drive?}
 Compare the two pressure forces at the same instant. The sign of the
 pressure power tells which way energy passes between the drive and the
