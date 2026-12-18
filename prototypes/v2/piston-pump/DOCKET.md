@@ -271,6 +271,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence needed.** Measure position, signed inlet and outlet flows, and pressures at the cap and inlet valve on a common time base. Identify the seating state, local compliance, pressure limits and actuator margin. Use independent cases to check predicted crossing, lift and net admitted volume. No candidate valve, assumed lag or numerical supply pressure has been adopted.
 
+## For review · Piston pressure and booster location
+
+**18 December 2026.** [Section 2.29, pp. 104–106](derivation/pump.pdf) and [the source](derivation/pressure-source.tex) compare three arrangements under the same pulsatile duty. Decisions 11 and 21 still specify the upstream reference and the inlet pressure interface. No change to the plumbing has been agreed.
+
+**Proposed first comparison.** Evaluate the piston as the only active pump. Establish inlet pressure through the return charge or a reservoir and use the team's calibrated arterial load. At the resting reference the mean rise between pump taps is 80 mmHg. In vented Mode I the drive balances cap gauge pressure on the full bore during ejection. Compare the available pressure in (F2.281) with the simultaneous outlet requirement. The catalogue shaft power alone cannot establish tracking.
+
+**When assistance could help.** Consider the upstream impeller if the supply cannot maintain the required inlet history or filling. Consider a booster between the outlet and phantom only if a pressure shortfall remains at the desired pulse after checking drive losses and circuit calibration. With negligible storage and no branches a series booster receives the pulse in Figure 33, including the zero-flow interval. Retain the original pressure taps and verify the booster's performance and permitted operating range throughout the beat.
+
+**Evidence needed.** Record synchronised plunger position, motor current and voltage, cap and pump-port pressures, signed port flows and signed phantom flow with local pressure. Compare peak, timing, reverse volume and mean delivery at matched loads. Verify independent overpressure protection before loaded tests. Repeat with both chamber pressures in the wet modes. The pressure and flow maxima in the second comparison on p. 105 are independent limits, with no assigned heart rate or new acceptance duty.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

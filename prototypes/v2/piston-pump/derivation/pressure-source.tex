@@ -1,0 +1,206 @@
+% Design comparison only. Decisions 11 and 21 remain in force.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\boosttitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.29\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\boosttitle{SYSTEM LOAD}{Can the piston supply the pressure too?}
+Yes in principle. A driven piston does work on the liquid. The circuit
+sets the pressure required to accept its flow. First assess the piston
+as the only active pump, with a specified return pressure and a passive
+arterial load. Retain Decision 21 at the inlet in every comparison.
+
+\begin{nomenclature}
+$p_W,p_C,p_v$ & Gauge pressures at the load inlet, compliance node and distal return of a three-element Windkessel & Pa\\
+$Q_W$ & Signed flow into this load & $\mathrm{m^3/s}$\\
+$R_p,R_d$ & Proximal and distal hydraulic resistances & $\mathrm{Pa\,s/m^3}$\\
+$C_W$ & Volume compliance of the load & $\mathrm{m^3/Pa}$\\
+$t_0$ & Start of a zero inflow interval at the load & s\\
+\end{nomenclature}
+
+\topic{2.29.1\quad How pressure persists between pulses}
+For a linear three-element load [24], apply the pressure drop across
+the proximal resistance and conserve volume at the compliance node.
+\begin{equation}
+ p_W=p_C+R_p Q_W,\qquad C_W\dot p_C=Q_W-\frac{p_C-p_v}{R_d}.
+\end{equation}
+At periodic steady state the mean storage rate vanishes. At zero
+load inflow and constant $p_v$, integrate the second equation directly.
+\begin{align}
+ \overline p_W-\overline p_v&=(R_p+R_d)\overline Q_W,\\
+ p_C(t)-p_v&=[p_C(t_0)-p_v]\exp\!\left(-\frac{t-t_0}{R_d C_W}\right).
+\end{align}
+The compliance releases stored volume through the distal resistance.
+The time constant $R_d C_W$ controls this decay. The check valve can
+isolate the cap while it refills. It does not regulate arterial pressure.
+If the phantom or lines store liquid between the piston and the load,
+closure of $O_1$ need not give $Q_W=0$.
+
+\topic{2.29.2\quad Keep the pressure targets at their taps}
+At the PDS reference of $5\,\mathrm{L/min}$ and 70 beats/min [12, p.~1],
+mean gauge pressures of 10 and 90 mmHg give an 80 mmHg mean rise across
+the pump. With passive return, common mean flow and no second pump,
+the equivalent resistance of the entire external circuit at that point is
+\begin{equation}
+ \frac{\bar p_{\rm out}^g-\bar p_{\rm in}^g}{\overline Q}
+ =\frac{(90-10)\,\mathrm{mmHg}}{5\,\mathrm{L/min}}=16\ \mathrm{mmHg/(L/min)} .
+\end{equation}
+Allocate the measured contributions of the lines and phantom before
+assigning resistance to the Windkessel. The mean alone cannot specify
+the pulse shape or split the two resistances. Record signed flow and pressure at the phantom
+inlet itself, including pulse height, phase and any required reversal.
+A check valve can prevent reversal through the piston while the
+phantom flow reverses if the intervening circuit can accept volume.
+
+{\small\raggedright\textbf{Bench precedent.}
+[69] Noor et al., \href{https://doi.org/10.1007/s12265-023-10393-7}{\emph{J. Cardiovasc. Transl. Res.} 16 (2023), Fig.~2 and Table~1}.
+A piston-driven ventricular chamber, compliance and adjustable resistance
+gave $5.2\pm0.2$ L/min and systolic/diastolic pressures of $120\pm3$ and
+$80\pm11$ mmHg in the native group (mean $\pm$ SD, $n=6$). Different
+hardware and measurement sites limit this comparison to feasibility.\par}
+
+\clearpage
+\boosttitle{MODE I}{What does a pump after the outlet see?}
+Consider a centrifugal pump directly in series after $O_1$ and before
+the phantom. Take an unbranched path with negligible storage between
+the pumps. Continuity then fixes the instantaneous flow through both.
+The receiving circuit can still store liquid further downstream.
+
+\begin{nomenclature}
+$Q_{\rm boost},Q_*$ & Signed flow through the proposed booster and peak ideal piston outlet flow on advance & $\mathrm{m^3/s}$\\
+$p_{\rm pk}$ & Positive gauge pressure ceiling used at the piston outlet for a comparison & Pa\\
+$P_{\rm env}$ & Product of the chosen pressure ceiling and ideal peak discharge flow & W\\
+\end{nomenclature}
+
+\topic{2.29.3\quad Resolve the ejection window}
+Use unit volumetric efficiency, rigid walls, complete filling, no leakage,
+instantaneous checks and no dwell. The quintic advance takes fraction
+$\xi$ of the beat. With normalised advance time $u$ and $A_c S_{\rm op}
+=\overline Q T_h$, differentiate $G$ from Section 2.28.
+\begin{equation}
+ Q_{\rm boost}=Q_{O,1}=
+ \begin{cases}
+ (\overline Q/\xi)\,30u^2(1-u)^2 & \text{on advance},\\
+ 0 & \text{on return},
+ \end{cases}
+ \qquad \boxed{Q_*=\frac{15}{8\xi}\,\overline Q}.
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=12.3cm,y=.117cm,>=latex,font=\sffamily\small,text=ink]
+\fill[ink!4] (.4,0) rectangle (1,26);
+\foreach \y in {0,5,10,15,20,25}{
+ \draw[ink!13] (0,\y)--(1,\y);
+ \node[left] at (0,\y) {\y};}
+\foreach \x/\lbl in {0/0,.2/20,.4/40,.6/60,.8/80,1/100}{
+ \draw[ink!50] (\x,0)--(\x,-.75);
+ \node[below] at (\x,-.6) {\lbl};}
+\draw[ink!70] (0,26)--(0,0)--(1,0);
+\draw[ink!50,densely dashed] (.4,0)--(.4,26);
+\draw[ink,thick,dashed] (0,5)--(1,5);
+\draw[accent,line width=1.5pt] plot[domain=0:1,samples=81,variable=\u]
+ ({.4*\u},{375*\u*\u*(1-\u)*(1-\u)})--(1,0);
+\node[rotate=90] at (-.087,13) {Flow (L/min)};
+\node at (.5,-6.3) {Elapsed fraction of beat (\%)};
+\fill[accent] (.2,23.4375) circle (2pt);
+\node[anchor=west,accent,font=\sffamily\bfseries\small] at (.21,23.4) {23.44};
+\node[anchor=west] at (.44,21) {Return with the outlet seated};
+\node[anchor=west,accent] at (.44,15) {Zero through-flow in the ideal series path};
+\node[anchor=west] at (.44,7.8) {Cycle mean of 5 L/min};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 33.} Calculated outlet flow for 40\% advance.
+The area under the pulse equals the area under the dashed mean line.
+With 50\% and 60\% advance, the peaks are 18.75 and 15.63 L/min.
+This is upstream of any storage and cannot predict phantom flow.\par}
+
+\topic{2.29.4\quad Compare instantaneous outlet power}
+For positive forward flow at or below the ideal peak and outlet pressure
+at or below the chosen ceiling, the outlet contribution to power satisfies
+\begin{equation}
+ p_{\rm out}^g Q_{O,1}\le P_{\rm env}=p_{\rm pk} Q_*.
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.2}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{40\% advance} & $\overline Q$ (L/min) & $Q_*$ (L/min) & $p_{\rm pk}$ (mmHg) & $P_{\rm env}$ (W)\\
+\midrule
+Resting reference & 5 & 23.44 & 120 & 6.25\\
+Separate maxima combined & 7 & 32.81 & 200 & 14.58\\
+\bottomrule
+\end{tabular*}\par}
+The second row explores severity only [12]. The two peaks need not
+coincide. Neither row includes valve losses, acceleration or friction.
+Actual storage and delayed opening can change the peak flow.
+At fixed mean flow and moving fraction, the ideal peak is independent
+of heart rate. The acceleration demand still increases with rate
+(Section 2.22).
+Use $1\,\mathrm{mmHg}\simeq133.3224\,\mathrm{Pa}$ (NIST SP 811,
+Appendix B.8) and $1\,\mathrm{L/min}=10^{-3}/60\,\mathrm{m^3/s}$.
+
+\clearpage
+\boosttitle{DRIVE CHECK}{When would a second pump help?}
+The RS reference point is $0.12\,\mathrm{N\,m}$ at 1\,600 rev/min,
+or $20.1\,\mathrm W$ at the shaft [39]. The outlet power estimates make
+the resting case worth pursuing. Available torque varies with the
+drive and speed [58]. A stationary plunger can require substantial
+torque at zero mechanical power.
+
+\begin{nomenclature}
+$M_+(t)$ & Upper available electromagnetic torque for the specified speed, electrical history and thermal state & N\,m\\
+$p_{\rm lim}^g(t)$ & Mode I outlet gauge pressure limit from positive torque during forward delivery & Pa\\
+$G_D,D_{\rm pass}$ & Gauge pressure rise of a downstream booster and signed pressure drop through the remaining passive path from piston outlet to phantom inlet & Pa\\
+$V_b$ & Liquid volume stored between piston outlet and booster in an unbranched line & $\mathrm{m^3}$\\
+\end{nomenclature}
+\topic{2.29.5\quad Find the pressure margin at the required flow}
+With the rear vented and $O_1$ conducting, substitute the cap pressure
+from Section 2.25 into (F2.220). Impose $M_{\rm req}\le M_+$ and
+rearrange using $k_z=\ell/(2\pi)$, with lead $\ell=12\,\mathrm{mm/rev}$
+[50] and cap area $A_c=\pi D^2/4$.
+\begin{equation}
+ \boxed{p_{\rm lim}^g(t)=
+ \frac{M_+(t)-M_{\rm loss}(t)-J_{\rm eq}a(t)/k_z}{k_z A_c}
+ -\ell_{O,1}(t)-\Delta p_{O,1}(t)} .
+\end{equation}
+Compare with $p_{\rm out}^{g,*}(t)$ at the same time. Use cap pressure
+relative to room air for the piston force. The inlet is shut during
+ejection. Recompute pressure-dependent losses and electrical limits
+together. Check braking and thermal duty separately. For two wet faces
+use both pressures in (F2.220).
+
+\topic{2.29.6\quad Compare three arrangements}
+\textbf{Piston as sole pump.} Set the inlet pressure through return
+charge or reservoir level [68]. Check filling by Sections 2.27--2.28,
+then check the loaded pulse and the pressure margin over the cycle.
+
+\textbf{Inlet assistance.} Keep the upstream impeller option if filling
+is late or the inlet falls below its required pressure. It can change
+the starting cap state. Its pressure does not continuously assist a
+vented Mode I piston across a closed inlet.
+
+\textbf{Outlet assistance.} For a booster in series, apply pressure
+accounting [26] and continuity for an incompressible liquid.
+\begin{equation}
+ p_{\rm out}^{g,*}=p_A^{g,*}+D_{\rm pass}-G_D,\qquad
+ Q_{\rm boost}=Q_{O,1}-\dot V_b .
+\end{equation}
+A positive rise can unload the piston for the same phantom target.
+A fixed speed need not give a constant rise. Added storage can
+supply flow during refill and shift the phase of the pulse.
+Keep the piston outlet within its own PDS limits. Check the actual
+head through the pulse and permissible low-flow operation [26,70].
+Compare signed phantom flow, intended reversal, pressure, timing and
+drive current at matched loads. Require independent overpressure
+protection for trapped liquid and obstructed discharge [71].
+
+{\small\raggedright [70] Li, Xu and Dou, \href{https://doi.org/10.3390/en14248338}{\emph{Energies} 14 (2021), Figs.~5--6},
+numerical example of head lag under periodic flow.
+[71] Hydraulic Institute, \href{https://www.pumps.org/resources/pump-faqs/}{\emph{Pump FAQs}, relief valves}.
+The comparison leaves the hardware and pressure limits open.\par}
+\clearpage
+\endgroup
