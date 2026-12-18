@@ -1,0 +1,195 @@
+% Mode I only. The interval ends at the inlet pressure criterion.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\returntitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.28\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\returntitle{MODE I}{Cap pressure on the return from TDC}
+The plunger retreats from the cap. Until the inlet admits liquid, the
+expanding cap can draw on liquid decompression, expansion of trapped
+gas and recovery of the chamber walls. The dry rear stays at atmospheric
+pressure by Decision 20. Use gauge pressure $p_F=p_c-p_{\rm atm}$ for
+the cap and absolute pressure $p_c$ for its material and gas laws.
+
+\begin{nomenclature}
+$t_{\rm dep},T_R$ & Departure time from operating TDC and duration of the moving return, excluding holds & s\\
+$t_s,t_{\rm ref}$ & Outlet seating time and start of the isolated return calculation & s\\
+$p_{\rm ref}$ & Cap gauge pressure at $t_{\rm ref}$ & Pa\\
+$u,u_{\rm ref}$ & Fraction of return time elapsed and its value at $t_{\rm ref}$ & 1\\
+$s_R(t),y(t)$ & Travel from operating TDC and travel from $t_{\rm ref}$, both positive towards BDC & m\\
+$C_{\rm ref}$ & Wet cap compliance at the start of isolated return & $\mathrm{m^3/Pa}$\\
+\end{nomenclature}
+
+\topic{2.28.1\quad Locate the start of isolated expansion}
+Use the actual outlet seating state. Closure can lag reversal [1].
+While $I_1$ remains seated, define
+\begin{equation}
+ t_{\rm ref}=\max(t_{\rm dep},t_s),\qquad
+ p_{\rm ref}=p_F(t_{\rm ref}),\qquad
+ u=\frac{t-t_{\rm dep}}{T_R},\quad
+ u_{\rm ref}=\frac{t_{\rm ref}-t_{\rm dep}}{T_R}.
+\end{equation}
+If $O_1$ seats during a TDC hold, carry the state through the hold
+and check for an inlet event there. If it seats during return, use
+(F2.239) with signed flow until seating. Then $p_{\rm ref}=p_{\rm seal}$
+from Section 2.11. Skip the sealed model if there is no isolated
+interval. The cycle-mean outlet pressure cannot supply this initial state.
+
+\topic{2.28.2\quad Apply the return motion}
+From (F2.138) and (F2.157), $G(u)=10u^3-15u^4+6u^5$. For the
+reference motion on $0\le u\le1$,
+\begin{equation}
+ \begin{aligned}
+ s_R(t)&=z^{\rm op}_{p,\rm TDC}-z_p(t)=S_{\rm op}G(u),\\
+ y(t)&=s_R(t)-s_R(t_{\rm ref})=S_{\rm op}[G(u)-G(u_{\rm ref})].
+ \end{aligned}
+\end{equation}
+Both valves are now seated, $\mathbf V=(0,0,0,0)$. Assume negligible
+leakage, constant atmospheric pressure, uniform cap pressure, fixed
+phase masses and positive compliance along the local unloading path
+of Section 2.7. With $\dot y=-\dot z_p$, (F2.239) gives
+\begin{equation}
+ C_c(p_c)\dot p_F=-A_c\dot y,\qquad
+ \boxed{A_c y=\int_{p_F(t)}^{p_{\rm ref}} C_c(p_{\rm atm}+q)\,\mathrm dq} .
+\end{equation}
+For nearly constant compliance, $A_c=\pi D^2/4$ gives
+\begin{equation}
+ \boxed{p_F(t)\simeq p_{\rm ref}
+ -\frac{\pi D^2 S_{\rm op}}{4 C_{\rm ref}}
+ [G(u)-G(u_{\rm ref})]} .
+\end{equation}
+At a sealed departure $u_{\rm ref}=0$ and the initial slope is zero.
+Evaluate compliance at the retained TDC volume when sealing there.
+The larger liquid volume at BDC can give a different compliance.
+
+\clearpage
+\returntitle{INLET VALVE}{Where does the inlet reach its threshold?}
+A passive inlet can begin to lift when the pressure on the supply side
+exceeds cap pressure by the installed cracking differential [2].
+This calculation locates that pressure condition. Valve motion and
+measurable forward flow have their own timing.
+
+\begin{nomenclature}
+$p_U(t)$ & Gauge pressure at the installed valve entrance & Pa\\
+$\ell_{I,0}$ & Constant signed correction from inlet tap to valve entrance for the ideal closed-inlet case & Pa\\
+$p_{\star,I}(t)$ & Cap gauge pressure at the inlet opening threshold & Pa\\
+$\mathcal I_R$ & Admissible interval for sealed expansion during return & s\\
+$y_{\rm cr,I}$ & Required travel from $t_{\rm ref}$ to the inlet criterion & m\\
+$\lambda_{\rm cr,I}$ & Fraction of the complete return required to reach the criterion from TDC & 1\\
+\end{nomenclature}
+
+\topic{2.28.3\quad Compare the local pressures}
+Use $P_k$ and $r_k(t)$ from (F2.260). Refer pressures to the valve
+planes, including each static offset once. With the seated inlet,
+\begin{equation}
+ p_U(t)=P_k+r_k(t)-\ell_{I,1}(t),\qquad
+ \boxed{p_{\star,I}(t)=p_U(t)-\Delta p_{\rm cr,I}} .
+\end{equation}
+With zero through-flow, a hydrostatic offset may remain. Do not
+apply the loss at rated flow to a seated valve. Search from $t_{\rm ref}$
+to the first of BDC, loss of isolation or a limiting condition,
+including the limiting instant. The cap must respect (F2.119) throughout.
+\begin{equation}
+ \boxed{t_{\rm cr,I}=\inf\{t\in\mathcal I_R:p_F(t)\le p_{\star,I}(t)\}} .
+\end{equation}
+If the set is empty there is no admissible crossing. If the condition
+already holds at $t_{\rm ref}$, record zero further travel and check
+earlier events. The first crossing is needed if the supply fluctuates.
+
+\topic{2.28.4\quad Solve for constant pressure at the valve entrance}
+For $r_k=0$ and $\ell_{I,1}=\ell_{I,0}$, put $p_{\star,I}=P_k-\ell_{I,0}
+-\Delta p_{\rm cr,I}$. With $[a]_+=\max(a,0)$, (F2.265) gives
+\begin{equation}
+ y_{\rm cr,I}=\frac{1}{A_c}
+ \int_{\min(p_{\rm ref},p_{\star,I})}^{p_{\rm ref}}
+ C_c(p_{\rm atm}+q)\,\mathrm dq
+ \ \simeq\ \boxed{\frac{C_{\rm ref}}{A_c}
+ [p_{\rm ref}-P_k+\ell_{I,0}+\Delta p_{\rm cr,I}]_+} .
+\end{equation}
+Use the integral only in the valid pressure range. If the threshold
+lies below a constant cap pressure floor, reject the case before
+extrapolating the compliance. Count the travel before sealing once.
+\begin{equation}
+ \lambda_{\rm cr,I}=G(u_{\rm ref})+\frac{y_{\rm cr,I}}{S_{\rm op}},
+ \qquad \boxed{t_{\rm cr,I}=t_{\rm dep}+T_R G^{-1}(\lambda_{\rm cr,I})} .
+\end{equation}
+For $0\le\lambda_{\rm cr,I}\le1$ use the unique inverse on $[0,1]$
+(Figure 31). The coordinate is $z^{\rm op}_{p,\rm TDC}-S_{\rm op}
+\lambda_{\rm cr,I}$. At unity there is no moving return left for filling.
+Above unity the required travel exceeds the stroke.
+
+\topic{2.28.5\quad Does the pump need suction below atmosphere?}
+At a continuous crossing from above, $F_{\rm I}=A_c p_{\star,I}$ by
+(F2.238). If $p_U>\Delta p_{\rm cr,I}$, the inlet can reach its threshold
+while cap gauge pressure is positive and helps the return. If the two
+are equal, the pressure force vanishes. Below that supply level,
+sub-atmospheric cap pressure is required and opposes return.
+
+\clearpage
+\returntitle{DESIGN CHECK}{How early must the inlet be ready?}
+Combine the opening criterion with the volume needed before BDC.
+Use this check only when forward inlet flow is confined to return,
+there is no earlier admission, the cycle is periodic and the net volume
+balance in Section 2.12.3 applies. Express flows at a common density.
+
+\begin{nomenclature}
+$t_L,u_L$ & Latest possible threshold time and fraction of return elapsed then, assuming ideal use of the remaining time & s, 1\\
+$y_L$ & Travel available for isolated expansion until $t_L$ & m\\
+$p_{\rm low}$ & Lowest cap gauge pressure attainable by $t_L$ on the assumed sealed path within the pressure floor & Pa\\
+$P_{\rm open}$ & Lower bound on the constant inlet setting for timely cracking under the stated assumptions & Pa\\
+\end{nomenclature}
+
+\topic{2.28.6\quad Derive the time limit from the flow requirement}
+Let $V_m=\overline Q T_m$ be the required net volume and $q_{I,\lim}>0$
+an upper bound on attainable forward inlet flow at this duty. Even if
+that flow started at the pressure threshold and continued until BDC,
+\begin{equation}
+ V_m\le q_{I,\lim}(t_{\rm dep}+T_R-t_{\rm cr,I})
+ \quad\Longrightarrow\quad
+ \boxed{t_{\rm cr,I}\le t_L=t_{\rm dep}+T_R-\frac{V_m}{q_{I,\lim}}} .
+\end{equation}
+If $t_L<t_{\rm ref}$, the assumed sequence cannot meet the volume
+requirement. Otherwise put $u_L=(t_L-t_{\rm dep})/T_R$. By (F2.264),
+\begin{equation}
+ y_L=S_{\rm op}[G(u_L)-G(u_{\rm ref})] .
+\end{equation}
+
+\topic{2.28.7\quad Bound inlet pressure and valve cracking differential}
+Hold $p_{\rm ref}$, compliance, the cap pressure floor and the supply
+correction fixed for this comparison. Start at $p_{\rm ref}\ge p_{F,\min}$.
+Expansion must reach the criterion by $t_L$ and before falling below
+the floor. Using the constant-compliance model,
+\begin{equation}
+ p_{\rm low}=\max\!\left\{p_{F,\min},\
+ p_{\rm ref}-\frac{A_c y_L}{C_{\rm ref}}\right\},\qquad
+ \boxed{P_k\ge P_{\rm open}=\ell_{I,0}+\Delta p_{\rm cr,I}+p_{\rm low}} .
+\end{equation}
+Equivalently, a candidate inlet mechanism must satisfy
+\begin{equation}
+ \boxed{\Delta p_{\rm cr,I}\le P_k-\ell_{I,0}-p_{\rm low}} .
+\end{equation}
+If the time limit controls, earlier outlet seating can increase the
+available travel. If the pressure floor controls, more travel cannot
+increase the acceptable cracking differential. A negative right-hand
+side excludes a passive inlet with a non-negative threshold at this duty.
+
+\topic{2.28.8\quad Keep opening and sustained flow separate}
+For a constant inlet, use the larger of $P_{\rm open}$ and the filling
+bound in (F2.262) at the same duty. Re-evaluate flow capacity and the
+sealing state if pressure or mechanism changes. For varying pressure
+use (F2.268) and the actual pressure limits. Check measured lift,
+signed inlet flow and delivered volume independently. The bound assumes
+instantaneous response and leaves no allowance for reflux or finite lift.
+
+{\small\raggedright\textbf{Basis.} Decisions 08--10, 12, 15, 20 and 21.
+[1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., Eq.~(7) and Fig.~17}, closure lag.
+[2] \href{https://doi.org/10.3390/encyclopedia4020052}{Chappel, discussion following Eq.~(16)}, valve pressure criterion.
+No opening differential, lag, flow capacity or pressure floor has been assigned.\par}
+\clearpage
+\endgroup

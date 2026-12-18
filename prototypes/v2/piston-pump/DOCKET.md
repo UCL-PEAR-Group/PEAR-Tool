@@ -261,6 +261,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence needed.** Obtain installed inlet pressure and flow behaviour, cap compliance, assembly and fluid limits, drive margin and the circuit load history. Verify net delivery, inlet tracking with uncertainty and the cap pressure at sealing. Use independent cases for validation. No numerical instantaneous minimum has been established.
 
+## For review · Mode I return from TDC to the inlet threshold
+
+**18 December 2026.** [Section 2.28, pp. 101–103](derivation/pump.pdf) and [the LaTeX source](derivation/mode-i-return.tex) apply the inlet boundary in Decision 21 to the return sweep. The cap pressure starts from the end of ejection. Record the actual outlet seating event and any hold at TDC. If the outlet closes late, carry signed flow to seating and count travel from TDC only once. If the inlet is already conducting, skip the isolated expansion model.
+
+**Pressure and motion.** Use gauge pressures across the inlet valve and absolute pressure in the compliance model. Use the local unloading compliance of the cap at the appropriate retained volume. Use the first admissible crossing of (F2.268) if inlet pressure fluctuates. For constant pressure at the valve entrance, (F2.269)–(F2.270) give travel and time. Report an already satisfied condition, an earlier pressure or drive limit, a crossing at BDC and insufficient travel separately.
+
+**Design check.** When all forward filling occurs on return, (F2.271) gives the latest possible crossing from an independently supported upper bound on inlet flow. Use the larger of the timing and sustained filling pressure requirements at the same duty. Equation (F2.274) gives the maximum admissible inlet cracking differential under the stated assumptions. Keep its numerical value open. Passing the inequality alone cannot demonstrate delivery.
+
+**Evidence needed.** Measure position, signed inlet and outlet flows, and pressures at the cap and inlet valve on a common time base. Identify the seating state, local compliance, pressure limits and actuator margin. Use independent cases to check predicted crossing, lift and net admitted volume. No candidate valve, assumed lag or numerical supply pressure has been adopted.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
