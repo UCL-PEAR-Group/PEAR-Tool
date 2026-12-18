@@ -43,6 +43,16 @@ brief.add_metadata({"/Title": f"PEAR V2 | {title}"})
 brief.write("impeller-brief.pdf")
 ```
 
+### Try a physical valve bore
+
+At the top of [common-bore.tex](derivation/common-bore.tex), put a positive physical diameter in the last pair of braces of either `\ValveBoreMM` or `\ValveBoreInch`. Use a number in millimetres or a decimal or fraction in inches, without a unit suffix. Leave both empty for the symbolic derivation. A nominal pipe size alone is insufficient.
+
+Rebuild the note to see both units, passage area and nine ideal single-chamber peak velocities on p. 117. To try a dimension in a separate PDF without editing the source, run the following from `derivation` in Bash. The fraction illustrates the input format only.
+
+```bash
+pdflatex -halt-on-error -jobname=bore-review '\def\ValveBoreInch{3/4}\input{pump.tex}'
+```
+
 ## Model boundaries
 
 | Item | Status |
@@ -75,6 +85,7 @@ brief.write("impeller-brief.pdf")
 | [Piston pressure and booster location](derivation/pressure-source.tex) | Section 2.29 compares the piston as the only active pump, inlet assistance and a series booster. It gives the ideal pulse, outlet power and a torque-based pressure check. For review. |
 | [Pressure over the commanded stroke](derivation/pressure-limit.tex) | Section 2.30 gives signed pressure limits for the prescribed motion and pressure slope. Compare bore constraints at each instant and review the simplified voltage calculation for all three splits. |
 | [Cylinder ID, valve fit and supply options](derivation/valve-fit.tex) | Section 2.31 explains the voltage optimum and links both faceplates to valve bore and pressure loss. Compare piston-only, inlet-assisted and outlet-assisted cases. The 60 mm reference imposes no bore limit. |
+| [Common physical valve bore](derivation/common-bore.tex) | Section 2.32 takes one optional diameter in the calculation note. The proposed test combines instantaneous pressure, paired valve loads and faceplate fit across compatible duties. The notebook and valve selection are unchanged. |
 | Catalogue and CAD | See the docket for procurement decisions. V2 production dimensions and CAD export remain open. |
 
 For the timing table, use equations (F2.122) and (F2.125). Multiply durations in seconds by 1,000 for milliseconds. The Mode I inlet and outlet columns give dimensionless lower bounds on peak flow divided by mean delivery. Mode II has two beats per cycle. Decimal places preserve arithmetic for import. Pair each rate with a compatible load before using a row as a test case.

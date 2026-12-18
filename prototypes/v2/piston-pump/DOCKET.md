@@ -305,6 +305,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** Recalculated the 36 entries on p. 112 from the direct armature voltage equation over 100,001 points per advance. Tested the derived fit conditions against explicit centre clearances for 100,000 synthetic pairs. These are numerical checks of the equations. They do not establish that an available valve can deliver the target trace or fit the real assembly.
 
+## Decision 23 · Define the physical valve bore as an input
+
+**Scope requested on 18 December 2026.** [Section 2.32, pp. 116–119](derivation/pump.pdf) and [its LaTeX source](derivation/common-bore.tex) use one physical passage diameter in millimetres or inches. Keep the cylinder ID, installation features, nominal pipe designation and lift-dependent flow area separate. Try the same measured bore at every active port. Inlet and outlet mechanisms may differ. The input defaults to blank.
+
+**Method for review.** For each supply arrangement in Decision 22, find the assemblies that pass every compatible duty across 2–7 L/min in all three modes. Keep 7 L/min at 180 beats/min as a separate stress check. Where feasible sizes form intervals, compare the largest required minimum with the smallest permitted maximum. Otherwise check each candidate across the range, including low-flow opening and closure. Report the limiting port, time and margin. No speed limit, pressure allocation, valve size or impeller choice is set here.
+
+**Evidence needed.** Match each port's flow to its available pressure and installed losses over the pulse. Include simultaneous filling and ejection, the shared transfer differential and the Mode III rod-volume deficit. Resolve the periodic balance before claiming transfer performance. Check both faceplates, the gland, seal and bolt clearances, tool access and manufacturing tolerances. Keep cases with missing evidence open.
+
+**Verification.** Equivalent metric and inch inputs produced the same area and all nine peak velocities. Zero, negative and simultaneous inputs were rejected. The pressure, paired force, series loss and opposed-port inequalities agreed with direct calculations for 100,000 synthetic cases. These checks verify the algebra and unit handling. Actual valve response and assembly fit still need testing.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
