@@ -211,6 +211,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence for V1 and V2.** Measure breakaway and running drag in both directions. Compare the guided carriage, rod through the gland and complete wetted assembly using synchronised current, motion and pressure data. Update moving inertia and account for changes in alignment and lubrication between tests. An aggregate torque residual cannot isolate a seal on its own. No friction law, O-ring configuration or coefficient has been selected.
 
+## For review · Pressure across the two plunger faces
+
+**17 December 2026.** [Section 2.24, pp. 89–92](derivation/pump.pdf) and the [LaTeX source](derivation/pressure.tex) isolate the hydraulic part of the drive load. Positive travel runs from BDC towards the cap. Use the full projected bore and rear annulus. Refer the two simultaneous face pressures to the pressure surrounding the exposed rod. Figure 29 separates pressure assistance, opposition and balance for either direction.
+
+**Assumptions under review.** For measured pressure, verify each tap represents its effective face average and correct for timing and elevation. For prediction use a local storage model per wet chamber with retained gas, no phase change, no gas transport and negligible coupling of wall deformation between chambers. Carry the states through valve changes. During a hold the pressure can evolve even though the plunger is stationary. Use absolute pressures when assessing gas or vapour.
+
+**Impeller and modes.** In Mode I bound vent backpressure before setting rear gauge pressure to zero. In Mode II the inlet can feed the rear on advance and the cap on return. In Mode III the external inlet feeds the rear on advance. During internal transfer the initial state and two chamber pressures still matter. The volume deficit in Decision 02 remains open. A smaller resisting force can still leave the fluid opposing travel.
+
+**Checks.** The six intended valve vectors match Decision 01. The force balance is invariant to a common datum change. Equal positive gauge pressures push the plunger towards the rod. For a sealed wet pair, one face compresses as the other expands and their local stiffnesses add. A constant common pressure increase changes the peak load but contributes zero net work around a closed position cycle. These are analytical checks. Loaded assistance has yet to be measured.
+
+**Evidence still needed.** Agree simultaneous pressure and signed flow traces at the inlet, outlet and both chambers. Include plunger position, valve transitions and the rear gas pressure for Mode I. Confirm representative tap locations, quantify uncertainty around the force sign change and reserve independent rate and loading cases for validation. No pressure setpoint, seal law or motor margin has been adopted.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

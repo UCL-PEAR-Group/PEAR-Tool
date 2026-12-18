@@ -67,6 +67,7 @@ brief.write("impeller-brief.pdf")
 | [Motor torque and speed](derivation/motor.tex) | Section 2.21 compares the M66CE reference ratings with the steady electrical model. The [motor checks](derivation/motor-check.md) cover the data discrepancy, signed limits and tracking through each sweep. For review. |
 | [High-rate capability](derivation/extremes.tex) | Section 2.22 retains 7 L/min at 180 beats/min as a design stress check. The [calculation checks](derivation/extremes-check.md) separate the rotor comparison, long-travel case and loaded acceptance. |
 | [Pressure and mechanical resistance](derivation/loads.tex) | Section 2.23 maps pressure, seal and guide forces to the drive. It distinguishes screw, support and motor losses from inertia and proposes how to investigate V1 drag. For review. |
+| [Plunger pressure forces](derivation/pressure.tex) | Section 2.24 defines the pressure reference and assumptions, identifies the active inlet for each sweep, and tests when chamber pressure assists motion. Figure 29 shows the balance condition. For review. |
 | Catalogue and CAD | See the docket for procurement decisions. V2 production dimensions and CAD export remain open. |
 
 For the timing table, use equations (F2.122) and (F2.125). Multiply durations in seconds by 1,000 for milliseconds. The Mode I inlet and outlet columns give dimensionless lower bounds on peak flow divided by mean delivery. Mode II has two beats per cycle. Decimal places preserve arithmetic for import. Pair each rate with a compatible load before using a row as a test case.

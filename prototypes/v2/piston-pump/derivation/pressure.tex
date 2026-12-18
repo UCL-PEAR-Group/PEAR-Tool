@@ -1,0 +1,279 @@
+% Pressure on the two faces. No new geometry, valve or load ratings.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 17 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\definecolor{pressureamber}{HTML}{A84416}
+\newcommand{\pressuretitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.24\quad / \quad #1 \quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\pressuretitle{ASSUMPTIONS}{What pressure acts on the plunger?}
+First isolate the pressure force on the plunger, its carried seals and
+the single rod. The same balance applies as a check valve opens, closes
+or remains seated. Predicting the two pressures requires additional
+assumptions about the flow paths and stored volume.
+
+\begin{nomenclature}
+$p_x$ & Absolute pressure outside the rod gland & Pa\\
+$p_i,\ p_i^g$ & Absolute and gauge pressures averaged over the effective projected face of chamber $i$ & Pa\\
+$r_A$ & Rear annular area divided by cap area & 1\\
+\end{nomenclature}
+
+\topic{2.24.1\quad Define the moving boundary}
+\par{\small\renewcommand{\arraystretch}{1.17}%
+\begin{tabularx}{\linewidth}{@{}p{33mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Basis} & \textbf{Scope of the calculation}\\
+\midrule
+Agreed geometry & One axial rod exits at the rear. The plunger mid-plane is the motion reference. Advance runs from operating BDC towards TDC at the cap. Both positions retain the clearances of Section 1.\\
+Effective areas & Treat the sealed plunger as a rigid moving boundary across the bore. Include the pressure transmitted through its carried seals. Use the swept areas, independent of valve lift. Revisit if the exposed pressure boundaries change.\\
+Pressure field & Use the axial pressure resultants. A single tap per chamber represents its face mean only if spatial gradients, elevation and timing errors are negligible or corrected. Check near port jets and reversals.\\
+External reference & Both faces share the pressure outside the rod gland. Use local ambient for a rod exposed to the room. If the rod runs inside a pressurised enclosure, measure that pressure.\\
+Separate terms & Exclude shear, seal friction, gravity and solid inertia from the pressure term. Retain them where applicable in the drive balance. No liquid property, efficiency or gas fraction is needed to convert measured pressures to force.\\
+\bottomrule
+\end{tabularx}\par}
+
+\topic{2.24.2\quad Derive the sign from virtual work}
+For bore $D$, rod diameter $d$ and $\beta=d/D$, use Sections 1.6--1.9.
+\begin{equation}
+ A_c=\frac{\pi D^2}{4},\quad A_r=\frac{\pi(D^2-d^2)}{4},\quad
+ r_A=\frac{A_r}{A_c}=1-\beta^2,\quad p_i^g=p_i-p_x .
+\end{equation}
+For a positive virtual advance $\delta z_p$, the cap loses $A_c\delta z_p$
+and the rear gains $A_r\delta z_p$ of geometric volume. The exterior
+acts over the remaining rod area. Pressure work on the assembly gives
+\begin{equation}
+ F_{\rm fluid}\,\delta z_p=
+ \big[-p_c A_c+p_r A_r+p_x(A_c-A_r)\big]\delta z_p .
+\end{equation}
+Hence the drive contribution balancing pressure is
+\begin{equation}
+ \boxed{F_{\rm hyd}=-F_{\rm fluid}=A_c(p_c^g-r_A p_r^g)} .
+\end{equation}
+Use Pa and $\mathrm{m^2}$ to obtain N. The areas of bare plunger
+material, the wetted surfaces and the effective delivery area $A_Q$
+serve different calculations. Applying volumetric efficiency here
+would change the estimated thrust without changing the pressure.
+
+{\small\raggedright\textbf{Basis.} Equation (F2.223), p.~87. Jaiswal
+et al. [62], Eq.~(20). Use absolute pressures for gas compression and
+vapour checks, as in Sections 2.7 and 2.9.\par}
+
+\clearpage
+\pressuretitle{ASSISTANCE}{When does the fluid help the drive?}
+Compare the two pressure forces at the same instant. The sign of the
+pressure power tells which way energy passes between the drive and the
+chamber contents. The sign of the total motor torque also depends on
+losses and acceleration.
+
+\begin{nomenclature}
+$p_{\rm eq}$ & Pressure difference weighted by the two projected areas, referred to the cap & Pa\\
+$M_{\rm hyd}$ & Signed pressure contribution to motor torque & N\,m\\
+$\delta p_c^g,\delta p_r^g$ & Changes in the two face pressures at matched motion & Pa\\
+$W_{\rm hyd}$ & Net work against pressure over one mechanical cycle & J\\
+\end{nomenclature}
+
+\topic{2.24.3\quad Test the direction of pressure power}
+The direct screw conversion is $k_z=\ell/(2\pi)$, with lead $\ell$.
+For actual plunger speed $v=\dot z_p$,
+\begin{equation}
+ p_{\rm eq}=p_c^g-r_Ap_r^g,\qquad
+ M_{\rm hyd}=k_z A_c p_{\rm eq},\qquad
+ \boxed{P_{\rm hyd}=A_c\,p_{\rm eq}\,v} .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\begin{scope}[shift={(0,0)}]
+\fill[accent!10] (-2.15,-2.15)--(-2.15,2.15)--(2.15,2.15)--cycle;
+\fill[pressureamber!9] (-2.15,-2.15)--(2.15,-2.15)--(2.15,2.15)--cycle;
+\draw[ink!25] (-2.15,-2.15) rectangle (2.15,2.15);
+\draw[->,ink!85] (-2.15,0)--(2.48,0) node[right] {$r_A p_r^g$};
+\draw[->,ink!85] (0,-2.15)--(0,2.49) node[above] {$p_c^g$};
+\draw[thick,ink] (-2.15,-2.15)--(2.15,2.15);
+\node[text=accent] at (-1.06,1.14) {$p_{\rm eq}>0$};
+\node[text=pressureamber] at (1.06,-1.14) {$p_{\rm eq}<0$};
+\node[below right,font=\footnotesize] at (0,0) {0};
+\end{scope}
+\begin{scope}[shift={(3.95,0)}]
+\node[anchor=west,text=accent,font=\sffamily\bfseries\small] at (0,2.02){Above the line};
+\node[anchor=west] at (0,1.49){Pressure opposes advance and assists return.};
+\node[anchor=west,font=\sffamily\bfseries\small] at (0,.66){On the line};
+\node[anchor=west] at (0,.13){The opposing forces balance at $p_c^g=r_A p_r^g$.};
+\node[anchor=west,text=pressureamber,font=\sffamily\bfseries\small] at (0,-.70){Below the line};
+\node[anchor=west] at (0,-1.23){Pressure assists advance and opposes return.};
+\node[anchor=west,font=\footnotesize] at (0,-1.99){Both axes use gauge pressure in Pa at the same scale.};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 29.} The diagonal is the zero-thrust condition.
+The shaded regions show force direction only. Their extent implies
+no permissible pressure range. At a hold $P_{\rm hyd}=0$ even when
+the pressure force is non-zero.\par}
+
+\topic{2.24.4\quad Separate a smaller load from net assistance}
+At fixed geometry the exact difference between matched pressure states is
+\begin{equation}
+ \boxed{\delta F_{\rm hyd}=A_c\delta p_c^g-A_r\delta p_r^g}.
+\end{equation}
+Increasing only rear pressure reduces the advance demand by
+$A_r\delta p_r^g$. Net assistance on advance requires
+$p_r^g>p_c^g/r_A$ for a non-zero annulus. Raising cap pressure
+alone helps return. Raising both by the same amount relative to the
+exterior changes the force by $A_{\rm rod}\delta p^g$.
+
+For equal positive gauge pressures the fluid pushes towards the rod.
+Zero rod diameter recovers the usual equal-area balance. A change of
+pressure datum applied to all three absolute pressure readings leaves
+the predicted force unchanged. Over one complete mechanical cycle,
+\[
+ W_{\rm hyd}=\int_0^{T_m}F_{\rm hyd}(t)v(t)\,\mathrm dt
+ =\oint F_{\rm hyd}\,\mathrm dz_p .
+\]
+A constant force offset contributes zero net work over the return to
+the same position. It can still change peak torque on either sweep.
+
+{\small\raggedright\textbf{Drive implication.} During slowing, pressure
+that assists the current motion can increase the required braking
+torque. Apply the signed checks of Sections 2.20--2.22 at the same
+instants. Assistance does not establish electrical energy recovery.\par}
+
+\clearpage
+\pressuretitle{ROUTING}{Which face can the impeller reach?}
+The return line feeds the impeller. Use the pressure at the piston
+unit inlet after the feed line. Identify the active path before
+assigning that pressure to either chamber.
+
+\begin{nomenclature}
+$b_{I,j},b_{O,j}$ & Chamber gauge pressure reconstructed from the external inlet or outlet through open port $j$ & Pa\\
+$p_{\rm gas}^g$ & Rear gas pressure relative to the exposed rod in Mode I & Pa\\
+$\Delta p_{12}$ & Rear minus cap pressure during rod-to-cap transfer & Pa\\
+\end{nomenclature}
+
+\topic{2.24.5\quad Map the open paths to face pressures}
+By (F2.69) and Section 2.10, with all quantities simultaneous,
+\begin{equation}
+ p_{\rm in}^g=p_S^g+G_B-D_f,\quad
+ b_{I,j}=p_{\rm in}^g-\ell_{I,j}-\Delta p_{I,j},\quad
+ b_{O,j}=p_{\rm out}^g+\ell_{O,j}+\Delta p_{O,j}.
+\end{equation}
+Each $\ell$ with a port subscript is the signed pressure change outside
+that port, including branch and elevation corrections. Include unsteady
+effects and any tap-to-face correction once. Use the measured port
+differential or its flow model. Do not add a second cracking allowance.
+
+\par{\small\renewcommand{\arraystretch}{1.22}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc l@{}}
+\toprule
+\textbf{Mode} & \textbf{Sweep} & $\mathbf V$ & $p_c^g$ & $p_r^g$ & \textbf{Direct inlet path}\\
+\midrule
+I & Advance & 0010 & $b_{O,1}$ & $p_{\rm gas}^g$ & Closed\\
+I & Return & 1000 & $b_{I,1}$ & $p_{\rm gas}^g$ & Cap\\
+II & Advance & 0110 & $b_{O,1}$ & $b_{I,2}$ & Rear\\
+II & Return & 1001 & $b_{I,1}$ & $b_{O,2}$ & Cap\\
+III & Advance & 1001 & $b_{O,2}$ & $b_{I,1}$ & Rear\\
+III & Return & 0110 & $p_r^g-\Delta p_{12}$ & Internal & Closed\\
+\bottomrule
+\end{tabular*}\par}
+Read $\mathbf V$ in the order $(I_1,I_2,O_1,O_2)$. Stage 1 is the cap
+in I and II, the rear in III. These are intended conducting intervals.
+The model targets at most two open valves. Verify actual timing and
+reflux [1]. Where a port is shut, retain chamber pressure as a state. A zero
+flow gives no pressure value. The inlet target and outlet peak in
+the PDS [12, p.~1] cannot replace these instantaneous pressures.
+
+\topic{2.24.6\quad Resolve the two special cases}
+\textbf{Mode I.} An ideal unrestricted vent to the same surroundings
+gives $p_{\rm gas}^g=0$. In that limit, positive cap gauge pressure
+assists return and opposes advance. Measure the gas pressure or bound
+the resulting force error $A_r|p_{\rm gas}^g|$ before dropping it.
+
+\textbf{Mode III.} During transfer the supply to $I_1$ is isolated.
+From the two ports and the connecting line, Section 2.9.5 gives
+\begin{equation}
+ \Delta p_{12}=\Delta p_{O,1}+\ell_{12}+\Delta p_{I,2},\qquad
+ \boxed{F_{\rm hyd}=A_{\rm rod}p_c^g-A_r\Delta p_{12}} .
+\end{equation}
+Return is assisted only if $A_{\rm rod}p_c^g>A_r\Delta p_{12}$.
+The transfer differential alone cannot give either absolute pressure.
+A prior impeller setting can still affect the initial state.
+
+For full chambers with negligible compression and leakage, the shortfall
+is $A_{\rm rod}S_{\rm op}$ per cycle [64]. Identify its source and verify periodic recovery of any
+storage. No sustained full-fill result is claimed for the direct hose.
+
+{\small\raggedright [1] Wang et al., \href{https://doi.org/10.1371/journal.pone.0140396}{\emph{PLOS ONE} 10 (2015), e0140396}, valve closure lag.
+[64] Ketelsen et al., \href{https://doi.org/10.3390/en12071293}{\emph{Energies} 12 (2019), 1293},
+Fig.~3, differential flow. PEAR routing follows Decisions 01, 02, 11 and 14.\par}
+
+\clearpage
+\pressuretitle{CHAMBER DYNAMICS}{How does the load change with travel?}
+Use (F2.230) directly with synchronised face pressures. To predict
+pressures through switching, retain the pressure state of each chamber
+and account for liquid storage. Plunger position alone cannot select
+a unique pressure.
+
+\begin{nomenclature}
+$q_i$ & Signed net liquid inflow to wet chamber $i$ at chamber density, including leakage & $\mathrm{m^3/s}$\\
+$C_i$ & Local total chamber compliance $C_{\mathrm{tot},i}$ from Section 2.7 & $\mathrm{m^3/Pa}$\\
+$K_{\rm hyd}$ & Local slope of the drive pressure force with travel while both wet chambers are isolated & N/m\\
+\end{nomenclature}
+
+\topic{2.24.7\quad Add only the assumptions needed to predict pressure}
+Use a spatially uniform pressure in each wet chamber with $C_i>0$.
+Assume no phase change or gas transport. Include any retained gas,
+liquid compression and wall motion in $C_i$ once. Locally neglect
+structural coupling between chambers and displacement-dependent wall
+deformation beyond the rigid sweep. Otherwise revisit the actual load
+path (Section 2.7.9). Initialise pressures and valve states once. Carry
+them across reversal. Supply the signed port flows from measurements
+or a valve and circuit model with time-resolved boundary conditions.
+
+For $q_i=Q_{I,i}-Q_{O,i}-Q_{L,i}$ at fixed port planes,
+(F2.59) gives the two signed balances [65].
+\begin{equation}
+ \boxed{C_c\dot p_c=A_c v+q_c},\qquad
+ \boxed{C_r\dot p_r=-A_r v+q_r}.
+\end{equation}
+The rear liquid equation applies only in II and III. In I, use the
+measured or modelled rear gas pressure instead. With constant exterior
+pressure, differentiate (F2.230) for two wet chambers.
+\begin{equation}
+ \dot F_{\rm hyd}=
+ \left(\frac{A_c^2}{C_c}+\frac{A_r^2}{C_r}\right)v
+ +\frac{A_c q_c}{C_c}-\frac{A_r q_r}{C_r}.
+\end{equation}
+For a varying reference add $-A_{\rm rod}\dot p_x$ to the right side.
+During a hold, flows can still change the pressure load.
+
+\topic{2.24.8\quad Examine a sealed interval near reversal}
+If both wet chambers are isolated, leakage is negligible and $p_x$
+is fixed, set $q_c=q_r=0$. A small displacement gives
+\begin{equation}
+ \boxed{K_{\rm hyd}=\frac{\mathrm d F_{\rm hyd}}{\mathrm d z_p}
+ =\frac{A_c^2}{C_c}+\frac{A_r^2}{C_r}},\qquad
+ \Delta F_{\rm hyd}\simeq K_{\rm hyd}\,\Delta z_p .
+\end{equation}
+The two stiffnesses from Section 2.7.7 add because one chamber
+contracts as the other expands. With an isolated cap and ideal rear vent only the cap term
+remains. As compliance tends to zero, finite sealed travel cannot be
+prescribed at finite pressure change. End this approximation at the
+first loss of isolation or breakdown of the fluid assumptions.
+
+\topic{2.24.9\quad Check the pressure model independently}
+Use separate calibration and validation sweeps. Match plunger position,
+velocity, both chamber pressures, port pressures and signed flow in time.
+Compare the predicted force trace, zero crossings and peaks with the
+pressure-derived reference. Report uncertainty near zero. A force sensor
+also sees inertia and drag unless those contributions are isolated.
+
+{\small\raggedright [65] Beskopylny et al.,
+\href{https://doi.org/10.3390/act14070333}{\emph{Actuators} 14 (2025), 333}, Eqs.~(10)--(12),
+two chamber balances. The PEAR sign convention and compliance model
+apply here. No actuator parameters have been transferred.\par}
+\clearpage
+\endgroup
