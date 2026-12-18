@@ -175,8 +175,8 @@ differential or its flow model. Do not add a second cracking allowance.
 \toprule
 \textbf{Mode} & \textbf{Sweep} & $\mathbf V$ & $p_c^g$ & $p_r^g$ & \textbf{Direct inlet path}\\
 \midrule
-I & Advance & 0010 & $b_{O,1}$ & $p_{\rm gas}^g$ & Closed\\
-I & Return & 1000 & $b_{I,1}$ & $p_{\rm gas}^g$ & Cap\\
+I & Advance & 0010 & $b_{O,1}$ & $0$ & Closed\\
+I & Return & 1000 & $b_{I,1}$ & $0$ & Cap\\
 II & Advance & 0110 & $b_{O,1}$ & $b_{I,2}$ & Rear\\
 II & Return & 1001 & $b_{I,1}$ & $b_{O,2}$ & Cap\\
 III & Advance & 1001 & $b_{O,2}$ & $b_{I,1}$ & Rear\\
@@ -191,10 +191,10 @@ flow gives no pressure value. The inlet target and outlet peak in
 the PDS [12, p.~1] cannot replace these instantaneous pressures.
 
 \topic{2.24.6\quad Resolve the two special cases}
-\textbf{Mode I.} An ideal unrestricted vent to the same surroundings
-gives $p_{\rm gas}^g=0$. In that limit, positive cap gauge pressure
-assists return and opposes advance. Measure the gas pressure or bound
-the resulting force error $A_r|p_{\rm gas}^g|$ before dropping it.
+\textbf{Mode I.} Decision 20 assumes $p_{\rm gas}^g=0$ through both
+sweeps and any holds. Positive cap gauge pressure assists return and
+opposes advance. Section 2.25 estimates the error $A_r|p_{\rm gas}^g|$
+if the vents restrict air flow.
 
 \textbf{Mode III.} During transfer the supply to $I_1$ is isolated.
 From the two ports and the connecting line, Section 2.9.5 gives
@@ -243,8 +243,8 @@ For $q_i=Q_{I,i}-Q_{O,i}-Q_{L,i}$ at fixed port planes,
  \boxed{C_c\dot p_c=A_c v+q_c},\qquad
  \boxed{C_r\dot p_r=-A_r v+q_r}.
 \end{equation}
-The rear liquid equation applies only in II and III. In I, use the
-measured or modelled rear gas pressure instead. With constant exterior
+The rear liquid equation applies only in II and III. In I, use
+$p_r^g=0$ for the vented baseline (Section 2.25). With constant exterior
 pressure, differentiate (F2.230) for two wet chambers.
 \begin{equation}
  \dot F_{\rm hyd}=

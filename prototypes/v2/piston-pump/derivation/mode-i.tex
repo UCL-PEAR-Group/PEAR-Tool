@@ -1,4 +1,4 @@
-% Decision 19. A6 fixes the external rod pressure alone.
+% Decision 19 fixes the external rod pressure. Decision 20 sets the dry rear pressure in Mode I.
 \clearpage
 \begingroup
 \fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
@@ -10,11 +10,11 @@
 \newcommand{\singletitle}[3]{%
 {\sffamily\bfseries\color{accent}SECTION 2.25\quad / \quad #1 \quad / \quad #2}\par
 {\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#3}\par}
-\singletitle{MODE I}{DECISION 19}{The gland separates two pressures}
-Of the moving assembly, only the rod outside the gland is exposed to
-room air. The rear chamber contains gas. The cap chamber pumps liquid.
-A vent in a rear blank provides a separate gas path. The rod gland
-is a seal and must not serve as the vent.
+\singletitle{MODE I}{DECISION 20}{The vented rear stays at atmospheric pressure}
+A6 places the external rod in room air. Independently, for Mode I we
+assume the rear vents admit and exhaust air with negligible pressure
+drop throughout both sweeps and any holds. The rod gland remains sealed.
+The liquid pressure at the cap still varies with time.
 
 \begin{nomenclature}
 $p_{\rm atm}$ & Local absolute atmospheric pressure, equal to $p_x$ under A6 & Pa\\
@@ -38,7 +38,7 @@ $F_{\rm I}$ & Signed drive force balancing both pressures in Mode I & N\\
 \draw[<->,thick,ink] (2.64,1.91)--(4.72,1.91);
 \node[anchor=east] at (2.60,1.91){Air vent};
 \node at (1.72,.50){Room air $p_{\rm atm}$};
-\node at (6.28,1.86){Rear gas $p_r(t)$};
+\node at (6.28,1.86){$p_r=p_{\rm atm}$};
 \node at (10.9,1.14){Cap liquid $p_c(t)$};
 \foreach \y in {.5,1.8}{\fill[white] (13.04,{\y-.12}) rectangle (13.46,{\y+.12});}
 \draw[->,thick,accent] (12.40,1.8)--(14.46,1.8) node[right] {$O_1$};
@@ -50,14 +50,18 @@ $F_{\rm I}$ & Signed drive force balancing both pressures in Mode I & N\\
 \end{center}
 {\small\textbf{Figure 30.} Mode I with a vented blank. Arrows at the
 cap show permitted directions on different sweeps. The gas vent is
-outside the liquid valve vector. A6 does not prescribe vent capacity.\par}
+outside the liquid valve vector. Air enters on advance and leaves on return.\par}
 
-\topic{2.25.1\quad Evaluate both sides at the same instant}
-Use positive motion towards the cap. With A6 in (F2.230),
+\topic{2.25.1\quad Apply the vent condition}
+Take advance towards the cap as positive. In (F2.230) set
+$p_r(t)=p_{\rm atm}$, so $p_r^g(t)=0$ throughout the cycle. Then
 \begin{equation}
- \boxed{F_{\rm I}(t)=A_c[p_c(t)-p_{\rm atm}]
-                  -A_r[p_r(t)-p_{\rm atm}]} .
+ F_{\rm I}=A_c p_c^g-A_r p_r^g
+ \quad\Longrightarrow\quad
+ \boxed{F_{\rm I}(t)=\frac{\pi D^2}{4}\,[p_c(t)-p_{\rm atm}]} .
 \end{equation}
+The full bore area sets the pressure load. The rod still reduces the
+air volume swept and the gland still contributes friction.
 For the wet cap alone, with the local storage assumptions of Section
 2.24.7 and positive leakage out of the chamber, (F2.59) gives
 \begin{equation}
@@ -73,18 +77,18 @@ On advance with $O_1$ conducting, $p_c^g=p_{\rm out}^g+\ell_{O,1}
 $p_c^g=p_{\rm in}^g-\ell_{I,1}-\Delta p_{I,1}$ into (F2.238).
 Since $v<0$, the net pressure force assists return when $F_{\rm I}>0$.
 \begin{equation}
- \boxed{p_{\rm in}^g>\ell_{I,1}+\Delta p_{I,1}+r_A p_r^g},
- \qquad r_A=\frac{A_r}{A_c}.
+ \boxed{p_c^g>0\quad\Longleftrightarrow\quad
+ p_{\rm in}^g>\ell_{I,1}+\Delta p_{I,1}} .
 \end{equation}
-This threshold tests force direction at the given flow. It does not
-guarantee adequate filling. Apply the filling and local pressure checks
-of Sections 2.10--2.12 independently.
+Positive cap gauge pressure opposes advance and assists return.
+Negative gauge pressure reverses these roles. Check filling and local
+absolute pressure separately using Sections 2.10--2.12.
 
 \clearpage
-\singletitle{REAR CHAMBER}{FOR REVIEW}{How does the rear pressure evolve?}
-For a real vent, the gas can enter or leave at a finite rate. A6 fixes
-the external pressure. It leaves the internal pressure to be measured
-or calculated from gas storage and mass flow.
+\singletitle{REAR CHAMBER}{SENSITIVITY}{What if the vents restrict air flow?}
+The Mode I baseline needs no gas pressure calculation. For a restricted
+vent or a sealed blank, use the general balance on the left of (F2.238)
+with a measured rear pressure or the gas model below.
 
 \begin{nomenclature}
 $m_g,\dot m_v$ & Rear gas mass and signed mass flow into the chamber through the vent & kg, kg/s\\
@@ -127,7 +131,7 @@ reset the gas state at either reversal.
 \toprule
 \textbf{Boundary case} & \textbf{Consequence}\\
 \midrule
-Ideal open vent & Set $p_r=p_{\rm atm}$ as an ideal reference. The gas mass changes as the rear volume changes.\\
+Vented baseline & Set $p_r=p_{\rm atm}$ throughout Mode I. The gas mass changes as the rear volume changes.\\
 Restricted vent & Resolve $\dot m_v$ from the installed path or measure $p_r(t)$. The pressure can lag a reversal or relax during a hold.\\
 Sealed blank & Set $\dot m_v=0$. At constant temperature $p_r\mathcal V_r$ is constant. This is a separate comparison, with a trapped gas mass.\\
 \bottomrule
@@ -146,7 +150,7 @@ Eqs.~(8)--(9), state and force balances.
 Eq.~(6), chamber energy model. No pneumatic coefficients are transferred.\par}
 
 \clearpage
-\singletitle{VENT DEMAND}{FOR REVIEW}{When can we neglect the rear load?}
+\singletitle{VENT DEMAND}{BENCH CHECK}{Checking the atmospheric assumption}
 Use the ideal vent to calculate how much air must move to keep the
 rear pressure at ambient. Then check the pressure error with the
 actual vent installed. These are two separate calculations.
@@ -207,11 +211,11 @@ upper bound $A_{r,\max}$ on the rear area, test
 \end{equation}
 Measure rear pressure relative to room air on the same clock as cap
 pressure and position. Include reversals and holds in both directions.
-Bound tap, timing and sensor errors. Keep the rear term until an
-allowance is agreed and the test passes for all intended cases.
+Bound tap, timing and sensor errors. If the measured effect exceeds
+the agreed allowance, restore the rear term for those conditions.
 
 {\small\textbf{Basis.} PEAR pump PDS [12], pp.~1 and 5, and Decisions
-13, 15, 17--19. The table gives a reference demand. Vent size and
+13, 15, 17--20. The table gives a reference demand. Vent size and
 installed pressure drop remain open.\par}
 \clearpage
 \endgroup

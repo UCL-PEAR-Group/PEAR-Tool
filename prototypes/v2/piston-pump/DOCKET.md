@@ -217,7 +217,7 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Assumptions under review.** For measured pressure, verify each tap represents its effective face average and correct for timing and elevation. For prediction use a local storage model per wet chamber with retained gas, no phase change, no gas transport and negligible coupling of wall deformation between chambers. Carry the states through valve changes. During a hold the pressure can evolve even though the plunger is stationary. Use absolute pressures when assessing gas or vapour.
 
-**Impeller and modes.** In Mode I bound vent backpressure before setting rear gauge pressure to zero. In Mode II the inlet can feed the rear on advance and the cap on return. In Mode III the external inlet feeds the rear on advance. During internal transfer the initial state and two chamber pressures still matter. The volume deficit in Decision 02 remains open. A smaller resisting force can still leave the fluid opposing travel.
+**Impeller and modes.** Decision 20 sets the rear gauge pressure to zero in the Mode I baseline. In Mode II the inlet can feed the rear on advance and the cap on return. In Mode III the external inlet feeds the rear on advance. During internal transfer the initial state and two chamber pressures still matter. The volume deficit in Decision 02 remains open. A smaller resisting force can still leave the fluid opposing travel.
 
 **Checks.** The six intended valve vectors match Decision 01. The force balance is invariant to a common datum change. Equal positive gauge pressures push the plunger towards the rod. For a sealed wet pair, one face compresses as the other expands and their local stiffnesses add. A constant common pressure increase changes the peak load but contributes zero net work around a closed position cycle. These are analytical checks. Loaded assistance has yet to be measured.
 
@@ -227,11 +227,15 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Agreed on 18 December 2026.** Correct A6 in [Section 2.24, p. 89](derivation/pump.pdf). Only the rod segment outside the gland is exposed to room air. Both face pressures use that local atmospheric reference. A6 leaves the two chamber pressures unspecified. The rod gland seals the rod. A vent in a rear blank is a separate path.
 
-**Mode I derivation for review.** [Section 2.25, pp. 93–95](derivation/pump.pdf) and [its LaTeX source](derivation/mode-i.tex) keep the liquid pressure at the cap and gas pressure at the rear through motion, valve switching and holds. Figure 30 shows the vented arrangement. Equation (F2.240) tests whether the combined pressures assist return with the inlet open. Filling and minimum absolute pressure require their own checks.
+## Decision 20 · Atmospheric rear chamber in Mode I
 
-**Vent comparison for review.** The ideal reference draws air in on advance and expels it on return. For the same flow, area ratio and efficiency, the shorter moving interval sets the higher reference air demand. Reversing the split swaps the demanding direction. Resolve real vent pressure by measurement or a gas balance. Keep a sealed blank as a separate comparison. No vent hardware, flow coefficient, thermal law or force allowance has been selected.
+**Agreed modelling assumption, 18 December 2026.** The rear vents admit and exhaust air with negligible pressure drop on both sweeps and during holds. Set $p_r(t)=p_{\rm atm}$ and $p_r^g(t)=0$. This is a separate assumption from A6. It applies only to the dry rear in Mode I. Both wet chambers retain their own pressure histories in Modes II and III.
 
-**Check before simplifying.** Record rear gauge pressure, cap pressure and plunger position on a common time base for each intended timing and load. Include reversals and holds. Bound pressure measurement error and annular area tolerances. Apply (F2.246) against the agreed allowable force error before omitting the rear term. The nominal flow and upper rate combination remains a stress check under Decision 18.
+**Consequence.** [Section 2.25, pp. 93–95](derivation/pump.pdf) and [its LaTeX source](derivation/mode-i.tex) use the full bore area for the pressure load. The drive balances $F_{\rm I}=A_c(p_c-p_{\rm atm})$ with positive force towards the cap. Keep rod gland friction and all other mechanical loads separate. The cap pressure remains a state even with both liquid valves closed. Equation (F2.240) tests assistance on return with the inlet conducting. Filling and minimum absolute pressure require their own checks.
+
+**Vent sensitivity.** The vented baseline draws air in on advance and expels it on return. For the same flow, area ratio and efficiency, the shorter moving interval sets the higher reference air demand. Reversing the split swaps the demanding direction. Resolve real vent pressure by measurement or a gas balance. Keep a sealed blank as a separate comparison. No vent hardware, flow coefficient, thermal law or force allowance has been selected.
+
+**Bench check of the assumption.** Record rear gauge pressure, cap pressure and plunger position on a common time base for each intended timing and load. Include reversals and holds. Bound pressure measurement error and annular area tolerances. Use (F2.246) to test the assumption once a force error allowance has been agreed. Restore the rear pressure term if the installed vents exceed that allowance. The nominal flow and upper rate combination remains a stress check under Decision 18.
 
 ## On hold · From outlet opening to delivery
 
