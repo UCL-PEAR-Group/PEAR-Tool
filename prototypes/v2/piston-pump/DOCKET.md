@@ -293,6 +293,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence needed.** Obtain the actual terminal voltage and armature current limits in both directions, assembled inertia, seal and screw losses, and synchronised target or measured cap and outlet pressures with flow. Separate opening pressure from the drop during delivery. Use these data to compute the least margin at a common bore and check waveform tracking before selecting assistance.
 
+## Decision 22 · Compare valve fit and pressure across supply arrangements
+
+**Model scope agreed on 18 December 2026.** Retain piston-only, upstream impeller and downstream impeller cases. The upstream routing in Decisions 11 and 21 defines the inlet-assisted case. Leave supply selection open. Compare larger cylinder IDs, with 60 mm as a reference only. No minimum, preferred catalogue size or final design follows from that reference.
+
+**Meaning of the optimum.** [Section 2.31, pp. 112–115](derivation/pump.pdf) and [its LaTeX source](derivation/valve-fit.tex) explain why the bore in Section 2.30 maximises one voltage-based bound for one advance. It omits valve fit, current limits, friction and inertia beyond the rotor. Equation (F2.301) gives the sensitivity to a change in ID. Recalculate the actual signed margins and pulse at a common measured bore for every duty.
+
+**Proposed valve check.** Give each mechanism a measured flow bore and an installation diameter for each depth. Check both ports on each face, the rod gland, seals, six bolt locations, access and tolerances in one assembly. Use (F2.302)–(F2.303) for circular features with movable, opposed centres. Equation (F2.306) connects steady pressure loss and valve fit. Use measured pulsatile performance and valve timing for the subsequent dynamic comparison.
+
+**Keep the outcomes separate.** For each supply arrangement, compare the same signed flow and pressure targets at the phantom. Preserve the individual piston tap requirements. Record filling, ejection, valve drop, current, voltage and assembly margins, alongside any missing evidence. Report the combined high-rate stress check separately. Leave hardware, pressure allocations and scoring open.
+
+**Verification.** Recalculated the 36 entries on p. 112 from the direct armature voltage equation over 100,001 points per advance. Tested the derived fit conditions against explicit centre clearances for 100,000 synthetic pairs. These are numerical checks of the equations. They do not establish that an available valve can deliver the target trace or fit the real assembly.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

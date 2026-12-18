@@ -1,0 +1,259 @@
+% Decision 22 keeps alternative supply arrangements. No catalogue size is chosen.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\fittitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.31\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\fittitle{DESIGN INTERPRETATION}{What does the optimum ID mean?}
+For one specified Mode I advance, $D_*$ gives the largest value of
+the voltage-based pressure bound at its weakest instant. The motor
+calculation on p.~110 takes no account of whether valves fit, can pass
+the pulse or leave enough pressure for the phantom. Use $D_*$ to
+compare candidates. Keep cylinder ID $D$ free.
+
+\begin{nomenclature}
+$P_U(D)$ & Minimum upper bound from terminal voltage alone on $\Pi=p_c^g+\tau_e\dot p_c^g$ over this advance & Pa\\
+$\mathcal R(D)$ & Value of that bound relative to its optimum at the same duty and motor constants & 1\\
+\end{nomenclature}
+
+\topic{2.31.1\quad Where does the voltage go?}
+Retain the assumptions of Section 2.30.7. A smaller bore demands more
+motor speed and acceleration for the same swept flow. A larger bore
+requires more torque per pascal. At $t_b$ the two voltage contributions
+from (F2.293), evaluated at the optimum and its limiting $\Pi_*$, are
+\begin{equation}
+ \underbrace{\frac{B_*}{b_*}}_{\text{speed and rotor inertia}}
+ =\frac{U_+}{2},\qquad
+ \underbrace{\frac{R_a b_*}{K_t}\Pi_*}_{\text{pressure and pressure rate}}
+ =\frac{U_+}{2},\qquad b_*=\frac{\ell D_*^2}{8}.
+\end{equation}
+Both contributions are 12 V for the 24 V reference at this single
+limiting point. This split does not describe the energy used in a beat.
+Divide (F2.296) by (F2.298) to compare other diameters.
+\begin{equation}
+ P_U(D)=\min_{t\ {\rm on\ advance}}\Pi_{U,+}(t),\qquad
+ \boxed{\mathcal R(D)=\frac{P_U(D)}{\Pi_*}
+ =1-\left[1-\left(\frac{D_*}{D}\right)^2\right]^2} .
+\end{equation}
+The square explains the gradual change near $D_*$. At a locally
+flat pressure this bound applies directly to cap gauge pressure at
+$t_b$. A rising pressure uses part of the available voltage.
+
+\topic{2.31.2\quad Compare larger cylinders without imposing a limit}
+Each pair gives the percentage retained using the torque constants
+from RS [39] and McLennan [58], respectively. The 60 mm reference and
+the two larger diameters illustrate sensitivity only.
+\par{\small\renewcommand{\arraystretch}{1.22}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{L/min and beats/min} & $\xi$ & $D=60$ mm & $D=65$ mm & $D=70$ mm\\
+\midrule
+5 at 70 & 0.40 & 84.5 / 84.3 & 76.6 / 76.4 & 69.2 / 69.1\\
+ & 0.50 & 73.1 / 73.0 & 65.2 / 65.1 & 58.2 / 58.1\\
+ & 0.60 & 63.9 / 63.8 & 56.5 / 56.4 & 50.1 / 50.0\\
+\midrule
+7 at 180 & 0.40 & 99.7 / 99.4 & 96.1 / 95.5 & 90.5 / 89.8\\
+ & 0.50 & 92.4 / 91.8 & 85.3 / 84.7 & 78.1 / 77.4\\
+ & 0.60 & 83.1 / 82.6 & 75.1 / 74.7 & 67.8 / 67.3\\
+\bottomrule
+\end{tabular*}\par}
+Use unrounded $D_*$ from (F2.298). A higher percentage in a different
+row can still correspond to less absolute pressure. These figures give
+neither efficiency nor the fraction of the specified pulse achieved.
+
+\textbf{At the same pressure and swept volume,} increasing ID from
+60 to 70 mm multiplies pressure torque by $(70/60)^2\simeq1.361$ and
+one-way travel by $(60/70)^2\simeq0.735$. The installation benefit
+depends on the plate constraints on the next page.
+
+\clearpage
+\fittitle{FACEPLATE GEOMETRY}{How much bore do two valves need?}
+Define the fit on each face independently. At a given depth use the
+largest projected diameter of each feature that must fit inside the
+cylinder opening. The counterbore, outside body and spanner can each
+occupy a different plane. Keep their individual dimensions.
+
+\begin{nomenclature}
+$b_I,b_O$ & Circular installation diameters of the two ports at the plane under consideration & m\\
+$r_I,r_O$ & Radial distances of the port centres from the cylinder axis on opposite rays & m\\
+$s_{IO}$ & Required edge-to-edge material or clearance between port features & m\\
+$D_{\rm pair},D_{\rm gland}$ & Minimum IDs for the circular pair and the pair with a central gland in this layout & m\\
+\end{nomenclature}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,>=latex,text=ink]
+\foreach \xx/\name in {0/Cap face,7.9/Rod face}{
+ \begin{scope}[shift={(\xx,0)}]
+ \node[font=\sffamily\bfseries\small] at (0,2.38) {\name};
+ \draw[ink,thick,fill=ink!3] (0,0) circle (2.06);
+ \draw[ink!50,densely dashed] (-2.32,0)--(2.32,0);
+ \draw[ink!50,densely dashed] (0,-2.2)--(0,2.18);
+ \end{scope}}
+\foreach \xx/\rad/\tag in {-1/.81/I,1.08/.66/O,6.62/.57/I,9.22/.55/O}{
+ \filldraw[accent,thick,fill=accent!12] (\xx,0) circle (\rad);
+ \draw[accent,<->] (\xx,-\rad)--(\xx,\rad);
+ \node[fill=accent!12,inner sep=1pt] at (\xx,0) {$b_{\tag}$};}
+\draw[ink,thick,fill=ink!13] (7.9,0) circle (.45);
+\draw[ink,<->] (7.9,-.45)--(7.9,.45);
+\node[fill=ink!13,inner sep=1pt] at (7.9,0) {$g$};
+\draw[ink!75,thin] (-.19,0)--(-.19,-1.18) (.42,0)--(.42,-1.18);
+\draw[<->,ink] (-.19,-1.06)--node[below]{$s_{IO}$}(.42,-1.06);
+\draw[ink!75,thin] (7.19,0)--(7.19,-1.13) (7.45,0)--(7.45,-1.13)
+ (5.84,0)--(5.84,-1.13) (6.05,0)--(6.05,-1.13);
+\draw[<->,ink] (7.19,-1.02)--node[below]{$w$}(7.45,-1.02);
+\draw[<->,ink] (5.84,-1.02)--node[below]{$e$}(6.05,-1.02);
+\draw[ink!75,thin] (-2.06,0)--(-2.06,-2.40) (2.06,0)--(2.06,-2.40);
+\draw[ink,<->] (-2.06,-2.31)--node[fill=white]{$D$}(2.06,-2.31);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 35.} Bore projections. The central gland has
+diameter $g$. The minimum port-to-gland gap is $w$ and the minimum
+radial edge allowance is $e$. Illustrative proportions only.\par}
+
+\topic{2.31.3\quad Allow unequal installation diameters}
+With movable centres on opposite rays and common edge allowance,
+$r_j\le(D-b_j)/2-e$. The pair requires
+$r_I+r_O\ge(b_I+b_O)/2+s_{IO}$. A central gland additionally
+requires $r_j\ge(g+b_j)/2+w$. Using the largest permissible radii
+gives the exact limits for these circular features alone.
+\begin{align}
+ D_{\rm pair}&=b_I+b_O+s_{IO}+2e,\\
+ D_{\rm gland}&=\max\{D_{\rm pair},\
+ g+2\max(b_I,b_O)+2(w+e)\}.
+\end{align}
+Take the larger requirement across the cap and rod faces using their
+own features. For equal openings and a governing gland, each additional
+10 mm of ID permits 5 mm more installation diameter per port. Allow for the
+full gland around the rod. Use actual gland dimensions.
+
+{\small\raggedright\textbf{CAD check.} Use one common set of port centres
+through all depths on each plate. Check the seal land, six fasteners,
+counterbores, blanking caps, outside bodies, hose routing and tool access
+with tolerances. Features outside the bore plane have their own boundaries.
+A restricted centre pattern can increase the necessary ID.\par}
+
+\clearpage
+\fittitle{FLOW AND FIT}{How valve diameter enters the drive load}
+For a given bore and port layout, test both directions. The narrower
+passage may control pressure loss while the larger housing controls fit.
+A check valve may also open only partly during the available time.
+
+\begin{nomenclature}
+$d_{b,j}$ & Measured circular reference bore for port $j$ & m\\
+$h_j$ & Radial distance from that bore to the edge of its concentric installation feature at the plane studied & m\\
+$\mathcal L_j$ & Installed-port differential at the stated flow, bore, fluid and valve state, positive for steady forward loss & Pa\\
+$B_{j,\rm use}$ & Available forward pressure differential at the specified time after chamber and drive constraints & Pa\\
+\end{nomenclature}
+\topic{2.31.4\quad Pair pressure loss with the required port flow}
+For steady forward flow with matched tap elevations and areas, the
+coefficient convention of (F2.80) gives [14]
+\begin{equation}
+ \mathcal L_j=K_{b,j}\frac{\rho}{2}
+ \left(\frac{4Q_j}{\pi d_{b,j}^{\,2}}\right)^2
+ =\frac{8\rho K_{b,j}Q_j^2}{\pi^2d_{b,j}^{\,4}} .
+\end{equation}
+Use the actual installed curve if available. Keep $K_{b,j}$ tied to its
+reference area and operating state. During a pulse use the valve's
+opening and closing response and the corresponding signed differential.
+A coefficient taken at full opening can miss these changes. Use the
+total drop once, including any opening load already present in the data.
+
+During forward delivery in Mode I, substitute the port differential
+into the current equation (F2.285). With $p_{\rm out}^{g,*}$ the
+required gauge pressure at the piston outlet,
+\begin{equation}
+ \boxed{K_t i_{\rm req}=M_0+\frac{\ell D^2}{8}
+ \left[p_{\rm out}^{g,*}+\ell_{O,1}+\mathcal L_{O,1}\right]} .
+\end{equation}
+Check voltage with the slope of this full chamber pressure. A change
+to $D$ alone at fixed ideal flow, motion fraction and efficiency changes
+plunger speed and travel. The peak swept flow in (F2.284) stays the same.
+Consequently a larger cylinder can reduce valve losses only if the port
+or its flow history also changes.
+
+\topic{2.31.5\quad Link the flow opening to the machined plate}
+For positive $B_{j,\rm use}$ and the steady assumptions of (F2.304),
+a concentric circular feature on the gland plate must satisfy both
+\begin{equation}
+ \boxed{
+ \left(\frac{8\rho K_{b,j}Q_j^2}{\pi^2 B_{j,\rm use}}\right)^{1/4}
+ \le d_{b,j}\le
+ \frac{D-g}{2}-w-e-2h_j},\qquad b_j=d_{b,j}+2h_j .
+\end{equation}
+The right side follows from the individual gland clearance. Also check
+the pair condition (F2.302). If the bounds cross, that port cannot
+satisfy both requirements under the assumed conditions. Re-evaluate
+$K_{b,j}$ and $h_j$ for each candidate. Use actual drawings for
+eccentric features or multiple passages. Record the nominal thread
+separately from the measured passage [16].
+
+{\small\raggedright [14] Carpintero et al.,
+\href{https://doi.org/10.3390/w15132475}{\emph{Water} 15 (2023), Figs.~4--6}, steady check-valve data.
+[16] \href{https://www.iso.org/standard/21274.html}{ISO 6708:1995}, DN designation.
+No pressure allowance, loss coefficient or housing dimension has been assigned.\par}
+
+\clearpage
+\fittitle{SUPPLY COMPARISONS}{Keep the impeller choice open}
+Run each candidate at the same signed flow and pressure targets at the
+phantom. Preserve the piston taps and their own PDS limits. Use the
+same fluid, temperature, intended timing and return boundary for each
+matched comparison. Record any change in precharge or load calibration.
+
+\begin{nomenclature}
+$p_{\rm ret}^g$ & Gauge pressure at the common return reference upstream of the feed path & Pa\\
+$p_{F,\rm lo},p_{E,\rm hi}$ & Combined filling floor and ejection ceiling at the cap, expressed as gauge pressures & Pa\\
+\end{nomenclature}
+\topic{2.31.6\quad Move the pressure source without moving the targets}
+Use $G_B$ for the upstream impeller rise (Section 2.10) and $G_D$
+for the downstream rise (Section 2.29). For each arrangement
+use its actual passive feed drop $D_f$ and passive drop $D_{\rm pass}$
+between the piston outlet and the aortic inlet. Zero entries in the table indicate an absent impeller. A stopped
+unit left in the line would need its own measured differential.
+\begin{equation}
+ p_{\rm in}^g=p_{\rm ret}^g+G_B-D_f,\qquad
+ p_{\rm out}^{g,*}=p_A^{g,*}+D_{\rm pass}-G_D .
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.2}%
+\begin{tabularx}{\linewidth}{@{}p{37mm}cc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Case} & \textbf{Upstream} & \textbf{Downstream} & \textbf{Check at matched duty}\\
+\midrule
+Piston alone & 0 & 0 & Return pressure, complete filling and ejection margin.\\
+Upstream impeller & $G_B(t)$ & 0 & Inlet opening, net refill and next sealing pressure.\\
+Downstream impeller & 0 & $G_D(t)$ & Simultaneous boost, outlet loss, low flow and pulse timing.\\
+\bottomrule
+\end{tabularx}\par}
+Use the achievable pressure rise at the local flow [70]. With the
+inlet check closed in Mode I, $G_B$ affects the prior filling state
+but cannot be subtracted from the instantaneous ejection load. In Mode III
+the upstream impeller feeds $I_1$ on the rod side. The internal transfer
+$O_1$ to $I_2$ retains its separate balance. For both wet modes apply
+the simultaneous face loads and the appropriate valve states.
+
+\topic{2.31.7\quad Compare each port over its own conducting interval}
+In Mode I express the chamber limits of Section 2.9 in gauge pressure
+and intersect them with the drive limits in (F2.290). With $p_\pm$
+evaluated on the proposed motion, load and pressure slope,
+\begin{align}
+ p_{F,\rm lo}&=\max(p_{F,\min}^g,p_-),&
+ p_{E,\rm hi}&=\min(p_{E,\max}^g,p_+),\\
+ B_{I,\rm use}&=p_{\rm in}^g-\ell_{I,1}-p_{F,\rm lo},&
+ B_{O,\rm use}&=p_{E,\rm hi}-p_{\rm out}^{g,*}-\ell_{O,1}.
+\end{align}
+Keep the other signed limits and the complete time history. Re-evaluate
+the losses and valve state if the pressure or size changes. Check
+isolated chambers separately. No positive steady drop fits a non-positive
+allowance.
+
+{\small\raggedright\textbf{Report by configuration.} Keep feasible, excluded
+and unresolved assemblies with the limiting event, margin, fit and waveform
+error. Compare all required duties and report the stress check separately.
+No impeller choice, minimum ID or ranking has been set. Decision 22,
+[12,26,70] and Sections 2.9, 2.27--2.30.\par}
+\clearpage
+\endgroup
