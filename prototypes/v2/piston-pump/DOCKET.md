@@ -237,6 +237,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Bench check of the assumption.** Record rear gauge pressure, cap pressure and plunger position on a common time base for each intended timing and load. Include reversals and holds. Bound pressure measurement error and annular area tolerances. Use (F2.246) to test the assumption once a force error allowance has been agreed. Restore the rear pressure term if the installed vents exceed that allowance. The nominal flow and upper rate combination remains a stress check under Decision 18.
 
+## For review · Mode I from operating BDC to the outlet pressure threshold
+
+**18 December 2026.** [Section 2.26, pp. 96–98](derivation/pump.pdf) and the [LaTeX source](derivation/mode-i-opening.tex) apply Decisions 07–09, 15 and 20. The reference case starts with both valves seated at departure from BDC. If the inlet seals later, retain BDC as the travel datum and start sealed compression at the actual seating pressure and position. Use the signed port balance if there is no isolated interval.
+
+**Cap state.** Carry forward the pressure from filling. Use either the total pressure-dependent compliance or its component model. The local linear approximation requires little variation over the pressure rise. The dry rear remains at atmospheric pressure. Its pressure equals the reference at the exposed rod, so only cap gauge pressure contributes to the hydraulic force.
+
+**Threshold calculation.** Compare the cap pressure with the local downstream pressure plus the installed opening differential. For a pulsatile load find the first admissible crossing of (F2.251). For a fixed load use (F2.252) and Figure 31 to obtain plunger travel and elapsed time. Flag a threshold already met at sealing, a crossing at TDC, an unreachable threshold or an earlier drive or pressure limit. Apply the pressure force once with (F2.254).
+
+**Design implication.** For the sealed start and a fixed threshold, (F2.257) links the fraction of travel needed for compression to mean delivery and beat rate. At fixed flow, efficiency and compression volume a shorter stroke leaves a smaller fraction of travel after the pressure crossing. Re-evaluate compliance, pressure and efficiency at each duty.
+
+**Evidence needed.** Determine the sealing state, assembled cap compliance and local pressure history on both sides of the outlet. Agree the opening differential definition for the mechanism under consideration. Use independent load cases to check pressure crossing, observed lift and sustained flow against synchronised position. Keep valve selection, post-opening behaviour and code implementation open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

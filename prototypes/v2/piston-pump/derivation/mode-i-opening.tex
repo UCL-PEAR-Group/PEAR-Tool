@@ -1,0 +1,214 @@
+% Analytical review only. Decisions 07--09, 15 and 20.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\openingtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.26\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\openingtitle{MODE I}{Cap pressure from BDC to outlet cracking}
+In Mode I the dry rear vents to room air. The liquid in the cap begins
+the advance at the pressure left by filling. The vents impose no pressure
+condition on that liquid. The calculation ends at the first instant the
+outlet meets its opening pressure criterion.
+
+\begin{nomenclature}
+$t_0,T_A$ & Start of motion from operating BDC and duration of the advance, excluding holds & s\\
+$t_a,u_a$ & Start of the sealed interval on advance and corresponding fraction of moving time & s, 1\\
+$p_a$ & Absolute cap pressure at the start of the sealed interval & Pa\\
+$s_a,x$ & Travel from BDC to sealing and additional travel since sealing & m\\
+$\mathcal B_c(p)$ & Volume absorbed by the sealed cap as pressure rises from $p_a$ to $p$ & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.26.1\quad Separate the position datum from the pressure datum}
+Take positive travel towards the cap. Use the operating BDC of Section
+2.4, which already includes clearance. From (F2.33)--(F2.34),
+\begin{equation}
+ \begin{aligned}
+ s_c(t)&=z_p(t)-z^{\rm op}_{p,\rm BDC},\quad
+ s_a=s_c(t_a),\quad p_a=p_c(t_a),\\
+ x(t)&=s_c(t)-s_a=z_p(t)-z_p(t_a).
+ \end{aligned}
+\end{equation}
+For the reference case both valves are seated at departure. Take
+$t_a=t_0$, $s_a=0$ and $p_a=p_c(t_0)$. If the inlet seats later, use
+(F2.239) with signed inlet flow up to $t_a$ or measure $p_a$ and $s_a$
+then [1]. If the outlet is already conducting, skip sealed compression.
+
+\topic{2.26.2\quad Integrate the closed cap balance}
+While $\mathbf V=(0,0,0,0)$ assume negligible leakage, uniform pressure,
+fixed phase masses and the local deformation model of Section 2.7.
+With $A_c=\pi D^2/4$ and $C_c=C_{\rm tot,c}>0$, (F2.239) reduces to
+\begin{equation}
+ C_c(p_c)\dot p_c=A_c\dot z_p,\qquad
+ \boxed{\mathcal B_c(p_c(t))=\int_{p_a}^{p_c(t)}C_c(q)\,\mathrm dq=A_c x(t)} .
+\end{equation}
+The compliance in $\mathrm{m^3/Pa}$ includes liquid compression, any
+trapped gas in the wet cap and structural expansion [7]. Use (F2.48)
+or a measured total once. Use absolute pressure in the gas term.
+
+\topic{2.26.3\quad Insert the reference motion}
+For $u=(t-t_0)/T_A$, $u_a=(t_a-t_0)/T_A$ and the quintic $G$ of (F2.157),
+the positive compliance makes $\mathcal B_c$ invertible on its valid range.
+\begin{equation}
+ \boxed{p_c(t)=\mathcal B_c^{-1}
+ \left(A_c S_{\rm op}[G(u)-G(u_a)]\right)} .
+\end{equation}
+When $C_c$ varies little, set $C_{a,c}=C_c(p_a)$. Then
+\begin{equation}
+ p_c(t)\simeq p_a+\frac{A_c S_{\rm op}}{C_{a,c}}[G(u)-G(u_a)] .
+\end{equation}
+For both valves seated at BDC, $u_a=0$. Equation (F2.250) becomes
+\[
+ \boxed{p_c(t)\simeq p_c(t_0)+\frac{\pi D^2 S_{\rm op}}{4C_{a,c}}
+ (10u^3-15u^4+6u^5)} .
+\]
+The pressure starts at $p_c(t_0)$ with zero slope as the plunger starts
+from rest. Obtain $p_c(t_0)$ from the preceding fill or a measurement.
+The inlet supply pressure alone does not fix it.
+
+\clearpage
+\openingtitle{OUTLET PRESSURE}{How far must the plunger travel?}
+The cap must overcome the local pressure just beyond $O_1$ and the
+opening differential of the valve [2]. The downstream circuit can change
+that pressure while the valve remains closed.
+
+\begin{nomenclature}
+$p_d(t)$ & Absolute pressure at the downstream face of the seated outlet & Pa\\
+$\Delta p_{\rm cr,O}$ & Forward differential for incipient opening of $O_1$ in the quasi-static model & Pa\\
+$p_\star(t)$ & Required absolute pressure at the upstream face & Pa\\
+$\mathcal I$ & Time interval over which the sealed calculation is admissible & s\\
+$t_{\rm cr,O}$ & First time the pressure criterion holds in the admissible interval & s\\
+$x_{\rm cr},s_{\rm cr,O}$ & Travel to the criterion from sealing and from BDC, respectively & m\\
+$F_{\rm I,cr}$ & Signed pressure contribution to drive force at that instant & N\\
+\end{nomenclature}
+
+\topic{2.26.4\quad Find the first admissible crossing}
+Assume the upstream valve face sees the mean cap pressure. Correct
+tap readings to the valve elevations. With a constant opening differential,
+\begin{equation}
+ p_\star(t)=p_d(t)+\Delta p_{\rm cr,O},\qquad
+ \boxed{t_{\rm cr,O}=\inf\{t\in\mathcal I:p_c(t)\ge p_\star(t)\}} .
+\end{equation}
+Here $\mathcal I$ starts at $t_a$ and ends at the first of TDC, loss of
+isolation or a drive or pressure limit. Include the limiting instant.
+Use synchronised traces. A pulsatile $p_d(t)$ can produce several
+crossings. An empty set means no predicted crossing in this interval.
+At a crossing use $s_{\rm cr,O}=s_c(t_{\rm cr,O})$ and
+$z_{p,\rm cr}=z^{\rm op}_{p,\rm BDC}+s_{\rm cr,O}$.
+
+\topic{2.26.5\quad Solve directly for a fixed downstream pressure}
+Take $p_\star$ constant only over the sealed interval. Substituting
+$p_\star$ in (F2.248) gives the travel required to reach the criterion.
+\begin{equation}
+ x_{\rm cr}=\begin{cases}
+ 0 & p_a\ge p_\star,\\[2pt]
+ \mathcal B_c(p_\star)/A_c & p_a<p_\star,
+ \end{cases}
+ \qquad \boxed{s_{\rm cr,O}=s_a+x_{\rm cr}} .
+\end{equation}
+If $p_a\ge p_\star$, check for earlier valve motion. The sealed model
+cannot date an earlier crossing. For nearly constant compliance define
+$[y]_+=\max(y,0)$ and obtain
+\begin{equation}
+ \boxed{s_{\rm cr,O}\simeq s_a+
+ \frac{4 C_{a,c}}{\pi D^2}
+ [p_d+\Delta p_{\rm cr,O}-p_a]_+} .
+\end{equation}
+The required compression volume has units $\mathrm{m^3}$, so dividing
+by area gives metres. Recalculate $C_{a,c}$ when the bore, trapped
+volume or faceplate design changes. See (F2.55) for area cancellation.
+
+\topic{2.26.6\quad Check the drive at the crossing}
+At a continuous crossing from below, (F2.238) gives
+\begin{equation}
+ \boxed{F_{\rm I,cr}=A_c[p_d(t_{\rm cr,O})+
+              \Delta p_{\rm cr,O}-p_{\rm atm}]} .
+\end{equation}
+For fixed area, sealing pressure and threshold, greater compliance
+increases travel to the same pressure force. Check inertia, friction
+and motor limits throughout the approach (Section 2.22). The valve
+differential has already entered the force through $p_c$.
+
+{\small\raggedright\textbf{Basis.} Decisions 07--09, 15 and 20.
+[1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., Eq.~(7)}, inlet closure lag.
+[2] \href{https://doi.org/10.3390/encyclopedia4020052}{Chappel, discussion following Eq.~(16)}, pressure criterion.
+[7] \href{https://doi.org/10.5545/sv-jme.2017.4313}{Feng et al.}, compliance mechanisms.
+No coefficients or valve dimensions have been transferred.\par}
+\clearpage
+\openingtitle{OPENING TIME}{How much of the advance remains?}
+Use the motion law to time a fixed threshold. For a varying downstream
+pressure, find the first crossing directly with (F2.251).
+
+\begin{nomenclature}
+$\lambda_{\rm cr}$ & Fraction of advance from BDC to the pressure criterion & 1\\
+$u_{\rm cr}$ & Fraction of the moving time elapsed at the criterion & 1\\
+$T_{\rm rem}$ & Remaining moving time before operating TDC & s\\
+\end{nomenclature}
+
+\topic{2.26.7\quad Convert position to time}
+For the reference advance, $G'(u)=30u^2(1-u)^2$ is positive inside
+the sweep. Every reachable position has one corresponding time.
+\begin{equation}
+ \lambda_{\rm cr}=\frac{s_{\rm cr,O}}{S_{\rm op}},\qquad
+ \boxed{G(u_{\rm cr})=10u_{\rm cr}^3-15u_{\rm cr}^4+6u_{\rm cr}^5
+        =\lambda_{\rm cr}} .
+\end{equation}
+If $0\le\lambda_{\rm cr}\le 1$, solve on $[0,1]$, for example by bisection.
+\begin{equation}
+ \boxed{t_{\rm cr,O}=t_0+T_A u_{\rm cr}},\qquad
+ T_{\rm rem}=T_A(1-u_{\rm cr}) .
+\end{equation}
+\par{\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,text=ink]
+\begin{scope}[x=7.3cm,y=3.45cm]
+\foreach \x/\lab in {0/0,0.25/{0.25},0.5/{0.5},0.75/{0.75},1/1}{
+ \draw[ink!14] (\x,0)--(\x,1) (0,\x)--(1,\x);
+ \node[below] at (\x,0){$\lab$};
+ \node[left] at (0,\x){$\lab$};}
+\draw[ink] (0,1)--(0,0)--(1,0);
+\draw[ink!55,dashed] (0,0)--(1,1);
+\draw[accent,very thick,domain=0:1,samples=81,variable=\u]
+ plot (\u,{\u*\u*\u*(10-15*\u+6*\u*\u)});
+\fill[accent] (.5,.5) circle (1.7pt);
+\node at (.5,-.27){Fraction of moving time $u$};
+\node[rotate=90] at (-.17,.5){Fraction of travel $G(u)$};
+\end{scope}
+\draw[accent,very thick] (8,3.15)--(8.95,3.15);
+\node[anchor=west] at (9.06,3.15){Quintic motion};
+\draw[ink!55,dashed] (8,2.55)--(8.95,2.55);
+\node[anchor=west] at (9.06,2.55){Equal fractions};
+\node[anchor=north west,align=left,text width=55mm] at (7.94,2.15)
+ {Read across from the required travel fraction to the curve, then down to the time axis. Early in the stroke the plunger is still accelerating.};
+\end{tikzpicture}
+\par}
+{\small\textbf{Figure 31.} The reference motion alone determines this curve.
+Before mid-stroke, the time fraction exceeds the travel fraction.
+At half travel the two fractions coincide.\par}
+
+\topic{2.26.8\quad Interpret and test the result}
+If $\lambda_{\rm cr}>1$, there is insufficient travel at the stated fixed
+threshold. Equality leaves no further forward travel. A value below
+one leaves time for lift and flow, subject to the drive and circuit.
+Do not use $T_{\rm rem}$ as measured delivery time.
+
+For a sealed start at BDC and fixed $p_\star>p_a$, substitute the Mode I
+stroke from (F2.31) at the target mean flow $\overline Q>0$ to obtain
+\begin{equation}
+ \lambda_{\rm cr}=\frac{\mathcal B_c(p_\star)}{A_c S_{\rm op}}
+ =\boxed{\frac{f_h\,\eta_{v,c}\,\mathcal B_c(p_\star)}{\overline Q}} .
+\end{equation}
+At fixed flow, efficiency and compression volume, a higher beat rate
+uses more of the shorter stroke to reach the threshold. Re-evaluate
+those inputs at each duty. Count compression once in the efficiency.
+
+On independent load cases, time-align position, local pressures and
+signed flow. Check inlet seating, threshold crossing, outlet lift and
+sustained flow (F2.40) separately.
+
+\clearpage
+\endgroup

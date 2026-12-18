@@ -69,6 +69,7 @@ brief.write("impeller-brief.pdf")
 | [Pressure and mechanical resistance](derivation/loads.tex) | Section 2.23 maps pressure, seal and guide forces to the drive. It distinguishes screw, support and motor losses from inertia and proposes how to investigate V1 drag. For review. |
 | [Plunger pressure forces](derivation/pressure.tex) | Section 2.24 defines the pressure reference and assumptions, identifies the active inlet for each sweep, and tests when chamber pressure assists motion. Figure 29 shows the balance condition. For review. |
 | [Mode I pressure and air vent](derivation/mode-i.tex) | Section 2.25 assumes atmospheric pressure in the vented rear throughout Mode I. It derives the cap pressure load and the return assistance condition. The restricted vent model is a sensitivity check. |
+| [Mode I pressure before ejection](derivation/mode-i-opening.tex) | Section 2.26 relates the sealed cap pressure to the quintic advance and predicts the outlet pressure threshold in position and time. For review. Lift and sustained flow remain separate events. |
 | Catalogue and CAD | See the docket for procurement decisions. V2 production dimensions and CAD export remain open. |
 
 For the timing table, use equations (F2.122) and (F2.125). Multiply durations in seconds by 1,000 for milliseconds. The Mode I inlet and outlet columns give dimensionless lower bounds on peak flow divided by mean delivery. Mode II has two beats per cycle. Decimal places preserve arithmetic for import. Pair each rate with a compatible load before using a row as a test case.
