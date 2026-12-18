@@ -40,44 +40,45 @@
 }
 \ExplSyntaxOff
 \commonboresub{PHYSICAL INPUT}{One valve bore for the full flow range}
-Set $d_b$ to the measured diameter of a specified fixed circular passage.
-Evaluate the same input at every active port in the common-bore comparison.
-Cylinder ID $D$, rod diameter $d$, moving flow area and installation
-diameter $b_j$ remain separate. A shared bore still allows different
-inlet and outlet mechanisms.
+The rig measures \textbf{volumetric flow rate}. Use the same fixed
+passage diameter $d_b$ at every active port in this comparison. Keep
+cylinder ID $D$, rod diameter $d$, moving flow area and installation
+diameter $b_j$ separate. Inlet and outlet mechanisms may differ.
 
 \begin{nomenclature}
 $d_b,\ A_{\rm ref,b}$ & Common physical bore and reference area from Section 2.9 & m, $\mathrm{m^2}$\\
-$u_{b,j}$ & Signed section-mean velocity in port $j$ & $\mathrm{m/s}$\\
+$Q_{\rm meas}(t)$ & Flow rate at the meter location, if time resolved & $\mathrm{m^3/s}$\\
+$Q_j(t)$ & Flow rate through port $j$, positive in its forward direction & $\mathrm{m^3/s}$\\
+$u_{b,j}$ & Calculated section-mean velocity in port $j$, optional & $\mathrm{m/s}$\\
 $\xi_j$ & Fraction of one beat occupied by the associated moving sweep & 1\\
 $\lambda_{V,j}$ & Ideal volume through the port on that sweep divided by net mean volume per beat & 1\\
 \end{nomenclature}
 
-\topic{2.32.1\quad Enter a diameter or solve for it}
-Continuity for the incompressible reference fluid gives the forward
-calculation. Inverting it at the peak forward flow with positive admissible
-section speed $u_{j,\lim}$ gives a lower bound.
+\topic{2.32.1\quad Relate the flowmeter to the valve}
+Record the meter location, sign convention, units and averaging window.
+Compare the model and data at the same section and time resolution.
+For a signed trace over a complete mechanical cycle of duration $T_m$,
 \begin{equation}
+ \overline Q_{\rm meas}=\frac{1}{T_m}\int_0^{T_m}Q_{\rm meas}(t)\,\mathrm dt,
+ \qquad
  A_{\rm ref,b}=\frac{\pi d_b^2}{4},\qquad
- u_{b,j}(t)=\frac{4Q_j(t)}{\pi d_b^2},\qquad
- d_b\ge\sqrt{\frac{4Q_{j,\rm pk}}{\pi u_{j,\lim}}}.
+ u_{b,j}(t)=\frac{4Q_j(t)}{\pi d_b^2}.
 \end{equation}
-Use a speed limit only with evidence for this passage and operating
-condition. The pressure calculation on p.~118 gives an alternative test.
-A fixed bore carries different flow rates by changing velocity.
+At equal density, use the meter trace directly for a port only if the
+path is unbranched with negligible storage and leakage, with signs aligned.
+A shared outlet meter alone cannot resolve overlapping branch flows.
+See Sections 2.5.6 and 2.8.3. No velocity measurement is required.
 
 \topic{2.32.2\quad Convert the mean requirement into a pulse}
 For complete filling, rigid chambers, no leakage, instantaneous checks
 and the reference quintic, the port passes $\lambda_{V,j}\overline Q T_h$
 during a move lasting $\xi_j T_h$. As $\max G'=15/8$,
 \begin{equation}
- \boxed{Q_{j,\rm pk}^{\rm ideal}=\frac{15\lambda_{V,j}}{8\xi_j}\overline Q},
- \qquad
- u_{b,j,\rm pk}^{\rm ideal}=\frac{15\lambda_{V,j}\overline Q}{2\pi \xi_j d_b^2}.
+ \boxed{Q_{j,\rm pk}^{\rm ideal}=\frac{15\lambda_{V,j}}{8\xi_j}\overline Q}.
 \end{equation}
 For Mode I, $\lambda_{V,j}=1$ for both ports. With no dwell, the ejection and
-filling fractions are complementary. A short advance governs outlet
-speed and a short return governs inlet speed. The two peaks occur on
+filling fractions are complementary. A short advance raises peak outlet
+flow and a short return raises peak inlet flow. The two peaks occur on
 different sweeps. A dwell shortens the available motion if the same
 phase length is retained.
 
@@ -95,28 +96,20 @@ phase length is retained.
 \end{tabular*}\par}
 At fixed mean and moving fraction the ideal peak is independent of
 heart rate. Actual pressure, acceleration, lift and delay remain rate
-dependent. Verify the signed port traces independently.
-
-For the 40\% move only, let $U=u_{j,\lim}/(1\,\mathrm{m/s})$ be a
-dimensionless speed limit held fixed across flows. At the three means
-in the table, the speed-based minimum diameters are respectively
-\[
- \frac{14.10}{\sqrt{U}}\,\mathrm{mm},\qquad
- \frac{22.30}{\sqrt{U}}\,\mathrm{mm},\qquad
- \frac{26.39}{\sqrt{U}}\,\mathrm{mm}.
-\]
-The last value covers this speed test alone. The unit used to scale
-$U$ does not prescribe a speed.
+dependent. These peaks are predictions from the target mean $\overline Q$.
+If the meter reports only a mean, compare means. A mean alone cannot
+verify peak flow, reversal or valve timing. Verify meter bandwidth and
+direction sensitivity before comparing signed pulses.
 
 {\small\raggedright\textbf{Basis.} [12] PDS-PUMP-001, P01, and Decisions
-10, 13--15. Use the actual timing and measured flow at the installed
-valve for acceptance. The ideal reference supplies no margin for delays.\par}
+10, 13--15 and 23. Use flow and pressure loss for sizing (p.~118).
+The ideal reference supplies no margin for delays.\par}
 
 \clearpage
 \commonboresub{DIAMETER SWEEP}{What would a proposed bore have to pass?}
-Express the measured bore in millimetres or inches, then use SI units
-in the equations. The calculations below refer to a single valve in
-Mode I. They make no assignment of a permissible speed.
+Enter the bore in millimetres or inches, then use SI units in the
+equations. The Mode I speeds below are optional calculations from port
+flow and area. The pressure test can use flow directly.
 
 \begin{nomenclature}[Unit]
 $d_{\rm mm}$ & Numerical value of the physical bore in millimetres, $d_b/(1\,\mathrm{mm})$ & 1\\
@@ -127,7 +120,7 @@ At 7 L/min with a 40\% move, $Q_{j,\rm pk}=32.8125$ L/min for
 the ideal trace. Apply (F2.310) and (F2.304) at this flow.
 \begin{equation}
  u_{b,j,\rm pk}\simeq\frac{696.303}{d_{\rm mm}^2}\,\mathrm{m/s},
- \qquad Z_j=\frac{u_{b,j,\rm pk}^2}{2},\qquad
+ \qquad Z_j=\frac{8Q_{j,\rm pk}^2}{\pi^2d_b^4},\qquad
  \frac{B_{j,\rm use}}{\rho K_{b,j}}\ge Z_j .
 \end{equation}
 For $K_{b,j}>0$, the last test concerns the pressure at this particular
@@ -173,14 +166,14 @@ section speeds in metres per second follow.\par
 \texttt{ValveBoreInch}. Rebuilding replaces this paragraph with the
 area, both units and all nine peak speeds. Leave both fields blank
 for the symbolic review.\par
-For the same permissible speed, (F2.310) gives the change in required
-diameter between the ends of the same timing case.
+For the same timing, density, loss coefficient and pressure allowance,
+(F2.313) gives the ratio of minimum bores at the two peak flows.
 \[
  \frac{d_{\rm req}(7\,\mathrm{L/min})}{d_{\rm req}(2\,\mathrm{L/min})}
  =\sqrt{\frac{7}{2}}\simeq1.871 .
 \]
-This ratio compares two minimum diameters. One installed bore can serve
-both at different velocities provided the valve also functions at low flow.
+One bore can serve both duties if the valve opens and seats correctly
+at low flow and satisfies the other checks on pp.~118--119.
 }
 {\small\raggedright [15] \href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{NIST SP 811, Appendix B.8},
 $1\,\mathrm{in}=25.4\,\mathrm{mm}$.
@@ -189,10 +182,10 @@ to a physical passage.\par}
 
 \clearpage
 \commonboresub{HYDRAULIC LIMIT}{Which port and phase set the minimum?}
-Keep each pressure allowance paired with its simultaneous flow.
-Take the largest required diameter only after calculating each constraint.
-Use one supply arrangement at a time. Compare all required modes
-within that arrangement.
+Pair each pressure allowance with the simultaneous port flow. When an
+installed pressure-drop curve is available, compare its loss at $Q_j$
+directly with $B_{j,\rm use}$ under matching conditions. Check all modes
+for each supply arrangement separately.
 
 \begin{nomenclature}
 $\kappa,\ \mathcal D_{\rm op}$ & A compatible operating case and the set of required cases (Section 2.22) & ---\\
@@ -255,8 +248,7 @@ $\mathcal S_\kappa$ & Set of candidate assemblies passing all checks for one cas
 \topic{2.32.7\quad Intersect the hydraulic and geometric limits}
 For fixed flow traces, coefficients and allowances independent of bore,
 take the supremum over required cases, active ports and forward times.
-Include only applicable terms. Add a velocity condition from (F2.310)
-if independently specified.
+Include only applicable terms. This check requires no velocity input.
 \begin{equation}
  \boxed{d_{\rm lo}=\sup_{\kappa\in\mathcal D_{\rm op},\,j,\,t}
  \left\{d^{\rm req}_{\kappa j}(t),\ d_{\rm pair,F}(t),\ d_{12}(t)\right\}} .

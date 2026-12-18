@@ -47,7 +47,9 @@ brief.write("impeller-brief.pdf")
 
 At the top of [common-bore.tex](derivation/common-bore.tex), put a positive physical diameter in the last pair of braces of either `\ValveBoreMM` or `\ValveBoreInch`. Use a number in millimetres or a decimal or fraction in inches, without a unit suffix. Leave both empty for the symbolic derivation. A nominal pipe size alone is insufficient.
 
-Rebuild the note to see both units, passage area and nine ideal single-chamber peak velocities on p. 117. To try a dimension in a separate PDF without editing the source, run the following from `derivation` in Bash. The fraction illustrates the input format only.
+Use volumetric flow rate for comparison with the meter at its installed location. Page 116 gives predicted single-chamber peak flows. Rebuilding with a bore adds both units, passage area and nine calculated peak velocities on p. 117. No velocity measurement or speed threshold is required for the pressure-loss check on p. 118.
+
+To try a dimension in a separate PDF without editing the source, run the following from `derivation` in Bash. The fraction illustrates the input format only.
 
 ```bash
 pdflatex -halt-on-error -jobname=bore-review '\def\ValveBoreInch{3/4}\input{pump.tex}'
