@@ -1,0 +1,138 @@
+% Decision 21. Scope ends at the external piston inlet. No source hardware selected.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\inlettitle}[3]{%
+{\sffamily\bfseries\color{accent}SECTION 2.27\quad / \quad #1\quad / \quad #2}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#3}\par}
+\inlettitle{MODE I}{DECISION 21}{From filling to the next ejection}
+Prescribe pressure at the external piston inlet, after the feed line.
+Calculate the pressure in the wet cap through filling. Carry that state
+into the next advance. The same calculation applies to any source
+providing the specified inlet conditions.
+
+\begin{nomenclature}
+$p_{\rm in}^g$ & Gauge pressure at the piston inlet tap, denoted $p_{\rm in}$ in Sections 2.9--2.12 & Pa\\
+$p_F$ & Cap gauge pressure during filling, $p_F=p_c-p_{\rm atm}$ & Pa\\
+$t_s,p_{\rm seal}$ & Previous outlet seating time and cap gauge pressure then, from Section 2.11 & s, Pa\\
+$t_a,p_a$ & Start of sealed compression and absolute cap pressure then, from Section 2.26 & s, Pa\\
+\end{nomenclature}
+
+\topic{2.27.1\quad Locate the inlet pressure}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \x/\lab/\sym in {1.5/Supply exit/{p_D^g},5.6/Pump inlet/{p_{\rm in}^g},9.7/Valve entry/{p_U},13.8/Wet cap/{p_F}}{
+ \filldraw[draw=ink!45,fill=ink!4] (\x-1.28,0) rectangle (\x+1.28,.86);
+ \node at (\x,.43){$\sym$};
+ \node[font=\sffamily\small] at (\x,1.24){\lab};}
+\filldraw[fill=accent!10,draw=accent,thick] (4.32,0) rectangle (6.88,.86);
+\node[accent] at (5.6,.43){$p_{\rm in}^g$};
+\foreach \a/\b/\drop in {2.78/4.32/{D_f},6.88/8.42/{\ell_{I,1}},10.98/12.52/{\Delta p_{I,1}}}{
+ \draw[ink,thick,->] (\a,.43)--node[below=2pt]{$\drop$}(\b,.43);}
+\draw[accent,thick] (5.6,-.06)--(5.6,-.37);
+\node[anchor=north,accent,font=\sffamily\small\bfseries] at (5.6,-.37){Design interface};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 32.} Gauge pressures during forward filling.
+Each signed drop spans one interval. The supply designer accounts for
+$D_f$. The piston calculation starts at the highlighted tap.\par}
+
+With $I_1$ conducting, the branch correction $\ell_{I,1}$ ends at the
+installed valve entrance. Its pressure differential $\Delta p_{I,1}$
+includes the installed passage through to the cap. Hence
+\begin{equation}
+ \boxed{p_F(t)=p_{\rm in}^g(t)-\ell_{I,1}(t)-\Delta p_{I,1}(t)} .
+\end{equation}
+Use the differential for the actual flow and valve state. Count opening
+resistance once. A seated check valve can support a pressure difference
+at zero flow. Do not extrapolate a forward-flow curve through closure.
+
+\topic{2.27.2\quad Carry the cap state across BDC}
+With a constant atmospheric reference, integrate (F2.239) from $t_s$ to $t_a$
+using the instantaneous cap compliance and the fixed chamber flow planes.
+\begin{equation}
+ \boxed{p_a=p_{\rm atm}+p_{\rm seal}+
+ \int_{t_s}^{t_a}
+ \frac{A_c\dot z_p+Q_{I,1}-Q_{O,1}-Q_{L,c}}{C_c(t)}\,\mathrm dt} .
+\end{equation}
+Use the signed port flows, including any reflux. The swept term is
+negative on return. The integral has units of Pa. It vanishes for
+exact replacement of swept volume throughout the interval with no other flows.
+For an isolated cap (F2.248) follows on advance.
+
+Use measured traces or solve the valve and storage equations together.
+If seating lags BDC, continue through early advance to $t_a$ [1].
+A pressure target alone cannot set $p_a$. At periodic operation check
+that cap pressure and stored volume repeat at the same phase each cycle.
+
+\clearpage
+\inlettitle{INLET SETTING}{FOR REVIEW}{What pressure should the supply deliver?}
+For each duty, give the designer a cycle-mean inlet pressure at the
+highlighted tap, the simultaneous flow demand and the minimum pressure
+needed while filling. The setting is a design input. Its adequacy is a
+calculation result.
+
+\begin{nomenclature}
+$P_k$ & Selected cycle-mean gauge pressure at the external inlet for duty $k$, also $\bar p_{{\rm in},k}^{*}$ & Pa\\
+$r_k(t)$ & Inlet pressure departure from that mean, averaged to zero over the complete cycle & Pa\\
+$P_{\rm floor,k}$ & Necessary lower bound on the mean for the specified filling trace and inlet ripple & Pa\\
+$M_k$ & Least available pressure margin during required filling & Pa\\
+\end{nomenclature}
+
+\topic{2.27.3\quad Prescribe one setting per duty}
+Use the complete mechanical cycle $T_m$ and a common pressure datum.
+\begin{equation}
+ p_{\rm in}^{g,*}(t)=P_k+r_k(t),\qquad
+ \frac{1}{T_m}\int_0^{T_m}r_k(t)\,\mathrm dt=0 .
+\end{equation}
+For an ideal constant inlet set $r_k=0$. Replace it
+with measured or specified ripple when evaluating the installed supply.
+For a given pressure input, solve for inlet flow from the valve response
+and (F2.239). The required net delivery constrains the cycle integral.
+
+\topic{2.27.4\quad Determine the minimum for that filling demand}
+Use (F2.119) with the vented rear at zero gauge pressure. In (F2.102),
+the chamber and the lowest local passage pressure must both pass.
+At each flow and opening state use
+\begin{equation}
+ p_{\rm in,req}(t)=\ell_{I,1}(t)+\max\!\left\{
+ p_{F,\min}(t)+\Delta p_{I,\rm req}(t),\
+ p_{\rm loc,lim}^{\rm abs}-p_{\rm atm}+D_X(t)
+ \right\}.
+\end{equation}
+Here $D_X$ is the depression from the valve entrance to the local
+minimum. The two pressure paths share the same entrance. Taking the
+maximum avoids adding the two drops. Over the required filling
+intervals $\mathcal F_k$, substitution into (F2.88) gives
+\begin{equation}
+ \boxed{P_{\rm floor,k}=\max_{t\in\mathcal F_k}
+ \left[p_{\rm in,req}(t)-r_k(t)\right]},\qquad
+ \boxed{M_k=P_k-P_{\rm floor,k}} .
+\end{equation}
+With a constant inlet, $P_{\rm floor,k}=\max_{t\in\mathcal F_k} p_{\rm in,req}(t)$.
+A negative margin rules out that combination of setting and demand.
+For $M_k\ge0$, still verify timely admission, signed net volume,
+the next $p_a$, motor limits and pressure peaks with the inlet shut.
+Recompute the history if the setting changes the flow or valve motion.
+
+\topic{2.27.5\quad Return the result to the designer}
+Check each prescribed systemic mean against the PDS [12]. If the
+setting is free, report the lowest setting found to satisfy all checks
+and the range examined. For each duty report
+$P_k$, $P_{\rm floor,k}$, $M_k$ and the time and flow at the smallest
+margin. Leave the minimum unresolved if required data are missing.
+For an impeller, use the separate conversion on p.~45. A raised
+reservoir or a pneumatically driven chamber can be compared at the same
+tap [68]. Verify return balance and pressure ripple for each arrangement.
+
+{\small\raggedright\textbf{Basis.} [12] PEAR \emph{PDS\_Pump.pdf}, pp.~1 and 5.
+[68] Malone et al., \href{https://doi.org/10.3389/fcvm.2022.910120}{\emph{Front. Cardiovasc. Med.} 9 (2022), 910120},
+Fig.~1 and discussion of preload reservoirs. Concepts only. No operating
+values or source design have been adopted.\par}
+\clearpage
+\endgroup

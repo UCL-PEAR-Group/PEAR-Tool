@@ -1,6 +1,6 @@
 # PEAR · V2 piston pump
 
-[Design docket](DOCKET.md) · [Valve mechanism matrix](VALVE_MATRIX.md) · [Impeller brief](derivation/impeller-brief.pdf) · [Calculation note](derivation/pump.pdf) · [LaTeX](derivation/pump.tex) · [Review notebook](review.ipynb) · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2)
+[Design docket](DOCKET.md) · [Valve mechanism matrix](VALVE_MATRIX.md) · [Inlet pressure brief](derivation/impeller-brief.pdf) · [Calculation note](derivation/pump.pdf) · [LaTeX](derivation/pump.tex) · [Review notebook](review.ipynb) · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2)
 
 Run the cycle explorer to compare single action, direct O₁ to I₂ transfer in both orientations, and parallel delivery. The rod-first configuration is displayed initially. The model calculates required geometric flows. It flags a direct-hose imbalance without assuming a bypass, a pressure response or a feasible filled stroke. The notebook uses symbolic dimensions and a dimensionless cycle viewer. The earlier worked cases remain in the branch history.
 
@@ -29,13 +29,13 @@ latexmk -pdf -halt-on-error pump.tex
 
 A TeX distribution with pdfLaTeX, Latin Modern and standard LaTeX packages is needed. Two passes of `pdflatex -halt-on-error pump.tex` also work. Commit source, regenerated table and reviewed PDF together. The test checks the table against the Python results. Changes to prose and symbolic equations still require review.
 
-The impeller brief is the team handover page of Section 2.10. Extract it by title in the derivation directory after a rebuild. This step uses the optional `pypdf` package.
+The inlet pressure brief is the team handover page of Section 2.10. Extract it by title in the derivation directory after a rebuild. This step uses the optional `pypdf` package.
 
 ```python
 from pypdf import PdfReader, PdfWriter
 
 doc = PdfReader("pump.pdf")
-title = "Impeller pressure and flow requirements"
+title = "Piston pump inlet requirements"
 page, = (p for p in doc.pages if title in p.extract_text())
 brief = PdfWriter()
 brief.add_page(page)
@@ -70,6 +70,7 @@ brief.write("impeller-brief.pdf")
 | [Plunger pressure forces](derivation/pressure.tex) | Section 2.24 defines the pressure reference and assumptions, identifies the active inlet for each sweep, and tests when chamber pressure assists motion. Figure 29 shows the balance condition. For review. |
 | [Mode I pressure and air vent](derivation/mode-i.tex) | Section 2.25 assumes atmospheric pressure in the vented rear throughout Mode I. It derives the cap pressure load and the return assistance condition. The restricted vent model is a sensitivity check. |
 | [Mode I pressure before ejection](derivation/mode-i-opening.tex) | Section 2.26 relates the sealed cap pressure to the quintic advance and predicts the outlet pressure threshold in position and time. For review. Lift and sustained flow remain separate events. |
+| [Pressure required at the inlet](derivation/inlet-requirement.tex) | Section 2.27 carries the filling pressure into the next advance. Specify a mean gauge pressure at the external inlet with the corresponding flow and check the filling margin. The supply designer chooses how to generate it. |
 | Catalogue and CAD | See the docket for procurement decisions. V2 production dimensions and CAD export remain open. |
 
 For the timing table, use equations (F2.122) and (F2.125). Multiply durations in seconds by 1,000 for milliseconds. The Mode I inlet and outlet columns give dimensionless lower bounds on peak flow divided by mean delivery. Mode II has two beats per cycle. Decimal places preserve arithmetic for import. Pair each rate with a compatible load before using a row as a test case.

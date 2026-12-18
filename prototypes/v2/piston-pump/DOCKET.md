@@ -95,7 +95,7 @@ The difference between successive pulses divided by their mean is twice this val
 
 **For review.** [Section 2.10](derivation/impeller.tex) of the [calculation note, pp. 41–45](derivation/pump.pdf) measures the supply after the feed line and before the external inlet valve. The PDS sets a systemic cycle-mean inlet range of 4–20 mmHg gauge. The proposed transfer-mode arrangement applies this range provisionally at $I_1$ and assesses systemic filling separately at $I_2$. Agree the two physiological targets independently. Check the unresolved volume deficit in Decision 02 as a separate condition.
 
-**Handover.** Use the [impeller brief](derivation/impeller-brief.pdf) to request synchronised suction, discharge and piston inlet pressures with signed impeller flow. Record tap elevations, charge and compliance state, downstream load, blood analogue properties and temperature. Resolve filling and closed-valve intervals, actual valve opening and chamber minima. Preserve the flow associated with each pressure extreme.
+**Handover.** Decision 21 retains the impeller as a reference supply. Use the [inlet pressure brief](derivation/impeller-brief.pdf) to request synchronised suction, discharge and piston inlet pressures with signed impeller flow. Record tap elevations, charge and compliance state, downstream load, blood analogue properties and temperature. Resolve filling and closed-valve intervals, actual valve opening and chamber minima. Preserve the flow associated with each pressure extreme.
 
 **Open calculation.** Determine the signed return pressure and feed-line drop for each compatible mode, flow, rate and loading case. Then report the smallest and largest required mean impeller rises and the instantaneous peak separately. A prescribed inlet mean leaves the peak and the available valve differential undetermined. Verify the signed flow and pressure at the aortic phantom with the circuit team.
 
@@ -248,6 +248,18 @@ The difference between successive pulses divided by their mean is twice this val
 **Design implication.** For the sealed start and a fixed threshold, (F2.257) links the fraction of travel needed for compression to mean delivery and beat rate. At fixed flow, efficiency and compression volume a shorter stroke leaves a smaller fraction of travel after the pressure crossing. Re-evaluate compliance, pressure and efficiency at each duty.
 
 **Evidence needed.** Determine the sealing state, assembled cap compliance and local pressure history on both sides of the outlet. Agree the opening differential definition for the mechanism under consideration. Use independent load cases to check pressure crossing, observed lift and sustained flow against synchronised position. Keep valve selection, post-opening behaviour and code implementation open.
+
+## Decision 21 · Specify pressure at the piston inlet
+
+**Agreed on 18 December 2026.** Carry the cap pressure from filling into sealed compression. The piston model states the required inlet pressure for each operating case at the external tap after the feed line and before the installed inlet path. The designer of the upstream supply chooses how to meet it. The variable-speed impeller drawing from the return remains the reference arrangement from Decision 11. No speed law or source hardware is fixed by the chamber equations.
+
+**Mode I boundary.** [Section 2.27, pp. 99–100](derivation/pump.pdf) and [the source](derivation/inlet-requirement.tex) trace the signed flows from the previous outlet seating to the next sealed advance. Calculate the absolute sealing pressure using (F2.259) or obtain it from synchronised measurements. A seated valve permits a pressure difference at zero flow. Preserve the actual seating time if it falls after BDC.
+
+**Proposed output.** Report the selected cycle-mean inlet gauge pressure, corresponding signed flow trace, filling pressure floor and least margin for the declared rate, flow, timing and load. A constant pressure is an ideal comparison. With ripple use (F2.262). For a fixed test target flag a shortfall. Where the target is free, identify the lowest studied setting that passes pressure, volume, timing and drive checks. Record unknown inputs rather than assigning a pressure rise.
+
+**Handover.** The [one-page brief](derivation/impeller-brief.pdf) separates the PDS systemic settings from source pressure rise. A return-fed impeller requires the return pressure and feed-line drop. A raised reservoir and a pneumatically controlled chamber remain alternative concepts [68]. Compare at the same tap, including pressure variation and closed-loop return balance. Mode III still needs a separate assessment at the internally fed inlet.
+
+**Evidence needed.** Obtain installed inlet pressure and flow behaviour, cap compliance, assembly and fluid limits, drive margin and the circuit load history. Verify net delivery, inlet tracking with uncertainty and the cap pressure at sealing. Use independent cases for validation. No numerical instantaneous minimum has been established.
 
 ## On hold · From outlet opening to delivery
 

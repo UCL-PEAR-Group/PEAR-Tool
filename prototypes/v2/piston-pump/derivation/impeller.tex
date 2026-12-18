@@ -8,11 +8,11 @@
 {\sffamily\bfseries\color{accent}SECTION 2.10\quad / \quad #1 \quad / \quad FOR REVIEW}\par
 {\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
 \supplytitle{FILLING PRESSURE}{Which pressure enters the pump?}
-The return line feeds the variable-speed impeller. Its discharge supplies
-the piston unit. In Mode III it feeds the external rod-side inlet $I_1$.
-The cap inlet $I_2$ receives internal transfer from $O_1$. Measure the two
-inlet pressures separately. The impeller designer needs a pressure--flow
-requirement at the impeller ports.
+Specify pressure and flow at the external piston inlet (Decision 21).
+For the reference supply, a variable-speed impeller draws from the
+return line. In Mode III it feeds the rod-side inlet $I_1$. The cap inlet
+$I_2$ receives internal transfer from $O_1$. Measure these separately.
+Other supply methods can use the same piston inlet requirement.
 
 \topic{2.10.1\quad Identify the physiological analogue}
 For a chamber delivering to the aorta, use pressure just upstream of the
@@ -242,18 +242,14 @@ Review low-flow and closed-path operation against the
 \href{https://datatool.pumps.org/pump-fundamentals/pump-curves}{pump curve}. A negative requested rise calls for a separate pressure-control strategy.\par}
 
 \clearpage
-\supplytitle{TEAM HANDOVER}{Impeller pressure and flow requirements}
-{\color{accent}\sffamily\bfseries Closed-loop return to piston inlet \quad / \quad 16 December 2026}\par
-The variable-speed impeller draws from the return line. Its discharge feeds
-the external piston inlet. In rod-to-cap mode this is $I_1$. Internal flow
-from $O_1$ supplies $I_2$. The impeller team owns the speed and hardware
-design. Verify the aortic trace with the piston and circuit teams.
-The transfer mode also needs an independent volume balance at $I_2$.
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\supplytitle{TEAM HANDOVER}{Piston pump inlet requirements}
+{\color{accent}\sffamily\bfseries External supply \quad / \quad PEAR V2 \quad / \quad 18 December 2026}\par
+Deliver the selected mean gauge pressure at the piston inlet, after the
+feed line and before the valve. Record pressure and signed flow together.
 
-\topic{External pump inlet targets}
-Cycle-mean gauge pressure at the piston unit, measured after the feed
-line and before the inlet valve. PDS-PUMP-001, P01--P03 and P06 [12].
-The last column is the entire tracking allowance including uncertainty.\par
+\topic{Systemic pressure settings}
+Cycle means relative to local atmosphere. PDS-PUMP-001 [12], pp.~1 and 5.\par
 {\small\renewcommand{\arraystretch}{1.3}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
@@ -266,44 +262,46 @@ Elevated example & 15 & 2.000 & 110 & $\pm0.30$\\
 Upper inlet setting & 20 & 2.666 & Pair by load & $\pm0.40$\\
 \bottomrule
 \end{tabular*}\par}
-Every mode must support $2$--$7\,\mathrm{L/min}$ net delivery at compatible
-loads. The rate range is $40$--$180$ beats/min. Begin with $5\,\mathrm{L/min}$
-at $70$ beats/min. Qualify the remaining combinations individually.
-Use heart rate to identify a duty case alongside flow, routing and load.
-For rod-to-cap transfer, review the proposed supply range at $I_1$
-against the required systemic filling pressure at $I_2$.
+Resting duty is $5\,\mathrm{L/min}$ at $70$ beats/min. Check compatible
+loads across $2$--$7\,\mathrm{L/min}$ and $40$--$180$ beats/min.
+In Mode III the source feeds rod inlet $I_1$. Agree its pressure
+separately from the systemic target at the internally fed $I_2$.
 
-\topic{What the impeller must add}
-Use $p_S$ at the impeller suction, $p_D$ at its discharge and $p_{\rm in}$
-at the piston inlet, all in Pa on the same datum. For a feed-line drop
-$D_f=p_D-p_{\rm in}$, the required static rise and its cycle mean are
+\topic{What the piston team will specify for each duty}
+Supply the selected mean $P_k$ and the inlet flow trace. For the
+specified zero-mean pressure variation $r_k(t)$, check the required
+instantaneous minimum $p_{\rm in,req}(t)$ during filling $\mathcal F_k$.
 \[
- \boxed{G_B^*(t)=p_{\rm in}^*(t)-p_S(t)+D_f(t)},\qquad
- \boxed{\bar G_B^*=\bar p_{\rm in}^*-\bar p_S+\bar D_f}.
+ \boxed{P_k\ \ge\ \max_{t\in\mathcal F_k}
+ [p_{\rm in,req}(t)-r_k(t)]}
 \]
-Report the minimum and maximum of these \emph{mean rises across cases}
-plus the peak instantaneous rise and the flow at each extreme. Convert
-to head with the port speeds, elevations and actual fluid density.
-The inlet settings above are downstream targets. Numerical impeller
-rise limits remain open until the return and feed conditions are available.
+For constant supply, the largest instantaneous requirement sets the
+filling floor. Its value needs valve, chamber and drive data (Section
+2.27). Check net delivery separately. Flag any unmet target.
+
+\topic{If a variable-speed impeller supplies the inlet}
+At each instant use return pressure $p_S$ at impeller suction and
+signed drop $D_f$ from discharge to the piston tap. In consistent units,
+\[
+ \boxed{G_B^*(t)=P_k+r_k(t)-p_S(t)+D_f(t)} .
+\]
+Pair static rise with impeller flow. Report the range of mean rises
+and the instantaneous peak across compatible duties. Use (F2.94) for
+total head once return and feed data are available.
 
 \topic{Measurements to exchange}
 {\small\renewcommand{\arraystretch}{1.22}
 \begin{tabularx}{\linewidth}{@{}p{32mm}>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Team} & \textbf{Required data for each synchronised run}\\\midrule
-Circuit & Return pressure, filling or charge state, fluid temperature and density,
-tap elevations, downstream load and phantom pressure and signed flow.\\
-Piston & Mode, rate, net flow, inlet and outlet pressure traces, valve opening
-and reverse flow, chamber pressure minima and plunger position.\\
-Impeller & Suction and discharge pressure, signed flow, speed and feed-line
-drop. Check closed-inlet intervals, suction conditions and pressure peaks.\\
+Circuit & Return pressure, fluid state, elevations and phantom traces.\\
+Piston & Duty, flow, least pressure margin and cap pressure at sealing.\\
+Supply & Inlet pressure and flow, feed drop, peaks with the valve shut and, for an impeller, suction and discharge pressures and speed.\\
 \bottomrule
 \end{tabularx}\par}
-{\small\raggedright\textbf{Acceptance.} Compare mean inlet error plus expanded uncertainty with
-the tolerance above. Check filling during the sweep and the signed phantom
-waveform separately. Operating demands do not set safe pressure ratings or
-fault limits. See Section 2.10, equations (F2.84)--(F2.94), and NIST
-\href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{SP 811, Appendix B.8}
-for the pressure conversion.\par}
+{\small\raggedright\textbf{Acceptance.} Compare absolute mean error plus expanded uncertainty
+against the stated allowance. Verify filling and the phantom trace separately.
+Operating demands do not set fault limits. Conversion basis in
+\href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{NIST SP 811, Appendix B.8}.\par}
+\clearpage
 \endgroup
