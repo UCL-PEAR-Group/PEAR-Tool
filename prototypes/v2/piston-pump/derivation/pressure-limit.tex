@@ -1,0 +1,308 @@
+% Expand (F2.281) into signed motor limits. No pressure or bore is selected.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 18 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\limtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.30\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\limtitle{PRESSURE AND MOTION}{What pressure can the drive support?}
+The limit depends on when pressure is needed. A larger bore reduces
+the speed needed for a given displacement rate but increases the torque
+required per pascal. Compare both effects at the same instant of the
+prescribed pulse. Start with a rigid direct drive on a level axis.
+
+\begin{nomenclature}
+$b_D$ & Cap volume swept per radian of the motor shaft & $\mathrm{m^3/rad}$\\
+$q_s$ & Signed cap displacement rate, positive on advance & $\mathrm{m^3/s}$\\
+$M_0$ & Signed motor torque for inertia and mechanical losses at the candidate motion and load & N\,m\\
+$p_{i,-},p_{i,+}$ & Lower and upper equivalent pressures from the signed armature current limits alone & Pa\\
+\end{nomenclature}
+
+\topic{2.30.1\quad Express the motion in terms of bore}
+Combine $k_z=\ell/(2\pi)$ from Section 2.17 with $A_c=\pi D^2/4$.
+Here $\ell=0.012\,\mathrm{m/rev}$ [50]. For fixed geometry,
+\begin{equation}
+ \boxed{b_D=k_z A_c=\frac{\ell D^2}{8}},\qquad
+ q_s=A_c v=b_D\omega_m,\qquad
+ \dot\omega_m=\frac{a}{k_z}=\frac{\dot q_s}{b_D}.
+\end{equation}
+For Mode I use (F2.196) at the selected mean flow with positive
+volumetric efficiency $\eta_{v,c}$. On each moving sweep of duration
+$T=\xi/f_h$, let $u$ run from zero to one. With $\sigma=+1$ on advance
+and $-1$ on return, differentiate the quintic $G$ in Section 2.28.
+\begin{equation}
+ q_s=\frac{\sigma\overline Q}{\eta_{v,c}\xi}G'(u),\quad
+ \dot q_s=\frac{\sigma\overline Q f_h}{\eta_{v,c}\xi^2}G''(u),\quad
+ \ddot q_s=\frac{\sigma\overline Q f_h^2}{\eta_{v,c}\xi^3}G'''(u).
+\end{equation}
+The return has its own moving fraction. Inside a stationary hold set
+all three rates to zero. A moving piston can store volume in the cap
+with the outlet seated, so $q_s$ is a geometric quantity.
+
+\topic{2.30.2\quad Apply the signed current limits}
+Use $p_{\rm eq}=p_c^g-r_Ap_r^g$ with $r_A=A_r/A_c$ from Section 2.24.
+In vented Mode I, $p_{\rm eq}=p_c^g$. From (F2.220) and [41],
+\begin{equation}
+ M_0=M_{\rm loss}+\frac{J_{\rm eq}}{k_z}a,\qquad
+ K_t i_{\rm req}=b_D p_{\rm eq}+M_0 .
+\end{equation}
+Substitute the two allowed currents $I_-$ and $I_+$, with $K_t>0$.
+\begin{equation}
+ \boxed{p_{i,\pm}=\frac{K_t I_\pm-M_0}{b_D}},\qquad
+ p_{i,-}\le p_{\rm eq}\le p_{i,+}.
+\end{equation}
+Keep acceleration signed during braking. Count screw friction, seal and
+guide drag, bearing losses and motor drag once (Section 2.23).
+If these depend on pressure, evaluate them at the proposed load and
+solve the inequality consistently. At rest use a static friction range.
+
+\textbf{Same speed, different pressure limit.} At two points mirrored
+about mid-advance, the quintic has equal speeds and opposite accelerations.
+For equal losses and current limits, the earlier point has less available
+pressure. With $0<u<1/2$,
+\[
+ p_{i,+}(u)-p_{i,+}(1-u)=-\frac{2J_{\rm eq}a(u)}{k_z b_D}.
+\]
+
+\clearpage
+\limtitle{ELECTRICAL LIMITS}{How quickly can pressure rise?}
+A current limit bounds torque. A voltage limit also bounds the rate
+of change of current. Carry both through the cycle, including the
+start and end of each sweep.
+
+\begin{nomenclature}
+$U_0$ & Voltage contribution from speed, inertia and losses & V\\
+$\Pi$ & Equivalent pressure plus its rate multiplied by the electrical time constant & Pa\\
+$\Pi_{U,-},\Pi_{U,+}$ & Bounds on $\Pi$ from the signed terminal voltage limits & Pa\\
+$p_-,p_+$ & Local lower and upper limits on equivalent pressure at the specified pressure slope & Pa\\
+\end{nomenclature}
+\topic{2.30.3\quad Separate pressure from speed and acceleration}
+For constant parameters on a smooth interval, use the armature
+law $U_{\rm req}=K_e v/k_z+R_a i_{\rm req}+L_a\dot i_{\rm req}$ [41].
+Differentiate (F2.285). With jerk $j_p=\dot a$ and $\tau_e=L_a/R_a$,
+\begin{align}
+ \dot M_0&=\dot M_{\rm loss}+J_{\rm eq}j_p/k_z,\qquad
+ U_0=K_e\frac{v}{k_z}+\frac{R_aM_0+L_a\dot M_0}{K_t},\\
+ \Pi&=p_{\rm eq}+\tau_e\dot p_{\rm eq},\qquad
+ \boxed{U_{\rm req}=U_0+\frac{R_a b_D}{K_t}\Pi}.
+\end{align}
+At a given pressure, rising pressure needs more voltage than a flat
+trace with the same motion and loss history. Even when acceleration
+vanishes, jerk can contribute to $U_0$.
+
+\topic{2.30.4\quad Intersect the two limits}
+Substitute the available terminal voltages $U_\pm$. With the same
+motion, load and pressure slope in both tests,
+\begin{equation}
+ \Pi_{U,\pm}=\frac{K_t(U_\pm-U_0)}{R_a b_D},\qquad
+ \Pi_{U,-}\le p_{\rm eq}+\tau_e\dot p_{\rm eq}\le\Pi_{U,+}.
+\end{equation}
+\begin{equation}
+ \boxed{\begin{aligned}
+ p_+&=\min\{p_{i,+},\ \Pi_{U,+}-\tau_e\dot p_{\rm eq}\},\\
+ p_-&=\max\{p_{i,-},\ \Pi_{U,-}-\tau_e\dot p_{\rm eq}\}.
+ \end{aligned}}
+\end{equation}
+Test $p_-\le p_{\rm eq}\le p_+$ at each instant. An empty interval
+rejects that combination of slope and motion. The pointwise
+maxima need not form a possible pressure history. For the published
+$R_a$ and $L_a$, $\tau_e\simeq0.641$ ms [39,58].
+
+For a known initial pressure at time $s$, multiply the upper inequality
+by $\exp(t/\tau_e)/\tau_e$ and integrate from $s$ to $t$.
+\begin{equation}
+ p_{\rm eq}(t)\le e^{-(t-s)/\tau_e}p_{\rm eq}(s)
+ +\frac{1}{\tau_e}\int_s^t e^{-(t-r)/\tau_e}\Pi_{U,+}(r)\,\mathrm dr .
+\end{equation}
+The lower bound follows with $\Pi_{U,-}$ and the reversed inequality.
+Preserve current continuity through valve transitions and reversals.
+Use the original motor equation across jumps and check periodicity.
+With negligible inductance, the voltage test recovers Section 2.21.6.
+
+{\small\raggedright [41] Lin et al.,
+\href{https://doi.org/10.1038/s41467-024-53924-9}{\emph{Nature Communications} 15 (2024), Eqs.~(15)--(18)}.
+The limits here follow by substitution in the brushed motor model.\par}
+
+\clearpage
+\limtitle{BORE SELECTION}{Which diameters can follow one pulse?}
+Use the same bore throughout a cycle. To isolate the dependence on
+diameter, first hold the swept volume history, inertia, efficiencies,
+pressures and losses fixed across candidates. Recompute those inputs
+for each actual assembly.
+
+\begin{nomenclature}
+$B_U$ & Coefficient of inverse swept volume per radian in the voltage equation & $\mathrm{V\,m^3/rad}$\\
+$U_\ell$ & Voltage contribution of mechanical losses alone & V\\
+$\Delta_b$ & Discriminant of the upper voltage inequality & $\mathrm{V^2}$\\
+$b_1,b_2$ & Roots in swept volume per radian at the instant studied & $\mathrm{m^3/rad}$\\
+\end{nomenclature}
+\topic{2.30.5\quad Derive the diameter interval}
+In (F2.285), (F2.287) and (F2.288), substitute $\omega_m=q_s/b_D$ and its
+derivatives. Collect terms that multiply $b_D$ and $1/b_D$.
+\begin{align}
+ B_U&=K_e q_s+\frac{J_{\rm eq}}{K_t}(R_a\dot q_s+L_a\ddot q_s),
+ &U_\ell&=\frac{R_a M_{\rm loss}+L_a\dot M_{\rm loss}}{K_t},\\
+ K_t i_{\rm req}&=b_Dp_{\rm eq}+M_{\rm loss}+\frac{J_{\rm eq}\dot q_s}{b_D},
+ &U_{\rm req}&=\frac{R_a\Pi}{K_t}b_D+U_\ell+\frac{B_U}{b_D}.
+\end{align}
+Since $b_D>0$, multiply the upper voltage test by $b_D$.
+\begin{equation}
+ \frac{R_a\Pi}{K_t}b_D^2-(U_+-U_\ell)b_D+B_U\le0,\qquad
+ \Delta_b=(U_+-U_\ell)^2-\frac{4R_a\Pi B_U}{K_t}.
+\end{equation}
+For $\Pi>0$, $B_U>0$ and $U_+>U_\ell$, a negative discriminant
+excludes every bore at this instant. Otherwise the positive roots
+give the interval for this one constraint.
+\begin{equation}
+ b_{1,2}=\frac{K_t}{2R_a\Pi}
+ \left(U_+-U_\ell\mp\sqrt{\Delta_b}\right),\qquad
+ \boxed{\sqrt{\frac{8b_1}{\ell}}\le D\le\sqrt{\frac{8b_2}{\ell}}}.
+\end{equation}
+A repeated root leaves no voltage reserve here. For zero or negative
+coefficients use the original signed inequalities, including the
+linear case $\Pi=0$. A change in sign can change the admissible set.
+
+\topic{2.30.6\quad Require the same bore at every instant}
+Apply both voltage signs and both current signs from (F2.293).
+Keep the intersection over time and required duties. On this basis a
+small bore can fail through speed or acceleration and a large bore
+through pressure torque. Check the high-rate option separately.
+
+For a stocked tube revise the plunger mass, friction, clearance,
+pressure and flow histories at its measured bore. Retain only diameters
+that also meet travel, filling, valve fit, structural and thermal
+constraints. A new diameter can move the time of minimum margin.
+
+\textbf{Report the limiting event.} For the proposed pressure history,
+use the smaller of the two signed pressure margins from (F2.290).
+Over a mechanical cycle $T_m$ the result in pascals is
+\[
+ \inf_{0\le t<T_m}\min\{p_+(t)-p_{\rm eq}(t),\
+ p_{\rm eq}(t)-p_-(t)\}.
+\]
+Record the phase, position, valve state and active constraint. A negative
+value rules out tracking that history under the stated assumptions.
+A non-negative value leaves the independent limits above to check.
+
+\clearpage
+\limtitle{MODE I COMPARISON}{Where is the tightest voltage limit?}
+Isolate speed and rotor inertia as in Figure 27. Use a fully filled
+quintic advance, $\eta_{v,c}=1$, $J_{\rm eq}=J_m$, $M_{\rm loss}=0$
+and a constant positive terminal limit of $24\,\mathrm V$ for this
+comparison only. No trial bore or pressure waveform is needed.
+
+\begin{nomenclature}
+$B_*,t_b$ & Maximum of $B_U$ on advance and time of that maximum from the start of movement & $\mathrm{V\,m^3/rad}$, s\\
+$b_*,D_*$ & Swept volume per radian and bore maximising the minimum upper voltage bound on $\Pi$ & $\mathrm{m^3/rad}$, m\\
+$\Pi_*$ & Largest value of this minimum over all positive bores & Pa\\
+\end{nomenclature}
+\topic{2.30.7\quad Optimise the upper voltage bound alone}
+For fixed $b_D$, (F2.293) gives the least upper voltage bound on
+$\Pi$ at the largest $B_U$, denoted by $B_*>0$. The expression is
+a concave quadratic in $1/b_D$. Complete the square to find its maximum.
+\begin{align}
+ \min_{t\ {\rm on\ advance}}\Pi_{U,+}(t)
+ &=\frac{K_t}{R_a}\left(\frac{U_+}{b_D}-\frac{B_*}{b_D^2}\right)\\
+ &=\frac{K_t}{R_a}\left[\frac{U_+^2}{4B_*}
+    -B_*\left(\frac{1}{b_D}-\frac{U_+}{2B_*}\right)^2\right],\\
+ \boxed{b_*=\frac{2B_*}{U_+}},\qquad
+ D_*&=\sqrt{\frac{8b_*}{\ell}},\qquad
+ \boxed{\Pi_*=\frac{K_tU_+^2}{4 R_a B_*}} .
+\end{align}
+\begin{center}
+\begin{tikzpicture}[x=8.5cm,y=2.85cm,>=latex,font=\sffamily\small,text=ink]
+\foreach \y/\lab in {0/0,.5/0.5,1/1}{
+ \draw[ink!17] (.60,\y)--(2.13,\y);
+ \node[left] at (.6,\y){\lab};}
+\foreach \x/\lab in {.70710678/0.707,1/1,1.25/1.25,1.5/1.5,1.75/1.75,2/2}{
+ \draw[ink!25] (\x,0)--(\x,1.06);
+ \node[below] at (\x,0){\lab};}
+\draw[ink!65] (.6,1.07)--(.6,0)--(2.13,0);
+\draw[accent,very thick] plot[domain=.70710678:2.13,samples=151]
+ (\x,{2/(\x*\x)-1/(\x*\x*\x*\x)});
+\fill[accent] (1,1) circle(2pt);
+\draw[accent,thin] (1,1)--(1.18,1);
+\node[anchor=west,accent,fill=white,inner sep=2pt] at (1.18,1.01) {Best value for this constraint};
+\node[rotate=90] at (.465,.54){Relative bound};
+\node at (1.365,-.32) {Bore ratio $D/D_*$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 34.} Divide (F2.296) by $\Pi_*$ to obtain
+$2(D_*/D)^2-(D_*/D)^4$. The positive part starts at
+$D/D_*=1/\sqrt{2}$. Below it, motion alone exceeds the positive
+voltage limit at $t_b$ with no hydraulic or friction load.\par}
+
+At $t_b$, any bore must satisfy $p_c^g+\tau_e\dot p_c^g\le\Pi_*$
+under these assumptions. For rising cap pressure, the pressure itself
+must be lower. A peak elsewhere can exceed this value. The optimum
+for one constraint need not satisfy current or return requirements.
+
+\clearpage
+\limtitle{TIMING AND VALVES}{Check the pressure at the right instant}
+Evaluate the quartic $B_U(u)$ at both ends of advance and every real
+root of its cubic derivative inside the move. Convert its maximising
+fraction $u$ to time with $t_b=u\xi/f_h$. Use the original
+rotor inertia $2.14\times10^{-5}\,\mathrm{kg\,m^2}$, $R_a=7.8\,\Omega$,
+$L_a=5\,\mathrm{mH}$ and $K_e=10.3/(1000\times2\pi/60)$ in SI units
+[39,58]. Keep the two torque constants separate (Section 2.21).
+
+\topic{2.30.8\quad Compare the three advance fractions}
+The first value in each pair uses the RS torque constant
+$K_t=0.090\,\mathrm{N\,m/A}$. The second uses McLennan's
+$0.098\,\mathrm{N\,m/A}$. These cases show sensitivity to the source
+discrepancy. Pressures use $1\,\mathrm{mmHg}\simeq133.3224\,\mathrm{Pa}$.
+
+\par{\small\renewcommand{\arraystretch}{1.28}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Mean flow and rate} & $\xi$ & $t_b$ (ms) & $D_*$ (mm) & $\Pi_*$ (mmHg)\\
+\midrule
+5 L/min, 70 beats/min & 0.40 & 153.0 / 154.4 & 46.7 / 46.6 & 317 / 347\\
+ & 0.50 & 195.7 / 197.2 & 41.6 / 41.6 & 400 / 436\\
+ & 0.60 & 238.5 / 240.0 & 37.9 / 37.9 & 482 / 525\\
+\midrule
+7 L/min, 180 beats/min & 0.40 & 50.0 / 51.1 & 58.2 / 57.7 & 204 / 226\\
+ & 0.50 & 66.0 / 67.2 & 51.0 / 50.7 & 266 / 293\\
+ & 0.60 & 82.2 / 83.5 & 46.0 / 45.8 & 327 / 359\\
+\bottomrule
+\end{tabular*}\par}
+For the shortest high-rate advance, speed peaks at $66.7$ ms.
+The upper voltage bound is tightest about $16$ ms earlier. The PDS
+$200$ mmHg instantaneous outlet peak [12] has no assigned coincidence
+with this phase or this stress check. At $D_*$ and $\Pi_*$ with
+a locally flat cap pressure, the currents from (F2.293) at $t_b$
+would be 1.90 and 1.85 A respectively, before adding transmission
+and carriage loads. Longer ejection shortens the
+available refill window. Verify both sweeps at the same bore.
+
+\topic{2.30.9\quad Translate to the active port}
+Only with $O_1$ conducting forward in Mode I, use Section 2.25.2.
+The outlet bound for the specified pressure slope and flow is
+\begin{equation}
+ \boxed{p_{\rm out,+}^g(t)=p_+(t)-\ell_{O,1}(t)-\Delta p_{O,1}(t)} .
+\end{equation}
+Use the full cap pressure slope, including changes across valve and
+passage. With both valves seated use (F2.239) and the trapped volume.
+With $I_1$ conducting use the inlet pressure and its path drops.
+The isolated outlet pressure follows the downstream circuit.
+
+For two wet chambers use (F2.196) and $q_s=A_c v$ with the actual
+travel. Given rear pressure the cap ceiling is $p_++r_Ap_r^g$.
+Given cap pressure the rear ceiling is $(p_c^g-p_-)/r_A$ for $r_A>0$.
+Use simultaneous face pressures and the correct outlet for each mode.
+Mode III still requires a periodic volume balance.
+
+{\small\raggedright\textbf{Status.} No installed pressure rating or bore selection.
+Restore all inertia, losses, current and voltage limits, reversal,
+heat and pressure protection. Compare synchronised pressure, signed
+flow and motion with the required phantom traces. [39] RS V10751,
+[50] \href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/}{Ooznest TR12$\times$12--2P},
+[58] \href{https://www.mclennan.co.uk/datasheet/1455}{McLennan M66, pp.~2--3},
+\href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{NIST SP 811, Appendix B.8}.\par}
+\clearpage
+\endgroup

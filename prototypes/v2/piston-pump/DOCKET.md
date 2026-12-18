@@ -281,6 +281,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Evidence needed.** Record synchronised plunger position, motor current and voltage, cap and pump-port pressures, signed port flows and signed phantom flow with local pressure. Compare peak, timing, reverse volume and mean delivery at matched loads. Verify independent overpressure protection before loaded tests. Repeat with both chamber pressures in the wet modes. The pressure and flow maxima in the second comparison on p. 105 are independent limits, with no assigned heart rate or new acceptance duty.
 
+## For review · Pressure over the commanded stroke
+
+**18 December 2026.** [Section 2.30, pp. 107–111](derivation/pump.pdf) and [the source](derivation/pressure-limit.tex) extend (F2.281) to signed current and terminal voltage limits. At each instant use the same target motion, face pressures, pressure slope, inertia and loss history. In vented Mode I the equivalent pressure equals the cap gauge pressure. Refer it to the outlet only during forward conduction. Check both wet faces together in Modes II and III.
+
+**Proposed bore check.** Use (F2.293)–(F2.295) to intersect permissible diameters through advance, return and holds. Recompute the geometry-dependent terms and valve states for each candidate. Record where the least margin occurs, the active constraint, pressure, pulse timing and signed delivery. The 7 L/min at 180 beats/min stress check remains separate. No new bore, pressure target or impeller location has been agreed.
+
+**Analytical comparison.** With 40% advance in that stress check, speed peaks at 66.7 ms. Including only the rotor inertia in a 24 V terminal voltage comparison gives the tightest upper bound on pressure plus its electrical time constant times pressure slope at 50.0 or 51.1 ms. The two catalogue torque constants produce different results. The calculated optima on p. 111 exclude transmission and carriage inertia, friction, current limits and hydraulic losses. They do not establish a pump rating.
+
+**Verification.** Independently evaluated the quintic derivatives at 200,001 evenly spaced points per advance for all twelve combinations on p. 111. The peak times agreed with the stationary point calculation within half a sample and all rounded table entries agreed. Compared the signed pressure inequalities with direct current and voltage checks in 100,000 synthetic cases. These numerical checks provide no bench validation.
+
+**Evidence needed.** Obtain the actual terminal voltage and armature current limits in both directions, assembled inertia, seal and screw losses, and synchronised target or measured cap and outlet pressures with flow. Separate opening pressure from the drop during delivery. Use these data to compute the least margin at a common bore and check waveform tracking before selecting assistance.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
