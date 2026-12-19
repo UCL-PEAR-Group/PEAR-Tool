@@ -445,6 +445,20 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next evidence.** Establish the signed inlet and outlet histories, the earliest opposite opening, the time from contact to sustained seating, the actual starting state and the permitted reverse volume per event from waveform sensitivity. Keep the gap and measurement planes explicit. No numerical deadline, reflux allocation or spring has been agreed.
 
+## For review · Permissible reverse flow and stroke recovery
+
+**19 December 2026.** [Section 2.43, pp. 158–164](derivation/pump.pdf) and its [LaTeX source](derivation/reflux-budget.tex) derive the constraints on one closure event in Section 2.42. No numerical valve limit, performance margin or waveform tolerance is agreed.
+
+**Delivery.** Use the signed volume over a complete mechanical period at the stated meter. P01 allows a total mean error of 2% including expanded uncertainty at compatible loads. If forward delivery equals the target with zero uncertainty, the Mode I comparison at 7 L/min and 180 beats/min leaves 0.778 mL per beat for all uncompensated shortfall. This remains a stress check. The parallel mean covers both pulses. Distinguish the two outlet traces from their combined flow. In Mode III only the cap outlet delivers externally and the transfer deficit still requires a replenishment path.
+
+**Recovery.** At fixed gross forward volume per unit travel, the extra stroke fraction equals the ratio of external branch reverse volume to the target net volume. Check the available stroke against geometry, speed, torque, current and voltage across both sweeps and holds. Recompute at the new load. A measured net volumetric efficiency already includes outlet backflow. Check inlet capacity separately.
+
+**Waveform.** For equal mean delivery, (F2.474) gives a necessary condition on the signed volume deficit within the reversal window at the same measurement plane. Also test peak error, timing and intended circuit reversal under P04. Use matched-load traces to quantify how an event at a pump valve changes pressure and flow at the phantom. Retain both direct and reservoir returns, with and without inlet assistance.
+
+**Verification.** [Arithmetic checks](derivation/check_reflux_budget.py) passed the four comparison rows, 4,000 mean and travel cases, 1,500 branch balances, 1,000 drive interval tests, 23 exact waveform bounds and 3,000 signed trace and sensitivity cases. Integration of a sine reversal converged at second order. These are synthetic tests.
+
+**Next evidence.** Agree the target traces, measurement planes and error limits with the circuit team. Measure signed flow and pressure around each closure, resolve the loaded travel envelope and check the sensitivity on independent loads. Only then allocate the remaining reverse volume to the gap, allowing once for swept volume, rebound and seated leakage.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

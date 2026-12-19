@@ -1,0 +1,421 @@
+% Section 2.43. Duty-dependent reverse volume. No per-valve allocation assumed.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\refluxtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.43\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\refluxtitle{NET DELIVERY}{How much backflow can we tolerate?}
+With spare travel and drive capacity the pump may offset closing losses
+by increasing forward delivery. The net volume can then be correct while the
+waveform is distorted. PDS requirements P01 and P04 therefore lead to
+different checks [12]. Begin with one compatible duty at a fixed rate.
+
+\begin{nomenclature}
+$T_m,n_e$ & Mechanical period and intended delivery pulses per period & s, 1\\
+$\overline Q_*,U_Q$ & Prescribed mean delivery and expanded uncertainty of the measured mean error & $\mathrm{m^3/s}$\\
+$V_*,E$ & Target net volume and remaining two-sided tolerance half-width per mechanical period & $\mathrm{m^3}$\\
+$V_F,V_R$ & Gross forward and reverse volumes at the same declared delivery plane over that period & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.43.1\quad Translate the mean-flow requirement}
+Let $H$ be the numerical rate in beats/min, $T_m=60n_e/H$ seconds.
+Use $n_e=1$ in Modes I and III, $n_e=2$ in Mode II. Work with periodic
+cycle averages at a common reference density. From (F2.442) and the
+PDS acceptance rule [12, pp.~1, 5],
+\begin{equation}
+ \left|\frac{V_F-V_R}{T_m}-\overline Q_*\right|+U_Q
+ \le 0.02\,\overline Q_* .
+\end{equation}
+Define $V_*=\overline Q_*T_m$ and $E=(0.02\,\overline Q_*-U_Q)T_m$.
+If $E<0$, the measurement cannot demonstrate compliance. For $E\ge0$
+and a known $V_F$, rearrange both sides.
+\begin{equation}
+ \boxed{\max(0,V_F-V_*-E)\le V_R\le V_F-V_*+E} .
+\end{equation}
+A negative upper bound means insufficient forward delivery. If the
+lower bound is positive, reduce excess forward delivery where possible.
+The inequality does not prescribe an intentional leak. Include
+uncertainty once, accounting for shared measurement errors.
+
+\topic{2.43.2\quad Check the scale in millilitres}
+For this table only set $V_F=V_*$ and $U_Q=0$. The right column is
+the largest uncompensated shortfall allowed by the mean alone.
+\par{\small\renewcommand{\arraystretch}{1.19}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Case & L/min & beats/min & $V_*$ (mL) & $0.02 V_*$ (mL)\\\midrule
+I, resting reference & 5 & 70 & 71.43 & 1.429\\
+I, travel comparison & 7 & 40 & 175.00 & 3.500\\
+I, stress check & 7 & 180 & 38.89 & 0.778\\
+II, stress check, two beats & 7 & 180 & 77.78 & 1.556\\
+\bottomrule
+\end{tabular*}\par}
+The two-beat value belongs to the pair. It cannot be spent on each
+valve. Operating combinations still require compatible loads.
+None of these values is a P04 acceptance limit.
+
+{\small\raggedright [12] PEAR \emph{PDS\_Pump.pdf}, P01, P03--P05,
+P09--P10 and hydraulic acceptance. Decisions 03, 14 and 18 define the
+clocks and stress check. Rounded values use the unrounded cycle times.\par}
+
+\clearpage
+\refluxtitle{VOLUME BALANCE}{Where is reverse volume counted?}
+Use one complete mechanical period. A valve measurement, a common
+outlet measurement and a phantom measurement can give different
+reverse volumes. A difference in the signed totals must also be
+explained by storage, branching, leakage or measurement uncertainty.
+
+\begin{nomenclature}
+$S,A_i$ & One-way operating travel and active area of face $i$ & m, $\mathrm{m^2}$\\
+$F_i,R_i$ & Forward and reverse volumes at external outlet branch $i$ & $\mathrm{m^3}$\\
+$g_i,\eta_{v,i}$ & Gross forward volume and net volume divided by swept volume & 1\\
+$\mathcal A_+,R$ & Sum of gross forward volumes per unit travel and sum of external branch reverse volumes & $\mathrm{m^2}$, $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.43.3\quad Separate a measured efficiency from a loss model}
+Take $S=S_{\rm op}>0$. For each external delivery branch use
+(F2.30) with (F2.442). Write the measured overall volumetric efficiency as
+\begin{equation}
+ g_i=\frac{F_i}{A_i S},\qquad
+ \boxed{\eta_{v,i}=\frac{F_i-R_i}{A_i S}=g_i-\frac{R_i}{A_i S}} .
+\end{equation}
+The factor $g_i$ is a gross ratio and need not be bounded by one.
+If using a measured $\eta_{v,i}$ directly, stop there. Subtracting
+$R_i$ again would count the same loss twice.
+
+\topic{2.43.4\quad Map external branches to the delivery plane}
+Assume no additional net source, bypass or storage drift between
+the external outlets and the delivery meter. At a common density,
+\begin{equation}
+ \boxed{V_F-V_R=\sum_i (F_i-R_i)=\mathcal A_+ S-R},
+ \qquad \mathcal A_+=\sum_i g_iA_i,\quad R=\sum_i R_i .
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.21}
+\begin{tabularx}{\linewidth}{@{}lp{31mm}p{23mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mode & $\mathcal A_+$ & $R$ & Additional requirement\\\midrule
+I & $g_c A_c$ & $R_c$ & Test the full range with the rear vented.\\
+II & $g_c A_c+g_r A_r$ & $R_c+R_r$ & Resolve both pulse volumes and spacing over the pair.\\
+III & $g_c A_c$ & $R_c$ & Count $O_2$ externally. Verify the rod-to-cap transfer and replenishment separately.\\
+\bottomrule
+\end{tabularx}\par}
+With an ideal junction and no instantaneous storage, the negative
+part of a sum cannot exceed the sum of the negative parts. Thus
+$V_R\le R$ there. Simultaneous positive flow in one branch can hide
+reverse flow in the other. Storage can also change the individual
+forward and reverse integrals.
+
+\topic{2.43.5\quad Check the inlet independently}
+For a periodic chamber without a third path or leakage, the net
+inlet and outlet volumes match. If $F_{I,i}$ and $R_{I,i}$ are the
+inlet's two integrals, then $F_{I,i}-R_{I,i}=F_i-R_i$. Test both
+valves against their own forward capacities. Adding $R_{I,i}$ to
+$R_i$ as a second deduction from measured outlet flow is incorrect.
+
+{\small\raggedright\textbf{Basis.} Sections 2.5, 2.8 and 2.14.
+[9] \href{https://doi.org/10.1080/14399776.2016.1160718}{Knutson and Van de Ven, Eqs.~(23)--(24)}, moving-disc flow.
+Use the port correction in (F2.451) only under its stated sign conditions.\par}
+
+\clearpage
+\refluxtitle{COMPENSATING STROKE}{What does recovery cost the drive?}
+Use the quintic motion of Decision 15 with both moving times fixed for
+this comparison. Keep the measured pressure and loss histories fixed
+only to isolate the effect of extra travel. Recalculate them for the
+actual operating point.
+
+\begin{nomenclature}
+$S_0,\Delta S$ & Travel at zero explicit outlet reflux and additional travel for exact recovery & m\\
+$T,\xi$ & Duration of one move excluding holds and its fraction of a beat & s, 1\\
+$k_z$ & Travel per shaft radian & m/rad\\
+$J_{\rm eq}$ & Total inertia referred to the motor shaft & $\mathrm{kg\,m^2}$\\
+$\Delta\omega_*$ & Increase in peak shaft speed magnitude & rad/s\\
+$\Delta M_{J,*}$ & Increase in peak inertial torque magnitude & N\,m\\
+\end{nomenclature}
+
+\topic{2.43.6\quad Recover the target volume}
+For a fixed positive $\mathcal A_+$, set the net volume in (F2.464)
+to $V_*$. The reference $S_0$ retains any other losses in the gross
+forward ratios. It is an algebraic reference for the duty.
+\begin{equation}
+ S_0=\frac{V_*}{\mathcal A_+},\qquad
+ S_{\rm req}=\frac{V_*+R}{\mathcal A_+},\qquad
+ \boxed{\Delta S=\frac{R}{\mathcal A_+},\quad
+ \frac{\Delta S}{S_0}=\frac{R}{V_*}} .
+\end{equation}
+For changes from a measured baseline replace $R$ in the travel
+increment by the change in reverse volume. At fixed travel the
+efficiency change of branch $i$ is $-\Delta R_i/(A_i S)$ if $g_i$
+stays fixed. If the ratios change, solve the implicit balance
+$\mathcal A_+(S)S-R(S)=V_*$ at the new state.
+
+\topic{2.43.7\quad Differentiate the additional motion}
+Let $u$ be elapsed time divided by $T=\xi T_h$, $\sigma=\pm1$ the
+direction and $G(u)=10u^3-15u^4+6u^5$. In the rigid direct drive,
+$k_z=\ell/(2\pi)$ with nominal lead $\ell=0.012\,\mathrm{m/rev}$ [50].
+The incremental shaft speed and inertial torque during a move are
+\begin{equation}
+ \Delta\omega_m=\frac{\sigma\Delta S}{k_z T}G'(u),\qquad
+ \Delta M_J=\frac{\sigma J_{\rm eq}\Delta S}{k_z T^2}G''(u).
+\end{equation}
+Use the two separate extrema from Sections 2.16 and 2.20.
+\begin{equation}
+ \boxed{\Delta\omega_*=\frac{15R}{8k_z T\mathcal A_+},
+ \qquad
+ \Delta M_{J,*}=\frac{10J_{\rm eq}R}{\sqrt3\, k_z T^2\mathcal A_+}} .
+\end{equation}
+For the same lost volume per mechanical period, same geometry, gross
+ratios and split, tripling rate triples the extra peak speed and
+multiplies the extra peak inertial torque by nine. At fixed mean and
+fixed \emph{fractional} loss $R/V_*$, the lost volume shrinks with
+period. Then the extra peak speed stays constant and the extra peak
+inertial torque triples. These predictions concern the inertia term
+alone. It peaks at a different instant from speed.
+
+{\small\raggedright [50] \href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/}{Ooznest TR12$\times$12--2P}, drawing and lead specification.
+Decision 16 retains direct coupling. Verify loaded travel per turn.\par}
+
+\clearpage
+\refluxtitle{TRAVEL AND LOAD}{How much stroke remains available?}
+Find the admissible travel at the selected bore, rate and load. Use
+both sweeps, holds and electrical signs. A high available no-load speed
+alone cannot establish that the extra travel is feasible.
+
+\begin{nomenclature}
+$S_{\rm geo}$ & Travel ceiling from centring, clearances and utilisation & m\\
+$M_b,M_S$ & Pressure and loss torque, and inertial torque per unit travel & N\,m, N\\
+$S_L,S_H$ & Endpoints of a feasible travel interval for this duty & m\\
+$R_{\rm rec}$ & Largest total branch reverse volume recoverable at the exact mean in this interval & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.43.8\quad Find the admissible travel interval}
+For the symmetric barrel-centred setup in Section 2.4, use cylinder
+length $L$, plunger thickness $t_p$, rear and cap clearances $c_r,c_c$
+and the selected utilisation limit $\lambda_{s,\lim}$.
+\begin{equation}
+ S_{\rm geo}=\min\{\lambda_{s,\lim}(L-t_p-c_r-c_c),
+                      L-t_p-2\max(c_r,c_c)\}.
+\end{equation}
+Intersect $0<S\le S_{\rm geo}$ with carriage and nut travel and
+the loaded shaft-speed limit $\omega_{\lim}$, which requires
+$S\le 8k_zT\omega_{\lim}/15$ on each quintic move. Use the signed
+load model of Section 2.30. For the fixed histories on p.~160,
+\begin{align}
+ M_b&=b_Dp_{\rm eq}+M_{\rm loss},\qquad
+ M_S=\frac{\sigma J_{\rm eq}G''(u)}{k_zT^2},\qquad
+ i=\frac{M_b+M_S S}{K_t},\\
+ U&=R_ai+L_a\dot i+K_e\frac{\sigma S G'(u)}{k_zT}.
+\end{align}
+Here $b_D=k_zA_c$. Use motor constants $K_t,K_e,R_a,L_a$ from
+Section 2.21. Intersect $I_-\le i\le I_+$ and $U_-\le U\le U_+$
+at every time. In a hold set motion terms to zero and retain holding
+load. For each affine inequality divide by its slope, reversing the
+order for a negative slope. Test a zero slope directly. Include thermal,
+torque and hydraulic checks. Re-evaluate when pressure, friction or
+efficiency changes with stroke.
+
+\topic{2.43.9\quad Convert travel back to a reverse-volume limit}
+Over one feasible interval $[S_L,S_H]$ with fixed gross ratios, (F2.464)
+gives the exact-target test
+\begin{equation}
+ \boxed{\max(0,\mathcal A_+ S_L-V_*)\le R\le
+ R_{\rm rec}=\mathcal A_+ S_H-V_*} .
+\end{equation}
+If $R_{\rm rec}<0$ the exact target is unreachable even at zero reflux.
+For mean acceptance only, replace $V_*$ by $V_*+E$ at the lower end
+and $V_*-E$ at the upper end. Test separate feasible intervals separately.
+The numerical reserve and loaded limits remain open.
+
+{\small\raggedright [41] \href{https://doi.org/10.1038/s41467-024-53924-9}{Lin et al., \emph{Nature Communications} 15 (2024), Eqs.~(15)--(18)},
+brushed motor equations only. Sections 2.21--2.23 supply the PEAR load
+and actuator constraints.\par}
+
+\clearpage
+\refluxtitle{WAVEFORM ERROR}{Can the mean hide a short reversal?}
+Yes. Extra forward volume restores the mean, but the error in the
+reverse window remains. Use a time-aligned reference at the same
+measurement plane. The bound below is derived for PEAR. No waveform
+tolerance or reverse duration has been selected.
+
+\begin{nomenclature}
+$e(t),E_{\rm rms}$ & Signed flow error and its root mean square over one mechanical period & $\mathrm{m^3/s}$\\
+$\epsilon_q,\epsilon_{\rm pk}$ & Proposed limits on RMS and absolute peak flow error & $\mathrm{m^3/s}$\\
+$\mathcal W_-,\tau_-$ & Times of negative measured flow in the selected event or events and their total duration & set, s\\
+$R_w,D_w$ & Reverse volume and signed volume deficit against the reference within those times & $\mathrm{m^3}$\\
+$\delta V$ & Integrated flow error over the entire period & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.43.10\quad Split the error across two time windows}
+Let $e=Q-Q_{\rm ref}$, $\delta V=\int_0^{T_m}e\,\mathrm dt$ and
+$0<\tau_-<T_m$. At the selected plane,
+\begin{equation}
+ R_w=-\int_{\mathcal W_-}Q\,\mathrm dt,\qquad
+ D_w=-\int_{\mathcal W_-}e\,\mathrm dt
+ =R_w+\int_{\mathcal W_-}Q_{\rm ref}\,\mathrm dt .
+\end{equation}
+The integral of the error outside this window is $\delta V+D_w$.
+Apply Cauchy--Schwarz to each part, using
+$(\int_{\mathcal W}e\,\mathrm dt)^2\le|\mathcal W|\int_{\mathcal W}e^2\,\mathrm dt$.
+\begin{equation}
+ \boxed{E_{\rm rms}^2=\frac{1}{T_m}\int_0^{T_m}e^2\,\mathrm dt
+ \ \ge\ \frac{1}{T_m}\left[
+ \frac{D_w^2}{\tau_-}+\frac{(\delta V+D_w)^2}{T_m-\tau_-}\right]} .
+\end{equation}
+Equality requires an error constant within each of the two time sets.
+If only $|\delta V|\le E$ is known at this plane, replace
+$(\delta V+D_w)^2$ on the right by $[|D_w|-E]_+^2$ for a necessary
+test. Using $E$ from p.~158 requires the same measurement plane and
+a reference trace with integral $V_*$.
+
+\topic{2.43.11\quad Invert the result for exact mean recovery}
+For $\delta V=0$ and an agreed upper RMS error $\epsilon_q>0$,
+\begin{equation}
+ \boxed{|D_w|\le\epsilon_q\sqrt{\tau_-(T_m-\tau_-)}} .
+\end{equation}
+When the reference flow is zero throughout the reverse window, $D_w=R_w$.
+A positive reference makes the deficit larger. An intended negative
+reference can make the deficit zero even with substantial reverse flow.
+For fixed non-zero deficit a shorter event below half a period raises
+the minimum possible RMS error. A zero-duration event with finite
+flow carries no volume. For an entire period of reversal, check the
+mean directly.
+
+If a peak error limit also applies, integrate $|e(t)|\le\epsilon_{\rm pk}$
+over each window. Their signed error integrals are opposite at exact
+mean recovery, so both windows must accommodate the same magnitude.
+\[
+ |D_w|\le\epsilon_{\rm pk}\min\{\tau_-,T_m-\tau_-\}.
+\]
+{\small\raggedright\textbf{Evidence.} [79] J. Kim, Y. Lee, S. Choi and H. Ha,
+\href{https://doi.org/10.1016/j.medengphy.2019.10.020}{\emph{Medical Engineering \& Physics} 77 (2020), 118--124},
+abstract and publisher preview, evaluated flow and stroke-volume errors
+separately in a piston pump. Their errors are not PEAR limits.\par}
+
+\clearpage
+\refluxtitle{FROM PUMP TO PHANTOM}{How does timing change the limit?}
+Use the exact-mean case of (F2.474). The curve is an exclusion test at
+one plane. A point above the curve cannot meet the RMS criterion.
+Below it, waveform shape and phase can still cause failure.
+
+\begin{nomenclature}
+$r,Y$ & Reverse duration fraction and deficit magnitude divided by $\epsilon_q T_m$ & 1\\
+$R_e,w_y$ & Reverse volume of one pump event and local change in a selected waveform per unit event volume & $\mathrm{m^3}$, varies\\
+$e_{y,0},\epsilon_y$ & Baseline error and allowed RMS error of output $y$, in the same units as $y$ & varies\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=10.9cm,y=7.1cm,font=\small,text=ink,>=latex]
+\fill[accent!10] (0,0) -- plot[domain=0:180,samples=181,variable=\x]
+ ({.5-.5*cos(\x)},{.5*sin(\x)}) -- cycle;
+\foreach \x/\lab in {0/0,.25/25,.5/50,.75/75,1/100}{
+ \draw[ink!13] (\x,0)--(\x,.57);
+ \node[below] at (\x,-.003){\lab};}
+\foreach \y/\lab in {0/0,.1/0.1,.2/0.2,.3/0.3,.4/0.4,.5/0.5}{
+ \draw[ink!13] (0,\y)--(1,\y);
+ \node[left] at (-.004,\y){\lab};}
+\draw[ink,->] (0,0)--(1.05,0);
+\draw[ink,->] (0,0)--(0,.595);
+\draw[accent,line width=1.5pt] plot[domain=0:180,samples=181,variable=\x]
+ ({.5-.5*cos(\x)},{.5*sin(\x)});
+\node[font=\small\sffamily\bfseries,accent] at (.50,.22) {Check the full waveform};
+\node[font=\small\sffamily] at (.13,.53) {Excluded};
+\node[font=\small\sffamily] at (.87,.53) {Excluded};
+\node at (.50,-.107){Reverse duration $r=\tau_-/T_m$ (\%)};
+\node[rotate=90] at (-.132,.286){$Y=|D_w|/(\epsilon_qT_m)$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 47.} Exact upper curve $Y=\sqrt{r(1-r)}$.
+The shaded region shows only where the lower bound on error is
+compatible with the limit. It gives no preferred duration.\par}
+
+\topic{2.43.12\quad Translate a pump event to the actual test plane}
+A pump pulse can change as it passes through the circuit. A phantom
+criterion cannot be imposed on a pump valve by equating the two reverse
+volumes. For a matched baseline at event volume $R_{e,0}$, hold the
+load and the compensation strategy fixed. For a local change
+$x=R_e-R_{e,0}$, propose $e_y(t;x)\simeq e_{y,0}(t)+xw_y(t)$.
+For flow $y$ in $\mathrm{m^3/s}$ the sensitivity $w_y$ has units
+$\mathrm{s^{-1}}$. For pressure in Pa it has units $\mathrm{Pa/m^3}$.
+Estimate $w_y$ from paired traces
+or an independently checked circuit response for the same event shape.
+With $\langle\cdot\rangle$ denoting the period mean, require
+\begin{equation}
+ \boxed{\langle w_y^2\rangle x^2+
+ 2\langle e_{y,0}w_y\rangle x+
+ \langle e_{y,0}^2\rangle-\epsilon_y^2\le0} .
+\end{equation}
+For a positive leading coefficient, retain the interval between real
+roots within the tested range. No real root means failure. For zero
+sensitivity, test the baseline alone. Use the actual nonlinear trace
+outside the local range. Also check peaks, phase and intended reversal.
+
+{\small\raggedright [12] PEAR \emph{PDS\_Pump.pdf}, pp.~1--2, 5.
+[80] \href{https://doi.org/10.1115/1.4034561}{Mechoor et al., \emph{J. Biomech. Eng.} (2016), abstract},
+waveform tracking under varying loads on a gear pump. This motivates
+matched-load tests only. The sensitivity equation is a PEAR proposal.\par}
+
+\clearpage
+\refluxtitle{VALVE ACCEPTANCE}{What can one closure use?}
+Pass a volume allowance back to Section 2.42 only after establishing
+the port, event, duty and measurement relation. If any requirement
+remains unquantified, record which limit is known and which test remains
+open. Do not assign the entire pump allowance to each valve.
+
+\begin{nomenclature}
+$R_{\rm other}$ & Reverse volume at the counted branches outside the chosen closure, over the same period & $\mathrm{m^3}$\\
+$R_{\rm hyd}$ & Upper bound on this event from available forward volume at its port, when known & $\mathrm{m^3}$\\
+$\mathcal I_e$ & Values of the event volume meeting the stated tests at this duty & set\\
+$V_L$ & Available reverse volume through the disc gap up to first contact, as used in Section 2.42 & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.43.13\quad Allocate the remaining volume once}
+For one external outlet event set $R=R_{\rm other}+R_e$ using disjoint
+windows at the same branch planes. For exact mean recovery, (F2.471)
+gives the necessary ceiling
+\begin{equation}
+ \boxed{R_e\le \mathcal A_+S_H-V_*-R_{\rm other}} .
+\end{equation}
+If the right side is negative, the other events already exceed the
+available recovery. Retain the lower constraint on p.~161 as well.
+For a port with net target $V_j^{\rm net}$, gross capacity $F_{j,\max}$
+and other reverse volume $R_{j,\rm other}$ at that same port, require
+$R_e\le R_{\rm hyd}=F_{j,\max}-V_j^{\rm net}-R_{j,\rm other}$.
+Use (F2.418) with the correct window and plane. This separate port
+test also applies to an inlet. The outlet recovery ceiling cannot be
+copied to an inlet or to an internal transfer valve.
+
+\topic{2.43.14\quad Test a candidate against simultaneous limits}
+Intersect non-negative event volumes with the delivery, drive, hydraulic
+and waveform tests. If $\mathcal I_e$ is empty the stated comparison
+fails. Only for a single feasible interval with known upper end
+$R_{e,H}$, first-contact window and the sign and storage assumptions
+of (F2.451), send the following gap limit to (F2.456).
+\begin{equation}
+ \boxed{V_L=R_{e,H}-V_{\rm sw}} .
+\end{equation}
+Keep any lower end of the interval and verify the actual event.
+A negative gap allowance fails even for instantaneous closure at the
+given starting lift. If the event includes rebound or seated leakage,
+deduct their contributions once or include them in $R_{\rm other}$.
+Recompute the forward volume, timing and load for each real candidate.
+
+\topic{Evidence to carry to the mechanism matrix}
+For each configuration record the limiting event, signed flow and
+pressure histories, reference traces, uncertainty and available travel.
+Refine sampling until the integrated reverse volume and timing converge
+within the agreed resolution. Check means over complete cycles and
+preserve separate pulses in Mode II. Verify Mode III replenishment.
+Keep the combined high-rate stress case separate. Calibrate on one set
+of loads and validate on independent cases.
+
+{\small\raggedright\textbf{Status.} The mean requirement is specified.
+The waveform error limit, closure trace, loaded travel envelope and
+allocation to each event remain open. No valve size or percentage has
+been selected.\par}
+\clearpage
+\endgroup
