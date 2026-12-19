@@ -1,0 +1,522 @@
+% Section 2.51. Rod gland and linear guidance. Conditional comparisons for review.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\rghead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.51\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{rgorange}{HTML}{AD471C}
+\rghead{ROD INTERFACE}{Which diameter controls the fit?}
+The largest rod leaves the least guide clearance. The smallest can
+produce the greatest local seal compression when the guide allows
+the rod to tilt. Check both conditions over travel before specifying
+a shaft tolerance. This section compares mechanisms and sets no hardware
+dimensions.
+
+\begin{nomenclature}[Unit]
+$z,v$ & Axial coordinate increasing towards the cap and signed rod velocity & m, m/s\\
+$p_r,p_w,p_x$ & Rear chamber, leakage observation gap and exposed rod reference pressures on one datum & Pa\\
+$\Delta p_g$ & Pressure across the rod seal, positive from rear chamber towards the observation gap & Pa\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\fill[accent!7] (8.35,-1.04)rectangle(13.35,1.04);
+\foreach \s in {1,-1}{
+\begin{scope}[yscale=\s]
+\filldraw[fill=ink!11,draw=ink] (2.5,.54)rectangle(5.38,1.04);
+\filldraw[fill=accent!25,draw=accent] (2.5,.225)rectangle(5.38,.54);
+\filldraw[fill=ink!15,draw=ink] (6.88,.30)--(7.24,.30)--(7.24,.62)--(7.94,.62)--(7.94,.30)--(8.35,.30)--(8.35,1.14)--(6.88,1.14)--cycle;
+\filldraw[fill=rgorange!80,draw=rgorange] (7.59,.42) ellipse(.275 and .20);
+\draw[ink,line width=1.1pt] (8.35,1.04)--(13.35,1.04);
+\end{scope}}
+\filldraw[fill=ink!10,draw=ink] (.35,-.22)rectangle(13.35,.22);
+\draw[dashed,ink!40] (.2,0)--(13.45,0);
+\draw[ink,->,line width=.9pt] (.5,.60)--(2.06,.60)node[midway,above]{$+z$};
+\node at (1.27,-.69){Air $p_x$};
+\node[accent] at (3.94,1.49){Plain guide};
+\node[rgorange] at (7.58,1.49){Rod seal};
+\node at (6.13,.69){$p_w$};
+\node at (10.91,.65){Rod chamber $p_r$};
+\draw[->,accent,thick](6.13,-.4)--(6.13,-1.46)node[below]{Collection};
+\draw[->,accent,thick](9.3,-.62)--(12.9,-.62);
+\node at (11.1,-1.51){Advance into chamber};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 60.} Proposed guide on the air side with a
+separate, drained observation gap. The moving rod continues to the
+plunger on the right. The fixed rear plate carries the gland. The
+collection path is separate from the Mode I chamber vent.\par}
+
+\topic{2.51.1\quad Keep rod direction and pressure independent}
+\begin{equation}
+ \Delta p_g=p_r-p_w=(p_r-p_x)-(p_w-p_x).
+\end{equation}
+Advance is an instroke at this gland. Return draws rod surface out of
+the chamber. A positive differential can drive liquid outwards. A
+negative differential can draw air inwards. The direction of travel
+alone determines neither the pressure sign nor seal suitability [100].
+
+\par{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}p{32mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Mode}&\textbf{Rod gland duty}\\\midrule
+I. Vented rear & With both spaces at atmosphere, $\Delta p_g=0$. A fitted seal can still drag. Check the intended dry or residual-film condition.\\
+II. Parallel & Rear chamber fills on advance and delivers on return under intended valve action. Record actual chamber pressure on both sweeps.\\
+III. Rod first & Rear fills via $I_1$, then discharges through $O_1$ towards $I_2$. Include the inlet supply and transfer transients separately.\\
+\bottomrule
+\end{tabularx}\par}
+An outboard guide must tolerate air-side running and any liquid
+carryover. An inboard guide may gain lubrication in wet modes, but
+the rear is dry in Mode I [101]. Retain both layouts for comparison.
+
+{\small\raggedright [100] Parker, \href{https://www.parker.com/content/dam/Parker-com/Literature/Engineered-Polymer-Systems/EPS-Tech-Tip-Sealing-Common-Fluid-Power-Devices.pdf}{Typical Sealing Systems in Common Linear Fluid Power Devices}, Fig.~4.
+[101] SKF, \href{https://cdn.skfmediahub.skf.com/api/public/09d1d840c2d1f94d/pdf_preview_medium/06_HydraulicSeals.pdf}{Guide rings and guide strips}, Guide lubrication. Manufacturer guidance.\par}
+
+\clearpage
+\rghead{SHARED TOLERANCE}{Use the same rod in both calculations}
+Start with the circular-section rod seal of Section 2.48 and a plain
+cylindrical guide. Consider a straight, uniform working rod, a circular
+installed bore and small angular errors. All dimensions are working
+values after assembly. Subscripts $-$ and $+$ denote limits.
+
+\begin{nomenclature}[Unit]
+$d,B,G$ & Rod diameter, guide bore and internal gland root diameter $G_r$ & m\\
+$c,s_L,s_U$ & Effective fitted section and lower and upper permitted squeeze fractions & m, 1, 1\\
+$J_L,J_U$ & Minimum and maximum permitted radial spaces after accounting for section variation & m\\
+$L,a$ & Separation of guide limiting planes and gland overhang from the nearer plane & m\\
+$u,\kappa$ & Offset bound additional to guide play and geometric amplification & m, 1\\
+$C,e$ & Radial guide clearance and upper bound on gland offset & m\\
+\end{nomenclature}
+
+\topic{2.51.2\quad First bound the space occupied by the ring}
+For a concentric space $h=(G-d)/2$ the squeeze is $1-h/c$.
+The largest section limits the tight side and the smallest section
+limits the loose side. Require the entire local space range to fit
+between the two limits
+\begin{equation}
+ J_L=c_+(1-s_U),\qquad J_U=c_-(1-s_L),\qquad
+ J_L\le h-e\le h+e\le J_U .
+\end{equation}
+If $J_L>J_U$, independent section variation already uses more
+space than the squeeze range permits. For a lip seal obtain the
+installed deflection and offset limits for that profile instead.
+
+\topic{2.51.3\quad Allow all rod positions permitted by the guide}
+For $B\ge d$ and $a\ge0$ use (F2.546). Reserve $u$ for separate
+datum and distortion errors. Keep $u$ and the section bounds fixed
+for this calculation.
+\begin{equation}
+ C=\frac{B-d}{2},\qquad \kappa=1+\frac{2a}{L},\qquad
+ e=u+\kappa C .
+\end{equation}
+Substitution shows how the same diameter affects both extreme gaps.
+\begin{equation}
+ \begin{aligned}
+ h_{\rm open}&=\frac{G+\kappa B-(1+\kappa)d}{2}+u,\\
+ h_{\rm close}&=\frac{G-\kappa B+(\kappa-1)d}{2}-u .
+ \end{aligned}
+\end{equation}
+The opening decreases with $d$. The closed gap increases with $d$
+when $\kappa>1$ and is constant when $\kappa=1$. Consequently both
+adverse extremes use $d_-$ and $B_+$, with $G_+$ for maximum opening
+and $G_-$ for minimum space. This describes the full geometric envelope.
+The carriage may prevent the rod from reaching either extreme.
+
+\topic{Proposed machining and inspection sequence}
+Reference the guide seat and gland root to the same axis. Bore both
+in one setting where access permits. Inspect the installed guide after
+fitting and again with the six faceplate bolts tightened in the intended
+sequence. Measure the rod across the whole swept length. Record
+roundness and surface finish separately from size. Include changes
+with temperature and wetting in the working limits.
+
+\clearpage
+\rghead{DRAWING LIMITS}{Turn the fit into a machining interval}
+First solve for the range of possible nominal gland diameters.
+Check whether the guide, rod and gland can all meet their limits
+before considering an available stock size.
+
+\begin{nomenclature}[Unit]
+$G_0,B_0,d_0$ & Nominal gland root, installed guide bore and working rod diameters & m\\
+$T_G,T_B,T_d$ & Bilateral half-tolerances on these three diameters & m\\
+$C_-,C_+,e_\ast$ & Minimum and maximum radial guide clearance and maximum gland offset bound & m\\
+$E_r^\ast,E_p$ & Gland offset allowance with root free to centre and piston offset allowance from Section 2.48 & m\\
+$b_0,C_{\rm lim}$ & Radial allowance needed for the imposed unloaded path and upper clearance limit & m\\
+\end{nomenclature}
+
+\topic{2.51.4\quad Turn the gland to a feasible root diameter}
+With $C_-=(B_- - d_+)/2$, $C_+=(B_+ - d_-)/2$ and
+$e_\ast=u+\kappa C_+$, apply (F2.589) at the limiting diameter.
+\begin{equation}
+ \boxed{d_-+T_G+2(J_L+e_\ast)\le G_0
+             \le d_--T_G+2(J_U-e_\ast)}
+\end{equation}
+An interval exists if $e_\ast\le E_r^\ast=(J_U-J_L-T_G)/2$.
+Its midpoint is $d_-+J_L+J_U$. This centres the two dimensional
+margins only. Recheck fitting, actual section, gland fill, land
+clearance and extrusion on both sides before using that midpoint.
+
+\topic{2.51.5\quad Allocate the rod and installed bore tolerances}
+Let $u_p,\kappa_p$ apply at the piston. Include all permitted travel
+positions $z$ and both sweep directions. Use the smallest upper
+clearance and largest required running allowance along the path.
+\begin{equation}
+ C_{\rm lim}=\min_z\left\{\frac{E_r^\ast-u}{\kappa},
+                  \frac{E_p-u_p(z)}{\kappa_p(z)}\right\},\qquad
+ b_0\le C_-\le C_+\le C_{\rm lim}.
+\end{equation}
+Substituting the nominal sizes and collecting like terms gives
+\begin{equation}
+ \begin{gathered}
+ B_0+T_B+T_d-2C_{\rm lim}\le d_0\le B_0-T_B-T_d-2b_0,\\
+ \boxed{T_B+T_d\le C_{\rm lim}-b_0} .
+ \end{gathered}
+\end{equation}
+The boxed inequality tests whether a nominal difference is possible.
+A negative remaining allowance calls for a change of geometry,
+alignment or tolerance. A fixed gland must pass (F2.590) itself.
+
+{\small\raggedright\textbf{Additional seating check.} For free ring
+outside diameter $D_o$, compare $D_o/G-1$ at both tolerance limits
+with the applicable outside-interference range. Recalculate $c_\pm$
+if seating changes. [91] \href{https://www.trelleborg.com/seals/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/o_ring_gb_en.pdf?openpdf=1&rev=e614d1618fe34d73b2645a6a84b5bc5c}{Trelleborg, O-Ring, June 2024}, Sec.~B.2.3, p.~51, notes small-ring tolerance limitations.\par}
+
+\clearpage
+\rghead{CARRIAGE DATUM}{Can an intermediate diameter govern?}
+Yes. A well-aligned carriage can constrain the offset before the guide
+makes contact. Check the point where the active constraint changes.
+Using only the smallest and largest shafts can miss that case.
+
+\begin{nomenclature}[Unit]
+$e_c$ & Independent bound on total offset at the gland, imposed by the unloaded carriage path & m\\
+$d_\times$ & Rod diameter at which carriage and guide offset bounds coincide & m\\
+$\delta_d$ & Bound on the absolute diameter difference between the guide and gland journals & m\\
+\end{nomenclature}
+
+\topic{2.51.6\quad Intersect two bounds at the same plane}
+If both bounds hold for the same operating state and datum, use
+\begin{equation}
+ e(d)=\min\left\{e_c,\ u+\kappa(B_+-d)/2\right\},\qquad
+ d_\times=B_+-\frac{2(e_c-u)}{\kappa}.
+\end{equation}
+A carriage trace measured without the guide supplies a candidate
+bound only. Confirm it remains valid with the contacts loaded before
+using it to narrow the envelope.
+
+For $h_{\rm close}=(G_- - d)/2-e(d)$ the slope is $-1/2$ while
+the carriage controls offset, and $(\kappa-1)/2$ while the guide
+controls it. Maximum opening still occurs at $d_-$. Minimum space
+occurs at $d_\times$ clipped to the working diameter interval.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\fill[accent!6](.35,0)rectangle(5.85,3.04);
+\fill[rgorange!5](5.85,0)rectangle(11.35,3.04);
+\draw[ink,->](.35,0)--(11.93,0)node[right]{$d$};
+\draw[ink,->](.35,0)--(.35,3.43);
+\draw[ink!55,dashed](5.85,0)--(5.85,3.02);
+\node[rotate=90] at (-.13,1.53){Tight-side space};
+\node[accent]at(3.1,2.76){Carriage limits offset};
+\node[rgorange]at(8.6,2.76){Guide limits offset};
+\draw[accent,very thick](.35,2.29)--(5.85,.64);
+\draw[rgorange,very thick](5.85,.64)--(11.35,2.29);
+\fill[ink](5.85,.64)circle(2.35pt);
+\node at (5.85,1.35){Minimum};
+\node[anchor=north] at (.35,0){$d_-$};
+\node[anchor=north] at (5.85,0){$d_\times$};
+\node[anchor=north] at (11.35,0){$d_+$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 61.} Schematic with an interior crossover and
+$\kappa>1$. Check both ends and the crossover when it lies inside
+the interval. For a diameter-independent offset alone the largest
+rod gives the smallest local space.\par}
+
+\topic{2.51.7\quad Allow variation along a turned rod}
+If the guide sees a uniform diameter but the gland runs on a different
+section, let $0\le\delta_d\le d_+-d_-$. In the full-play case, the
+smallest closed gap in (F2.589) decreases by $\delta_d/2$ if the
+guide can see $d_-$ while the gland sees $d_-+\delta_d$. Without a
+tighter relation, use the independent limits of Section 2.48. For
+taper within the guide, evaluate its two planes separately. Check
+straightness, run-out and assembled alignment along the actual journal.
+
+\clearpage
+\rghead{GUIDE LENGTH}{How long should the guide be?}
+A longer guide reduces the tilt permitted by a given clearance.
+It also leaves less room for angular mismatch with the carriage.
+Hold the guide midpoint fixed for this comparison.
+
+\begin{nomenclature}[Unit]
+$x,z_i$ & Axial position from guide midpoint and location of seal $i$ relative to that midpoint & m\\
+$\delta,\gamma$ & Lateral mismatch at the midpoint and slope of the imposed centreline in one transverse plane & m, 1\\
+$r_0,E_i,u_i$ & Running reserve, permissible seal offset and separate remaining datum or deformation error & m\\
+$L_j,L_f,S_{\rm span}$ & Smooth rod length, span of fixed running contacts and travel between extreme permitted endpoints & m\\
+\end{nomenclature}
+
+\topic{2.51.8\quad Limit tilt without imposing side load}
+For a free centreline $y(x)=\delta+\gamma x$, check both ends of
+the guide. On a straight segment, the largest absolute value occurs
+at an end. Therefore
+\begin{equation}
+ b_0=\max\{|\delta-\gamma L/2|,|\delta+\gamma L/2|\}+r_0
+     =|\delta|+|\gamma|L/2+r_0 .
+\end{equation}
+Here $b_0$ is local to one carriage position. In two transverse
+directions take the larger vector norm at the ends. For a bent
+centreline sample the interior too. Measure the free path before
+the additional guide forces it into alignment.
+
+\textbf{Proposed measurement.} With the extra guide and seal removed,
+measure the rod centre at two fixed axial stations relative to the
+intended guide axis. Use opposing probes or correct for local diameter.
+At each carriage position, fit a straight line through the two centres
+in each transverse direction. Record the intercept at the guide midpoint
+and the slope. Repeat on both sweeps and after reassembly.
+
+\topic{2.51.9\quad Bound the span from both directions}
+For a seal beyond a guide end, $a_i=|z_i|-L/2\ge0$, so
+$\kappa_i=2|z_i|/L$. With $E_r=E_r^\ast$ for a selectable gland,
+positive $E_i-u_i$, fixed geometry and nonzero slope, the full-play
+conditions give
+\begin{equation}
+ \boxed{\max_{i=r,p}\frac{2|z_i|C_+}{E_i-u_i}
+ \ \le L\le\ \frac{2(C_- -r_0-|\delta|)}{|\gamma|}} .
+\end{equation}
+Intersect the intervals from every stroke position. At zero slope
+require $|\delta|+r_0\le C_-$. Keep $L\le2|z_i|$ for this external
+seal construction. Recompute if moving a guide edge moves its centre,
+if the gland root is fixed, or if a seal is within the span.
+
+\topic{Do the contacts stay on the smooth rod?}
+Retain the Section 2.48 journal constraint, with $m_1,m_2$ the two
+end reserves. For all allowed bottom and top dead centres together,
+\begin{equation}
+ S_{\rm span}=\max z_{\rm rod}-\min z_{\rm rod},\qquad
+ L_j\ge S_{\rm span}+L_f+m_1+m_2 .
+\end{equation}
+Use the actual outer contact edges for $L_f$. Check flats, threaded
+portions, shoulders and tool run-out against both contacts. A change
+of stroke centre can increase the required smooth length even if
+every individual stroke is short.
+
+\clearpage
+\rghead{FORCE AND MOMENT}{Why can a straight rod still bind?}
+The guide must react the share of lateral force and bending moment
+that reaches it. Two opposing edge contacts can generate sliding
+resistance even when their net lateral reaction is zero.
+
+\begin{nomenclature}[Unit]
+$Y,M$ & Signed transverse force and moment carried by guide normal reactions about its midpoint & N, N\,m\\
+$R_-,R_+$ & Signed reactions on the rod at the two limiting planes & N\\
+$N_b,\mu_b$ & Integrated compressive normal load and effective sliding coefficient of the plain guide & N, 1\\
+$P,a_P$ & Transverse point load and its overhang beyond the nearer edge & N, m\\
+\end{nomenclature}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\filldraw[fill=ink!10,draw=ink] (.18,-.12)rectangle(12.01,.12);
+\foreach \x in {1.48,6.28}{
+ \draw[ink!45,dashed](\x,-1.28)--(\x,1.32);}
+\fill[accent!17](1.48,.18)rectangle(6.28,.46);
+\fill[accent!17](1.48,-.46)rectangle(6.28,-.18);
+\draw[accent,very thick,->](1.48,1.32)--(1.48,.14)node[midway,left]{$R_-$};
+\draw[accent,very thick,->](6.28,-1.27)--(6.28,-.14)node[midway,right]{$R_+$};
+\draw[rgorange,very thick,->](11.06,1.32)--(11.06,.14)node[midway,right]{$P$};
+\draw[ink!45,dashed](11.06,-1.28)--(11.06,-.14);
+\draw[<->](1.48,-1.52)--(6.28,-1.52)node[midway,fill=white]{$L$};
+\draw[<->](6.28,-1.52)--(11.06,-1.52)node[midway,fill=white]{$a_P$};
+\node at(3.88,.93){Guide};
+\node at(8.68,.53){Overhang};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 62.} Limiting idealisation with a downward load
+and the guide as the sole transverse support. The reaction directions
+shown balance the load. Magnitudes are calculated below.\par}
+
+\topic{2.51.10\quad Resolve the two reactions}
+In one transverse plane, $Y=R_-+R_+$ and $M=(R_+-R_-)L/2$.
+For point contacts, no preload and purely transverse reaction forces,
+\begin{equation}
+ R_\pm=\frac{Y}{2}\pm\frac{M}{L},\qquad
+ |R_-|+|R_+|=\max\!\left\{|Y|,\frac{2|M|}{L}\right\}.
+\end{equation}
+For a distribution within the same span, $|Y|\le N_b$ and
+$|M|\le LN_b/2$. Thus the right-hand side is a lower bound on $N_b$.
+The equality for ideal end contacts gives, for Figure 62,
+\begin{equation}
+ N_b=|P|\!\left(1+\frac{2a_P}{L}\right),\qquad
+ F_b\simeq\operatorname{sgn}(v)\mu_b N_b,\quad v\ne0.
+\end{equation}
+Here $F_b$ is the signed effort required to overcome guide drag.
+The same overhang factor amplifies potential offset and normal load
+in these two idealisations. Actual load sharing, preload and shorter
+reaction spacing can change the result. No upper drag guarantee
+follows from statics alone. A rolling guide needs its own resistance law.
+
+{\small\raggedright [102] \href{https://publications.rwth-aachen.de/record/726248/files/726248.pdf}{Online Calculation of Guide Rings for Hydraulic Cylinders},
+11th International Fluid Power Conference, 2018, Figs.~3--6. Industry
+study of misalignment, effective width and deflection. Equations here
+follow from the idealised equilibrium shown above.\par}
+
+\clearpage
+\rghead{COMPLIANCE}{How much force follows first contact?}
+Rigid geometry tells us when contact becomes possible. The loaded
+reaction depends on the combined flexibility of the rod, the carriage
+and the guide. Use a quasi-static, small-deflection calculation to
+identify which stiffnesses matter before a detailed contact analysis.
+
+\begin{nomenclature}[Unit]
+$x_i$ & Distance along the rod from its carriage attachment to station $i$, changing with stroke for fixed housing stations & m\\
+$E,I$ & Rod elastic modulus and second moment of area & Pa, $\mathrm{m^4}$\\
+$k_y,k_\theta$ & Carriage attachment stiffness in translation and rotation & N/m, N\,m/rad\\
+$H_{ij}$ & Displacement at $i$ per transverse point force at $j$ & m/N\\
+$y_i^0,y_i$ & Unloaded mismatch and loaded offset relative to the installed guide or seal centre & m\\
+$k_i$ & Local contact stiffness after clearance closes & N/m\\
+\end{nomenclature}
+
+\topic{2.51.11\quad Let the support reactions share the load}
+For a prismatic rod modelled as an Euler--Bernoulli cantilever with
+independent base springs, set $m=\min(x_i,x_j)$ and $n=\max(x_i,x_j)$.
+Integrate the product of the two unit-load moment diagrams.
+\begin{equation}
+ \begin{aligned}
+ H_{ij}&=\frac{1}{k_y}+\frac{x_ix_j}{k_\theta}
+       +\int_0^m\frac{(x_i-\xi)(x_j-\xi)}{EI}\,{\rm d}\xi\\
+ &=\frac{1}{k_y}+\frac{x_ix_j}{k_\theta}
+       +\frac{m^2(3n-m)}{6EI}.
+ \end{aligned}
+\end{equation}
+A solid circular journal has $I=\pi d^4/64$. Use local $EI(\xi)$
+for a stepped rod, or measure $H$ on the assembly with the contacts
+under investigation removed. Exclude any support already in $H$ from
+the added spring reactions.
+
+With external transverse forces $P_j$ and contact reactions $R_j$ in N,
+use $[q]_+=\max(q,0)$ for the clearance law at guide plane $i$.
+\begin{equation}
+ y_i=y_i^0+\sum_j H_{ij}(P_j+R_j),\qquad
+ R_i=-k_i\operatorname{sgn}(y_i)[|y_i|-C]_+ .
+\end{equation}
+For one guide plane, let $y_f$ be its free offset under the external
+loads. Substitution gives the closed-form check
+\begin{equation}
+ \boxed{|R_i|=\frac{[|y_f|-C]_+}{H_{ii}+1/k_i}} .
+\end{equation}
+For several contacts, solve them together and check each active
+contact and gap. A seal has its own measured lateral response. Avoid
+assigning it the clearance law above. Check loaded offsets at both
+seals anew. Large tilt, significant axial-load bending, sliding moments
+and contact transients require a more complete model.
+
+\clearpage
+\rghead{EXPERIMENT}{Can seal and guide drag be added?}
+First use an unpressurised rod fixture with the carriage guidance
+retained in every run. Attach a bidirectional axial load cell between
+carriage and rod. Use the same rod, travel datum, signed speed and
+wetting condition throughout each comparison.
+
+\begin{nomenclature}[Unit]
+$F_{\rm cell},m_f$ & Force applied towards the cap and translating mass on the rod side of the sensor & N, kg\\
+$R_{gs}$ & Corrected demand for guide state $g$ and seal state $s$, each zero when absent and one when present & N\\
+$\mathcal I$ & Interaction between guide and seal in measured axial effort & N\\
+$p_t,A_{\rm rod}$ & Test liquid pressure and rod end area $\pi d^2/4$ & Pa, $\mathrm{m^2}$\\
+\end{nomenclature}
+
+\topic{2.51.12\quad Compare four matched states}
+On a level axis with no pressure difference, use $R_{gs}=F_{\rm cell}
+-m_f\dot v$ after sensor tare. The test rod terminates freely. No
+plunger is fitted. Correct the moving mass in each assembly.
+\par{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}p{22mm}p{34mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Signal}&\textbf{Fitted parts}&\textbf{Comparison}\\\midrule
+$R_{00}$ & Neither & Baseline with primary carriage guides retained.\\
+$R_{10}$ & Guide only & $R_{10}-R_{00}$ measures the added guide demand.\\
+$R_{01}$ & Gland only & $R_{01}-R_{00}$ gives gland demand without the added guide.\\
+$R_{11}$ & Both & $R_{11}-R_{10}$ gives gland demand with the guide.\\
+\bottomrule
+\end{tabularx}\par}
+\begin{equation}
+ \boxed{\mathcal I=(R_{11}-R_{10})-(R_{01}-R_{00})}
+\end{equation}
+Compare $\mathcal I$ with measurement and reassembly uncertainty at
+matched positions. A resolved interaction invalidates simple addition
+there. A small interaction only supports addition within the measured
+conditions and resolution. For drive sizing use $R_{11}-R_{00}$ once
+if the baseline is already included. Avoid summing unrelated peak values.
+
+\topic{2.51.13\quad Retain the gland under pressure}
+With a single rod end entering a regulated liquid chamber, positive
+advance displaces $A_{\rm rod}v$. Provide a path for this volume and
+measure $p_t$. Correct thrust with the actual rod-end area.
+\begin{equation}
+ R_{11}(p_t)=F_{\rm cell}-m_f\dot v-A_{\rm rod}(p_t-p_x).
+\end{equation}
+Compare with a matched wetted zero-differential run. The change
+can include fluid drag and altered guide reactions. A through-rod
+fixture cancels ideal end thrust but measures one inward and one
+outward seal contribution together [E2]. Halving it loses direction.
+
+{\small\raggedright [E2] \href{https://doi.org/10.3390/lubricants10040056}{Feuchtm\"uller et al., Lubricants 10 (2022), 56}, Sec.~2.3.1, Eq.~(2).
+[103] \href{https://pure.tue.nl/ws/files/4294406/605660.pdf}{Visscher and Kanters, Lubrication Engineering 46 (1990), 785--791}, Figs.~6--10.\par}
+
+\clearpage
+\rghead{OPERATING MODES}{What must the assembled pump demonstrate?}
+A low measured resistance can coexist with liquid escape, air entry
+or a shift in delivery timing. Check the mechanical and hydraulic
+signals together, first on the fixture and then on the pump.
+
+\begin{nomenclature}[Unit]
+$A_c,p_c$ & Full cap area and cap pressure on the same datum as $p_r,p_x$ & $\mathrm{m^2}$, Pa\\
+$R_{\rm pump}$ & Residual force at the carriage--rod interface on the assembled pump & N\\
+$\Delta m,\Delta m_b$ & Collected mass change and blank mass change over matched duration & kg\\
+$\rho,\Delta t$ & Test liquid density at test temperature and collection duration & $\mathrm{kg/m^3}$, s\\
+$\overline Q_{\rm col}$ & Mean liquid volume collected per unit time after blank correction & $\mathrm{m^3/s}$\\
+\end{nomenclature}
+
+\topic{2.51.14\quad Move the sensor boundary with care}
+On the assembled level pump, the sensor now accelerates the rod,
+plunger and other moving parts beyond it. Replace the single-ended
+fixture thrust with the full pressure balance from Section 2.23.
+\begin{equation}
+ \boxed{R_{\rm pump}=F_{\rm cell}-m_f\dot v-
+ A_c(p_c-p_r)-A_{\rm rod}(p_r-p_x)}
+\end{equation}
+Equal elevated chamber pressures leave a rod-area force. The residual
+includes piston, gland, guide and pressure-reference effects. Upstream
+carriage and screw losses are outside this sensor. Add them once for
+the drive calculation. Do not add a second hydraulic or film correction.
+
+\topic{2.51.15\quad Observe both directions of fluid transfer}
+Measure the drained liquid over whole cycles at the same endpoint.
+With a matched blank and verified collection path,
+\begin{equation}
+ \overline Q_{\rm col}=\frac{\Delta m-\Delta m_b}{\rho\,\Delta t}.
+\end{equation}
+Interpret this as net escape only when film inventory and drainage
+are repeatable and collection efficiency is accounted for [103].
+The rod can carry liquid out and return some on the next advance.
+Check inward air separately during negative differentials. Verify
+the witness pressure and distinguish valve leakage and piston bypass.
+
+\topic{2.51.16\quad Reserve an independent check}
+Repeat after reassembly and hold back separate strokes, pressures
+and specimens. Record first sustained rod motion after a hold,
+continuous reversals, both running directions and signed flow onset.
+Compare uncertainty with the allowable leakage, contact clearance and
+drive margins before ranking a mechanism. If a dry test is outside the
+material's operating conditions, keep Mode I feasibility open.
+
+{\small\raggedright [104] \href{https://doi.org/10.3390/lubricants9090095}{Feuchtm\"uller et al., Lubricants 9 (2021), 95},
+Sec.~3.2.1 and Fig.~7, mineral oil U-cup study. Film availability can
+differ by direction. No friction or leakage value transfers to PEAR.
+Run \texttt{check\_rod\_guide.py} for numerical checks.\par}
+\clearpage
+\endgroup

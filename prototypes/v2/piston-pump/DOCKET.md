@@ -551,6 +551,20 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next decision.** Agree which controlled changes can be made in a matched test of the guided carriage with and without the piston seal. Establish the measurement uncertainty and acceptable bypass, breakaway and waveform limits before assessing independent assemblies.
 
+## For review · Rod gland and linear guidance
+
+**19 December 2026.** [Section 2.51, pp. 214–222](derivation/pump.pdf) and [working equations](derivation/rod-guide.tex) combine four reviews covering the gland, guide reactions, tolerance verification and bench measurements. A circular-section rod seal and a plain cylindrical guide provide the analytical reference. Both inboard and outboard guidance remain open. No product, material, fit, guide length or drag coefficient has been fixed.
+
+**One rod, two limits.** The largest uniform rod gives the least guide clearance. With full guide play and an overhung gland, the smallest rod can allow enough tilt to produce the most local compression. With an independent fixed offset limit, the largest rod governs compression. If both limits apply, test the changeover in (F2.593) as well as both endpoints. Allow different journal diameters where necessary. A fixed gland must pass (F2.590) separately.
+
+**Manufacturing decision.** Measure the free carriage path in both transverse directions at two axial stations, through both sweeps and after reassembly. Use its offset and slope to bound the guide span together with the allowable offsets at the piston and rod seal. Check the common machining datum, installed guide size after tightening the six bolts, surface condition and full swept journal. A measured unloaded trajectory needs confirmation under load before it can narrow the offset envelope.
+
+**Guide load and friction.** Opposed reactions can add sliding drag even when their net transverse force vanishes. The edge reactions in (F2.597) are a lower bound on total normal load for the assumed span. The spring and beam model tests sensitivity to stiffness after contact. The rolling guide and lip seal alternatives require their own response data.
+
+**Bench decision.** Measure axial effort for a matched unpressurised baseline, guide, gland and combined assembly. Compare the interaction in (F2.602) with repeatability and reassembly uncertainty. Correct pressurised fixture and pump data with the appropriate force balance. Track net liquid escape and inward air separately. Retain the installed seal load in vented Mode I and check the actual wetting state. Reserve independent measurements for validation.
+
+**Verification.** [Arithmetic checks](derivation/check_rod_guide.py) cover 12,000 synthetic geometries with 1,536,000 corner evaluations, 5,000 path and contact cases and 5,000 fixture and pump signal cases. The synthetic sample deliberately includes interior crossovers. Its counts do not estimate manufacturing yield. No bench data have been used to calibrate or validate the results.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
