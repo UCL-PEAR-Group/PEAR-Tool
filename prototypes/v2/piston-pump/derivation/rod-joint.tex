@@ -1,0 +1,654 @@
+% Section 2.53. Proposed comparisons, no V2 hardware release.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\jointhead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.53\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{oxide}{HTML}{A34415}
+\newcommand{\jnote}[1]{{\small\raggedright #1\par}}
+\jointhead{CARRIAGE AND ROD}{What takes the load on reversal?}
+Start with the horizontal cross-pin in the Rev B carriage. A top screw can
+seat the rod in its bore. Whether the pin carries thrust immediately or
+only after some slip depends on the assembled fit. Measure this before
+crediting either contact with a share of the load.
+
+\begin{nomenclature}[Unit]
+$F,F_+,F_-$ & Axial demand at the joint, peak push and peak pull magnitude & N\\
+$m_a,a,D_a$ & Adaptor mass between sensor and joint, signed acceleration and its signed drag demand & kg, $\mathrm{m/s^2}$, N\\
+$h,M_h$ & Separation of screw and rod axes and magnitude of the couple from equal opposing axial forces & m, N\,m\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\filldraw[fill=ink!9,draw=ink] (1.3,-.92) rectangle (7.3,.92);
+\filldraw[fill=white,draw=ink] (1.3,-.44) rectangle (7.3,.44);
+\filldraw[draw=ink,fill=accent!14](1.55,-.36)rectangle(10.4,.36);
+\draw[dashed,ink!60](.6,0)--(10.75,0);
+\filldraw[draw=accent,fill=accent!60] (4.3,0) circle (.245);
+\draw[thin,ink] (4.3,-.42)--(4.3,.42);
+\filldraw[fill=oxide!18,draw=oxide,thick] (5.52,.36)rectangle(6.08,1.10);
+\foreach \y in {.5,.66,.82,.98}{\draw[oxide](5.52,\y)--(6.08,\y+.07);}
+\draw[<-] (4.06,.18)--(3.58,1.44)--(2.15,1.44)node[anchor=east]{Pin};
+\draw[<- ,oxide] (6.1,1)--(6.6,1.44)--(7.0,1.44)node[anchor=west]{Top M3, provisional};
+\draw[<->] (1.30,-1.28)--(4.3,-1.28)node[midway,below]{12};
+\draw[<->] (4.30,-1.28)--(5.8,-1.28)node[midway,below]{6};
+\draw[<->] (5.80,-1.28)--(7.3,-1.28)node[midway,below]{6};
+\foreach \x in {1.3,4.3,5.8,7.3}{\draw[thin,ink!70](\x,-.94)--(\x,-1.38);}
+\node[left] at (1.2,-.59){Motor};
+\draw[accent,->,very thick](10.65,0)--(13.5,0)node[midway,above]{$+F$};
+\node at (12.03,-.53){Towards cap};
+\node at (8.89,.68){Rod};
+\node at (9.2,-1.29){mm};
+\end{tikzpicture}
+\end{center}
+\jnote{\textbf{Figure 65.} Side view along the pin axis. The axial dimensions
+follow the V1.3 carriage sketch [J1]. The radial proportions and gaps are
+illustrative. The rod end and screw tip details remain open.}
+
+\topic{2.53.1\quad Cut at the load transfer plane}
+Keep the sign in (F2.607). If the sensor is just upstream of an adaptor
+with no other axial forces, use
+\begin{equation}
+ F=F_{\rm cell}-m_a a-D_a,\qquad
+ F_+=\max_t[F(t)]_+,\qquad F_-=\max_t[-F(t)]_+ .
+\end{equation}
+For a sensor at the cut use $F=F_{\rm cell}$. A pressure bias can keep
+one face engaged as velocity changes sign. Retain time histories of the
+transverse forces, torque and bending moments alongside $F$.
+
+For equal and opposite axial forces on parallel lines the carriage and
+its guides must react a couple of magnitude
+\begin{equation}
+ M_h=h|F|,\qquad h=0.065\unit{m}\quad\text{in the V1.3 comparison only}.
+\end{equation}
+A swivel at the rod cannot remove that couple. Find the actual joint
+moment from carriage equilibrium and compatibility with the rails. Include
+screw thrust, inertia and drag separately if the two axial forces differ.
+
+\topic{First drawing check}
+In the 24\,mm body the pin station is 12\,mm from the motor face. The
+provisional M3 axis lies 6\,mm further towards the cap. Taking the nominal
+3\,mm thread envelope and 2.4\,mm pin bore, the axial gap between their
+projected envelopes is $6-3/2-2.4/2=3.3$\,mm. This checks separation
+in projection only. Check the three-dimensional ligaments, tap runout
+and tool approach on the realised geometry.
+
+\jnote{[J1] PEAR, \emph{Carriage interface sketch}, V1.3 Rev B, details 04--05.
+[J2] PEAR, \emph{V1.3 design review}, pp.~3--4, earlier two-screw layout.
+Both are internal concept drawings. No as-built fit is known.}
+
+\clearpage
+\jointhead{TRANSVERSE PIN}{How much rod remains at the pin?}
+Rev B locates a nominal 2.4\,mm hole in the carriage. Check the actual pin,
+both supports and the mating rod hole individually. An 8\,mm rod with a
+matching 2.4\,mm through-hole illustrates the material removed.
+
+\begin{nomenclature}[Unit]
+$d_p,D_e,D_l$ & Pin diameter, rod eye bore and common aligned support bore & m\\
+$t_e,t_l,L_p$ & Effective bearing lengths in the eye and each support, and span between support resultants & m\\
+$P_p,\bar\tau,\bar p_e,\bar p_l$ & Load across the pin, mean pin shear stress and projected bearing pressures in the eye and each support & N, Pa\\
+$A_n,A,\rho$ & Remaining and gross sections of the rod, and hole diameter divided by rod diameter & $\mathrm{m^2}$, 1\\
+\end{nomenclature}
+
+\topic{2.53.2\quad Size the pin and its supports independently}
+First give the pin the full axial demand $P_p=|F|$. Assume two equal
+reactions, no bending couple applied by the rod and a load normal to the
+pin. Dividing by the two shear areas and the projected bearing areas gives
+\begin{equation}
+ \bar\tau=\frac{2P_p}{\pi d_p^2},\qquad
+ \bar p_e=\frac{P_p}{d_p t_e},\qquad
+ \bar p_l=\frac{P_p}{2d_p t_l}.
+\end{equation}
+A central point force between simple supports gives $M_{\max}=P_pL_p/4$.
+Check the real distributed contact, pin bending, edge breakout, keeper and
+one-sided seating. A round eye has a changing bearing length. Clearance
+affects the contact arc [111]. The averages cannot resolve the peak.
+
+\topic{2.53.3\quad Cut the rod normal to its axis}
+At the centre of a transverse cylindrical hole the missing area is a
+strip across the circular section. Set $R=d/2$, $\rho=D_e/d$ and take
+the ordinate $z$ perpendicular to the pin in this section.
+\begin{equation}
+ A_n=\pi R^2-4\int_0^{\rho R}\sqrt{R^2-z^2}\,\mathrm dz,\qquad
+ \frac{A_n}{A}=1-\frac{2}{\pi}\left(\arcsin\rho+\rho\sqrt{1-\rho^2}\right).
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,text=ink,>=latex]
+\fill[accent!24](1.5,0)circle(1.14);
+\begin{scope}\clip (1.5,0)circle(1.14);
+\fill[oxide!15] (0,-.342) rectangle (3,.342);
+\draw[oxide](0,-.342)--(3,-.342) (0,.342)--(3,.342);
+\end{scope}
+\draw[ink,thick](1.5,0)circle(1.14);
+\draw[<->,oxide] (3.13,-.342)--(3.13,.342)node[right,midway]{$D_e$};
+\draw[thin,oxide] (2.6,-.342)--(3.2,-.342) (2.6,.342)--(3.2,.342);
+\node[anchor=west,font=\sffamily\bfseries\large,text=accent] at (4.7,.67){62.38\% of the gross section remains};
+\node[anchor=west] at (4.7,.03){$50.27\unit{mm^2}$ before drilling \quad $31.36\unit{mm^2}$ at the hole};
+\node[anchor=west] at (4.7,-.62){Centred hole, $\rho=0.30$, with no intersecting flat.};
+\end{tikzpicture}
+\end{center}
+\jnote{\textbf{Figure 66.} The shaded caps carry the remaining section.
+The area ratio is a geometric result. It does not give the strength ratio.}
+
+Resolve the actual load transfer along the bore before using $N/A_n$.
+Evaluate local bearing, stress concentration and fatigue in the rod, as
+well as the net carriage section between the pin and top tap.
+
+\jnote{[111] Strozzi et al., \href{https://doi.org/10.1016/j.ijsolstr.2022.111446}{Int. J. Solids Struct. 253 (2022), 111446}, abstract and highlights.
+The study treats progressive contact in a lug. Its geometry differs from this rod.}
+
+\clearpage
+\jointhead{FRICTIONAL RETENTION}{Can the grip alone carry the thrust?}
+Keep the two perpendicular M3 screws in [J2] as a separate comparison.
+The top screw in [J1] may change the seating and pinch the rod against
+one wall. Neither screw count nor tightening torque specifies the normal
+load remaining at each interface.
+
+\begin{nomenclature}[Unit]
+$N_i,\mu_i$ & Retained compressive normal force and available static friction coefficient at contact $i$ & N, 1\\
+$r_s,L_s$ & Radius and engaged axial length of a cylindrical clamp & m\\
+$p,\mu,\mathcal S$ & Local pressure, static friction coefficient and actual contacting surface & Pa, 1, $\mathrm{m^2}$\\
+$T_z,G_f$ & Torque about the rod axis and integrated available friction force & N\,m, N\\
+\end{nomenclature}
+
+\topic{2.53.4\quad Distinguish locating flats from axial stops}
+For flat tips on longitudinal flats, the surface normals are transverse.
+In the absence of an engaged step, indentation or pin, the axial component
+comes from tangential traction. Its magnitude cannot exceed the local
+friction limit. Sum over each physical rod contact once, including any
+seated bore patches.
+\begin{equation}
+ |F|\leq\sum_i \mu_i N_i .
+\end{equation}
+Reconstruct the normal reactions from transverse force and moment balance
+with the fitted geometry. The two staggered screws in [J2] can rotate the
+rod as they seat it. Do not count an equal opposite bore force for each
+screw without resolving the contacts. Establish thread engagement, strip
+resistance, local indentation and the effect of reassembly.
+
+\topic{2.53.5\quad Combine axial force and torque in a split clamp}
+For axial and circumferential tractions $t_z,t_\varphi$ on a smooth
+cylinder, the vector of resultants follows by integration. The triangle
+inequality and the local Coulomb bound give
+\begin{equation}
+ \begin{aligned}
+ (F,T_z/r_s)&=\int_{\mathcal S}(t_z,t_\varphi)\,\mathrm dA,\\
+ \sqrt{F^2+(T_z/r_s)^2}&\leq
+ \int_{\mathcal S}\sqrt{t_z^2+t_\varphi^2}\,\mathrm dA
+ \leq \int_{\mathcal S}\mu p\,\mathrm dA=G_f .
+ \end{aligned}
+\end{equation}
+For uniform pressure and friction over a full cylinder this reduces to
+$G_f=2\pi r_s L_s\mu p$. A split clamp can lose contact locally. A
+bolt preload cannot be substituted directly for the pressure integral.
+
+\topic{2.53.6\quad Check what moves before gross slip}
+These are necessary equilibrium tests. Passing them cannot rule out local
+slip [112]. Record relative travel at the joint through both load directions
+and after unloading. Check available split closure, bore distortion,
+fastener access and retained clamp force after dwell and cycling [113].
+With a pin present, measure whether friction delays pin engagement. Design
+for the actual contact sequence before combining resistances.
+
+\jnote{[112] McMillan et al., \href{https://doi.org/10.1007/s11340-017-0359-y}{Exp. Mech. 58 (2018), 407--415}, abstract, partial slip measured
+in an axially loaded shrink fit. [113] Hofmann et al.,
+\href{https://doi.org/10.1016/j.engfailanal.2024.108404}{Eng. Fail. Anal. 162 (2024), 108404}, abstract, preload loss under
+transverse cycling. Neither experiment supplies a PEAR friction value.}
+
+\clearpage
+\jointhead{POSITIVE AXIAL CAPTURE}{Will a threaded shoulder stay seated?}
+Consider a reduced threaded tail passing through the carriage. A nut
+draws the rod shoulder against one face. During a push the shoulder bears
+on that face. During a pull the threaded tail takes more tension. A
+preloaded assembly can reverse load without crossing a free gap.
+
+\begin{nomenclature}[Unit]
+$B_0,B,Q_s$ & Retained preload, tension in the tail and compression on the shoulder seat & N\\
+$k_b,k_s,\lambda$ & Tensile and compressed stack stiffnesses, and fraction of a separating force added to the tail & N/m, 1\\
+$w$ & Additional closure between the two load introduction planes & m\\
+$B_a,Q_a$ & Allowed tensile and seat resultants for the specified load case & N\\
+$A_f,Z_f,M_f$ & Area and section modulus of the seat footprint and its share of bending moment & $\mathrm{m^2,m^3}$, N\,m\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,text=ink,>=latex]
+\filldraw[draw=ink,fill=ink!12] (3.65,-.95)rectangle(6.75,.95);
+\filldraw[draw=ink,fill=accent!14](1.65,-.22)--(6.75,-.22)--(6.75,-.56)--(10.55,-.56)--(10.55,.56)--(6.75,.56)--(6.75,.22)--(1.65,.22)--cycle;
+\foreach \sy in {-1,1}{\begin{scope}[yscale=\sy]
+\filldraw[fill=ink!28,draw=ink](2.22,.22)rectangle(3.65,.68);
+\draw[very thick,oxide] (6.75,.23)--(6.75,.56);
+\foreach \x in {1.7,1.88,...,3.5}{\draw[ink] (\x,.14)--(\x+.12,.27);}
+\end{scope}}
+\draw[accent,->,thick] (10.86,0)--(13.1,0)node[midway,above]{Push};
+\node at (2.92,1.25){Nut};
+\node at (5.2,1.25){Carriage};
+\node at (8.37,1.25){Shoulder};
+\draw[->,oxide] (7.74,1.06)--(6.85,.51);
+\node at (3.3,-1.28){Threaded tail};
+\node at (8.61,-1.28){Full journal};
+\end{tikzpicture}
+\end{center}
+\jnote{\textbf{Figure 67.} Section through a possible shoulder and nut. The
+bore can locate a pilot if the assembly has enough alignment tolerance.}
+
+\topic{2.53.7\quad Solve for the preload interval}
+Assume a centred force applied at the preload planes, linear springs
+and full contact [114]. A positive closure relaxes the tail while
+compressing the seat. Force balance gives $Q_s-B=F$.
+\begin{equation}
+ w=\frac{F}{k_b+k_s},\quad \lambda=\frac{k_b}{k_b+k_s},\qquad
+ B=B_0-\lambda F,\quad Q_s=B_0+(1-\lambda)F .
+\end{equation}
+Require positive seat compression and tail tension throughout the cycle.
+For constant allowable resultants the interval for retained preload is
+\begin{equation}
+ \begin{aligned}
+ B_0 &> \max\{\lambda F_+,(1-\lambda)F_-\},\\
+ B_0 &\leq \min\{B_a-\lambda F_-,Q_a-(1-\lambda)F_+\}.
+ \end{aligned}
+\end{equation}
+The full preload scatter must fit. Check assembly loads separately. If
+either contact unloads, change the model. A linear pressure field over
+a symmetric rigid seat also requires
+\begin{equation}
+ p_{\min}=\frac{Q_s}{A_f}-\frac{|M_f|}{Z_f}>0 .
+\end{equation}
+Check maximum pressure, thread root fatigue, strip length, positive
+locking, face squareness, relief at the fillet and tool clearance. A
+thread bottoming in a blind hole cannot establish a seated shoulder.
+
+\jnote{[114] Okorn et al., \href{https://doi.org/10.3390/met11030449}{Metals 11 (2021), 449}, Fig.~1 and Sec.~2.
+The load introduction planes and bending affect load sharing in their flange study.}
+
+\clearpage
+\jointhead{REVERSAL AND TIMING}{What does a small gap cost in time?}
+The quintic reference starts with zero speed and acceleration. A small
+amount of free travel can therefore use an appreciable fraction of the
+moving time. The shortest sweep merits a separate check.
+
+\begin{nomenclature}[Unit]
+$b_j,q_j$ & Full axial free play between opposite contacts and joint shortening between two witness marks & m\\
+$K_+,K_-$ & Engaged axial stiffness on the push and pull faces & N/m\\
+$S_j,T_m$ & Magnitude of commanded carriage travel and moving time & m, s\\
+$u_*,u_a,\beta$ & Fraction of the move before recontact, allowed fraction and play divided by travel & 1\\
+$v_{\rm close}$ & Speed of approach at recontact & m/s\\
+\end{nomenclature}
+
+\topic{2.53.8\quad Separate clearance from elastic travel}
+For a circular pin free to shift between aligned support bores and a
+rod eye, each mating pair contributes two radial clearances on a full
+change of flank. Assume no tilt, no interference and collinear motion.
+\begin{equation}
+ b_j=(D_e-d_p)+(D_l-d_p),\qquad
+ q_j(F_+)-q_j(-F_-)=b_j+\frac{F_+}{K_+}+\frac{F_-}{K_-}.
+\end{equation}
+Omit the support term for a pin fixed in the carriage. The second relation
+requires both faces to engage at their respective loads, with no drift.
+Use the measured change $q_j(t_T)-q_j(t_B)$ once inside (F2.623). Peak
+loads need not occur at the two plunger endpoints.
+
+\topic{2.53.9\quad Invert the reference displacement}
+Start at the departing face. Hold the rod still while the carriage crosses
+the full gap, with negligible elastic recovery and no earlier lost motion.
+For $0\leq\beta=b_j/S_j<1$, Section 2.16 gives
+\begin{equation}
+ G(u_*)=10u_*^3-15u_*^4+6u_*^5=\beta,\qquad
+ v_{\rm close}=\frac{S_j}{T_m}30u_*^2(1-u_*)^2 .
+\end{equation}
+Since $G$ increases, a recontact deadline $u_*\leq u_a$ requires
+$b_j\leq S_jG(u_a)$. For small $\beta$, $u_*\sim(\beta/10)^{1/3}$.
+If the gap equals or exceeds travel, no positive driven travel remains
+in this model.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,text=ink,>=latex]
+\foreach \x in {0,1,2,3,4,5}{
+\draw[ink!15] (1.85+\x*1.93,.15)--(1.85+\x*1.93,2.25);
+\node at (1.85+\x*1.93,-.14){\pgfmathparse{int(2*\x)}\pgfmathresult};}
+\foreach \y/\b/\t in {1.94/0.01/2.17821,1.17/0.10/4.75519,.40/1.00/10.56398}{
+\node[left] at (1.71,\y){\b\%};
+\fill[accent] (1.85,\y-.18) rectangle (1.85+.965*\t,\y+.18);
+\node[right] at (1.94+.965*\t,\y){\pgfmathprintnumber[fixed,precision=2]{\t}\%};}
+\node[anchor=east,font=\sffamily\bfseries\small] at (1.62,2.58){Play};
+\node[anchor=west,font=\sffamily\bfseries\small] at (1.85,2.58){Moving time before recontact (\%)};
+\end{tikzpicture}
+\end{center}
+\jnote{\textbf{Figure 68.} Calculated sensitivity to play as a percentage
+of stroke. A hypothetical deadline of 5\% permits play up to 0.1158125\%
+of travel. No timing tolerance has been chosen.}
+
+For one permitted deadline fraction, the smallest $S_j$ sets the
+tightest absolute play limit. For a fixed deadline in seconds use the
+appropriate $T_m$ for each sweep before comparing them.
+
+A pressure bias can keep one flank seated or move the free rod.
+Closing speed alone cannot predict impact force. Measure screw, carriage
+and rod motion with pressure and signed flow to distinguish the three
+events of drive take-up, rod motion and hydraulic delivery.
+
+\clearpage
+\jointhead{GUIDE ALIGNMENT}{When does the rod need to float?}
+A pin may allow rotation about one axis if the surrounding bore permits
+it. A spherical seat can tilt about a fixed centre. Neither freedom
+translates the centre. Distinguish a parallel offset from an angular
+error before adding a degree of freedom.
+
+\begin{nomenclature}[Unit]
+$x_1,x_2$ & Distances from the moving pivot to the two fixed guide edges, with $0<x_1<x_2$ & m\\
+$e_i,c_i$ & Free signed error at edge $i$ and usable radial clearance after reserve, $c_i=C_i-r_{0i}\geq0$ & m\\
+$s,s_a$ & Lateral adjustment and its maximum magnitude & m\\
+$\phi,\phi_a$ & Small rotation at the joint and its maximum magnitude & rad\\
+$Q$ & Normal force on a sliding thrust face & N\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,text=ink,>=latex]
+\foreach \offset/\labeltxt in {0/{Fixed centre, free tilt},7.55/{Radial travel available}}{
+\begin{scope}[xshift=\offset cm]
+\node[font=\sffamily\bfseries\small] at (3.12,1.33){\labeltxt};
+\foreach \z in {3.08,5.72}{
+\draw[ink!55,dashed] (\z,-.94)--(\z,.99);
+\filldraw[fill=ink!9,draw=ink] (\z-.11,.31)rectangle(\z+.11,.7);
+\filldraw[fill=ink!9,draw=ink] (\z-.11,-.31)rectangle(\z+.11,-.7);}
+\draw[ink!65,dashed](-.2,0)--(6.24,0);
+\draw[oxide,dashed,thick] (0,.86)--(6.24,.86);
+\node[below] at (3.08,-.82){$x_1$};
+\node[below] at (5.72,-.82){$x_2$};
+\end{scope}}
+\draw[accent,very thick] (0,.86)--(6.24,-.35964);
+\fill[accent](0,.86)circle(.10);
+\draw[<->,ink] (.52,.03)--(.52,.73)node[left,midway]{$e$};
+\draw[accent,very thick](7.55,0)--(13.79,0);
+\draw[->,oxide,thick](7.55,.83)--(7.55,.1)node[left,midway]{$s$};
+\fill[accent](7.55,0)circle(.1);
+\end{tikzpicture}
+\end{center}
+\jnote{\textbf{Figure 69.} Centreline view of the same parallel offset
+(dashed orange). Rotation leaves equal and opposite errors at the guide
+edges. Sufficient radial travel can centre the rod at both. Gaps are enlarged.}
+
+\topic{2.53.10\quad Find a position that fits both edges}
+For a straight rod in one plane, intersect the translations allowed by
+$|e_i+s+x_i\phi|\leq c_i$. A fit exists if some $|\phi|\leq\phi_a$ satisfies
+\begin{equation}
+ \max\left\{-s_a,\max_i(-c_i-e_i-x_i\phi)\right\}
+ \leq\min\left\{s_a,\min_i(c_i-e_i-x_i\phi)\right\}.
+\end{equation}
+Use one setting across travel for a fixed shim. A moving joint needs a
+continuous path within its stops. For circular clearances check both
+lateral components together by vector norm. Include interior points for
+a bowed rod and test the seal limits separately.
+
+\topic{2.53.11\quad Calculate the residual from a swivel}
+With $s=0$ and $e_1=e_2=e$, the smallest maximum error occurs at
+opposite equal residuals. For unrestricted small rotation,
+\begin{equation}
+ \phi_*=-\frac{2e}{x_1+x_2},\qquad
+ \min_\phi\max_i |e+x_i\phi|=|e|\frac{x_2-x_1}{x_1+x_2}.
+\end{equation}
+For a centred pivot in a 24\,mm long bore with 0.10\,mm diametral play
+[J1], the small-angle estimate before any screw or pin constraint is
+$0.10/24=4.17$\,mrad. A seated screw may remove that motion.
+
+A captured floating head needs thrust faces in both directions. At a
+sliding face with normal load $Q$ and static coefficient $\mu$, a lateral
+force up to $\mu Q$ can be resisted without sliding. Check loaded travel,
+remaining overlap and moment from any shifted thrust line. Geometric fit
+alone cannot guarantee self-centring.
+
+\clearpage
+\jointhead{ELASTIC RESTRAINT}{How stiff must the joint be?}
+Treat one bending plane first. Take a straight uniform rod with fixed
+lateral position at its base and a linear rotational spring to the frame.
+Use the constant conservative compressive load of Section 2.52. Exclude
+guide support when establishing the first stability threshold.
+
+\begin{nomenclature}[Unit]
+$P,P_d$ & Reference service compression and positive stability target, $0\leq P\leq P_d$ & N\\
+$\kappa,b$ & Wave number $\sqrt{P/(EI)}$ and parameter $\kappa\ell$ & $\mathrm{m^{-1}}$, 1\\
+$K(P)$ & Destabilising moment per unit rotation of the unbraced rod & N\,m/rad\\
+$m(x)$ & Transverse displacement per unit base rotation at $x$ & m/rad\\
+$H^\infty_{ij},H_{ij}$ & Point flexibilities with a clamped angle and with an elastic base angle, at the same compression & m/N\\
+$Y_j,\theta_0$ & Applied transverse point force and additional base rotation & N, rad\\
+\end{nomenclature}
+
+\topic{2.53.12\quad Invert the first root at fixed rod diameter}
+The first branch of (F2.614) increases with spring stiffness. For
+$b_d=\ell\sqrt{P_d/(EI)}$, the test $P_{\rm cr}>P_d$ becomes
+\begin{equation}
+ b_d<\frac{\pi}{2},\qquad
+ k_\theta>K(P_d),\qquad K(P)=EI\kappa\tan b .
+\end{equation}
+As $b$ tends to zero, $K(P)\sim P\ell$. At the clamped critical load
+no finite spring suffices. Use the restraint to the frame, including
+carriage and rail flexibility. A free hinge cannot pass this unbraced
+test in its released plane. A guided hinge needs its own stability model.
+
+\topic{2.53.13\quad Add the response to a transverse force}
+For a unit base rotation and zero transverse force, the slope solves
+$\theta''+\kappa^2\theta=0$ with $\theta(0)=1$ and $\theta'(\ell)=0$.
+Integrate it to find the displacement.
+\begin{equation}
+ \theta(x)=\frac{\cos[\kappa(\ell-x)]}{\cos b},\qquad
+ m(x)=\frac{\sin b-\sin[\kappa(\ell-x)]}{\kappa\cos b}.
+\end{equation}
+The base moment per unit rotation is $EI\theta'(0)=K(P)$. Release the
+clamped angle and let a force $Y_j$ act at $x_j$. By virtual work its
+generalised moment for this rotation is $Y_jm(x_j)$. The clamped solution has zero base angle. Its cross term with
+this mode in the quadratic potential vanishes by integration by parts,
+including the geometric term from compression. Thus the additional rotation and point flexibility are
+\begin{equation}
+ \theta_0=\frac{Y_jm(x_j)}{k_\theta-K(P)},\qquad
+ H_{ij}=H^\infty_{ij}+\frac{m(x_i)m(x_j)}{k_\theta-K(P)} .
+\end{equation}
+
+\topic{2.53.14\quad Recover the unloaded case}
+At $P=0$, $K=0$, $m(x)=x$ and the second term is $x_ix_j/k_\theta$.
+This recovers the angular term in (F2.599). Here the base translation
+is fixed. Rebuild the compliance if translation and rotation are coupled.
+The singularity as $k_\theta$ approaches $K(P)$ signals the end of a
+credible small-deflection prediction.
+
+This comparison uses a dead load parallel to the undeformed axis.
+For a stepped, partially immersed rod, use the section forces, local
+pressure terms and interface conditions of Section 2.52. A single
+uniform force may be useful for a stability bound without reproducing
+the actual guide reactions.
+
+\clearpage
+\jointhead{GUIDE REACTIONS}{Can a rigid joint load the guide?}
+Hold a straight rod on its original load line. Offset the housing by a
+known amount. Once the clearance closes, a stiffer joint gives the rod
+less freedom to follow the housing. Solve for the reaction before deciding
+how much restraint to add.
+
+\begin{nomenclature}[Unit]
+$a_x,z_x$ & Smaller and larger of the distances $x_i,x_j$ from the joint & m\\
+$C_i,k_i$ & Physical radial clearance and local contact stiffness at edge $i$ & m, N/m\\
+$R_i,R_a$ & Signed guide force on the rod and permitted reaction magnitude at the edge under consideration & N\\
+$\Delta_i,B_i$ & Free interference beyond the gap and additional flexibility needed to meet the force limit & m, m/N\\
+\end{nomenclature}
+
+\topic{2.53.15\quad Evaluate the clamped response}
+A transverse point force $Y$ at $z_x$ does work through the integral
+of slope from the joint to $z_x$. The slope equation and end conditions are
+\[
+ -EI\theta''-P\theta=Y\,\mathbf{1}_{[0,z_x)}(x),\qquad
+ \theta(0)=0,\qquad \theta'(\ell)=0 .
+\]
+Match slope and its derivative at $z_x$. Integrate slope up to $a_x$
+and divide by $Y$. By reciprocity the result for $P>0$ is
+\begin{equation}
+ H^\infty_{ij}=\frac{1}{P}\left[
+ m(a_x)-a_x-
+ \frac{(1-\cos(\kappa a_x))\sin[\kappa(\ell-z_x)]}{\kappa\cos b}\right] .
+\end{equation}
+At zero compression use $a_x^2(3z_x-a_x)/(6EI)$. Use a series or an
+independent solve near zero to avoid subtractive cancellation. The tip
+value for positive compression reduces to $(\tan b/\kappa-\ell)/P$.
+
+\topic{2.53.16\quad Invert a single contact}
+Take a fixed free mismatch $e_i$ independent of $k_\theta$. Use the
+physical gap in the contact law. Use $R_a>0$ and keep the design reserve in (F2.645) separate. Using (F2.601) with the loaded flexibility gives
+\begin{equation}
+ \Delta_i=[|e_i|-C_i]_+,\quad |R_i|=\frac{\Delta_i}{H_{ii}+1/k_i},
+ \qquad B_i=\frac{\Delta_i}{R_a}-H^\infty_{ii}-\frac{1}{k_i}.
+\end{equation}
+When $B_i\leq0$ this test imposes no upper stiffness. For $B_i>0$, combine $|R_i|\leq R_a$ with unbraced stability.
+\begin{equation}
+ \boxed{\quad K(P_d)< k_\theta\leq K(P)+\frac{m(x_i)^2}{B_i} .\quad}
+\end{equation}
+An upper limit equal to or below the lower one leaves no solution in
+this model. Correct the mismatch or revise the support arrangement.
+
+\topic{2.53.17\quad Check the other edge}
+For candidate active edges $\mathcal A$ with signed contact sides
+$\sigma_i=\pm1$, solve the following equations together.
+\begin{equation}
+ \sum_{j\in\mathcal A} H_{ij}R_j+R_i/k_i=\sigma_i C_i-e_i,\qquad
+ \sigma_i R_i\leq 0\quad(i\in\mathcal A).
+\end{equation}
+Require $|e_i+\sum_{j\in\mathcal A} H_{ij}R_j|\leq C_i$ at every inactive
+edge. Include applied transverse loads in the free response. A changing
+free response invalidates the simple upper limit. Repeat at every station.
+
+\clearpage
+\jointhead{WORKED CHECK}{Which edge carries the load?}
+Use a dimensionless example to verify the equations. The same offset
+magnitude can give very different reactions depending on whether both
+edges lie on the same side of the rod. All values on this page are
+synthetic.
+
+\begin{nomenclature}[Unit]
+$r,\bar P,\bar P_d$ & $k_\theta\ell/(EI)$, $P\ell^2/(EI)$ and $P_d\ell^2/(EI)$ & 1\\
+$\bar k_i,\bar R_i$ & $k_i\ell^3/(EI)$ and $R_i\ell^3/(EI C)$ for equal radial gaps $C$ & 1\\
+$\bar e_i$ & Free error $e_i/C$ in units of the physical radial gap & 1\\
+\end{nomenclature}
+
+\topic{2.53.18\quad Translate an offset into a stiffness interval}
+Let $x_1/\ell=0.50$, $x_2/\ell=0.75$, $\bar k_1=\bar k_2=50$,
+$\bar P=1$ and $\bar P_d=1.44$. With $(\bar e_1,\bar e_2)=(2,2)$,
+try only the near edge in contact. Set a hypothetical reaction limit
+$|\bar R_i|\leq 6$. Equations (F2.647)--(F2.652) give
+\begin{equation}
+ |\bar R_1|\simeq
+ \left(0.061455+0.020000+\frac{0.670079^2}{r-1.557408}\right)^{-1},
+ \qquad 3.08658<r\leq 6.82671\quad\text{(rounded)}.
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=.98cm,y=.355cm,font=\small\sffamily,text=ink,>=latex]
+\fill[accent!11](3.08658,0)rectangle(6.82671,10);
+\foreach \y in {0,2,4,6,8,10}{
+\draw[ink!14](2,\y)--(14,\y);
+\node[left] at (2,\y){\y};}
+\foreach \x in {2,4,6,8,10,12,14}{\draw[ink](\x,0)--(\x,-.19);
+\node[below] at (\x,-.18){\x};}
+\draw[ink] (2,10)--(2,0)--(14,0);
+\draw[dashed,oxide,thick](2,6)--(14,6);
+\draw[densely dashed,ink](3.08658,0)--(3.08658,10);
+\draw[densely dashed,accent](6.82671,0)--(6.82671,10);
+\draw[very thick,accent] plot[domain=3.08658:14,samples=81] (\x,{1/(.08145494+.4490064/(\x-1.557408))});
+\draw[accent,fill=white,thick](3.08658,2.66609)circle(2.2pt);
+\fill[accent](6.82671,6)circle(2.35pt);
+\node[anchor=west,text=oxide,fill=white,inner sep=2pt] at (10,5.2){Example limit};
+\node[align=center,font=\small\sffamily\bfseries,text=accent] at (4.96,8.47){Both checks\\satisfied};
+\node[rotate=90] at (.97,5){Near reaction $|\bar R_1|$};
+\node at (8,-2.08){Joint stiffness $r$};
+\end{tikzpicture}
+\end{center}
+\jnote{\textbf{Figure 70.} The open endpoint excludes equality at the
+stability target. The filled endpoint meets the force limit. Substitution
+on this interval keeps the far edge inside its gap. Its offset varies monotonically from $0.4115C$ to $0.4769C$ because the single-contact expression is a ratio of affine functions of $r$ with positive denominator.}
+
+\topic{2.53.19\quad Change the direction of the far error}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Free offsets & $r$ & $\bar R_1$ & $\bar R_2$ & Consequence at this stiffness\\\midrule
+$(2,2)$ & 4 & $-3.770$ & 0 & Both tests satisfied\\
+$(2,2)$ & 8 & $-6.616$ & 0 & Near reaction exceeds limit\\
+$(2,-2)$ & 4 & $-48.304$ & $+28.423$ & Opposite edges both loaded\\
+\bottomrule
+\end{tabular*}
+
+With the opposed errors at $r=4$, the near-only solution would put the
+far centre at about $-3.57C$. It violates the gap. The two-edge result
+shows how opposing forces can conceal large edge loads in the resultant.
+Check guide pressure, seal motion and drag from the individual reactions.
+The example assumes $C/\ell$ small enough for linear kinematics.
+
+\clearpage
+\jointhead{DESIGN REVIEW}{Which connection should be tested first?}
+Use the Rev B pin as the reference. Compare the same assembly with the
+top screw disengaged and seated, with an independent keeper securing the pin.
+Measure the change in lost motion and rod path before machining a new
+carriage. This isolates the effect of seating on alignment.
+
+\topic{2.53.20\quad Compare the load paths}
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.40}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{32mm}>{\raggedright\arraybackslash}p{51mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textsf{\bfseries\color{accent}Connection}&\textsf{\bfseries\color{accent}What carries thrust}&\textsf{\bfseries\color{accent}What could rule it out}\\\midrule
+Cross-pin with optional top screw &
+Pin bearing on alternate sides of the hole. The screw can change seating. &
+Pin clearance, damaged ligaments, inaccessible keeper or a bore that blocks the needed tilt.\\
+Two screws on flats &
+Friction at the tips and seated bore until a verified axial stop engages. &
+Slip after reversal, preload loss, stripped threads or a shifted rod axis.\\
+Split clamp &
+Distributed friction over the retained contact patches. &
+The slot closes before useful grip, the rod distorts or grip decays with cycling.\\
+Threaded tail and shoulder &
+Shoulder in push and nut with tensioned tail in pull. &
+No retained preload range, edge lift, thread fatigue or excessive guide load.\\
+Captured floating head &
+Opposing thrust faces retain the head. Translation and tilt depend on the seat. &
+Friction prevents travel, the head reaches a stop, overlap runs out or lateral support is insufficient.\\
+\bottomrule
+\end{tabularx}}
+
+\topic{2.53.21\quad Measure the differences on one clock}
+\textbf{Fit and access.} Measure the pin, both bores, tap depth and the
+nearest remaining wall. Check insertion, access to the screw and keeper,
+and rod removal. Keep edges, burrs, holes and threads clear of the running
+seal and guide during assembly and over the full travel.
+
+\textbf{Isolated joint.} Within the assessed fixture limits, record axial
+force and local relative travel round a push--pull loop. Separate the
+gap between extrapolated engaged branches, their slopes and permanent
+drift. Measure free path at two stations in both planes. Repeat the
+couple test (F2.633) to the frame with the carriage at several positions.
+
+\textbf{Guided assembly.} Repeat with the guide installed, then the gland
+and plunger. Use (F2.604) and matched conditions to compare drag [115].
+Record carriage and plunger positions, both pressures, signed flow and
+edge reactions or calibrated guide deflection. Test both directions,
+holds, normal timing splits and reassembly. Keep the 7\,L/min at
+180 beats/min stress case separate.
+
+\textbf{Decision.} If the pin takes up too much travel, compare a
+preloaded shoulder. If seating increases guide reaction, correct the
+datums first and then assess a captured float. Recheck support stability
+in each released direction. Keep all options open pending agreed limits,
+uncertainty and independent trials on held-back assemblies.
+
+\topic{Numerical verification}
+\texttt{check\_rod\_joint.py} compares (F2.649) with a separate
+piecewise-linear slope calculation. Across 192 comparisons per mesh the
+largest relative difference fell from $9.77\times10^{-3}$ at 16 elements
+to $9.54\times10^{-6}$ at 512. The numerical checks do not establish
+retention, fatigue life or acceptable guide loads on the rig.
+
+\jnote{[115] Ohta, Sato and Ueki,
+\href{https://doi.org/10.1177/1350650115581691}{Proc. IMechE J 229 (2015), 1469--1478}, abstract.
+Misaligned rails changed friction loops in their ball bearing tests.
+The PEAR guide needs its own measurements.}
+
+\clearpage
+\endgroup
