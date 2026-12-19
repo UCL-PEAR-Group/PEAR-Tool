@@ -1,0 +1,484 @@
+% Section 2.46. Early peaks in a split quintic. Conditional comparisons for review.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\asymtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.46\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\asymtitle{PLUNGER MOTION}{How early can the plunger reach peak speed?}
+At rest the $79$ ms peak passes both ideal voltage checks. Earlier peaks
+can reduce waveform error but leave less torque for pressure and drag.
+The assembled pump limit remains open.
+
+\begin{nomenclature}[Unit]
+$T,t_a,S_{\rm op}$ & Move duration, time to peak speed and stroke length & s, s, m\\
+$\alpha,\mathcal A$ & Rise fraction and early asymmetry of one sweep & 1\\
+$\sigma,r$ & Sweep direction and ramp sign, each either $+1$ or $-1$ & 1\\
+$d_r,w$ & Ramp duration and local phase measured from its zero-speed end & s, 1\\
+$\ell,k_z$ & Screw lead and travel per shaft radian & m/rev, m/rad\\
+$\Omega$ & Peak shaft speed magnitude on the selected sweep & rad/s\\
+\end{nomenclature}
+
+\topic{2.46.1\quad Change the time of the peak at fixed stroke}
+Keep the split quintic of Section 2.45 with no cruise. Take $\sigma=+1$
+on advance towards TDC and $\sigma=-1$ on return towards BDC. Within
+a sweep let $t$ be elapsed time. Starting and ending holds lie outside $T$.
+\begin{equation}
+ \alpha=\frac{t_a}{T},\qquad
+ \boxed{\mathcal A=1-2\alpha},\qquad 0<t_a\le T/2 .
+\end{equation}
+The symmetric sweep has $\mathcal A=0$. For either ramp set
+\begin{equation}
+ (r,d_r,w)=
+ \begin{cases}
+ (+1,t_a,t/t_a),&0\le t\le t_a,\\
+ (-1,T-t_a,(T-t)/(T-t_a)),&t_a<t\le T .
+ \end{cases}
+\end{equation}
+The plunger speed is $k_z\omega_m$. With $k_z=\ell/(2\pi)$,
+$h(w)=w^2(2-w)^2$ and $\int_0^1 h\,dw=8/15$, integration gives
+\begin{equation}
+ \omega_m=\sigma\Omega h(w),\qquad
+ \int_0^T k_z\omega_m\,dt=\sigma S_{\rm op},\qquad
+ \boxed{\Omega=\frac{15S_{\rm op}}{8k_zT}} .
+\end{equation}
+
+\topic{2.46.2\quad What changes mechanically?}
+Primes denote phase derivatives. Since $\dot w=r/d_r$,
+\begin{equation}
+ \dot\omega_m=\frac{\sigma r\Omega h'}{d_r},\qquad
+ \ddot\omega_m=\frac{\sigma\Omega h''}{d_r^2},\qquad
+ h'=4w(2-w)(1-w),\quad h''=8-24w+12w^2 .
+\end{equation}
+Peak speed is fixed. Halving the rise time doubles peak acceleration
+and quadruples peak jerk on that ramp. Acceleration is continuous at
+peak speed. Jerk can step there and at either end. Retain both one-sided
+values when computing the voltage.
+
+\medskip
+\textbf{Resting comparison.} Ideal Mode I at $5$ L/min, $70$ beats/min and $40/60$.
+Compare relative pulsatile RMS error $D_Q$ from (F2.502) and armature
+current $i$ with the unloaded RS calculation on p.~182.
+\par{\small\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Choice of peak & Time (ms) & $\mathcal A$ & $D_Q$ & Peak $i$ (A)\\\midrule
+Symmetric advance & 171.43 & 0.000 & 74.44\% & 0.358\\
+Reference timing & 79.00 & 0.539 & 28.91\% & 0.776\\
+Lowest waveform error & 45.76 & 0.733 & 16.85\% & 1.340\\
+Earliest under voltage limit & 32.74 & 0.809 & 19.75\% & 1.873\\
+\bottomrule
+\end{tabular*}\par}
+
+\clearpage
+\asymtitle{DRIVE EQUATIONS}{Turn each ramp into a motor requirement}
+Use the direct drive of Sections 2.17--2.21. The coupling, finished
+screw and rotor share shaft speed. Count each inertia once. Use the
+signed pressure force of Section 2.24 and include seal and drive losses.
+
+\begin{nomenclature}
+$J,J_m,J_c,J_s,J_o$ & Equivalent inertia and rotor, coupling, screw and other rotary contributions & $\mathrm{kg\,m^2}$\\
+$m_{\rm CR}$ & Complete translating mass, including plunger, nut and carried seals & kg\\
+$M_L,b_D$ & Signed load torque and swept cap volume per radian & N\,m, $\mathrm{m^3/rad}$\\
+$p_{\rm eq},M_{\rm loss}$ & Equivalent pressure and signed torque for all losses & Pa, N\,m\\
+$K_t,K_e$ & Torque and back-emf constants & $\mathrm{N\,m/A}$, $\mathrm{V\,s/rad}$\\
+$R_a,L_a$ & Armature resistance and inductance & $\Omega$, H\\
+$i,U,z$ & Required armature current, terminal voltage and inverse ramp time & A, V, $\mathrm{s^{-1}}$\\
+\end{nomenclature}
+
+\topic{2.46.3\quad Include pressure, drag and acceleration}
+Use $A_c,A_r$ for the cap and annular working areas, $D$ for the cylinder
+ID, and $p_c^g,p_r^g$ for chamber gauge pressures in Pa. Then
+\begin{equation}
+ \begin{aligned}
+ J&=J_{\rm eq}=J_m+J_c+J_s+J_o+k_z^2 m_{\rm CR},\qquad
+ b_D=k_z A_c=\ell D^2/8,\\
+ M_L&=b_Dp_{\rm eq}+M_{\rm loss},\qquad
+ p_{\rm eq}=p_c^g-(A_r/A_c)p_r^g .
+ \end{aligned}
+\end{equation}
+For vented Mode I, $p_r^g=0$ under the agreed vent approximation.
+The cap pressure can vary during valve opening, delivery and filling.
+Using the external outlet minus inlet pressure in its place would
+change the force balance.
+
+\topic{2.46.4\quad Retain the voltage needed to change current}
+For a smooth load history on each ramp, substitute the kinematics in
+the brushed motor equations [41,60]. With $z=1/d_r$,
+\begin{equation}
+ K_t i=M_L+\sigma r J\Omega h' z,\qquad
+ U=K_e\omega_m+R_a i+L_a\dot i .
+\end{equation}
+Write $M_L'=dM_L/dw$ along the ramp. Collecting like powers gives
+\begin{equation}
+ \boxed{\begin{aligned}
+ U={}&\sigma K_e\Omega h+\frac{R_a M_L}{K_t}\\
+     &+\frac{r}{K_t}\left(R_a\sigma J\Omega h'+L_aM_L'\right)z
+       +\frac{\sigma L_aJ\Omega h''}{K_t}z^2 .
+ \end{aligned}}
+\end{equation}
+The pressure and friction terms may change with timing. The quadratic
+in $z$ applies directly for a fixed phase history. Recompute the
+history for each trial if the circuit or friction changes with speed.
+
+\topic{Check against the mechanism}
+The translating inertia alone requires $m_{\rm CR}k_z\dot\omega_m$
+newtons at the carriage. The pressure load adds $A_c p_{\rm eq}$ newtons.
+Add the guide and seal forces and check the resulting screw thrust and
+support reactions at the same instant. The rotary inertia of the screw
+acts on shaft torque. It does not add translating mass to the carriage.
+
+{\small\raggedright [41] \href{https://doi.org/10.1038/s41467-024-53924-9}{Lin et al. (2024), Eqs.~(15)--(18)}.
+[60] \href{https://www.portescap.com/en/products/brush-dc-motors/brushed-dc-motor-basics}{Portescap, Brushed DC Motor Basics}.
+The split-ramp expansion is derived here.\par}
+
+\clearpage
+\asymtitle{LIMITS}{Find the earliest admissible peak}
+A short rise can be ruled out by current even before the voltage test.
+Use actual drive limits in both directions. The slowing ramp can require
+motor torque of either sign, depending on the hydraulic load.
+
+\begin{nomenclature}
+$I_\pm,U_\pm$ & Lower and upper armature current and voltage limits & A, V\\
+$H_{\sigma r},K_h$ & Available torque in the acceleration direction and maximum of $h'$ & N\,m, 1\\
+$\mathcal I_T$ & Integral of squared current over the moving sweep & $\mathrm{A^2\,s}$\\
+$\mathcal D_+,\mathcal D_-$ & Allowed durations of the rising and slowing ramps & s\\
+$\mathcal C,\mathcal F$ & Peak times passing the remaining cycle checks and all checks respectively & s\\
+\end{nomenclature}
+
+\topic{2.46.5\quad Current and repeated operation}
+For constant signed load $M_L=M$, first require $K_t I_-\le M\le K_t I_+$.
+Since $K_h=8/(3\sqrt3)$, each ramp with positive torque available needs
+\begin{equation}
+ H_{\sigma r}=
+ \begin{cases}
+ K_t I_+-M,&\sigma r=+1,\\
+ M-K_t I_-,&\sigma r=-1 ,
+ \end{cases}
+ \qquad \boxed{d_r\ge\frac{K_hJ\Omega}{H_{\sigma r}}}.
+\end{equation}
+Zero available torque in a required direction excludes a nonzero ramp.
+For constant $M$ throughout the sweep, $\int_0^1(h')^2\,dw=128/105$.
+The cross term vanishes because the shaft starts and ends at rest.
+\begin{equation}
+ K_t^2\mathcal I_T=K_t^2\int_0^T i^2\,dt
+ =TM^2+\frac{128(J\Omega)^2}{105}
+ \left(\frac{1}{t_a}+\frac{1}{T-t_a}\right).
+\end{equation}
+The inertia contribution is smallest at symmetry. Sum over both sweeps
+and holds, then divide by the cycle period for squared RMS current.
+For a time-varying load integrate $i^2$ directly. Check winding heating
+and permitted peak duration separately [61].
+
+\topic{2.46.6\quad Intersect the constraints}
+At every phase enforce $I_-\le i\le I_+$ and $U_-\le U\le U_+$.
+Include shaft torque $K_t i-J_m\dot\omega_m-M_{\rm drag}$, with
+$M_{\rm drag}$ the internal motor drag already included in $M_{\rm loss}$.
+Check screw thrust, supports, travel, speed and braking. For a fixed
+return, include that return, holds, supply and thermal checks in
+$\mathcal C$. For $T-\mathcal D_-=\{T-d:d\in\mathcal D_-\}$,
+\begin{equation}
+ \boxed{\mathcal F=(0,T/2]\cap\mathcal D_+\cap(T-\mathcal D_-)\cap\mathcal C},
+ \qquad
+ \sup\mathcal A=1-\frac{2\inf\mathcal F}{T}\quad(\mathcal F\ne\emptyset).
+\end{equation}
+A feasible set can have gaps. Test the requested time itself. For a
+coupled load, evaluate both ramps together for each $t_a$. An empty
+set excludes that duty. Missing limits leave it unresolved.
+
+For example, if $a_{\lim}$ and $j_{\lim}$ bound plunger acceleration
+and jerk magnitude in $\mathrm{m/s^2}$ and $\mathrm{m/s^3}$, respectively,
+apply the additional mechanical limits to both ramps. From (F2.509),
+\begin{equation}
+ d_r\ge\max\left\{\frac{k_z\Omega K_h}{a_{\lim}},
+                 \sqrt{\frac{8k_z\Omega}{j_{\lim}}}\right\}.
+\end{equation}
+No numerical acceleration or jerk rating is assumed.
+
+{\small\raggedright [61] \href{https://www.portescap.com/-/media/project/automation-specialty/portescap/portescap/pdf/whitepapers/wp_reliability_estimation_of_coreless_brush_dc_en.pdf}{Portescap, Coreless brush DC motor reliability}, p.~2. General duty guidance only.\par}
+
+\clearpage
+\asymtitle{REFERENCE DRIVE}{Establish a reproducible voltage limit}
+For a numerical comparison retain only the rotor, set $M_L=0$ and allow
+ideal signed terminal voltages up to $U_b^{*}=24$ V in magnitude.
+This isolates one electrical constraint. It assumes the required current
+can flow and energy can leave the winding. The assembled drive has
+additional limits. A hydraulic load can oppose or assist the motion.
+
+\begin{nomenclature}
+$\xi,T_h$ & Fraction of a beat assigned to advance and beat period, with no holds in this comparison & 1, s\\
+$b_0,D_0$ & Reference displacement per radian and corresponding ideal bore & $\mathrm{m^3/rad}$, m\\
+$U_b^{*},d_V,d_c$ & Terminal voltage magnitude allowed for comparison, earliest rise and preliminary rise bound & V, s, s\\
+\end{nomenclature}
+
+\topic{2.46.7\quad Hold one geometry across the comparison}
+Use $J_m=2.14\times10^{-5}\,\mathrm{kg\,m^2}$, $R_a=7.8\,\Omega$,
+$L_a=5\,\mathrm{mH}$ and $K_e=10.3/(1000\times2\pi/60)$ in SI units.
+Use $K_t=0.090$ [39] and $0.098$ [58] in $\mathrm{N\,m/A}$ separately.
+They describe a catalogue discrepancy, with no established tolerance
+interval for the fitted motor. The $0.12$ N\,m rated shaft torque at
+$1\,600$ rev/min does not specify the available torque on a transient.
+
+For ideal Mode I, let $\overline Q$ be mean delivery in $\mathrm{m^3/s}$.
+Anchor the $5$ L/min, $70$ beats/min, $40/60$ advance to the
+$1\,600$ rev/min comparison on p.~83. With the $12$ mm lead [44],
+\begin{equation}
+ b_0=\frac{390.625\times10^{-6}}{1\,600(2\pi/60)}
+ =2.3314\times10^{-6}\,\mathrm{m^3/rad},\qquad
+ D_0=\sqrt{8b_0/\ell}=39.42\,\mathrm{mm}.
+\end{equation}
+This equivalent bore is a consequence of the speed comparison. No CAD
+dimension is selected. Use $T=\xi T_h$ on advance. On either sweep of
+duration $T_j$, the peak magnitude is
+\begin{equation}
+ \Omega_j=\frac{15\overline Q T_h}{8 b_D T_j},\qquad
+ T_j\in\{\xi T_h,(1-\xi)T_h\}.
+\end{equation}
+At fixed mean flow and split, a higher heart rate shortens the ramps
+while leaving peak speed unchanged.
+
+\topic{2.46.8\quad Exclude every shorter rise}
+Voltage is quartic in $w$. Evaluate both endpoints and every interior
+real root of its cubic derivative. On the rise at $w_c=1-1/\sqrt3$,
+$h=4/9$, $h'=K_h$ and $h''=0$. For the positive denominators here,
+\begin{equation}
+ d_r\ge d_c=\frac{R_aJ_m\Omega K_h}{K_t(U_b^{*}-4K_e\Omega/9)} .
+\end{equation}
+Bisect for the rise $d_V$ at which peak voltage reaches $24$ V. At its
+maximising phase, all tabulated rises have $h''<0$ and voltage above
+$24$ V at $d_c$. Concavity in $1/d_r$ therefore excludes every rise
+between $d_c$ and $d_V$. The bound at $w_c$ excludes the rest.
+This argument checks the earliest rise independently of the spacing
+of any trial time grid. The slowing ramp and the return must also pass.
+
+{\small\raggedright [39] \href{https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf}{RS V10751, stock 263-5995}, p.~2.
+[58] \href{https://www.mclennan.co.uk/datasheet/1455}{McLennan M66CE-24}, pp.~2--3.
+[44,50] \href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/}{Ooznest TR12$\times$12--2P}, lead and pitch.\par}
+
+\clearpage
+\asymtitle{RESULTS}{Which sweep sets the limit?}
+Each pair gives the RS and McLennan calculations in that order.
+Retain $b_D=b_0$, a symmetric return, zero holds and no cruise.
+All rows check both signs of the voltage on all four ramps.
+The tables concern a vented single chamber with ideal volume delivery.
+
+\topic{2.46.9\quad Resting duty at 5 L/min and 70 beats/min}
+The split lists the advance first. The voltage column gives
+$\max_{\rm cycle}|U|$ with the advance peak at $79$ ms. The two preceding
+columns give the earliest possible peak and the maximum early asymmetry
+for the ideal voltage test alone.
+\par{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Split & $T$ (ms) & $\mathcal A$ at 79 ms & $d_V$ (ms) & $\mathcal A_{\max,V}$ & $|U|_{\max}$ (V)\\\midrule
+$40/60$ & 342.9 & 0.539 & 32.74 / 29.98 & 0.809 / 0.825 & 18.11 / 17.86\\
+$50/50$ & 428.6 & 0.631 & 22.16 / 20.30 & 0.897 / 0.905 & 14.49 / 14.29\\
+$60/40$ & 514.3 & 0.693 & 17.00 / 15.58 & 0.934 / 0.939 & 16.85 / 16.79\\
+\bottomrule
+\end{tabular*}\par}
+At $40/60$ the RS rise gives $d_c=28.69$ ms and $d_V=32.74$ ms.
+The limiting phase is $w=0.6052$. At that same phase $d_c$ would
+demand $25.67$ V. At $60/40$ with the $79$ ms peak, the shorter
+return sets the highest absolute terminal voltage.
+
+\topic{2.46.10\quad Stress check at 7 L/min and 180 beats/min}
+This combination remains a capability question. No pressure extreme or
+$79$ ms target is imposed here. The first two voltage columns use
+symmetric motion on each sweep. The last column allows an earlier
+advance peak with the return unchanged.
+\par{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Split & $T/2$ (ms) & Advance (V) & Return (V) & Earliest peak (ms)\\\midrule
+$40/60$ & 66.67 & 26.19 / 25.72 & 16.35 / 16.20 & Advance excluded\\
+$50/50$ & 83.33 & 20.11 / 19.85 & 20.11 / 19.85 & 42.34 / 38.76\\
+$60/40$ & 100.00 & 16.35 / 16.20 & 26.19 / 25.72 & Return excluded\\
+\bottomrule
+\end{tabular*}\par}
+For $40/60$ the rising ramp alone requires at least $126.47/115.77$ ms,
+more than half the advance. Swapping the split transfers the problem to
+refill. For $50/50$ the corresponding maximum asymmetry is $0.492/0.535$.
+
+\topic{2.46.11\quad Transfer the calculation to other bores}
+At fixed timings, ideal stroke volume and rotor inertia, every term in
+the unloaded voltage scales with $D^{-2}$. Define $D_V$ as the smallest
+bore meeting this one test. Then
+\begin{equation}
+ \boxed{D_V=D_0\sqrt{\frac{\max_{\rm cycle}|U(D_0)|}{U_b^{*}}}} .
+\end{equation}
+For the symmetric stress check the two unequal splits give
+$41.19/40.82$ mm and the equal split gives $36.09/35.86$ mm.
+Increasing bore also increases hydraulic torque for a given pressure.
+Intersect the loaded interval of Section 2.30 with valve fit, travel
+and seal constraints before selecting any bore.
+
+\clearpage
+\asymtitle{FULL CYCLE}{Compare the two resting commands}
+The current peak, the voltage peak and the speed peak occur at
+different times. The curves show the $40/60$ case at $5$ L/min and
+$70$ beats/min with the RS torque constant, rotor inertia alone and
+zero imposed load. Both commands deliver the same ideal volume.
+
+\par\medskip
+\includegraphics[width=\linewidth]{asymmetry-comparison.pdf}\par
+{\small\textbf{Figure 50.} Calculated motor terminal voltage and armature
+current for one complete beat. The return starts at $342.86$ ms. The
+two return traces coincide. The lower voltage limit of $-24$ V is
+outside the plotted range.\par}
+
+\topic{2.46.12\quad Locate the demanding instants}
+For the $79$ ms rise, peak accelerating current occurs at
+$t_a(1-1/\sqrt3)=33.39$ ms. Voltage peaks at $61.81$ ms, while speed
+is still rising. At peak speed, acceleration vanishes. A check only at
+that point misses both earlier demands.
+\par{\small\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Advance & Peak $|U|$ & Time at peak $|U|$ & Min. $i$ & Max. $i$ & Cycle RMS $i$\\
+& V & ms & A & A & A\\\midrule
+Symmetric & 16.85 & 152.97 & $-0.358$ & 0.358 & 0.185\\
+Peak at 79 ms & 18.11 & 61.81 & $-0.232$ & 0.776 & 0.212\\
+\bottomrule
+\end{tabular*}\par}
+At unchanged resistance the modelled mean copper loss $R_a\langle
+i^2\rangle$ rises by $31.6\%$ over the complete beat. The negative
+current during forward slowing illustrates why the current sign matters.
+
+\topic{2.46.13\quad Follow braking energy and current continuity}
+When $Ui<0$, electrical energy leaves the motor terminals. Establish
+where the drive can absorb or dissipate it, including the DC bus response.
+The shared $5$ A supply limit [12] alone gives no signed armature-current
+limit. Confirm bus voltage, bridge drops and current regulation.
+
+Between ramps the winding current must remain continuous at finite
+voltage. If load torque changes abruptly at a valve event or reversal,
+solve $L_a\dot i=U-R_ai-K_e\omega_m$ with the mechanical balance across
+the transition. A hold under pressure can require nonzero current.
+
+{\small [12] PEAR, \emph{PDS\_Pump.pdf}, supply and electrical interface, pp.~3, 5.\par}
+
+\clearpage
+\asymtitle{WAVEFORM FIT}{Should the plunger peak as early as possible?}
+At $40/60$, reaching peak speed as early as the voltage allows increases
+the waveform error relative to an intermediate timing. Matching the
+reference peak time gives another useful comparison. Each criterion
+answers a different design question.
+
+\begin{nomenclature}[Unit]
+$a,q_a,f$ & Trial advance peak time, resulting ideal flow and reference flow from Section 2.45 & s, $\mathrm{mL/s}$\\
+$C,N$ & Flow cross integral and reference pulsation energy integral & $\mathrm{mL^2/s}$\\
+$L_f,\delta$ & Maximum absolute reference slope and search grid spacing & $\mathrm{mL/s^2}$, s\\
+\end{nomenclature}
+
+\topic{2.46.14\quad Separate peak timing from the whole trace}
+Use the same onset and mean as in (F2.502). Integrals below extend
+over one beat. Because both ramps use the same $h$,
+\begin{equation}
+ \int q_a^2\,dt=Q_{\rm pk}^2T\int_0^1 h^2\,dw,\qquad
+ C(a)=\int f q_a\,dt,\qquad N=\int(f-\overline Q)^2\,dt .
+\end{equation}
+Only the cross term changes in $ND_Q^2=\int(q_a-f)^2\,dt$.
+Maximising $C$ minimises $D_Q$. Differentiate at fixed time, then change
+variables on each ramp. The equal flow at the join cancels the boundary
+terms, giving
+\begin{equation}
+ C'(a)=Q_{\rm pk}\int_0^1 w h'(w)
+ \left[f\big(T-(T-a)w\big)-f(aw)\right]dw .
+\end{equation}
+Search from the earlier of the two $d_V$ values to $T/2$. Refine the
+best sampled point by bracketing a zero of $C'$. All three candidates
+pass both ideal voltage checks. The table shows the RS demands.
+\par{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Split & Peak (ms) & $D_Q$ & $D_Q$ at 79 ms & Max. $|U|$ (V) & Peak $i$ (A)\\\midrule
+$40/60$ & 45.76 & 16.85\% & 28.91\% & 20.82 & 1.340\\
+$50/50$ & 35.13 & 37.06\% & 47.16\% & 18.56 & 1.397\\
+$60/40$ & 28.45 & 51.06\% & 60.01\% & 17.22 & 1.437\\
+\bottomrule
+\end{tabular*}\par}
+At $40/60$ the earliest RS peak of $32.74$ ms gives $D_Q=19.75\%$.
+The $45.76$ ms peak leads the model reference by $33.24$ ms. A reduced
+RMS error can conceal this timing discrepancy. No allowed shift is set.
+
+\topic{2.46.15\quad Bound the numerical search error}
+The piecewise linear reference is continuous. Its slope bound and
+$\int_0^1 w^2h'\,dw=4/15$ give, almost everywhere,
+\begin{equation}
+ |(D_Q^2)''|\le \frac{16 Q_{\rm pk}L_f}{15N}.
+\end{equation}
+On each grid interval the linear interpolation error is at most this
+bound times $\delta^2/8$. Across $1\,024$ intervals per split the
+possible missed improvement in $D_Q^2$ is below $2\times10^{-6}$.
+This bounds the objective value only. The reference timing, flow
+model and assembled drive remain uncertain.
+
+{\small [84] \href{https://doi.org/10.1152/ajpheart.00218.2019}{Charlton et al., Table A2}.
+[85] \href{https://doi.org/10.1161/JAHA.116.003907}{Kamimura et al., Table 1}.
+See pp.~172--173 for [86], the reference template and rescaling.
+Using the 79 ms velocity timing for volumetric flow is a modelling assumption.\par}
+
+\clearpage
+\asymtitle{LOAD ALLOWANCE}{How much drive capacity remains?}
+For the resting $40/60$ case, advancing the peak from $79$ to $45.76$ ms
+nearly halves the RS allowance for a steady opposing torque.
+The true load varies through valve opening and closure. Apply the
+following test at each instant of the chosen waveform.
+
+\begin{nomenclature}
+$U_J,\tau_e$ & Terminal voltage for motion alone with inertia $J$, and electrical time constant $L_a/R_a$ & V, s\\
+$M_{\rm allow}$ & Largest constant opposing load passing the advance upper voltage check & N\,m\\
+$J_V$ & Largest total inertia passing the unloaded cycle voltage check at the selected timing & $\mathrm{kg\,m^2}$\\
+\end{nomenclature}
+
+\topic{2.46.16\quad Share one allowance across the loads}
+Subtract $U_J$ from the full voltage law. For fixed $J$, the upper
+constraint and its constant-load special case are
+\begin{equation}
+ M_L+\tau_e\dot M_L\le\frac{K_t}{R_a}(U_+-U_J),\qquad
+ M_{\rm allow}=\frac{K_t}{R_a}\left(U_+-\max_{\rm advance}U_J\right).
+\end{equation}
+The second formula assumes constant $U_+$. Check the lower side too.
+For a vented rear insert $M_L=b_Dp_c^g+M_{\rm loss}$ including the
+pressure slope in $\dot M_L$. Pairs below are RS / McLennan.
+\par{\small\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Inertia used & Peak time & Max. $|U_J|$ (V) & $M_{\rm allow}$ (mN\,m)\\\midrule
+Rotor & 171.43 ms & 16.85 / 16.79 & 82.6 / 90.6\\
+Rotor & 79.00 ms & 18.11 / 17.86 & 68.0 / 77.2\\
+Rotor & 45.76 ms & 20.82 / 20.21 & 36.7 / 47.7\\
+Rotor and coupling body & 79.00 ms & 18.60 / 18.29 & 62.3 / 71.8\\
+\bottomrule
+\end{tabular*}\par}
+The estimated Rev.~F coupling body [53], $J_h=3.19\times10^{-6}$
+$\mathrm{kg\,m^2}$ from Section 2.19, moves the earliest unloaded peak to
+$37.78/34.61$ ms. At $79$ ms with zero imposed load, intersecting both
+voltage inequalities over the cycle gives
+\begin{equation}
+ J_V=(50.64\ \text{or}\ 55.15)\times10^{-6}\,\mathrm{kg\,m^2},\qquad
+ J_V-J_m-J_h=(26.05\ \text{or}\ 30.56)\times10^{-6}\,\mathrm{kg\,m^2}.
+\end{equation}
+This remainder covers the screw, coupling fasteners, other rotary
+parts and $k_z^2m_{\rm CR}$. Using it all leaves no upper voltage margin
+at the limiting instant. Recalculate jointly with pressure and friction.
+
+\topic{2.46.17\quad Verification and the next measurements}
+\texttt{check\_asymmetry.py} uses Section 2.45 data and the optional
+\texttt{--export} flag for Figure 50. Across 104 ramps, the largest
+sampled voltage peak error fell from $0.982$ mV at 128 intervals to
+$5.6\times10^{-8}$ V at $16\,384$. These checks verify arithmetic.
+
+Measure inertia and friction, then synchronise position, terminal
+voltage, current, chamber pressures and signed flow. Calibrate with
+one set of loads and reserve independent cases for validation.
+Keep direct and reservoir returns, with and without impeller assistance. The physical phantom inlet
+plane, acceptable timing error and loaded peak remain open.
+\clearpage
+\endgroup

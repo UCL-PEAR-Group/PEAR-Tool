@@ -483,6 +483,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification and next evidence.** The [checks and export script](derivation/check_reference_wave.py) compare nine commands by piecewise and sampled integration. The [waveform CSV](derivation/PEAR_Root_Flow_Comparison.csv) uses a variable time step in seconds and flows in mL/s. All integrated volumes agree within 0.001 mL. Check loaded drive voltage, current, acceleration and valve timing at matched duty before a motion decision. Obtain paired pressures and signed flows at the selected planes, then check circuit predictions on independent loads.
 
+## For review · Plunger asymmetry and drive limits
+
+**19 December 2026.** [Section 2.46, pp. 179–186](derivation/pump.pdf) and its [derivation](derivation/asymmetry.tex) compare early plunger peaks at fixed stroke and sweep time. No motion command, bore, tolerance or pressure load has been selected. Check both ramps, both sweeps, holds and the repeated thermal duty. An unknown armature limit, braking path or load leaves the assembled result open.
+
+**Reference calculation.** In ideal vented Mode I, use the earlier 1,600 rev/min speed comparison at 5 L/min, 70 beats/min and the 40/60 split. This implies an equivalent 39.42 mm ID for the calculation only. Retain the same displacement per radian across splits and stress checks. Pairs use the RS and McLennan torque constants in that order. With rotor inertia alone, zero imposed load and ideal signed 24 V terminal availability, the earliest peak for 40/60 is 32.74 / 29.98 ms. Adding the estimated Rev F coupling body alone changes those times to 37.78 / 34.61 ms. The finished screw, moving assembly, friction and chamber pressure remain to be included.
+
+**Waveform trade-off.** At 40/60, a 79 ms peak gives 28.91% relative pulsatile RMS error against the Section 2.45 source reference. The lowest calculated error is about 16.85% at 45.76 ms, which puts the peak 33.24 ms early. In the RS calculation, peak current rises from 0.776 to 1.340 A and the steady opposing torque allowance from the upper voltage constraint falls from 68.0 to 36.7 mN·m. Retain the symmetric pulse, reference timing and waveform fit as separate comparisons. Test physical timing independently.
+
+**Stress check.** At 7 L/min and 180 beats/min with the same reference geometry, the short sweep exceeds the voltage allowance on advance at 40/60 and on the fixed symmetric return at 60/40. At 50/50 the earliest peak passing the voltage check is 42.34 / 38.76 ms. Re-evaluate each candidate bore with signed hydraulic loads. Keep the high-rate combination as a stress case, with no simultaneous pressure extreme assumed.
+
+**Verification and next evidence.** [Offline checks](derivation/check_asymmetry.py) cover 104 ramp comparisons, current integration, varying loads, the timing search and [Figure 50](derivation/asymmetry-comparison.pdf). Measure drive inertia and drag and obtain time-aligned position, terminal voltage, armature current, chamber pressures and signed flow. The shared supply current limit alone cannot set the bridge current envelope. Retain both return paths and impeller options. The physical phantom plane remains open.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
