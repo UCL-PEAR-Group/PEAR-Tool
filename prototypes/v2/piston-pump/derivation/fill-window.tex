@@ -1,0 +1,136 @@
+% Decision 26. Mode I route agreed. The pressure tests below are conditional.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\newcommand{\windowtitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.35\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\windowtitle{VENTED MODE I}{How much inlet pressure is too much?}
+\textbf{Agreed routing.} The wet cap fills through $I_1$ with $O_1$ seated.
+Simultaneous forward flow through both ports would allow the supply to
+feed the outlet during refill. Preserve separate measurements of actual
+valve motion, signed port flows and the downstream pulse.
+
+\begin{nomenclature}
+$p_{O,\rm th}^g$ & Cap gauge pressure at which the seated outlet reaches its opening criterion & Pa\\
+$\Lambda_I$ & Signed pressure difference from the piston inlet tap to the wet cap during inlet conduction & Pa\\
+$M_O$ & Instantaneous pressure remaining before the seated outlet reaches its opening criterion & Pa\\
+\end{nomenclature}
+
+\topic{2.35.1\quad Limit the ideal valve states}
+In the order $(I_1,I_2,O_1,O_2)$, the rod-side liquid ports are inactive.
+Decision 26 adds the following restriction to the two-valve rule.
+\begin{equation}
+ \boxed{V_{I1}+V_{O1}\le 1},\qquad V_{I2}=V_{O2}=0 .
+\end{equation}
+The allowed states are $1000$ for admission, $0010$ for delivery and
+$0000$ for isolation. The global rule alone admits $1010$. Exclude it
+from the intended sequence and flag it if observed. Actual valve
+timing need not coincide with plunger reversal.
+
+\topic{2.35.2\quad Keep an already seated outlet closed}
+Use the common atmospheric reference. Let $X_O=p_d-p_{\rm atm}$ be
+the gauge pressure immediately downstream of the closed outlet. As
+in Section 2.26, take cap pressure at its upstream face, correcting for
+any static offsets. Apply the quasi-static criterion from Section 2.6.
+\begin{equation}
+ p_{O,\rm th}^g=X_O+\Delta p_{\rm cr,O},\qquad
+ \boxed{M_O=p_{O,\rm th}^g-p_c^g>0}.
+\end{equation}
+Equality reaches the opening threshold. This test starts after reseating.
+If the outlet remains open when inlet flow begins, the intended sequence
+has already failed. Verify the closure event separately [1,5].
+
+\topic{2.35.3\quad Transfer the limits to the piston inlet}
+During required forward inlet flow use Sections 2.33 and 2.34.
+Keep the installed valve and all other inlet contributions separate.
+\begin{equation}
+ \Lambda_I=\ell_{I,1}+\Delta p_{I,1},\qquad p_c^g=p_{\rm in}^g-\Lambda_I .
+\end{equation}
+The local depression and pressure recovery already enter $p_{c,\rm req}^{L}$.
+Substitution gives three simultaneous tests, with all terms evaluated at $t$.
+\begin{equation}
+ \boxed{\begin{aligned}
+ \Lambda_I+p_{c,\rm req}^{L}&\le p_{\rm in}^g\le\Lambda_I+p_c^H
+ &&\text{(filling, assembly and drive)},\\
+ p_{\rm in}^g&<\Lambda_I+p_{O,\rm th}^g
+ &&\text{(outlet stays seated)}.
+ \end{aligned}}
+\end{equation}
+At a fixed flow state the same $\Lambda_I$ shifts all three bounds.
+If $p_{c,\rm req}^{L}\ge p_{O,\rm th}^g$, no choice of supply pressure
+can satisfy that state. A different valve may also change local recovery
+or timing, so recompute the state before rejecting a new design.
+
+{\small\raggedright [1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., PLoS ONE 10 (2015), Eq.~(7) and Fig.~15}, closure lag in a different plunger pump.
+[5] \href{https://www.swagelok.com/downloads/WebCatalogs/EN/MS-02-440.pdf}{Swagelok, CH Series, MS-02-440, p.~2}, separate cracking and reseal definitions.
+No catalogue threshold or delay has been adopted.\par}
+
+\clearpage
+\windowtitle{INLET SETTING}{Can one setting cover the entire refill?}
+A single setting for duty $k$ must satisfy every required filling instant.
+The pressure needed for admission may peak at a different time from the
+smallest margin to outlet opening.
+
+\begin{nomenclature}
+$B_k(t)$ & Signed difference $\Lambda_I(t)-r_k(t)$ for the proposed inlet and flow histories & Pa\\
+$P_{H,k}$ & Upper mean inlet setting imposed by the chamber and drive during filling & Pa\\
+$P_{O,k}$ & Mean inlet setting at the limiting seated-outlet threshold during filling & Pa\\
+$\mathcal P_{{\rm fill},k}$ & Set of cycle-mean inlet gauge pressures passing the filling pressure tests for duty $k$ & Pa\\
+\end{nomenclature}
+
+\topic{2.35.4\quad Intersect the limits over time}
+Use $p_{\rm in}^g(t)=P_k+r_k(t)$ from Section 2.27. The ripple has zero
+mean over the full mechanical cycle. For a prescribed trace let
+$B_k=\Lambda_I-r_k$. For continuous limits on closed filling intervals
+$\mathcal F_k$ with attained extrema, (F2.341) and the two upper limits give
+\begin{align}
+ P_{\rm floor,k}&=\max_{t\in\mathcal F_k}\big[B_k(t)+p_{c,\rm req}^{L}(t)\big],\\
+ P_{H,k}&=\min_{t\in\mathcal F_k}\big[B_k(t)+p_c^H(t)\big],\\
+ P_{O,k}&=\min_{t\in\mathcal F_k}\big[B_k(t)+X_O(t)+\Delta p_{\rm cr,O}\big].
+\end{align}
+The mechanical endpoint is inclusive in this screening model. The opening
+endpoint is excluded. With discontinuities check the one-sided states and
+enforce the strict inequality at each required time.
+\begin{equation}
+ \boxed{\mathcal P_{{\rm fill},k}
+ =[P_{\rm floor,k},P_{H,k}]\ \cap\ (-\infty,P_{O,k})}
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\draw[ink!40,dashed] (6.25,.21)--(6.25,1.97) (10.1,.21)--(10.1,1.97);
+\foreach \y/\lo/\hi/\txt in {1.9/6.25/13.3/Earlier in refill,1.23/4.6/10.1/Later in refill,.51/6.25/10.1/Common settings}{
+ \node[anchor=west] at (.05,\y) {\txt};
+ \draw[ink!12] (4.1,\y)--(14.25,\y);
+ \draw[accent,line width=1.8pt] (\lo,\y)--(\hi,\y);
+ \fill[accent] (\lo,\y) circle (2.7pt);
+ \draw[accent,fill=white,line width=1.1pt] (\hi,\y) circle (2.7pt);
+}
+\draw[ink,->] (4.1,.03)--(14.45,.03) node[below left] {Mean inlet setting $P_k$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 38.} Two illustrative instants with the outlet threshold
+controlling both upper ends. A filled endpoint is included and a hollow
+endpoint is excluded. Further instants can narrow or remove the overlap.\par}
+
+\topic{2.35.5\quad Decide what the supply designer needs}
+For the stated extrema the set is non-empty precisely when
+\begin{equation}
+ \boxed{P_{\rm floor,k}\le P_{H,k}\quad\text{and}\quad
+ P_{\rm floor,k}<P_{O,k}} .
+\end{equation}
+For a constant inlet use $\max\{P_{\rm floor,k},P_{\rm open}\}$ as the lower bound
+when the opening deadline model of Section 2.28.7 applies. For a varying
+inlet check the actual threshold crossing. Verify signed refill volume,
+seating, closed-inlet pressures and pulse shape separately.
+
+Report each limiting time with the simultaneous port flow and pressure
+uncertainty. Convert a candidate setting to upstream rise using Section
+2.10. Recompute the traces for piston-only, upstream and downstream
+assistance if the supply changes. No operating setting has been selected.
+\clearpage
+\endgroup

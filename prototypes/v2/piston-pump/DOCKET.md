@@ -351,6 +351,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Review limits.** Face pressures are prescribed per moving sweep. Missing load inputs stay unset. Geometric displacement, net pulse targets and measured flow remain distinct. Keep the earlier pressure, drive, valve, transfer and bench checks open.
 
+## Decision 26 · Keep Mode I inlet and outlet conduction separate
+
+**19 December 2026.** During vented Mode I the wet cap should admit and eject liquid in separate phases. In the order `(I1, I2, O1, O2)` the intended states are `1000` for admission, `0010` for delivery and `0000` for isolation. Exclude `1010` from the intended sequence. Flag any observed overlap and retain the signed flow measurements. Check reseating after ejection independently of the opening criterion for a seated outlet.
+
+## For review · One inlet setting throughout refill
+
+**19 December 2026.** [Section 2.35, pp. 126–127](derivation/pump.pdf) and the [LaTeX source](derivation/fill-window.tex) give a test for one cycle-mean gauge pressure per duty with a prescribed ripple. Over all required forward inlet flow, take the largest lower limit and the smallest of each upper limit. The lower limit may equal the mechanical ceiling in the ideal model. It must remain strictly below the seated-outlet threshold. Report which times and simultaneous flows govern each bound. Recompute the histories if a change in the supply alters the flow or the pressure response.
+
+**Scope.** Verify opening deadlines, closed-inlet pressures, signed volume, valve closure and the delivered pulse separately. No numerical pressure range or impeller duty has been agreed. Maintain separate cases for return pressure alone, upstream assistance and downstream assistance.
+
+**Verification.** The [reproducible arithmetic check](derivation/check_fill_window.py) compared the intersection with direct pressure tests at 490,000 settings across 10,000 synthetic traces. The results agreed, including equality at each limit and the case where different times require incompatible settings. Bench validation remains open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
