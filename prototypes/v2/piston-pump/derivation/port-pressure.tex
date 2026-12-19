@@ -1,0 +1,211 @@
+% Decision 23. The measured hydraulic quantity is volume flow rate.
+% Conditional port pressure limits for review. No loss split or rating assumed.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\portreview}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.33\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\portreview{MODE I}{How much pressure can each valve use?}
+At the PDS reference point [12], the mean rise between the piston taps
+is $(90-10)\,\mathrm{mmHg}=80\,\mathrm{mmHg}$. This is the rise delivered
+to the loop. In Mode I the inlet conducts on return and the outlet on
+advance. Determine their allowable drops at the time each carries flow.
+
+\begin{nomenclature}
+$X_I,X_O$ & Gauge pressure just before the installed inlet and just after the installed outlet, respectively & Pa\\
+$p_{\rm phys}^{L},p_{\rm phys}^{H}$ & Lower and upper cap gauge pressures permitted by the fluid and assembly, excluding drive limits & Pa\\
+$p_c^L,p_c^H$ & Combined lower and upper cap gauge pressures at a given instant in vented Mode I & Pa\\
+$B_j^-,B_j^+$ & Signed lower and upper differential across the installed port $j$ for a proposed history & Pa\\
+\end{nomenclature}
+
+\topic{2.33.1\quad Determine the chamber pressure interval}
+Use the common atmospheric datum of Decision 19. With the rear vented,
+$p_{\rm eq}=p_c^g$. Intersect the physical limits with both signed drive
+limits $p_-,p_+$ in (F2.290) for the same motion and pressure slope.
+\begin{equation}
+ p_c^L=\max\{p_{\rm phys}^{L},p_-\},\qquad
+ p_c^H=\min\{p_{\rm phys}^{H},p_+\},\qquad
+ p_c^L\le p_c^g\le p_c^H .
+\end{equation}
+For the boundaries in (F2.119), $p_{\rm phys}^{L}$ is the largest of
+$p_{\ell,\min}^{\rm abs}-p_{\rm atm}$, $-P_{\rm ext}$ and $-P_{\rm pl}$.
+Use the lowest qualified upper limit of the exposed components for
+$p_{\rm phys}^{H}$, accounting for tap offsets. Apply the drive once.
+If $p_c^L>p_c^H$, that motion and load fail before choosing a valve.
+
+\topic{2.33.2\quad Subtract pressures along the flow direction}
+Use (F2.307) for the feed and discharge paths and (F2.69) at the ports.
+The external branch corrections $\ell_{I,1},\ell_{O,1}$ exclude the
+installed valve and its included fittings.
+\begin{align}
+ X_I&=p_{\rm in}^g-\ell_{I,1}=p_{\rm ret}^g+G_B-D_f-\ell_{I,1},\\
+ X_O&=p_{\rm out}^{g,*}+\ell_{O,1}=p_A^{g,*}+D_{\rm pass}-G_D+\ell_{O,1}.
+\end{align}
+Substitute the two cap pressure limits. A positive inlet drop lowers
+the cap pressure. A positive outlet drop raises the cap pressure needed.
+\begin{equation}
+ \boxed{\begin{aligned}
+ B_I^- = X_I-p_c^H&\ \le\ \Delta p_{I,1}=X_I-p_c^g\ \le\ X_I-p_c^L=B_I^+,\\
+ B_O^- = p_c^L-X_O&\ \le\ \Delta p_{O,1}=p_c^g-X_O\ \le\ p_c^H-X_O=B_O^+.
+ \end{aligned}}
+\end{equation}
+The upper ends recover (F2.309). For passive steady forward loss
+intersect with $\Delta p_j\ge0$. A positive lower bound can arise
+from a supply or braking limit. Review the duty if that bound is active.
+For fixed positive $K_{b,j}$, $Q_j$ and $B_j^+$, (F2.304) gives
+\[
+ \left(\frac{8\rho K_{b,j}Q_j^2}{\pi^2 B_j^+}\right)^{1/4}\le d_b
+ \le \left(\frac{8\rho K_{b,j}Q_j^2}{\pi^2 B_j^-}\right)^{1/4}
+ \quad\text{when }B_j^->0.
+\]
+For $B_j^-\le0$ retain only the diameter minimum. For $B_j^+\le0$
+no positive steady loss fits. Recalculate the limits if the valve
+changes the waveform, pressure slope or loss coefficient.
+
+{\small\raggedright\textbf{Independent local check.} During filling require
+$p_{\rm atm}+X_I-D_X\ge p_{\rm loc,lim}^{\rm abs}$ as in Section 2.27.
+The maximum local depression $D_X$ and the net port drop share the same
+entrance. Check them separately [13]. The PDS operating peak and
+provisional protection figures [12, pp.~1, 5] give no chamber rating.\par}
+
+\clearpage
+\portreview{FLOW AND TIMING}{One flow rate can occur twice}
+For an installed valve with a steady pressure-drop curve, compare
+its differential with the admissible interval at every occurrence
+of the same flow. The permitted interval can differ on the rising
+and falling parts of a pulse.
+
+\begin{nomenclature}
+$u,u_1,u_2$ & Elapsed fraction of the move and two phases of equal ideal port flow & 1\\
+$q$ & Positive port flow rate under consideration & $\mathrm{m^3/s}$\\
+$\mathcal T_j(q)$ & Required duty and time pairs with $Q_j(t)=q$ for the same valve, fluid, installation and supply case & set\\
+$\mathcal L_j(q)$ & Installed forward pressure drop for a single-valued steady curve under those conditions & Pa\\
+\end{nomenclature}
+
+\topic{2.33.3\quad Compare the two sides of the pulse}
+Take the ideal Mode I advance from (F2.311), $\overline Q=7$ L/min,
+$\xi=0.4$ and zero dwell. The quintic gives $G'(u)=30u^2(1-u)^2$.
+At the two acceleration extrema $G'''(u)=0$ and $G'(u)=5/6$, so
+\begin{equation}
+ u_{1,2}=\frac{1\mp1/\sqrt{3}}{2},\qquad
+ Q_{O,1}^{\rm ideal}(u_1)=Q_{O,1}^{\rm ideal}(u_2)
+ =\frac{5\overline Q}{6\xi}\simeq14.58\,\mathrm{L/min}.
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=12cm,y=.081cm,font=\small,text=ink,>=latex]
+\fill[accent!5] (0,0) rectangle (.5,37.5);
+\fill[ink!4] (.5,0) rectangle (1,37.5);
+\draw[->,ink] (0,0) -- (1.045,0);
+\draw[->,ink] (0,0) -- (0,39) node[above right] {Ideal outlet flow (L/min)};
+\foreach \y/\l in {0/0,14.58333/14.58,32.8125/32.81}{
+ \draw[ink!70] (-.006,\y)--(0,\y) node[left=3pt] {\l};}
+\draw[dashed,ink!65] (0,32.8125)--(.5,32.8125);
+\draw[dashed,ink!65] (0,14.58333)--(.788675,14.58333);
+\draw[accent,line width=1.25pt] plot[domain=0:1,samples=111] (\x,{525*\x*\x*(1-\x)*(1-\x)});
+\foreach \x/\l in {0/0,.211325/0.211,.5/0.500,.788675/0.789,1/1}{
+ \draw[ink] (\x,0)--(\x,-.8) node[below] {\l};}
+\foreach \x in {.211325,.788675}{
+ \draw[dashed,ink] (\x,0)--(\x,14.58333);
+ \fill[accent] (\x,14.58333) circle (2.6pt);}
+\node[anchor=east] at (.2,21) {$a>0$};
+\node[anchor=west] at (.8,21) {$a<0$};
+\node at (.5,-10) {Fraction of the advance, $u$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 36.} Predicted flow through one outlet. At the
+marked points the speeds match and the accelerations have opposite
+signs. For equal current limits and mechanical losses, acceleration
+leaves less pressure available at the earlier point (Section 2.30.2).
+Actual outlet loading and voltage can change which point governs.\par}
+
+\topic{2.33.4\quad Construct the admissible pressure-drop curve}
+For each $q$ attained, intersect all the relevant intervals from p.~120.
+\begin{equation}
+ \boxed{\max\!\left(0,\sup_{\mathcal T_j(q)} B_j^-\right)
+ \le \mathcal L_j(q)\le\inf_{\mathcal T_j(q)} B_j^+} .
+\end{equation}
+If the bounds cross, no single steady loss at that flow meets all these
+conditions. For a valve with changing lift, delay or hysteresis, compare
+the actual signed differential at each time instead. Test opening and
+reseating separately. Include an opening load only once [1,14].
+
+{\small\raggedright\textbf{Measurement.} Use flow rate at the stated plane.
+A mean reading cannot validate these peaks. Whole-pump taps alone cannot
+isolate port losses. Use synchronised pressures spanning the installed
+port or a characterised curve with its applicable conditions. Record
+the limiting time, flow, differential and uncertainty.\par}
+
+\clearpage
+\portreview{TWO WET FACES}{When two valves share a limit}
+In Mode II and on Mode III advance, the drive carries both port loads
+at once. On Mode III return, the two transfer valves share the pressure
+difference between the chambers. Keep the external and internal paths
+separate.
+
+\begin{nomenclature}
+$\sigma$ & Sweep direction, $+1$ on advance and $-1$ on return & 1\\
+$F_{\rm base}$ & Force along the sweep required to balance the boundary pressures at zero port drops & N\\
+$R_L,R_H$ & Lower and upper force remaining for both port drops & N\\
+$S_{12}$ & Sum of the two transfer port differentials & Pa\\
+\end{nomenclature}
+
+\topic{2.33.5\quad Share drive force across external paths}
+Use $X_I,X_O$ from p.~120 with the active branch indices below.
+Let $A_E,A_F$ be the ejecting and filling areas. The cap and rod
+annulus areas are $A_c$ and $A_r$.
+\par{\small\renewcommand{\arraystretch}{1.15}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
+\toprule
+\textbf{Mode} & \textbf{Sweep} & \textbf{Inlet} & \textbf{Outlet} & $A_E$ & $A_F$\\
+\midrule
+II & Advance & $I_2$ & $O_1$ & $A_c$ & $A_r$\\
+II & Return & $I_1$ & $O_2$ & $A_r$ & $A_c$\\
+III & Advance & $I_1$ & $O_2$ & $A_c$ & $A_r$\\
+\bottomrule
+\end{tabular*}\par}
+The required hydraulic force along the sweep is $\sigma A_c p_{\rm eq}$.
+Expanding $A_E(X_O+\Delta p_O)-A_F(X_I-\Delta p_I)$ gives
+\begin{align}
+ F_{\rm base}&=A_E X_O-A_F X_I,\\
+ R_L&=\min\{\sigma A_c p_-,\sigma A_c p_+\}-F_{\rm base},\quad
+ R_H=\max\{\sigma A_c p_-,\sigma A_c p_+\}-F_{\rm base},\\
+ &\boxed{R_L\le A_E\Delta p_O+A_F\Delta p_I\le R_H} .
+\end{align}
+For a given inlet, the outlet upper bound from the drive is
+$(R_H-A_F\Delta p_I)/A_E$. Also enforce each chamber's physical
+limits, the differential across the plunger and the rod gland limits.
+The drive allowance can be used only once. Equation (F2.314) checks
+the upper force bound when both losses follow the steady bore model.
+
+\topic{2.33.6\quad Share pressure along the transfer line}
+On Mode III return, set $r_A=A_r/A_c>0$. With a specified cap state,
+$p_r^g=p_c^g+\ell_{12}+S_{12}$. Substitute this into
+$p_{\rm eq}=p_c^g-r_Ap_r^g$ and solve both signed inequalities.
+\begin{gather}
+ S_{12}=\Delta p_{O,1}+\Delta p_{I,2},\\
+ \boxed{\frac{(1-r_A)p_c^g-p_+}{r_A}-\ell_{12}
+ \le S_{12}\le
+ \frac{(1-r_A)p_c^g-p_-}{r_A}-\ell_{12}} .
+\end{gather}
+Intersect with the physical limits of both chambers and the line.
+The external inlet is isolated during this transfer. Resolve the
+rod-volume deficit and verify periodic filling before assigning flows.
+
+{\small\raggedright\textbf{Comparison.} Repeat for piston alone,
+upstream assistance and downstream assistance using (F2.307). Only
+the active pressure source enters its path. Retain the full history,
+including holds, the two signed electrical limits and the separate
+high-rate stress check. No pressure split or hardware is selected.\par}
+{\small\raggedright\textbf{Basis.} [12] \emph{PDS\_Pump.pdf}, pp.~1, 5.
+[13] \href{https://doi.org/10.17265/2332-8215/2015.01.005}{Iannetti et al., Figs.~8--11},
+local pressure. [1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., Fig.~11},
+valve motion. [14] \href{https://doi.org/10.3390/w15132475}{Carpintero et al., Figs.~4--6},
+steady flow. Derivations use Sections 2.9, 2.24 and 2.30--2.32.\par}
+\clearpage
+\endgroup

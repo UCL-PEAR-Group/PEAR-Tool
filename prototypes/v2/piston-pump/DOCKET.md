@@ -1,6 +1,6 @@
 # V2 pump design docket
 
-[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 18 December 2026 · Design discussion in progress
+[Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · 19 December 2026 · Design discussion in progress
 
 ## Decision 01 · Manually reconfigurable cylinder
 
@@ -316,6 +316,20 @@ The difference between successive pulses divided by their mean is twice this val
 **Evidence needed.** Match each port's flow to its available pressure and installed losses over the pulse. Include simultaneous filling and ejection, the shared transfer differential and the Mode III rod-volume deficit. Resolve the periodic balance before claiming transfer performance. Check both faceplates, the gland, seal and bolt clearances, tool access and manufacturing tolerances. Keep cases with missing evidence open.
 
 **Verification.** Equivalent metric and inch inputs produced the same area and all nine peak velocities. Zero, negative and simultaneous inputs were rejected. The pressure, paired force, series loss and opposed-port inequalities agreed with direct calculations for 100,000 synthetic cases. These checks verify the algebra and unit handling. Actual valve response and assembly fit still need testing.
+
+## For review · Pressure available to each conducting valve
+
+**19 December 2026.** [Section 2.33, pp. 120–122](derivation/pump.pdf) and [the derivation](derivation/port-pressure.tex) connect the pressure limits to the flow comparison in Decision 23. The PDS reference rise of 80 mmHg is the difference between the two mean tap pressures. Each valve has its own instantaneous limits.
+
+**Mode I.** Intersect the physical cap limits with the signed drive limits at the specified pressure slope. Use the inlet pressure upstream of the installed valve on return and the outlet pressure downstream of the installed valve on advance. Include the rest of the branch once. Check the local pressure minimum independently. Compare piston-only, upstream and downstream assistance at matched phantom targets.
+
+**Comparison by flow rate.** For each port, compare the installed steady curve with the intersection of all allowable pressure intervals at the same flow. Figure 36 gives two phases of the ideal 40% advance at 7 L/min where the outlet flow is 14.58 L/min and the accelerations have opposite signs. For time-dependent valve motion use synchronised pressure and flow histories. Test opening, closure and net volume separately.
+
+**Two wet faces.** On simultaneous external paths apply the area-weighted drive limit once to both valves. On Mode III return the transfer valves share the differential between the chambers after the line drop. Verify periodic liquid balance before assigning their flows. No split or mechanism has been selected.
+
+**Verification.** Independent numerical checks with 100,000 synthetic cases agreed with direct chamber bounds, both directions of the paired force balance, the transfer pressure balance, the conditional bore interval and the intersection at equal flow. Differentiating the quintic independently recovered the two marked phases and the ideal 32.8125 L/min peak. These checks concern the equations. Physical validation remains open.
+
+**Next evidence.** For each duty establish the admissible chamber pressure range, the drive limits and the simultaneous external pressure and flow traces. Resolve the non-valve branch contributions. Use paired port pressures or a characterised valve curve under matching conditions to assess the loss. Report the time, pressure, flow and uncertainty at the smallest margin. Pump tap means alone cannot establish a numerical allowance.
 
 ## On hold · From outlet opening to delivery
 
