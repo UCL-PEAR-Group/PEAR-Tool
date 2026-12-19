@@ -1,0 +1,361 @@
+% Flat-disc reference only. The duty, closure deadline and reflux allowance remain open.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\closetitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.42\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\closetitle{CLOSURE CRITERIA}{When must the valve be seated?}
+A passive disc must admit enough forward flow, then isolate the chamber
+before its opposite port opens. Check the time of seating and the amount
+of liquid returned separately. The PDS distinguishes unwanted backflow
+at the pump from intended reversal at the phantom [12].
+
+\begin{nomenclature}
+$t_c,t_{\rm hit},t_s$ & Start of the closing calculation, first seat contact and confirmed seating after any rebound & s\\
+$t_{\rm next},g_t$ & Earliest opening of the opposite valve for this duty and any required separation in time & s\\
+$\tau_b,T_L$ & Time from contact to confirmed seating and time available to reach first contact & s\\
+$Q_j,V_j^+,V_j^-$ & Signed port flow, forward volume and magnitude of reverse volume over the stated window & $\mathrm{m^3/s}$, $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.42.1\quad Set the clock from the two valve events}
+Apply Decision 26 to Mode I. After ejection, $O_1$ must be seated by
+the next opening of $I_1$. After refill, swap the two. Check that the
+valve stays seated until its next intended opening. With
+$\tau_b=t_s-t_{\rm hit}\ge0$, the condition $t_s+g_t\le t_{\rm next}$
+gives
+\begin{equation}
+ \boxed{t_{\rm hit}-t_c\le T_L,\qquad
+ T_L=t_{\rm next}-t_c-g_t-\tau_b} .
+\end{equation}
+Use a justified upper bound on $\tau_b$ for a conservative check. A
+single-contact idealisation sets $\tau_b=0$ only in that model. Leave
+any timing margin $g_t\ge0$ explicit. If $T_L\le0$, positive closing
+travel from rest cannot fit. Recompute $t_{\rm next}$ if the spring
+changes the opposite valve or the pressure history. Neither reversal
+of the plunger nor the end of a hold establishes seating.
+
+Locate contact on the plunger trace at $z_p(t_{\rm hit})$. During
+a quintic return in Mode I use $z_p=z^{\rm op}_{p,\rm TDC}
+-S_{\rm op}G((t-t_{\rm dep})/T_R)$ from Section 2.28. During a TDC
+hold the plunger remains stationary. A position reading alone cannot
+time the event there.
+
+\topic{2.42.2\quad Count the liquid at the specified plane}
+Choose forward flow positive for each valve. Over the same window
+$\mathcal W$ at one plane, with $[x]_+=\max(0,x)$,
+\begin{equation}
+ V_j^\pm=\int_{\mathcal W}[\pm Q_j(t)]_+\,\mathrm dt,\qquad
+ V_j^{\rm net}=V_j^+-V_j^- .
+\end{equation}
+Report reverse volume during closure, during any bounce and while
+seated using disjoint windows. Check the signed total over a complete
+cycle. For the external Mode I outlet and a prescribed minimum net
+delivery $V_{\rm net,min}$, the necessary volume condition is
+\begin{equation}
+ V_{O,1}^-\le V_{O,1}^+-V_{\rm net,min}.
+\end{equation}
+A negative right side means inadequate forward volume. The mean-flow
+tolerance alone sets no valve reflux limit. Compensating with more
+forward flow can preserve the mean while changing the waveform.
+
+{\small\raggedright\textbf{Basis.} [12] PEAR \emph{PDS\_Pump.pdf},
+P01, P04, P05 and pp.~1, 2, 5. [9]
+\href{https://doi.org/10.1080/14399776.2016.1160718}{Knutson and Van de Ven, \emph{Int. J. Fluid Power} 17 (2016), Eqs.~(13)--(16)},
+seat contact and bounce. No timing or leakage tolerance has been assigned.\par}
+
+\clearpage
+\closetitle{REFERENCE DISC}{How long does the disc take to close?}
+Use an analytically solvable comparison to isolate the effects of the
+spring and reverse pressure. At $t_c$ the disc is at rest at a known
+lift $0<h_0\le h_{\max}$. Hold the local downstream pressure equal to or above
+the upstream pressure, with constant difference $P_R\ge0$.
+
+\begin{nomenclature}
+$h_0,\tau$ & Initial lift and elapsed time $t-t_c$ & m, s\\
+$P_R,A_f$ & Reverse pressure magnitude and effective pressure force area & Pa, $\mathrm{m^2}$\\
+$F_p,x_0$ & Independent preload and fixed installed spring compression & N, m\\
+$F_b$ & Closing force independent of spring stiffness in this comparison & N\\
+$\omega,\ell$ & Undamped angular frequency and equilibrium offset magnitude & $\mathrm{rad/s}$, m\\
+$T_c,v_s$ & Travel time to first contact and magnitude of disc speed just before impact & s, $\mathrm{m/s}$\\
+\end{nomenclature}
+
+\topic{2.42.3\quad Retain the preload convention}
+For the same positive moving mass $m_v$ and stiffness $k_v$ as on
+p.~150, express the total preload and the constant force as
+\begin{equation}
+ F_0=F_p+k_vx_0,\qquad F_b=F_p+A_f P_R .
+\end{equation}
+For independent preload put $x_0=0$. For fixed compression put $F_p=0$.
+Count each preload once. Take $F_p,x_0\ge0$. Use positive lift away
+from the seat, so $\Delta p_v=-P_R$. Ignore damping, other flow forces,
+stiction and weight until contact in this reference. From (F2.63),
+\begin{equation}
+ m_v\ddot h+k_v h=-F_b-k_vx_0,\qquad h(0)=h_0,\quad\dot h(0)=0 .
+\end{equation}
+
+\topic{2.42.4\quad Solve until the first zero of lift}
+Set $\omega=\sqrt{k_v/m_v}$ and $\ell=x_0+F_b/k_v$. The displacement
+$h+\ell$ obeys a homogeneous oscillator equation. Its solution gives
+\begin{equation}
+ h(\tau)=(h_0+\ell)\cos(\omega\tau)-\ell .
+\end{equation}
+On the first descent, contact occurs at the angle $\theta_c$ given by
+\begin{equation}
+ \theta_c=\arccos\!\left(\frac{\ell}{h_0+\ell}\right),\qquad
+ \boxed{T_c=t_{\rm hit}-t_c=\sqrt{\frac{m_v}{k_v}}\,\theta_c}.
+\end{equation}
+Stop the solution at $T_c$. Continuing to negative lift would violate
+seat contact. Differentiating and substituting the contact angle gives
+\begin{equation}
+ \boxed{v_s^2=\frac{2h_0}{m_v}
+ \left[F_b+k_v\left(x_0+\frac{h_0}{2}\right)\right]} .
+\end{equation}
+At fixed initial lift and load, a stiffer spring raises the impact
+speed. This speed is a mechanical prediction. The rig measures flow.
+
+The reference starts at a prescribed state. An actual disc may already
+be closing when the pressure differential changes sign. Establish the
+initial lift and velocity from the preceding motion. If the initial
+velocity is non-zero, the cosine solution alone no longer applies.
+
+{\small\raggedright [1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., \emph{PLoS ONE} 10 (2015), Figs.~11, 15--17},
+observed a trade-off between opening and closure in a high-pressure
+plunger pump. Equations (F2.444)--(F2.448) are PEAR reference calculations.
+No experimental spring value is imported.\par}
+
+\clearpage
+\closetitle{REVERSE VOLUME}{How much liquid passes back?}
+Use the closing pressure and lift from the same calculation. With no
+reverse differential the quasi-steady gap model gives zero reverse
+flow, even though an open disc may still move and displace liquid.
+
+\begin{nomenclature}
+$C_{d,-},\Gamma$ & Reverse discharge coefficient and flow per unit exposed gap height & 1, $\mathrm{m^2/s}$\\
+$h_g,\theta_g$ & Geometric lift cap and angle where a descending disc reaches the gap-limited regime & m, rad\\
+$V_g^-,V_{\rm sw}$ & Reverse flow volume through the gap to first contact and volume swept at the fixed port & $\mathrm{m^3}$\\
+$V_L$ & Permitted reverse volume allocated to this gap during this closing event & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.42.5\quad Integrate the shrinking opening}
+Consider single-phase, quasi-steady flow with constant reverse $C_{d,-}$
+at the seat. Determine it for this direction. Let $d_s$ be the seat
+diameter, $\rho$ the liquid density and $h_g=\min(h_{\max},d_s/4)$
+as in (F2.426). Then for $0\le\tau\le T_c$,
+\begin{equation}
+ \Gamma=C_{d,-}\pi d_s\sqrt{2P_R/\rho},\qquad
+ [-Q_{\rm gap}]_+=\Gamma\min\{h(\tau),h_g\}.
+\end{equation}
+Put $\theta=\omega\tau$. If $h_0\le h_g$ take $\theta_g=0$. Otherwise
+$\theta_g=\arccos[(h_g+\ell)/(h_0+\ell)]$. Integrate the capped height
+to $\theta_g$, then the cosine in (F2.446) to the seat.
+\begin{equation}
+ \boxed{V_g^-=\frac{\Gamma}{\omega}\left[
+ h_g\theta_g+(h_0+\ell)(\sin\theta_c-\sin\theta_g)
+ -\ell(\theta_c-\theta_g)\right]} .
+\end{equation}
+The bracket is a length. Multiplying by $\Gamma/\omega$ gives volume.
+For an initially gap-limited valve the bracket reduces to
+$(h_0+\ell)\sin\theta_c-\ell\theta_c$. If pressure varies, integrate
+the actual signed gap flow instead of using this constant-load result.
+
+\topic{2.42.6\quad Locate the meter before setting a limit}
+For the cap outlet with the orientation of (F2.440), assume
+$A_m(h)\ge0$, $\dot h\le0$, $Q_{\rm gap}\le0$ and negligible intervening
+storage. The fixed chamber exit then registers, up to first contact,
+\begin{equation}
+ V_{\rm sw}=\int_0^{h_0}A_m(h)\,\mathrm dh,\qquad
+ \boxed{V_{O,1}^-=V_g^-+V_{\rm sw}} .
+\end{equation}
+For this case subtract $V_{\rm sw}$ from the port allowance for that
+window to obtain $V_L$. At fixed $h_0$ no increase of stiffness removes
+the swept volume. A negative $V_L$ fails even with zero gap flow.
+For $V_L=0$, any positive $\Gamma$ and finite closing travel from
+$h_0>0$ give excessive gap reflux. For other signs apply (F2.442) to the combined flow.
+Include any intervening storage and use the corresponding inlet signs.
+Do not count this volume twice in a measured volumetric efficiency.
+
+{\small\raggedright [9] \href{https://doi.org/10.1080/14399776.2016.1160718}{Knutson and Van de Ven, Eqs.~(21)--(24)}, signed gap and swept flow.
+[78] Himr, Hab\'an and Hudec, \href{https://doi.org/10.1088/1742-6596/813/1/012054}{\emph{J. Phys. Conf. Ser.} 813 (2017), Fig.~4},
+nozzle check during pump braking. Their unsteady result motivates a
+pressure-transient check. It supplies no PEAR flow coefficient.\par}
+
+\clearpage
+\closetitle{LOWER STIFFNESS}{Does closure require a stiffer spring?}
+Use the same $h_0$, pressure, mass, preload convention, gap coefficient
+and deadlines while varying $k_v$. A candidate must meet both $T_c\le
+T_L$ and $V_g^-\le V_L$. Define $k_{\rm close}$ as the smallest
+non-negative stiffness meeting these limits in this reference,
+including the limiting case as $k_v$ tends to zero.
+
+\begin{nomenclature}
+$F_e(h)$ & Mean closing force over the descent from $h_0$ to $h$ & N\\
+$F_l,F_u$ & Smallest and largest values of $F_e$ on this path & N\\
+$J$ & Mean exposed gap height for a constant closing force from rest & m\\
+$T_\Delta,F_\Delta$ & Comparison time for the two constraints and corresponding constant closing force & s, N\\
+$k_N,k_S$ & Necessary lower bound and sufficient stiffness for the two closing checks & N/m\\
+\end{nomenclature}
+
+\topic{2.42.7\quad Establish monotonicity before inverting}
+Integrate (F2.445) with respect to lift. For closing speed $v=-\dot h$,
+\begin{equation}
+ F_e(h)=F_b+k_v\!\left(x_0+\frac{h_0+h}{2}\right),\qquad
+ v^2=\frac{2(h_0-h)F_e(h)}{m_v}.
+\end{equation}
+Changing the integration variable from time to lift gives
+\begin{equation}
+ T_c=\int_0^{h_0}\frac{\mathrm dh}{v(h)},\qquad
+ V_g^-=\Gamma\int_0^{h_0}\frac{\min(h,h_g)}{v(h)}\,\mathrm dh .
+\end{equation}
+Increasing $k_v$ increases speed at each interior lift. Hence $T_c$
+decreases, as does $V_g^-$ for $\Gamma>0$. This proves a single lower
+threshold for the fixed comparison. The apparent singularity at $h_0$
+is integrable under positive closing force.
+
+\topic{2.42.8\quad Bracket the threshold analytically}
+For constant force $F>0$, use $h=h_0(1-y^2)$ where $y$ is elapsed time
+divided by $\mathcal T(F)=\sqrt{2m_vh_0/F}$. The mean height is
+\begin{equation}
+ J=\int_0^1\min\{h_0(1-y^2),h_g\}\,\mathrm dy
+ =\frac{2h_0}{3}\left[1-\left(1-\frac{h_g}{h_0}\right)_+^{3/2}\right].
+\end{equation}
+Let $F_l=F_e(0)$ and $F_u=F_e(h_0)$. Substituting each constant in
+(F2.453) bounds both times for $\Gamma>0$.
+\begin{equation}
+ \mathcal T(F_u)\le T_c\le\mathcal T(F_l),\qquad
+ \mathcal T(F_u)\le \frac{V_g^-}{\Gamma J}\le\mathcal T(F_l).
+\end{equation}
+For positive allowances set $T_\Delta=\min\{T_L,V_L/(\Gamma J)\}$ and
+$F_\Delta=2m_vh_0/T_\Delta^2$. Omit the volume term if $\Gamma=0$. The
+necessary test $F_u\ge F_\Delta$ and sufficient test $F_l\ge F_\Delta$ give
+\begin{equation}
+ \boxed{k_N=\frac{[F_\Delta-F_b]_+}{x_0+h_0}
+ \ \le\ k_{\rm close}\ \le\
+ \frac{[F_\Delta-F_b]_+}{x_0+h_0/2}=k_S} .
+\end{equation}
+If the bounds differ, bisect using (F2.447) and (F2.450) together.
+A value below $k_S$ can still pass. If $F_b\ge F_\Delta$ there is no positive
+lower bound from these two tests. Check seating force separately.
+
+\clearpage
+\closetitle{LIMITING CASES}{What does extra stiffness change?}
+The same spring can shorten the time exposed to reverse flow and
+increase the kinetic energy at contact. The distinction matters for
+a replaceable seat, a machined disc and the pressure trace after closure.
+
+\begin{nomenclature}
+$T_0,V_0^-$ & Contact time and reverse gap volume in the limit of zero stiffness for $F_b>0$ & s, $\mathrm{m^3}$\\
+$E_s,E_0$ & Disc kinetic energy at first contact and in the same zero-stiffness limit & J\\
+$y$ & Elapsed fraction of the first descent, $\tau/T_c$ & 1\\
+\end{nomenclature}
+
+\topic{2.42.9\quad Separate pressure assistance from spring return}
+For $F_b>0$ the zero-stiffness limit is constant acceleration. From
+(F2.448) and (F2.454),
+\begin{equation}
+ T_0=\sqrt{2m_vh_0/F_b},\qquad V_0^-=\Gamma JT_0,\qquad
+ E_0=F_bh_0,\qquad E_s=\tfrac12m_vv_s^2 .
+\end{equation}
+At the opposite limit, set $P_R=F_p=x_0=0$. The disc must return
+under spring force alone. Equation (F2.447) gives
+\begin{equation}
+ T_c=\frac{\pi}{2}\sqrt{\frac{m_v}{k_v}},\qquad
+ \boxed{k_v\ge\frac{\pi^2m_v}{4T_L^2}}\quad(T_L>0).
+\end{equation}
+Here $\Gamma=0$. This quarter-period result checks the clock only.
+It cannot predict reflux under an adverse differential.
+
+\topic{2.42.10\quad Compare forces without choosing hardware}
+For an analytical comparison take $x_0=0$, $P_R>0$, $h_0\le h_g$
+and $k_vh_0=F_b$. The initial spring extension force then equals the
+constant closing force. Equation (F2.447) gives $\theta_c=\pi/3$.
+\begin{center}
+\begin{tikzpicture}[x=10.4cm,y=3.5cm,>=latex,font=\small,text=ink]
+\fill[accent!11] (0,0) -- plot[domain=0:1,variable=\x,samples=101] ({\x},{2*cos(60*\x)-1}) -- cycle;
+\foreach \a/\lab in {0/0,.25/25,.50/50,.75/75,1/100}{
+ \draw[ink!14] (\a,0)--(\a,1) (0,\a)--(1,\a);
+ \node[below] at (\a,-.012){\lab};
+ \node[left] at (-.003,\a){\lab};}
+\draw[ink,->] (0,0)--(1.05,0);
+\draw[ink,->] (0,0)--(0,1.10);
+\draw[accent,line width=1.55pt] plot[domain=0:1,variable=\x,samples=101] ({\x},{2*cos(60*\x)-1});
+\draw[ink,densely dashed,line width=1.15pt] plot[domain=0:1,variable=\x,samples=101] ({\x},{sin(60*\x)/sin(60)});
+\node[font=\small\sffamily\bfseries,accent] at (.22,.76) {Gap flow magnitude};
+\node[font=\small\sffamily] at (.805,.635) {Disc speed};
+\node at (.5,-.218){Elapsed fraction of closing time (\%)};
+\node[rotate=90] at (-.155,.50){Relative value (\%)};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 46.} The solid line is reverse gap flow divided
+by its initial magnitude, $2\cos(\pi y/3)-1$. The dashed line is speed
+divided by impact speed, $\sin(\pi y/3)/\sin(\pi/3)$. The shaded fraction of
+the plotting rectangle is $V_g^-/(\Gamma h_0 T_c)$. This is a calculated comparison.\par}
+\begin{equation}
+ \frac{T_c}{T_0}=\frac{\pi}{3\sqrt2},\qquad
+ \frac{V_g^-}{V_0^-}=\frac{3(\sqrt3-\pi/3)}{2\sqrt2},\qquad
+ \frac{E_s}{E_0}=\frac32 .
+\end{equation}
+Relative to the same constant force at zero stiffness, first contact
+takes about 26\% less time, reverse gap volume falls by 27\% and contact
+energy rises by 50\%. These changes apply only to this comparison.
+They do not establish a seating stress or pressure spike.
+
+\clearpage
+\closetitle{COMMON HARDWARE}{Can one spring satisfy both sweeps?}
+For one candidate, combine the static opening test with the closing
+calculation before specifying a spring. Keep fixed compression and
+independently specified preload distinct. Every bound below is conditional
+on the stated forces, geometry and prescribed pressure histories.
+
+\begin{nomenclature}
+$\mathcal D,\mathcal C$ & Required opening instants and closing events served by the same spring specification & sets\\
+$k_{\rm open}$ & Upper stiffness from static forward capacity over $\mathcal D$ & N/m\\
+$k_{\rm low}$ & Largest closure threshold over $\mathcal C$ & N/m\\
+$\mathcal K$ & Stiffnesses shared by the opening and closing checks & set\\
+\end{nomenclature}
+
+\topic{2.42.11\quad Intersect the requirements}
+From (F2.427) and (F2.430)--(F2.431), each required gap flow needs
+lift $h_B>0$ at its admissible pressure ceiling $B$. First require
+$h_B\le h_g$ and $A_f B>F_p$ for each forward state. Then
+\begin{equation}
+ \boxed{k_{\rm low}=\sup_{c\in\mathcal C}k_{{\rm close},c},
+ \qquad k_{\rm open}=\inf_{a\in\mathcal D}
+ \frac{A_{f,a}B_a-F_p}{x_0+h_{B,a}}} .
+\end{equation}
+The preliminary set is $\mathcal K=(0,\infty)\cap[k_{\rm low},k_{\rm open}]$.
+If the bounds cross, the fixed comparison fails. An equality leaves
+no manufacturing margin. For a specified stiffness tolerance require
+the entire delivered range to pass. If the upper limit is below a
+necessary $k_N$, reject that comparison directly. If it is below a
+sufficient $k_S$ alone, calculate the exact threshold before rejecting it.
+
+\topic{2.42.12\quad Test what the interval leaves open}
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}p{32mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Check & Consequence for PEAR\\\midrule
+Pressure and timing & Enforce the strict opposite-valve condition (F2.432), the lift deadline (F2.438), actual seating and any hold. Opening and closing can each alter the other valve's clock.\\
+Motion and impact & Recompute release lift, velocity, damping, line inertia and pressure for each spring. Check rebound, contact energy, local pressure peaks and seated leakage independently.\\
+Routing & Compare Mode I admission and ejection separately. In Mode II retain both deliveries and holds. In Mode III account for the transfer internally and resolve its volume deficit.\\
+Measurements & Synchronise pressure, plunger position, signed flow and lift where accessible. Record direction, bandwidth, phase lag and uncertainty. Reserve independent loads for validation.\\
+\bottomrule
+\end{tabularx}\par}
+
+If the initial lift, differential or deadline depends on stiffness, the
+monotonicity proof on p.~155 need not hold. Re-evaluate each candidate
+with its own histories. A positive reverse flow allowance at the pump
+does not waive the required waveform at the phantom. The mechanism
+matrix remains open pending those data.
+
+{\small\raggedright\textbf{Scope.} Decisions 13, 14, 18, 23, 26 and 27.
+Keep both return layouts and all assistance cases. Report the combined
+$7\,\mathrm{L/min}$ and $180$ beats/min stress check separately.
+No allowable impact, backflow, pressure rise or lag is proposed.\par}
+\clearpage
+\endgroup

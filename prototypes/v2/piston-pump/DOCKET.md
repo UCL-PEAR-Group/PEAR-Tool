@@ -431,6 +431,20 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next evidence.** Establish how the actual pressure crossing and first flow relate to plunger position. Resolve local pressure, compliance, the signed volume swept by the disc and storage to the meter. Agree on the waveform and beat-volume acceptance measures before ranking mechanisms. Reserve independent bench conditions for validation.
 
+## For review · Flat-disc closure, reverse volume and stiffness
+
+**19 December 2026.** [Section 2.42, pp. 152–157](derivation/pump.pdf) and its [LaTeX source](derivation/disc-closure.tex) compare the closing requirements against the opening constraints of Section 2.41. The flat disc is an analytical reference. Keep the other mechanisms, timing splits, operating modes and supply cases open.
+
+**Clock and measurement.** Time first contact separately from sustained seating, allowing for any rebound before the opposite check opens. Calculate reverse volume at the specified plane from the negative part of signed flow. Separate flow through the closing gap, disc displacement, bounce, seated leakage and intervening storage. PDS-PUMP-001 P04 distinguishes unwanted pump backflow from intended phantom reversal. No per-valve limit follows from mean tracking alone.
+
+**Result.** For an undamped first descent from rest at a prescribed lift under constant reverse pressure, the time to contact decreases with stiffness. Reverse gap volume also decreases for a positive reverse coefficient and differential. Equations (F2.452)–(F2.456) bracket the minimum stiffness analytically. Independent preload and pressure assistance can satisfy both closing checks with no positive stiffness minimum. If the initial lift or load changes with the spring, repeat the coupled calculation. A higher impact energy is a separate design consequence.
+
+**Candidate test.** For one spring specification use the largest closure minimum and the smallest static opening maximum over its assigned duties. A sufficient closing stiffness above the opening maximum alone cannot exclude the spring. Refine the threshold first. Test transient opening, minimum differential, rebound, seating force, tolerance, local pressure and waveform separately. The combined maximum flow and rate remain a stress check.
+
+**Verification.** [Arithmetic checks](derivation/check_disc_closure.py) passed 2,000 independent integrations, including 918 cases with a capped opening, and 6,000 inverse checks of the time or volume threshold. The normalised comparison, signs and integration convergence were also checked. These are synthetic tests. No bench result is claimed.
+
+**Next evidence.** Establish the signed inlet and outlet histories, the earliest opposite opening, the time from contact to sustained seating, the actual starting state and the permitted reverse volume per event from waveform sensitivity. Keep the gap and measurement planes explicit. No numerical deadline, reflux allocation or spring has been agreed.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
