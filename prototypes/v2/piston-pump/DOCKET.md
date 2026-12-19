@@ -417,7 +417,21 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Reproducible arithmetic checks](derivation/check_valve_area.py) passed 50,000 synthetic port comparisons including 1,443 excluded threshold ties and 7,516 accepted physical boundaries. Additional checks cover the three ideal move fractions, volume conservation, 5,000 bore, lift and paired-path cases and 1,000 integrated volume cases. These verify the algebra. Bench calibration and independent validation remain open.
 
-## On hold · From outlet opening to delivery
+## For review · Flat-disc lift, spring and opening time
+
+**19 December 2026.** [Section 2.41, pp. 147–151](derivation/pump.pdf) and the [LaTeX source](derivation/disc-lift.tex) extend the gap model in Section 2.8 as a reference for mechanism comparison. Retain all eight candidates and both inlet and outlet duties. No valve, hardware dimension, coefficient, pressure allocation or spring value has been selected.
+
+**Geometry and spring.** Apply the port and finite-stop limits together. At a fixed differential allowance and discharge coefficient, doubling flow multiplies the seat diameter bound from the circular port by $\sqrt{2}$ and that from the fixed stop by two. Distinguish independently set preload from a fixed installation compression. Check both ends of the pressure range and the strict opposite-valve condition at the same flow. A static calculation does not establish transient opening or closure.
+
+**Position and clock.** For the ideal single-chamber quintic target with fixed allowance and discharge coefficient, half the peak minimum lift is needed at 22.94% of moving time, after 8.30% of plunger travel. On the shorter sweep in the combined stress check this is 30.59 ms after departure, including pressure build-up. Recalculate the deadlines if the flow target or allowance varies. These fractions refer to the required hydraulic opening, not the fraction of mechanical travel to the stop.
+
+**Transient limit.** Bound the fastest monotone first opening from rest by work and energy. With the same target, spring rate and force bound, halving available time reduces the upper moving mass to one quarter. A candidate that passes still needs a coupled response calculation. A smooth rise from force balance gives cubic initial lift, whereas the ideal reference demands a quadratic start. Check the actual delivery onset and signed beat volume separately.
+
+**Verification.** [Arithmetic checks](derivation/check_disc_lift.py) passed 5,000 geometry and spring cases, 20,000 pressure interval comparisons, 10,000 rising-side inversions, the three splits and four timing rows, and 5,000 comparisons with exact step responses. The small-stiffness and smooth-ramp limits were also checked. Synthetic cases verify the algebra only.
+
+**Next evidence.** Establish how the actual pressure crossing and first flow relate to plunger position. Resolve local pressure, compliance, the signed volume swept by the disc and storage to the meter. Agree on the waveform and beat-volume acceptance measures before ranking mechanisms. Reserve independent bench conditions for validation.
+
+## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
 

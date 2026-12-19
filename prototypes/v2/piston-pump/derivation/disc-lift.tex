@@ -1,0 +1,341 @@
+% Flat-disc comparison only. No valve type, spring or operating point selected.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\lifttitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.41\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\lifttitle{REFERENCE DISC}{How far must the disc lift?}
+A disc can leave its seat and still obstruct most of the flow. First
+calculate the opening the pulse demands. Then check whether the spring
+and moving mass allow it. The flat disc is a reference for the mechanism
+comparison. No valve or cylinder size is assigned.
+
+\begin{nomenclature}
+$q$ & Required positive flow through the moving gap at one instant & $\mathrm{m^3/s}$\\
+$p,B$ & Actual forward differential across the disc and gap, and its admissible upper limit & Pa\\
+$d_s,h,h_{\max}$ & Circular seat diameter, axial lift and mechanical travel limit & m\\
+$h_g$ & Lift at which the stop or circular port first limits the reference area & m\\
+$h_q(p),h_B$ & Lift needed at differential $p$, and its minimum at $p=B$ & m\\
+\end{nomenclature}
+
+\topic{2.41.1\quad Identify the limiting passage}
+Use the local differential $p=\Delta p_v$ in the forward direction.
+Apply Section 2.40 at the seat. If the taps enclose additional losses,
+remove them once, at the same flow and time. For positive density $\rho$
+and discharge coefficient $C_d$, (F2.61)--(F2.65) give
+\begin{equation}
+ h_g=\min\{h_{\max},d_s/4\},\qquad
+ q=C_d\pi d_s\min\{h,h_g\}\sqrt{2p/\rho}.
+\end{equation}
+The lateral opening is the seat circumference times lift [9]. The
+circular port limits the reference area once $h=d_s/4$. That geometric
+crossover alone cannot establish the required lift. For $0<p\le B$,
+\begin{equation}
+ \boxed{h_q(p)=\frac{q}{\pi d_s C_d}\sqrt{\frac{\rho}{2p}},
+ \qquad h_B=h_q(B)\le h_q(p)\le h_g}
+\end{equation}
+is necessary to pass the target with this area convention. Treat $C_d$
+as constant for the inversion. When it varies with lift or pressure,
+solve the first equation with the measured characteristic.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\fill[accent!9] (-1.25,-.84) rectangle (1.25,0);
+\fill[accent!9] (-2.55,0) rectangle (2.55,.46);
+\foreach \sg in {-1,1}{
+ \filldraw[fill=ink!15,draw=ink] (\sg*1.25,-.84) rectangle (\sg*2.55,0);
+ \draw[accent,line width=1.7pt] (\sg*1.25,0)--(\sg*1.25,.46);
+ \draw[accent,->,thick] (\sg*.62,-.27) .. controls (\sg*.62,.22) and
+ (\sg*.97,.23) .. (\sg*1.5,.23)--(\sg*2.35,.23);}
+\draw[<->,ink] (-1.25,-.56)--node[fill=accent!9,inner sep=1pt]{$d_s$}(1.25,-.56);
+\filldraw[draw=ink,fill=ink!80] (-1.92,.46) rectangle (1.92,.95);
+\node[white,font=\small\sffamily] at (0,.70) {Moving disc};
+\draw[ink!60] (1.92,.46)--(3,.46) (2.55,0)--(3,0);
+\draw[<->] (2.85,0)--node[right]{$h$}(2.85,.46);
+\filldraw[draw=accent,fill=accent!10,thick] (4.7,-.48) rectangle (10,.28);
+\node at (7.35,-.1) {Gap area $\pi d_s h$};
+\draw[<->] (4.7,.64)--node[fill=white,inner sep=1pt]{$\pi d_s$}(10,.64);
+\draw[<->] (10.32,-.48)--node[right]{$h$}(10.32,.28);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Seat section and unwrapped gap.} The two teal edges in
+section belong to one continuous opening. Schematic after Fig.~15.\par}
+
+\topic{2.41.2\quad Size the seat for a finite stop}
+Enforce the port and stop conditions together. For $h_{\max}>0$,
+write $A_{\rm req}=q\sqrt{\rho/(2B)}$ from (F2.415). Rearranging gives
+\begin{equation}
+ \boxed{d_s\ge\max\!\left\{
+ \sqrt{\frac{4 A_{\rm req}}{\pi C_d}},\
+ \frac{A_{\rm req}}{\pi C_d h_{\max}}\right\}} .
+\end{equation}
+Both terms are lengths. At fixed $B$ and $C_d$, doubling flow multiplies
+the port term by $\sqrt{2}$ and the stop term by two. A shallow cartridge
+can therefore set a larger seat diameter than a port-only calculation.
+Keep $d_s$, the measured passage $d_b$, the housing and the cylinder ID
+separate. Apply the faceplate checks in Section 2.31 to the housing.
+
+{\small\raggedright\textbf{Basis.} [9] Knutson and Van de Ven,
+\href{https://doi.org/10.1080/14399776.2016.1160718}{\emph{Int. J. Fluid Power} 17 (2016), Eqs.~(21)--(25)},
+disc gap and displacement. The port cap is the PEAR convention in
+Section 2.8.4. [10] Johnston, Edge and Vaughan,
+\href{https://doi.org/10.1243/PIME_PROC_1991_205_025_02}{\emph{Proc. IMechE A} 205 (1991), pp.~161--171},
+steady water tests show geometry and opening affect flow and force.\par}
+
+\clearpage
+\lifttitle{SPRING SELECTION}{What spring can the pressure open?}
+At one instant, take a constant effective pressure area $A_f>0$, a
+linear spring and negligible inertia, damping, friction, weight and
+additional flow forces. These are screening assumptions. Determine
+$A_f$ separately from the flow area [9,10].
+
+\begin{nomenclature}
+$F_0,k_v,x_0$ & Seated preload, spring stiffness and installed compression & N, N/m, m\\
+$L_v,S_v$ & Inclusive lower differential and excluded threshold, at the same planes as $B$ & Pa\\
+$\mathcal Q(p)$ & Static flow at pressure difference $p$ for the proposed spring and seat & $\mathrm{m^3/s}$\\
+\end{nomenclature}
+
+\topic{2.41.3\quad Close the force and flow balances}
+Take $F_0\ge0$, $k_v>0$ and $[y]_+=\max(0,y)$. Substitute the static
+lift from (F2.64) into (F2.426), including the mechanical stop.
+\begin{equation}
+ \mathcal Q(p)=C_d\pi d_s\sqrt{2p/\rho}
+ \min\!\left\{h_g,\frac{[A_fp-F_0]_+}{k_v}\right\},\qquad p\ge0 .
+\end{equation}
+The disc first has positive lift above $F_0/A_f$. For constant $C_d$
+and $h_g>0$, flow rises strictly above that threshold, even after the
+area saturates. Pressure acts in both balances. Subtracting cracking
+pressure inside the square root would count the spring twice.
+
+\topic{2.41.4\quad Derive the upper stiffness limit}
+At a positive target $q$, the upper test $q\le\mathcal Q(B)$ requires
+$h_B\le h_g$ and $F_0+k_v h_B\le A_f B$. For independent preload,
+\begin{equation}
+ \boxed{0<k_v\le\frac{A_f B-F_0}{h_B}}\qquad (A_f B>F_0).
+\end{equation}
+Intersect this limit across the required instants for the same hardware.
+If $A_f B\le F_0$, no positive static flow is possible there.
+For a fixed installed compression $x_0\ge0$, the preload changes with
+stiffness. Substitute $F_0=k_vx_0$ before choosing a spring.
+\begin{equation}
+ \boxed{0<k_v\le\frac{A_f B}{x_0+h_B}} .
+\end{equation}
+
+\topic{2.41.5\quad Retain the lower pressure conditions}
+For the passive pair in Mode I, use $L_v=\max(0,B_{j,\rm lo})$ and
+$S_v=\max(0,B_{j,\rm sep})$ from (F2.413), after any tap correction.
+The unique static pressure for a positive $q$ is admissible exactly when
+\begin{equation}
+ \boxed{\mathcal Q(L_v)\le q\le\mathcal Q(B),\qquad \mathcal Q(S_v)<q} .
+\end{equation}
+If a very soft spring passes too much flow already at $L_v$, matching
+$q$ would require a differential below the allowed range. Equality at
+$S_v$ also fails. Use the opposite valve's own opening threshold and
+recompute it if the spring is common. For two wet faces retain the
+paired tests on p.~146. Static feasibility leaves reseating unresolved.
+
+{\small\raggedright [9] \href{https://doi.org/10.1080/14399776.2016.1160718}{Knutson and Van de Ven, Eqs.~(13)--(14)}.
+[1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., \emph{PLoS ONE} 10 (2015), Figs.~11 and 15},
+opening resistance and closure lag in a high-pressure plunger pump.
+No spring data are transferred.\par}
+
+\clearpage
+\lifttitle{OPENING DEADLINES}{Where is the plunger when lift is due?}
+Take the ideal Mode I through-gap target from (F2.419), with fixed
+$B$, $C_d$, $\rho$ and $d_s$. Neglect dwell, leakage and storage for this
+reference only. This is a minimum lift history for the specified flow.
+A passive valve follows its own pressure and force history.
+
+\begin{nomenclature}
+$T,u$ & Duration of this sweep and elapsed time divided by $T$ & s, 1\\
+$h_p$ & Minimum lift at peak reference flow, $h_B(1/2)$ & m\\
+$f,u_f$ & Fraction of $h_p$ and first move fraction requiring it & 1\\
+$G(u)$ & Fraction of commanded plunger travel from the starting dead centre & 1\\
+\end{nomenclature}
+
+\topic{2.41.6\quad Invert the rising side of the pulse}
+The flow and required lift peak at the midpoint under these assumptions.
+Divide (F2.427) by its value there. Take the rising root for $0<f\le1$.
+\begin{equation}
+ \frac{h_B(u)}{h_p}=16u^2(1-u)^2,\qquad
+ \boxed{u_f=\frac{1-\sqrt{1-\sqrt f}}{2}} .
+\end{equation}
+The deadline from the start of motion is $Tu_f$. On advance,
+$z_p=z^{\rm op}_{p,\rm BDC}+S_{\rm op}G(u_f)$. On return,
+$z_p=z^{\rm op}_{p,\rm TDC}-S_{\rm op}G(u_f)$, with
+$G(u)=10u^3-15u^4+6u^5$.
+
+\begin{center}
+\begin{tikzpicture}[x=11.4cm,y=3.8cm,>=latex,font=\small,text=ink]
+\foreach \a/\lab in {0/0,.25/25,.50/50,.75/75,1/100}{
+ \draw[ink!14] (\a,0)--(\a,1) (0,\a)--(1,\a);
+ \node[below] at (\a,-.005){\lab};
+ \node[left] at (-.003,\a){\lab};}
+\draw[ink,->] (0,0)--(1.04,0);
+\draw[ink,->] (0,0)--(0,1.09);
+\draw[accent,line width=1.6pt] plot[domain=0:1,samples=121,variable=\x] ({\x},{16*\x*\x*(1-\x)*(1-\x)});
+\draw[ink,densely dashed,line width=1.1pt] plot[domain=0:1,samples=121,variable=\x] ({\x},{\x*\x*\x*(10-15*\x+6*\x*\x)});
+\draw[ink!70,dotted,thick] (.22940,0)--(.22940,.50)--(0,.50);
+\fill[accent] (.22940,.50) circle(2.4pt);
+\fill[ink] (.22940,.0830) circle(2.4pt);
+\node[anchor=west,accent,font=\small\sffamily\bfseries] at (.022,.91) {Required lift};
+\node[anchor=east,font=\small\sffamily] at (.99,.74) {Plunger travel};
+\draw[ink,->] (.83,.79)--(.79,.92);
+\node[anchor=west,font=\footnotesize\sffamily] at (.365,.13) {8.30\% travel};
+\draw[ink,->] (.36,.13)--(.246,.087);
+\node at (.5,-.211){Elapsed time in sweep (\%)};
+\node[rotate=90] at (-.123,.5){Fraction (\%)};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 45.} Solid teal shows the minimum lift as a fraction
+of $h_p$. The dashed line is travel divided by stroke. The descending
+teal curve gives a lower limit while flow is required. It does not
+command closure.\par}
+
+\par{\small\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Lift required & Elapsed move & Plunger travel & Time at stress case\\\midrule
+$4h_p/9$ & 21.13\% & 6.70\% & 28.18 ms\\
+$h_p/2$ & 22.94\% & 8.30\% & 30.59 ms\\
+$0.9h_p$ & 38.67\% & 29.48\% & 51.56 ms\\
+$h_p$ & 50.00\% & 50.00\% & 66.67 ms\\
+\bottomrule
+\end{tabular*}\par}
+{\small Decision 18 retains $7\,\mathrm{L/min}$ at $180$ beats/min as
+a stress check. The last column uses $T=0.40(60/180)\,\mathrm{s}$ for
+whichever sweep is shorter. For each timing split use its own $T$
+and recalculate $h_p$. The times include any delay from departure.\par}
+
+\clearpage
+\lifttitle{DISC DYNAMICS}{Can the disc reach that lift in time?}
+Reaching the cracking differential can leave very little time to move.
+A useful exclusion test follows directly from the work available to
+accelerate the disc. It needs a credible upper bound on opening force
+from release to the target, including any earlier pressure transient.
+
+\begin{nomenclature}
+$t_r,t_d$ & Time of actual release from the seat and time a specified lift is required, on one clock & s\\
+$h_d$ & Required positive lift at the deadline & m\\
+$F_*$ & Upper bound on imposed opening force after preload, before spring extension and damping & N\\
+$m_v,b_v$ & Moving mass in the force model and viscous damping coefficient & kg, N\,s/m\\
+$\tau_{\min}$ & Optimistic lower bound on first travel time to $h_d$ & s\\
+\end{nomenclature}
+
+\topic{2.41.7\quad Bound the work during first opening}
+Start at rest at $h=0$ and assume a monotone first rise, $m_v>0$,
+$b_v\ge0$, constant $k_v>0$ and no impacts before $h_d\le h_{\max}$.
+In (F2.63) bound all other forces with the opening sign convention.
+\begin{equation}
+ m_v\ddot h+b_v\dot h+k_v h=A_f p(t)-F_0+F_{\rm add}(t)\le F_* .
+\end{equation}
+For constant $A_f$ with no additional forces, one may use
+$F_*=A_f\sup_{[t_r,t_d]} B(t)-F_0$ if this ceiling applies throughout.
+An isolated value of $B(t_d)$ is insufficient. Multiply by $\dot h\ge0$
+and integrate from release. Discarding dissipated work can only increase
+the attainable speed.
+\begin{equation}
+ \tfrac12 m_v\dot h^2+\tfrac12 k_v h^2+
+ \int_{t_r}^{t} b_v\dot h(t')^2\,\mathrm dt'\le F_* h .
+\end{equation}
+
+\topic{2.41.8\quad Bound the time and latest release}
+If $F_*\le0$ the disc cannot start this rise. If $k_v h_d>2F_*$,
+even the undamped upper force cannot reach $h_d$ on this first rise.
+Otherwise, for $F_*>0$, integrate the reciprocal speed bound.
+\begin{equation}
+ \tau_{\min}=\int_0^{h_d}\sqrt{\frac{m_v}{2F_*h-k_v h^2}}\,\mathrm dh
+ =\sqrt{\frac{m_v}{k_v}}\arccos\!\left(1-\frac{k_v h_d}{F_*}\right).
+\end{equation}
+\begin{equation}
+ \boxed{t_r\le t_d-\tau_{\min}},\qquad
+ \lim_{k_v\to0^+}\tau_{\min}=\sqrt{\frac{2m_v h_d}{F_*}} .
+\end{equation}
+The square-root prefactor has units of time. Equality requires the
+maximum force throughout and no dissipation. Passing leaves the actual
+trajectory unresolved. Inertial overshoot can reach a lift that the
+static force cannot hold. Test sustained flow separately.
+
+\topic{A mass limit for candidate discs}
+When $t_d>t_r$ and $0<k_v h_d\le2F_*$, invert (F2.436) to give
+\[
+ \boxed{m_v\le k_v\left[
+ \frac{t_d-t_r}{\arccos(1-k_v h_d/F_*)}\right]^2}.
+\]
+With the same force bound, spring and target lift, halving the time
+available cuts the allowable moving mass to one quarter. If $F_*$
+depends on mass, re-evaluate it for the candidate.
+
+{\small\raggedright\textbf{Scope.} This is a PEAR work--energy bound
+derived from (F2.63) [9]. If the disc is already moving, rebounds or
+receives an impulse, use its actual initial state and contact model.
+Include any added fluid inertia once, in mass or in the force model.\par}
+
+\clearpage
+\lifttitle{DELIVERY ONSET}{What can the rig actually confirm?}
+The pressure crossing, first disc motion and measurable forward flow
+are different events. The reference on p.~149 is especially demanding
+near departure. Actual pressure, motion and flow must be solved together.
+
+\begin{nomenclature}
+$t_{\rm cr},t_{\rm start}$ & First pressure crossing and start of plunger motion on the same sweep & s\\
+$\tau,\gamma$ & Time since release and initial slope of imposed force after preload & s, N/s\\
+$Q_{\rm gap},Q_{O,1}$ & Signed gap flow and signed flow at the fixed cap outlet plane & $\mathrm{m^3/s}$\\
+$A_m,C_c$ & Signed swept volume per unit disc lift and total cap compliance & $\mathrm{m^2}$, $\mathrm{m^3/Pa}$\\
+\end{nomenclature}
+
+\topic{2.41.9\quad Test the clock from pressure crossing}
+For an initially seated ideal disc, use the appropriate first admissible
+crossing from Sections 2.26 and 2.28. If opening cannot precede this
+crossing, $t_r\ge t_{\rm cr}$. For $h_d=f h_p$, the necessary test is
+\begin{equation}
+ \boxed{(t_{\rm cr}-t_{\rm start})+\tau_{\min}(f h_p)\le T u_f}.
+\end{equation}
+Use a force bound valid from the earliest possible release. Repeat
+over the rising pulse. A failed test excludes this prescribed history
+under the stated assumptions. With variable allowance use the actual
+$h_B(t_d)$ and deadline. If only a volume is prescribed use (F2.418)
+and the available delivery window instead.
+
+\topic{2.41.10\quad Examine the first motion}
+Suppose the imposed force just balances preload at release and then
+rises smoothly with slope $\gamma>0$. For $\tau=t-t_r\to0^+$, (F2.434)
+with zero initial lift and speed gives
+\begin{equation}
+ m_v\ddot h=\gamma\tau+O(\tau^2),\qquad
+ \boxed{h=\frac{\gamma}{6m_v}\tau^3+O(\tau^4)} .
+\end{equation}
+If release coincides with departure, (F2.433) requires lift initially
+proportional to $\tau^2$ at fixed positive allowance. A cubic start
+cannot meet that exact lower bound arbitrarily close to departure.
+This conditional mismatch calls for a coupled onset calculation.
+It does not exclude the required volume per beat.
+
+\topic{2.41.11\quad Connect to the measured waveform}
+For Mode I ejection with inlet seated and negligible leakage, (F2.60)
+and (F2.66) give, at the fixed chamber exit,
+\begin{equation}
+ \boxed{Q_{O,1}=A_c\dot z_p-C_c\dot p_c
+       =Q_{\rm gap}+A_m(h)\dot h} .
+\end{equation}
+Here $A_c$ is the cap area. Count disc displacement once. Account for
+storage between the chamber and meter. Use (F2.59) with inlet signs
+for refill. Synchronise plunger position, pressures either side of the
+valve and signed flow. Resolve lift optically if available [9].
+Report onset against a stated detection threshold, time uncertainty,
+reverse volume, seating and net volume. Calibrate on separate runs
+from those used to test predictions. Use the same timing and signed
+volume checks for all eight mechanisms in Section 2.40.8. Each geometry
+requires its own relation between opening and flow.
+
+{\small\raggedright [9] \href{https://doi.org/10.1080/14399776.2016.1160718}{Knutson and Van de Ven, Eqs.~(23)--(24) and experimental method}.
+The deadlines and early-time expansion are analytical predictions for
+the stated reference. No PEAR transient measurements have been fitted.\par}
+\clearpage
+\endgroup
