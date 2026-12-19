@@ -1,0 +1,659 @@
+% Section 2.52. Piston rod sizing. Conditional derivation, all working sizes in SI.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\prhead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.52\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{prrust}{HTML}{A34415}
+\prhead{LOAD PATH}{Which force compresses the rod?}
+A larger rod resists bending but occupies rear chamber volume. Before sizing
+it, find the compression at each section and establish how firmly the carriage
+holds its angle. The axial load cell reads only one section.
+
+\begin{nomenclature}[Unit]
+$x,\ell$ & Distance from the moving carriage joint and distance from that joint to the plunger load plane & m\\
+$N,F_{\rm cell}$ & Section force with compression positive, and force applied by the carriage towards the cap & N\\
+$a,m_<,m_>$ & Signed axial acceleration and moving masses on the carriage and plunger sides of the cut, beyond the sensor & $\mathrm{m/s^2}$, kg\\
+$D_j,F_{\rm pl}$ & Signed drive efforts for rod contacts at stations $x_j$ and for plunger drag & N\\
+\end{nomenclature}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\fill[accent!7](7.25,-.78)rectangle(11.95,.78);
+\filldraw[draw=ink,fill=ink!14](.65,-.15)rectangle(11.95,.15);
+\filldraw[draw=ink,fill=ink!22](.38,-.65)rectangle(.94,.65);
+\filldraw[draw=ink,fill=ink!22](11.7,-.78)rectangle(12.2,.78);
+\foreach \s in {1,-1}{\begin{scope}[yscale=\s]
+\filldraw[draw=accent,fill=accent!25](3.08,.19)rectangle(4.66,.51);
+\filldraw[draw=prrust,fill=prrust!55](6.8,.15)rectangle(7.25,.54);
+\draw[ink](7.25,.78)--(13.7,.78);\end{scope}}
+\draw[dashed,prrust,thick](8.97,-.88)--(8.97,.86);
+\draw[->,thick](1.04,.36)--(2.62,.36)node[midway,above]{$F_{\rm cell}$};
+\draw[->,thick,prrust](13.65,.0)--(12.34,.0);
+\node at (13,.42){$F_{\rm hyd}$};
+\node at (.66,1.14){Joint};
+\node at (3.87,1.14){Guide};
+\node at (7.02,1.14){Gland};
+\node[prrust] at (8.97,1.14){Cut $x$};
+\node at (11.95,1.14){Plunger};
+\draw[<->](.66,-1.04)--(11.95,-1.04)node[midway,fill=white]{$\ell$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 63.} One possible placement of the guide. The arrow
+at the plunger shows a positive hydraulic demand. The rod moves past the
+housing, so the guide and gland change station in the moving coordinate.
+The joint-to-plunger distance stays fixed to first order.\par}
+
+\topic{2.52.1\quad Cut the moving assembly from either end}
+Use the level rig and the common ambient pressure $p_x$ from Section 2.51.
+For rod diameter $d$ and bore $D$ in m, set $A=\pi d^2/4$ and
+$A_c=\pi D^2/4$. With face pressures
+$p_c,p_r$ in Pa, the pressure demand from Section 2.23 is
+\begin{equation}
+ F_{\rm hyd}=A_c(p_c-p_r)+A(p_r-p_x).
+\end{equation}
+On a uniform rod translating rigidly, the same section force follows from
+either free body. The physical force of each dissipative contact is $-D_j$.
+\begin{equation}
+ \boxed{\begin{aligned}
+ N(x,t)&=F_{\rm cell}-m_<a-\sum_{x_j<x}D_j\\
+       &=F_{\rm hyd}+F_{\rm pl}+m_>a+\sum_{x_j>x}D_j .
+ \end{aligned}}
+\end{equation}
+Evaluate just to each side of a contact. For an idealised gland at $x_g$,
+\begin{equation}
+ N(x_g^-,t)-N(x_g^+,t)=D_g(t).
+\end{equation}
+Use the instantaneous material masses, including the plunger in $m_>$.
+A cut at a fixed housing station passes different material as the rod
+moves. In a spatial balance the momentum flux cancels the apparent
+mass-rate term for rigid translation.
+The carriage and screw sit upstream of the sensor. Distribute film shear
+over its actual length if known. Keep signed static resistance at holds
+and acceleration at reversals. The residual (F2.604) cannot locate each
+loss by itself. The equality of the two cuts provides a force check.
+
+\clearpage
+\prhead{PRESSURE}{Does pressure change the buckling load?}
+The force transmitted through a cut governs its axial stress. Bending of
+a wetted rod also changes the direction of pressure acting on its surface.
+This distinction matters when both chambers are pressurised.
+
+\begin{nomenclature}[Unit]
+$p_e^g$ & Local fluid pressure outside a rod segment relative to $p_x$ & Pa\\
+$\mathbf t$ & Local unit tangent along the rod towards the plunger & 1\\
+$\mathrm d\mathbf F_e$ & Pressure resultant on the curved lateral surface of the short segment & N\\
+$N_{\rm eff}$ & Local effective compression for small transverse bending & N\\
+\end{nomenclature}
+
+\topic{2.52.2\quad Close an imaginary element}
+Take a slender, constant-area segment immersed all round in a locally uniform,
+prescribed pressure. The pressure resultant on a closed surface is zero.
+The two imaginary ends contribute $-p_e^g A\,\mathrm d\mathbf t$ in total.
+The actual lateral surface supplies the opposite force [105,106].
+\begin{equation}
+ \mathrm d\mathbf F_e=p_e^g A\,\mathrm d\mathbf t,\qquad
+ \boxed{N_{\rm eff}=N-p_e^g A} .
+\end{equation}
+The compressive section forces contribute $-N\,\mathrm d\mathbf t$ in
+the transverse direction. Combining the two gives the coefficient above.
+This is the solid-section limit of the effective tension balance, with the
+sign changed to compression. Retain $N$ in the force-sensor balance.
+
+\topic{2.52.3\quad Check a static pressure-only state}
+Omit inertia, surface shear and contact drag. In this limit the transmitted
+force is uniform. On the two free portions of the rod,
+\begin{equation}
+ N=F_{\rm hyd},\qquad
+ N_{\rm eff}=\begin{cases}
+ F_{\rm hyd} & \text{exposed to }p_x,\\
+ A_c(p_c-p_r) & \text{immersed in }p_r .
+ \end{cases}
+\end{equation}
+For equal elevated chamber pressures $p_c=p_r=p_x+p^g$,
+\begin{equation}
+ N=p^g A,\qquad N_{\rm eff,air}=p^g A,\qquad N_{\rm eff,wet}=0.
+\end{equation}
+The joint still transmits force. In vented Mode I, $p_r=p_x$ and both
+free portions instead have the same effective compression.
+
+\topic{Where the simplification ends}
+The gland has contact tractions and a pressure transition. Match real
+forces, moments, slope and displacement across it. Substituting a jump
+in $N_{\rm eff}$ into a differentiated beam equation can introduce an
+unphysical point force. For a wet assembly, resolve the boundary tractions
+or derive a consistent interface law. Apply the pressure correction once.
+The following stability calculation uses a separately specified conservative
+load model.
+
+{\small\raggedright [105] C.~P. Sparks, \href{https://doi.org/10.1115/1.3231023}{J. Energy Resour. Technol. 106 (1984)}, Fig.~3 and Eq.~(1), solid cylinder.
+[106] CTES, \href{https://ctes.nov.com/Documentation/technotes/Tech\%20Note\%20Effective\%20Force.pdf}{The Effective Force}, Fig.~9 and external-pressure derivation. These supply the pressure balance only.\par}
+
+\clearpage
+\prhead{STABILITY}{How firmly is the rod held?}
+Begin with a rod whose carriage end is located laterally but can rotate
+against an elastic joint. Give the plunger end no lateral or rotational
+restraint. This reference case asks how much the joint can do on its own.
+
+\begin{nomenclature}[Unit]
+$E,I$ & Young's modulus and least second moment of area & Pa, $\mathrm{m^4}$\\
+$k_\theta$ & Restoring moment per radian of carriage joint rotation & N\,m/rad\\
+$P,P_{\rm cr}$ & Uniform compressive dead load and first elastic critical load & N\\
+$y,\theta$ & Lateral displacement and small slope $\mathrm dy/\mathrm dx$ & m, rad\\
+$b,r$ & Load parameter and non-dimensional joint stiffness & 1\\
+\end{nomenclature}
+
+\topic{2.52.4\quad Derive the first mode}
+Use a straight, slender, uniform Euler--Bernoulli rod. The axial force
+acts at the displaced tip and remains parallel to the undeformed axis.
+For a solid circular rod, set
+\begin{equation}
+ I=\frac{\pi d^4}{64},\qquad
+ b=\ell\sqrt{\frac{P}{EI}},\qquad r=\frac{k_\theta\ell}{EI}.
+\end{equation}
+On cutting the column, the moment is $EIy''=P[y(\ell)-y(x)]$.
+Differentiate with respect to $x$ and use the spring and free-tip
+moment conditions. Primes denote spatial derivatives.
+\begin{equation}
+ EI\theta''+P\theta=0,\qquad
+ EI\theta'(0)=k_\theta\theta(0),\qquad\theta'(\ell)=0 .
+\end{equation}
+The last condition gives a mode proportional to
+$\cos[b(1-x/\ell)]$. Substitution at the joint gives the first root [107].
+\begin{equation}
+ \boxed{b_1\tan b_1=r,\quad 0<b_1<\pi/2,\qquad
+ P_{\rm cr}=\frac{EI}{\ell^2}b_1^2}\qquad(0<r<\infty).
+\end{equation}
+A freely rotating base allows rigid rotation. An ideal clamp gives
+$b_1=\pi/2$. A guide with clearance only supplies a reaction once its gap
+closes. The distance from the gland to the piston alone cannot establish
+the free length of this system.
+
+\topic{2.52.5\quad When can a single load bound a varying load?}
+For a conservative beam model, stability requires positive incremental
+energy for every nonzero admissible slope perturbation $\psi$. With
+local geometric compression $P_s(x)$ and fixed base translation,
+\begin{equation}
+ \int_0^\ell EI(x)(\psi')^2\,\mathrm dx+k_\theta\psi(0)^2
+ >\int_0^\ell P_s(x)\psi^2\,\mathrm dx .
+\end{equation}
+Replacing $EI$ and $k_\theta$ by proven lower bounds and $P_s$ by
+its greatest positive value gives a sufficient screen within this model.
+Omit only demonstrably non-negative support contributions. Revisit
+pressure interfaces, sliding moments and dynamic stability separately.
+
+{\small\raggedright [107] S. Pinarbasi, \href{https://doi.org/10.2140/jomms.2012.7.485}{J. Mech. Mater. Struct. 7 (2012)}, Sec.~2 and Table~2,
+Case~III, one rotational spring. [108] \href{https://www.iso.org/standard/81163.html}{ISO/TS 13725:2021}, public scope only, explicitly excludes internal rod buckling. This calculation makes no conformity claim.\par}
+
+\clearpage
+\prhead{INVERSE DESIGN}{Can a thicker rod always solve it?}
+For fixed joint stiffness, increasing the diameter eventually makes
+rotation at the carriage govern. A diameter calculation based on perfect
+clamping misses this limit.
+
+\begin{nomenclature}[Unit]
+$P_d$ & Positive target stability load, including the agreed margin when specified & N\\
+$\chi$ & Target load divided by the joint-limited critical load & 1\\
+$b_\ast$ & Load parameter at the limiting diameter & 1\\
+$d_\ast,d_\infty$ & Limiting solid diameters with the measured joint and with an ideal clamp & m\\
+\end{nomenclature}
+
+\topic{2.52.6\quad Invert the spring restraint}
+Where (F2.615) applies, a candidate target is
+$P_d=n_b\max_{x,t,j}[P_{s,j}(x,t)]_+$ with $[q]_+=\max(q,0)$.
+Here $j$ indexes the duties and $n_b$ is a dimensionless margin still
+to be agreed. Evaluate each load history at the candidate diameter.
+
+At criticality divide $b_1^2$ by $r$. The function $b\cot b$ decreases
+from one to zero on the first branch. Thus for finite positive joint
+stiffness,
+\begin{equation}
+ \frac{P_{\rm cr}\ell}{k_\theta}=b_1\cot b_1<1,\qquad
+ \boxed{\chi=\frac{P_d\ell}{k_\theta}<1}.
+\end{equation}
+For $0<\chi<1$, solve $b_\ast\cot b_\ast=\chi$. Use $P_{\rm cr}>P_d$
+to obtain the strict diameter condition
+\begin{equation}
+ \boxed{d>d_\ast=\left(\frac{64P_d\ell^2}{\pi E b_\ast^2}\right)^{1/4}},
+ \qquad d_\infty=\left(\frac{256P_d\ell^2}{\pi^3 E}\right)^{1/4}.
+\end{equation}
+\begin{equation}
+ \frac{d_\ast}{d_\infty}=\sqrt{\frac{\pi}{2b_\ast}} .
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=11.3cm,y=1.93cm,>=latex,font=\small\sffamily,text=ink]
+\foreach \yy in {1,1.5,2,2.5,3}{
+ \draw[ink!16] (0,\yy)--(1,\yy);
+ \node[anchor=east]at(-.018,\yy){$\yy$};}
+\foreach \xx in {0,0.25,0.5,0.75,1}{
+ \draw[ink!12](\xx,1)--(\xx,3.05);
+ \node[anchor=north]at(\xx,.98){$\xx$};}
+\draw[ink,->](0,1)--(1.045,1);
+\draw[ink,->](0,1)--(0,3.18);
+\draw[prrust,dashed,thick](1,1)--(1,3.15);
+\draw[accent,very thick] plot coordinates {(0.00,1.000000)
+(0.01,1.002041)
+(0.02,1.004111)
+(0.03,1.006212)
+(0.04,1.008343)
+(0.05,1.010506)
+(0.06,1.012701)
+(0.07,1.014929)
+(0.08,1.017191)
+(0.09,1.019488)
+(0.10,1.021821)
+(0.11,1.024191)
+(0.12,1.026597)
+(0.13,1.029043)
+(0.14,1.031528)
+(0.15,1.034053)
+(0.16,1.036620)
+(0.17,1.039231)
+(0.18,1.041885)
+(0.19,1.044584)
+(0.20,1.047330)
+(0.21,1.050124)
+(0.22,1.052967)
+(0.23,1.055861)
+(0.24,1.058807)
+(0.25,1.061807)
+(0.26,1.064862)
+(0.27,1.067975)
+(0.28,1.071147)
+(0.29,1.074379)
+(0.30,1.077675)
+(0.31,1.081035)
+(0.32,1.084463)
+(0.33,1.087959)
+(0.34,1.091528)
+(0.35,1.095171)
+(0.36,1.098890)
+(0.37,1.102690)
+(0.38,1.106571)
+(0.39,1.110539)
+(0.40,1.114595)
+(0.41,1.118743)
+(0.42,1.122987)
+(0.43,1.127331)
+(0.44,1.131778)
+(0.45,1.136333)
+(0.46,1.141001)
+(0.47,1.145785)
+(0.48,1.150692)
+(0.49,1.155726)
+(0.50,1.160894)
+(0.51,1.166200)
+(0.52,1.171653)
+(0.53,1.177259)
+(0.54,1.183026)
+(0.55,1.188960)
+(0.56,1.195072)
+(0.57,1.201370)
+(0.58,1.207864)
+(0.59,1.214565)
+(0.60,1.221485)
+(0.61,1.228636)
+(0.62,1.236032)
+(0.63,1.243687)
+(0.64,1.251618)
+(0.65,1.259842)
+(0.66,1.268379)
+(0.67,1.277250)
+(0.68,1.286478)
+(0.69,1.296089)
+(0.70,1.306112)
+(0.71,1.316577)
+(0.72,1.327521)
+(0.73,1.338983)
+(0.74,1.351007)
+(0.75,1.363643)
+(0.76,1.376948)
+(0.77,1.390987)
+(0.78,1.405834)
+(0.79,1.421574)
+(0.80,1.438305)
+(0.81,1.456144)
+(0.82,1.475227)
+(0.83,1.495715)
+(0.84,1.517802)
+(0.85,1.541723)
+(0.86,1.567765)
+(0.87,1.596287)
+(0.88,1.627741)
+(0.89,1.662708)
+(0.90,1.701954)
+(0.91,1.746508)
+(0.92,1.797803)
+(0.93,1.857905)
+(0.94,1.929939)
+(0.95,2.018934)
+(0.96,2.133697)
+(0.97,2.291661)
+(0.98,2.534874)
+(0.99,3.012983)};
+\foreach \xx/\yy/\lab in {.5/1.160894/1.16,.75/1.363643/1.36,.9/1.701954/1.70}{
+ \fill[accent](\xx,\yy)circle(2pt);
+ \node[anchor=south east]at(\xx,\yy){$\lab$};}
+\node[anchor=west,accent]at(.05,2.73){Required diameter relative to ideal clamp};
+\node[anchor=west,prrust]at(.05,2.27){No finite solution at or beyond $\chi=1$};
+\node[rotate=90]at(-.115,2.05){$d_\ast/d_\infty$};
+\node at (.5,.52){Joint demand ratio $\chi=P_d\ell/k_\theta$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 64.} Calculated first-branch curve. The points
+are dimensionless sensitivity checks. At $\chi=0.5$, the diameter
+threshold rises by about 16\% and the occupied area by about 35\%.
+No PEAR joint stiffness or design load has been assumed.\par}
+
+For $\chi\ge1$ change the joint, span, load or verified support system.
+The result applies to this unbraced reference. If changing $d$ changes
+the load, connection or stiffness, solve the coupled inequality afresh.
+
+\clearpage
+\prhead{BENDING AND STRENGTH}{Will the rod touch the guide first?}
+A rod can reach the guide or overload a local section below its first
+elastic critical load. Evaluate the deflection at the actual station
+of each seal and guide edge through the stroke.
+
+\begin{nomenclature}[Unit]
+$e,\mathcal D$ & Signed offset of the axial tip load and elastic response denominator & m, 1\\
+$M_0,M$ & Bending moment at the joint and at a general section & N\,m\\
+$Y,\Delta_y$ & Transverse tip load and remaining permitted lateral movement at the tip & N, m\\
+$A_n,Z_n$ & Net section area and section modulus in the bending plane & $\mathrm{m^2,m^3}$\\
+$\sigma_\pm$ & Normal stresses at opposite outer fibres, tension positive & Pa\\
+\end{nomenclature}
+
+\topic{2.52.7\quad Apply a known eccentricity}
+For the same uniform rod and $0<P<P_{\rm cr}$, add an end couple
+$Pe$. Set $y(0)=0$ and use $EIy''=P[e+y(\ell)-y(x)]$. The spring
+condition at the base gives
+\begin{equation}
+ \begin{aligned}
+ \mathcal D&=\cos b-\frac{b}{r}\sin b,\qquad
+ M_0=\frac{Pe}{\mathcal D},\\
+ y(x)&=\frac{e}{\mathcal D}
+ \left[1-\cos\frac{bx}{\ell}+\frac{b}{r}\sin\frac{bx}{\ell}\right],
+ \qquad y(\ell)=e(\mathcal D^{-1}-1).
+ \end{aligned}
+\end{equation}
+The denominator tends to zero at the first root. Small-deflection theory
+ceases to be credible before a divergence. Include the measured free
+path and initial bow consistently. An eccentric load and an initially
+curved rod are different imperfections. Re-solve for the reactions
+when a gap closes. Avoid prescribing both the offset and its reaction.
+
+\topic{2.52.8\quad Isolate bending from a side force}
+With negligible compression and the base laterally fixed, the tip
+compliance from (F2.599) gives a second, independent check.
+\begin{equation}
+ |y(\ell)|=|Y|\left(\frac{\ell^2}{k_\theta}+\frac{\ell^3}{3EI}\right),
+ \qquad
+ d^4\ge\frac{64|Y|\ell^3}
+ {3\pi E(\Delta_y-|Y|\ell^2/k_\theta)} .
+\end{equation}
+Require a positive remaining denominator for nonzero $Y$. Include base
+translation if appreciable. With simultaneous compression and lateral
+loads solve the combined beam problem. Do not simply add the two limiting
+solutions.
+
+\topic{2.52.9\quad Inspect the weakest section}
+For one bending plane and a symmetric net section, nominal elastic stress is
+\begin{equation}
+ \sigma_\pm=-\frac{N}{A_n}\pm\frac{M}{Z_n},\qquad
+ Z_n=\frac{\pi d^3}{32}\quad\text{for a full circular journal}.
+\end{equation}
+For a common tensile and compressive stress allowance $\sigma_a$ in Pa,
+check simultaneous loads on the full journal using
+\[
+ \frac{4|N|}{\pi d^2}+\frac{32|M|}{\pi d^3}\le\sigma_a .
+\]
+Use net geometry at flats, thread roots, shoulders and cross-holes. Check
+local stress concentration, combined stress under pressure, fatigue, slip
+and joint retention separately. Keep tension in these checks.
+
+{\small\raggedright [109] Baragetti and Villa, \href{https://doi.org/10.1155/2016/3781397}{Math. Probl. Eng. (2016), 3781397}, conclusions on imperfections, joint friction and bending. The formulas above are derived for the stated PEAR reference cases.\par}
+
+\clearpage
+\prhead{STROKE ACCURACY}{Does the plunger follow the carriage?}
+If compression changes during a beat, a carriage encoder can report the
+commanded stroke even while the plunger travels a different distance.
+A constant shortening shifts the end clearances but cancels from travel.
+
+\begin{nomenclature}[Unit]
+$z_j,z_p,\ell_0$ & Joint and plunger positions, and their unloaded datum separation & m\\
+$u,u_j$ & Positive axial shortening of the complete link and of its joints & m\\
+$\nu,\epsilon_x$ & Poisson's ratio and mean axial strain of the section & 1\\
+$S_j,S_p$ & Carriage travel between the same two events and actual plunger travel & m\\
+$\Delta W_c,\Delta W_r$ & Changes in the two geometric sweep volumes & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.52.10\quad Relate section force to shortening}
+For small strains and a linearly elastic isotropic solid, a free span
+under locally uniform external pressure has two approximate transverse
+normal stresses of $-p_e^g$. With averaged axial stress $-N/A$, the
+three-dimensional strain law [110] gives
+\begin{equation}
+ \epsilon_x=\frac{-N/A+2\nu p_e^g}{E},\qquad
+ u(t)=u_j(t)+\int_0^\ell\frac{N(x,t)/A(x)-2\nu p_e^g(x,t)}{E(x)}\,\mathrm dx .
+\end{equation}
+Use this expression on smooth free portions only. Add measured compliance
+for disturbed regions, without double counting their lengths. A dry
+uniform rod under constant compression shortens by $N\ell/(EA)$.
+Hydrostatic compression gives a shortening strain $(1-2\nu)p_e^g/E$.
+For substantial bending include the loss of axial projection as well.
+
+\topic{2.52.11\quad Compare simultaneous endpoints}
+The distance $\ell_0$ includes any fixed offset from the load plane to
+our plunger reference. Use the actual plunger BDC and TDC times,
+$t_B$ and $t_T$. At both times sample the carriage on the same clock.
+\begin{equation}
+ \begin{aligned}
+ z_p(t)&=z_j(t)+\ell_0-u(t),\qquad \dot z_p=\dot z_j-\dot u,\\
+ S_p&=S_j-\big[u(t_T)-u(t_B)\big] .
+ \end{aligned}
+\end{equation}
+For constant areas, the geometric sweep errors relative to using $S_j$ are
+\begin{equation}
+ \Delta W_c=A_c(S_p-S_j),\qquad
+ \Delta W_r=(A_c-A)(S_p-S_j).
+\end{equation}
+On each monotonic sweep, take the measured plunger motion into the
+valve and flow calculations. A changing shortening can move reversal
+times. A delivery delay can also arise from compression of the fluid or
+valve motion. Compare pressure and signed flow with both positions to
+distinguish the mechanisms.
+
+\topic{Limit of the rigid translation approximation}
+Use (F2.607) to estimate the first correction. If relative acceleration
+is consequential, integrate local mass times local acceleration on each
+free body and solve the coupled motion. Check dynamic response before
+extrapolating to a faster beat or a different transmission.
+
+{\small\raggedright [110] J\"onk\"oping University, \href{https://mechanics.ju.se/SolidMechanics/GeneralizedHookesLaw.html}{Applied Mechanics, Sec.~9.9, Hooke's law in 3D}. The pressure simplification excludes gland and guide contact zones.\par}
+
+\clearpage
+\prhead{FLOW AND STROKE}{How much bore area can the rod occupy?}
+Retain the established timing. Modes I and III deliver once per
+mechanical cycle. Mode II gives two intended beats per mechanical
+cycle. Each sweep uses the same plunger travel between reversals.
+
+\begin{nomenclature}[Unit]
+$\overline Q,f_h,V$ & Required mean external delivery, beat frequency and mean volume per beat & $\mathrm{m^3/s}$, Hz, $\mathrm{m^3}$\\
+$S_a,h$ & Available one-way plunger travel and required beat volume divided by full cap capacity & m, 1\\
+$\delta$ & Fraction of the bore area occupied by the rod & 1\\
+$\eta_c,\eta_r$ & Positive net cap and rear volumetric efficiencies, shorthand for $\eta_{v,c},\eta_{v,r}$ from Section 2.5 & 1\\
+$\varepsilon,k$ & Permitted fractional departure of each net delivery from its pair mean and corresponding ratio limit & 1\\
+\end{nomenclature}
+
+\topic{2.52.12\quad Enforce the travel available in the actual machine}
+Limit $S_a$ by both end clearances, commanded centring, mechanical travel,
+smooth journal length and any agreed reserve. Correct for compliance.
+At each compatible operating point use SI units and write
+\begin{equation}
+ V=\frac{\overline Q}{f_h},\qquad h=\frac{V}{A_c S_a},\qquad
+ \delta=\frac{A}{A_c}=\left(\frac dD\right)^2,\quad 0<d<D_p<D .
+\end{equation}
+For the same net demand, (F2.31)--(F2.32) give the following tests at
+fixed efficiencies. $D_p$ is the plunger land diameter.
+\begin{equation}
+ \begin{aligned}
+ \mathrm{I,\ III:}\quad S_p&=\frac{V}{A_c\eta_c}\le S_a
+       &&\Longleftrightarrow\quad h\le\eta_c,\\
+ \mathrm{II:}\quad S_p&=\frac{2V}{A_c[\eta_c+\eta_r(1-\delta)]}\le S_a
+       &&\Longleftrightarrow\quad \delta\le1-\frac{2h-\eta_c}{\eta_r}.
+ \end{aligned}
+\end{equation}
+If the right-hand bound in Mode II is nonpositive, no positive rod fits
+that case. Mode III also needs a viable transfer balance.
+
+\topic{2.52.13\quad Keep the two deliveries within a chosen band}
+The fractional departure from the pair mean equals the absolute
+difference in the two volumes divided by their sum. Let
+$0\le\varepsilon<1$ and $k=(1-\varepsilon)/(1+\varepsilon)$. Then
+\begin{equation}
+ \begin{gathered}
+ \frac{|\eta_c-\eta_r(1-\delta)|}{\eta_c+\eta_r(1-\delta)}
+ \le\varepsilon
+ \quad\Longleftrightarrow\quad
+ k\le\frac{\eta_r(1-\delta)}{\eta_c}\le\frac1k,\\
+ \boxed{1-\frac{\eta_c}{k\eta_r}\le\delta\le1-\frac{k\eta_c}{\eta_r}} .
+ \end{gathered}
+\end{equation}
+Equal efficiencies recover $\delta\le2\varepsilon/(1+\varepsilon)$.
+A more efficient rear chamber can create a positive lower bound too.
+Use measured branch volumes or independently resolved discharge windows.
+If the efficiency ratios change with stroke or diameter, these limits are
+implicit. For independently bounded positive efficiencies and geometry,
+the smallest rear-to-cap ratio occurs at the lowest rear efficiency,
+highest cap efficiency and largest area fraction. Reverse those choices
+for the largest ratio. Pulse shape and timing remain separate requirements. Leave
+$\varepsilon$ open until a tolerance is agreed.
+
+\clearpage
+\prhead{TRANSFER AND DRIVE}{What else changes with diameter?}
+A thicker rod reduces rear displacement and changes moving inertia.
+These effects enter different parts of the cycle. Compare the same
+requested delivery and timing whenever changing the rod.
+
+\begin{nomenclature}[Unit]
+$V_M,Q_M$ & Additional liquid supplied to the transfer line or cap per cycle and instantaneous supply rate & $\mathrm{m^3}$, $\mathrm{m^3/s}$\\
+$V_{O,i}^{\rm net}$ & Signed net volume leaving chamber $i$ at its outlet per cycle & $\mathrm{m^3}$\\
+$\rho_s,\ell_s$ & Rod material density and physical length of uniform stock in the moving assembly & $\mathrm{kg/m^3}$, m\\
+$m_s,w_g,\bar\tau_g$ & Rod mass, axial seal contact width and signed mean resisting shear over that band & kg, m, Pa\\
+\end{nomenclature}
+
+\topic{2.52.14\quad Close the Mode III transfer balance}
+On return, the rod chamber supplies $O_1$ while the cap receives at
+$I_2$. At full, incompressible filling with ideal valves, no bypass
+and no storage exchange, the missing liquid must arrive during return.
+\begin{equation}
+ V_M=A S_p=\delta A_c S_p,\qquad Q_M(t)=A|\dot z_p(t)|
+ \quad\text{during return}.
+\end{equation}
+For a geometric deficit allowance $\delta_{\max}$ this gives
+$d\le D\sqrt{\delta_{\max}}$. It does not establish an available source.
+For the combined line and cap at periodic inventory, with no other
+exchanges and constant density, use signed port volumes instead.
+\begin{equation}
+ V_M=V_{O,c}^{\rm net}-V_{O,r}^{\rm net}
+ =A_c S_p\big[\eta_c-\eta_r(1-\delta)\big].
+\end{equation}
+Add any net escape, net bypass out of this control volume or inventory
+increase to the required supply. A negative result calls for a net sink.
+Without another path, periodic balance requires equal net outlet volumes.
+The direct hose cannot sustain the ideal positive deficit. Compliance
+only shifts when liquid is exchanged. No make-up route has been adopted.
+
+\topic{2.52.15\quad Carry the candidate into the drive calculation}
+For uniform stock and a complete circumferential seal band, integrate
+mass over volume and axial traction over contact area.
+\begin{equation}
+ m_s=\rho_s\ell_s\frac{\pi d^2}{4},\qquad
+ D_g=\pi d\,w_g\bar\tau_g,\qquad
+ \left.\frac{\partial F_{\rm hyd}}{\partial d}\right|_{p_c,p_r,p_x,D}
+ =\frac{\pi d}{2}(p_r-p_x).
+\end{equation}
+Only at fixed contact width and mean shear does gland drag scale directly
+with diameter. Recompute squeeze, alignment, wetting and guide reactions
+from Sections 2.48--2.51. Use the measured assembly increment once if
+the two forces interact. Recalculate translating mass, acceleration,
+drive limits and the time of delivery for each candidate. Keep the
+existing lead-screw model specific to that transmission.
+
+\topic{An immediate design comparison}
+For a fixed bore, fixed pressures and unchanged stroke in vented Mode I,
+thickening the rod leaves the geometric delivery and pressure demand
+unchanged. The extra mass still affects acceleration. In the wet modes
+positive rear gauge pressure raises the signed hydraulic demand as $d$
+increases. A negative rear gauge pressure reverses that sensitivity.
+Re-evaluate the force history before deciding which mode governs.
+
+\clearpage
+\prhead{DECISION AND TEST}{Which rod sizes survive every check?}
+Keep a set of feasible sizes. A single interval is justified only where
+the underlying limits are monotone. The design remains open until the
+support, forces, material and allowable errors are known.
+
+\begin{nomenclature}[Unit]
+$d_0,T_d$ & Nominal working diameter and its bilateral half-tolerance & m\\
+$D_-,D_+$ & Working lower and upper bore limits & m\\
+$\mathcal F_j$ & Diameters meeting every applicable check in duty $j$ & ---\\
+$M_t,\theta_j$ & Test couple and angular deflection of the joint relative to the carriage datum & N\,m, rad\\
+\end{nomenclature}
+
+\topic{2.52.16\quad Intersect duties before rounding to stock}
+For independent dimensional limits with $d_0>T_d$, the full area
+fraction interval to test against the hydraulic bounds is
+\begin{equation}
+ \delta_-= \left(\frac{d_0-T_d}{D_+}\right)^2,\qquad
+ \delta_+= \left(\frac{d_0+T_d}{D_-}\right)^2 .
+\end{equation}
+For each duty, include the specified range of other tolerances and
+operating states in $\mathcal F_j$. For a uniform rod require
+\begin{equation}
+ \boxed{[d_0-T_d,d_0+T_d]\ \subseteq\ \bigcap_{j\in\Omega}\mathcal F_j}.
+\end{equation}
+Test the internal crossover in (F2.593). Recheck the guide interval,
+valve and gland keep-out, net sections, travel, stiffness and drag at
+the same realised geometry. Include each compatible duty in all modes,
+both orientations of the 60/40 split and equal timing. Report the
+$7\,\mathrm{L/min}$ at $180$ beats/min stress case separately. Mark
+missing data as unresolved. Rank available stock only after this test.
+
+\topic{2.52.17\quad Measure the joint before fixing a diameter}
+With the carriage located on its rails, apply small opposite couples
+using a calibrated fixture within its assessed working limits. Measure
+rod angle relative to the carriage and carriage rotation relative to
+the frame. Remove fixture and free-rod bending from the joint reading.
+\begin{equation}
+ k_{\theta,\rm joint}\simeq
+ \frac{M_{t,2}-M_{t,1}}{\theta_{j,2}-\theta_{j,1}} .
+\end{equation}
+For the stability model use total rotational compliance to the frame.
+Include rail flexibility and any load-cell compliance present in service.
+Check both transverse planes, loading directions and several carriage
+positions. Record deadband, hysteresis, uncertainty and reassembly scatter.
+A secant through backlash cannot establish a positive lower stiffness.
+
+\topic{Verification and independent validation}
+The script \texttt{check\_rod\_sizing.py} matches the six finite positive
+one-spring results in the numerical columns of [107], Table~2, to five
+decimal places. At $r=10$ those columns give $2.04167$ for $b_1^2$.
+The adjacent \emph{Exact} entry reads $2.0517$. Use the root of (F2.614),
+confirmed independently using linear elements for slope. For 16 to 256
+elements, the maximum relative critical load error fell from
+$7.29\times10^{-4}$ to $2.85\times10^{-6}$.
+
+For calibration measure
+motion, axial force, pressure, flow and guided offsets together. Reserve
+separate assemblies and duties for comparison of peak offset, endpoint
+error, net volume and timing against agreed tolerances. No measured
+capacity, fatigue life or safe load is claimed.
+\clearpage
+\endgroup

@@ -565,6 +565,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Arithmetic checks](derivation/check_rod_guide.py) cover 12,000 synthetic geometries with 1,536,000 corner evaluations, 5,000 path and contact cases and 5,000 fixture and pump signal cases. The synthetic sample deliberately includes interior crossovers. Its counts do not estimate manufacturing yield. No bench data have been used to calibrate or validate the results.
 
+## For review · Piston rod diameter and support stiffness
+
+**19 December 2026.** [Section 2.52, pp. 223–231](derivation/pump.pdf) and [working equations](derivation/rod-sizing.tex) connect the shared rod fit to structural load, plunger stroke and delivery. The reference is a solid circular rod with a rotationally compliant carriage joint. No numerical rod size, allowable stress, safety factor, support stiffness, transfer route or material has been selected.
+
+**Loading.** Use simultaneous axial force, acceleration and pressure in (F2.606)–(F2.608). Contact drag and the mass beyond a cut can change which station governs compression. Use the actual section force in the strength calculation. The effective pressure correction in (F2.609) is local to a fully wetted free segment. A wet assembly needs consistent pressure and interface forces. Keep tension and stress reversals for joint retention and fatigue checks.
+
+**Decision on support.** Until the guide or piston restraint is characterised, compare an unbraced spring-supported rod with an ideal clamp. For fixed joint stiffness, the critical load of that unbraced family cannot exceed rotational stiffness divided by the joint-to-load span. If the required stability load reaches this limit, reconsider the joint, span, loading or restraint before increasing stock diameter. Measure angular compliance relative to the frame, including its variation through travel and after reassembly. ISO/TS 13725 excludes internal rod buckling from its scope.
+
+**Delivery.** Check both commanded and actual plunger endpoints. Mode II can impose a two-sided area band when the rear and cap efficiencies differ. Mode III still needs a periodic balance across the transfer line and cap. The geometric deficit criterion alone cannot establish that balance. Recalculate mass, gland contact, guide drag, drive demand and clearances at each candidate size. Retain the tolerance crossover from Section 2.51 and separately report the high-flow, high-rate stress case.
+
+**Verification.** [Numerical checks](derivation/check_rod_sizing.py) use 12,000 synthetic coupled cases, all 100 plotted samples and five meshes for the independent slope calculation. The first stability root matches the two numerical columns of Pinarbasi [107], Table 2, for six finite positive stiffnesses. At dimensionless stiffness 10, the adjacent Exact entry reads 2.0517 and the numerical columns give 2.04167. The derived root squared is 2.04166951. Across six stiffnesses and four subcritical loads, maximum relative errors at 256 elements were 0.00000285 for critical load, 0.0000520 for joint moment and 0.0000542 for tip displacement. The tests establish numerical consistency. Calibration and independent bench validation remain outstanding.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
