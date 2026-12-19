@@ -1,0 +1,211 @@
+% For review. No BMF formulation, gas content, pressure margin or vacuum rating selected.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\floorreview}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.34\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\floorreview{LIQUID CONDITION}{What limits the pressure during filling?}
+Vapour formation and the release of dissolved gas are different
+mechanisms. Evaluate both in absolute pressure. Use the actual batch
+of blood-mimicking fluid (BMF) and the temperature where the pressure
+minimum occurs. The mechanical limits on p.~124 use gauge pressure.
+
+\begin{nomenclature}
+$T_\ell$ & Local liquid temperature & K\\
+$p_{\rm vap}$ & Equilibrium vapour pressure of the liquid mixture at $T_\ell$ & Pa\\
+$c_i$ & Dissolved concentration of non-condensable gas $i$ & $\mathrm{mol/m^3}$\\
+$k_{H,i}$ & Henry coefficient in the concentration per pressure convention for gas $i$ in this liquid & $\mathrm{mol/(m^3\,Pa)}$\\
+$p_\Sigma$ & Total equilibrium gas pressure including vapour, absolute & Pa\\
+$m_v,m_g$ & Pressure margins above the vapour and total gas references respectively, to be established & Pa\\
+\end{nomenclature}
+
+\topic{2.34.1\quad Establish the vapour reference}
+The BMF specification [28] sets a nominal $37\,^\circ\mathrm C$ at the
+stent and a provisional $36$--$38\,^\circ\mathrm C$ deployment band.
+Pump-only trials may use a declared laboratory temperature subject
+to the fluid requirements. Neither density nor viscosity fixes
+$p_{\rm vap}$. Obtain data for the actual formulation.
+
+As a calculation check only, use the NIST Antoine fit [72] for
+\emph{pure water} over $304$--$333$ K. With temperature expressed in
+kelvin and $1\,\mathrm{bar}=10^5\,\mathrm{Pa}$,
+\begin{equation}
+ \log_{10}\!\left(\frac{p_{\rm vap,water}}{10^5\,\mathrm{Pa}}\right)
+ =5.20389-\frac{1733.926}{T_\ell/(1\,\mathrm K)-39.485}.
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.15}%
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Water temperature ($^\circ$C) & 36 & 37 & 38\\
+Calculated vapour pressure (kPa absolute) & 5.94 & 6.28 & 6.63\\
+\bottomrule
+\end{tabular*}\par}
+These values check units and temperature dependence. They provide
+no BMF rating or allowable suction.
+
+\topic{2.34.2\quad Check dissolved gas separately}
+For a dilute solution with applicable Henry coefficients [73], assume
+an ideal gas phase and a flat interface. With $p_i^*$ the equilibrium
+partial pressure of gas $i$ in Pa, use
+\begin{equation}
+ c_i=k_{H,i}p_i^*,\qquad
+ \boxed{p_\Sigma=p_{\rm vap}+\sum_i\frac{c_i}{k_{H,i}}}.
+\end{equation}
+If a total gas pressure measurement already includes vapour, use it
+directly. Dissolved oxygen alone does not determine the sum. For
+comparison, propose a criterion that avoids equilibrium supersaturation.
+The resulting absolute liquid floor at the chamber is
+\begin{equation}
+ \boxed{p_{\ell,\min}^{\rm abs}=
+ \max\{p_{\rm vap}+m_v,\ p_\Sigma+m_g\}} .
+\end{equation}
+Use $m_v>0$ and $m_g\ge0$ for this comparison. Evaluate the corresponding
+local limit at the inlet separately. A short excursion below $p_\Sigma$
+indicates supersaturation. Actual bubble formation and growth depend
+on nuclei and exposure history [74]. This criterion has yet to be agreed.
+
+{\small\raggedright [28] PEAR, \emph{PDS -- BMF.pdf}, Rev.~0.1, B01--B03.
+[72] \href{https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Plot=&Type=ANTOINE}{NIST Chemistry WebBook, water, Antoine coefficients}.
+[73] \href{https://doi.org/10.3390/w13131824}{Boehrer et al., Water 13 (2021), Sections 2.1--2.3}.
+[74] \href{https://doi.org/10.1017/jfm.2017.623}{Moreno Soto et al., J. Fluid Mech. 831 (2017), Figs.~1--3}.
+Only the equilibrium relations and physical mechanisms are used.\par}
+
+\clearpage
+\floorreview{VENTED MODE I}{From the chamber tap to the valve seat}
+The wet cap and the narrow inlet passage can reach different pressures
+during the same fill [13,27]. Use simultaneous pressures and the signed
+flow at the relevant port. The outlet and the vented rear are separate
+boundaries. No velocity measurement enters the following test.
+
+\begin{nomenclature}
+$p_c^L$ & Chamber gauge pressure floor before the local passage check, as in (F2.320) & Pa\\
+$R_X$ & Cap gauge pressure minus the minimum gauge pressure on the inlet path, including its exit to the cap & Pa\\
+$p_{c,\rm req}^{L}$ & Minimum cap gauge pressure satisfying the chamber and local limits for a given pressure recovery & Pa\\
+$B_{I,\rm joint}^+$ & Upper inlet differential after both pressure checks & Pa\\
+\end{nomenclature}
+
+\topic{2.34.3\quad Combine the chamber limits}
+Use Decision 20, $p_r^g=0$. Insert the liquid criterion into
+(F2.119), replacing its drive term with the signed lower drive limit
+$p_-$ of (F2.290). For the boundaries identified in Section 2.12,
+\begin{equation}
+ \boxed{p_c^L=\max\!\left\{
+ p_{\ell,\min}^{\rm abs}-p_{\rm atm},\
+ -P_{\rm ext},\ -P_{\rm pl},\ p_-\right\}} .
+\end{equation}
+$P_{\rm ext}$ is the smallest qualified inward differential for the
+barrel, cap and atmospheric joints. $P_{\rm pl}$ covers the vented
+rear against the wet plunger and seals. The drive term depends on the
+motion, pressure slope, inertia, friction and electrical limits.
+Check the upper limit $p_c^H$ as well.
+
+\topic{2.34.4\quad Account for pressure recovery once}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\draw[->,ink] (0,-.12)--(0,2.75) node[right] {Gauge pressure};
+\draw[ink!40,dashed] (.65,2.12)--(14.65,2.12) (.65,.15)--(14.65,.15)
+ (.65,1.3)--(14.65,1.3);
+\draw[accent,very thick] (2.6,2.12)--(4.1,2.12)
+ ..controls (5,2.12) and (5.7,.15)..(6.9,.15)
+ ..controls (8.6,.15) and (8.8,1.30)..(10.8,1.30)--(11.45,1.30);
+\foreach \x/\y in {3.3/2.12,6.9/.15,10.8/1.30}{\fill[accent] (\x,\y) circle (2pt);}
+\draw[<->,ink] (1.45,.15)--node[right]{$D_X$}(1.45,2.12);
+\draw[<->,ink] (12.4,1.30)--node[right]{$\Delta p_{I,1}$}(12.4,2.12);
+\draw[<->,ink] (12.4,.15)--node[right]{$R_X$}(12.4,1.30);
+\node[anchor=south] at (3.3,2.14) {$X_I$};
+\node[anchor=south] at (6.9,.24) {$p_X$};
+\node[anchor=south] at (10.8,1.32) {$p_c^g$};
+\foreach \x/\lab in {3.3/Valve entrance,6.9/Local minimum,10.8/Wet cap}
+ \node at (\x,-.24) {\lab};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 37.} Schematic of one forward-flow state with
+partial pressure recovery. Distances and pressure levels are illustrative.
+The local minimum can move as the valve lifts.\par}
+Using $D_X=X_I-p_X$ and $\Delta p_{I,1}=X_I-p_c^g$,
+\begin{align}
+ R_X&=p_c^g-p_X=D_X-\Delta p_{I,1},\\
+ p_{c,\rm req}^{L}&=\max\{p_c^L,\ p_{\rm loc,lim}^{\rm abs}-p_{\rm atm}+R_X\},\\
+ B_{I,\rm joint}^+&=p_{\rm in}^g-\ell_{I,1}-p_{c,\rm req}^{L} .
+\end{align}
+This is (F2.102) rearranged at a given state. When $R_X$ depends on
+valve lift and flow, solve the two checks together. A net pressure-drop
+curve alone leaves $R_X$ unknown. For a sealed cap use Section 2.28.
+
+{\small\raggedright [13] \href{https://doi.org/10.17265/2332-8215/2015.01.005}{Iannetti et al., Figs.~8--11}, simulated valve-seat behaviour.
+[27] \href{https://doi.org/10.1016/j.xjon.2022.01.003}{Samaee et al., Fig.~2}, pressure recovery in a different rig.
+Neither supplies a recovery value for PEAR.\par}
+
+\clearpage
+\floorreview{DESIGN CONSEQUENCE}{When can the cap run below atmosphere?}
+Evaluate two fluid conditions with the same mechanical design. Keep
+the dissolved gas inventory distinct from any deliberately trapped
+gas pocket, which contributes to chamber compliance in Section 2.7.
+
+\begin{nomenclature}
+$\chi_g$ & Ratio of the pressure due to dissolved gases to its value at equilibrium with air at the same temperature and ambient pressure, excluding vapour from both & 1\\
+$M_{\rm fill}$ & Smaller of the cap and local pressure margins during inlet conduction, including the signed lower drive limit & Pa\\
+\end{nomenclature}
+
+\topic{2.34.5\quad Isolate the effect of dissolved gas}
+For a uniform batch at a fixed temperature, assume $p_{\rm atm}>p_{\rm vap}$
+and that the dissolved concentrations change negligibly over the event.
+With the headspace saturated with the liquid vapour, define
+\begin{equation}
+ \chi_g=\frac{p_\Sigma-p_{\rm vap}}{p_{\rm atm}-p_{\rm vap}},\qquad
+ \boxed{p_\Sigma-p_{\rm atm}=(\chi_g-1)(p_{\rm atm}-p_{\rm vap})}.
+\end{equation}
+With the same liquid properties at both points and the proposed
+equilibrium criterion at the local minimum, it follows that
+\begin{equation}
+ \boxed{p_c^g\ge R_X+m_g+(\chi_g-1)(p_{\rm atm}-p_{\rm vap})}.
+\end{equation}
+\textbf{Air-equilibrated liquid.} At the same temperature and
+atmospheric pressure as equilibration, $\chi_g=1$. This criterion
+alone then demands $p_c^g\ge R_X+m_g$. At zero gas margin the
+limit is atmospheric at the minimum, and above atmospheric in the
+cap whenever pressure recovers. Increasing barrel strength cannot
+relax this particular limit.
+
+\textbf{Reduced dissolved gas.} For $\chi_g<1$, sub-atmospheric
+cap pressure requires $(1-\chi_g)(p_{\rm atm}-p_{\rm vap})>R_X+m_g$.
+All the remaining terms in (F2.334)--(F2.336) must permit it too.
+For $\chi_g>1$ even atmospheric pressure falls below $p_\Sigma$.
+Re-evaluate after heating or re-aeration. No gas content has been assigned.
+
+\topic{2.34.6\quad Return the requirement to the supply designer}
+During forward inlet flow evaluate the pressure margin and the
+minimum inlet pressure at the same instant, using (F2.321):
+\begin{equation}
+ M_{\rm fill}=p_c^g-p_{c,\rm req}^{L}
+ =p_{\rm in}^g-
+ \underbrace{\left(\ell_{I,1}+\Delta p_{I,1}+p_{c,\rm req}^{L}\right)}_{p_{\rm in,req}} .
+\end{equation}
+For the mean setting $P_k$ plus ripple $r_k(t)$, (F2.262) gives the
+necessary minimum over the required fill intervals $\mathcal F_k$:
+\begin{equation}
+ \boxed{P_k\ge
+ \sup_{t\in\mathcal F_k}\left[\ell_{I,1}(t)+\Delta p_{I,1}(t)
+ +p_{c,\rm req}^{L}(t)-r_k(t)\right]} .
+\end{equation}
+Test the return supply alone or convert to upstream rise by
+Section 2.10. A downstream booster has no direct term in this inlet
+equation. Recompute the coupled loop in each case. Also check timely
+opening, pressure peaks, net refill and the upper drive limit.
+
+{\small\raggedright\textbf{Evidence for review.} Record formulation, local temperature,
+atmospheric pressure, conditioning and gas state, signed flow, cap
+and inlet pressure, plunger position and delivered volume. Bound local
+recovery and measurement uncertainty. A different pump study [75]
+found predicted pressure timing sensitive to air content. Obtain
+independent validation at other loads before accepting a filling limit.
+[75] \href{https://doi.org/10.1080/19942060.2015.1110535}{Iannetti et al., Eng. Appl. Comput. Fluid Mech. 10, 57--71},
+Figs.~12--13 and conclusions. No operating values transferred.\par}
+\clearpage
+\endgroup

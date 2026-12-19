@@ -331,6 +331,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next evidence.** For each duty establish the admissible chamber pressure range, the drive limits and the simultaneous external pressure and flow traces. Resolve the non-valve branch contributions. Use paired port pressures or a characterised valve curve under matching conditions to assess the loss. Report the time, pressure, flow and uncertainty at the smallest margin. Pump tap means alone cannot establish a numerical allowance.
 
+## For review · Minimum filling pressure in vented Mode I
+
+**19 December 2026.** [Section 2.34, pp. 123–125](derivation/pump.pdf) and [the derivation](derivation/fill-floor.tex) relate the cap pressure to the local minimum along the inlet passage. Figure 37 separates the net valve drop from the pressure that recovers before the fluid reaches the cap. The required inlet pressure uses each contribution once and can be evaluated with port flow rate.
+
+**Proposed fluid comparison.** Compare liquid equilibrated with air at operating temperature with a batch of known lower gas content. Test a criterion that avoids gas supersaturation alongside a separate vapour pressure margin. This criterion is proposed for review. It does not predict bubble onset or supersede the earlier trapped-gas comparison. Pure water checks the vapour pressure calculation only. The BMF specification sets a nominal deployment temperature at the stent and leaves the pump batch properties to be established.
+
+**Design implication.** For the air-equilibrated case under this criterion, the minimum local pressure must stay at least atmospheric before adding a gas margin. The cap pressure must also cover any recovery from the local minimum. A stronger barrel improves suction only when barrel resistance governs. For lower gas content check the vapour, barrel, joint, plunger, seal and drive bounds before allowing any negative gauge pressure.
+
+**Verification and evidence.** Independent pressure comparisons for 100,000 synthetic states agreed with the combined lower bound and the inlet margin. Checks of the required mean inlet setting recovered the smallest instantaneous margin for four window lengths. Actual mixture, gas state, temperature, atmospheric pressure, recovery, pressure margins and qualified component limits remain open. Record measured flow, pressures and position on a common time base before testing predictions at independent loads.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
