@@ -459,6 +459,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Next evidence.** Agree the target traces, measurement planes and error limits with the circuit team. Measure signed flow and pressure around each closure, resolve the loaded travel envelope and check the sensitivity on independent loads. Only then allocate the remaining reverse volume to the gap, allowing once for swept volume, rebound and seated leakage.
 
+## For review · Waveform distortion and the valve closure allowance
+
+**19 December 2026.** [Section 2.44, pp. 165–171](derivation/pump.pdf) and its [LaTeX source](derivation/waveform-error.tex) propose a comparison at each specified measurement plane. Retain the PDS limits on mean delivery and individual pressure features. The pulsatile RMS, timing, pressure–flow phase and reversal tolerances remain open. No numerical closure delay, reverse volume or physiological reference has been adopted.
+
+**Measurement.** Preserve the common trigger and physical transit time. Separate the mean bias from the RMS error of the pulsatile component. Normalise the latter by the reference pulsatile RMS only when resolved. Keep signed reverse volume, onset, duration, peaks and phase as separate outputs. In Mode II report the alternating error before averaging beats. Identify any measurement location used as a substitute for another and demonstrate equivalence.
+
+**Timing sensitivity.** For an ideal Mode I quintic delivery pulse, a rigid shift of 1% of a beat gives relative pulsatile errors of 10.20%, 8.59% and 7.58% at the 40/60, 50/50 and 60/40 splits respectively. All preserve mean, volume and peak height. This comparison neither prescribes a timing tolerance nor identifies a valve seating time. The longer ejection leaves less filling time. Retain all three splits at each compatible rate.
+
+**From the circuit back to the valve.** Identify the permitted changes in the selected phantom and arterial outputs with the Windkessel team. Use the baseline error, measurement uncertainty, response sensitivity and model remainder to bound additional disturbances. For a characterised event shape, retain both ends of the interval from (F2.493)–(F2.494). Intersect it with the drive, volume and hydraulic limits of Section 2.43. Cases with unknown tolerances or unmeasured responses remain open.
+
+**Verification.** [Independent arithmetic checks](derivation/check_waveform_error.py) passed 2,000 error decompositions, 3,027 periodic shift integrals, 406 window bounds and 4,000 signed response cases. The periodic integral includes 205 cases with contributions from neighbouring pulses. All 15 initial sensitivities agreed. The largest absolute error in squared relative distortion on the sampled comparisons fell from 0.0003772 to below 0.000000010 on refinement from 32 to 1,024 bins. These checks use synthetic traces. Reserve independent physical loads for validation.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

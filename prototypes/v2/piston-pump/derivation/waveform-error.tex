@@ -1,0 +1,410 @@
+% Section 2.44. Proposal for a traceable waveform test. No new limits adopted.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\waveheading}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.44\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\waveheading{TEST DEFINITION}{What counts as waveform distortion?}
+The design question is how much a valve can change the loading at the
+phantom while the rig still reproduces the selected experiment. Start
+with the target at each measurement plane. Keep the net volume,
+pulsatile error, timing and reverse flow as separate checks.
+
+\begin{nomenclature}
+$Q(t),p(t)$ & Signed volumetric flow and gauge pressure, positive flow in the specified forward direction & $\mathrm{m^3/s}$, Pa\\
+$y,y_*$ & Measured signal and its reference at the same plane, both flow or both pressure & as above\\
+$z_j,z_{j,*}$ & Measured feature and its reference for check $j$ & feature\\
+$L_j,U_j$ & Permitted absolute error and expanded uncertainty of the feature difference & feature\\
+\end{nomenclature}
+
+\topic{2.44.1\quad Apply the existing limits to their stated quantities}
+Use full mechanical periods at a compatible load. The PDS tracking
+rule [12] gives the following test for a scalar with a two-sided limit.
+\begin{equation}
+ \boxed{|z_j-z_{j,*}|+U_j\le L_j} .
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.27}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xlll@{}}
+\toprule
+Quantity & Limit $L_j$ & Reference & Total allowance\\\midrule
+Mean pump delivery & $0.02|z_{j,*}|$ & 5 L/min & 0.10 L/min\\
+Mean inlet gauge pressure & $0.02|z_{j,*}|$ & 10 mmHg & 0.20 mmHg\\
+Systemic arterial mean & $0.03|z_{j,*}|$ & 90 mmHg & 2.70 mmHg\\
+Systemic arterial systolic & $0.03|z_{j,*}|$ & 120 mmHg & 3.60 mmHg\\
+Systemic arterial diastolic & $0.03|z_{j,*}|$ & Case specific & Case specific\\
+\bottomrule
+\end{tabularx}\par}
+The arithmetic uses the PDS display units. Rows illustrate separate
+setpoints where the corresponding reference is adopted. A pump outlet
+can stand in for the arterial tap only if equivalence is established.
+The pressure limits do not define a pointwise tolerance on the trace.
+Repeatability is a separate P06 test [12].
+
+\topic{2.44.2\quad Specify the measurement planes}
+Use signed branch and pump-port measurements to study closure. Specify
+separate pressure and flow targets for the pulmonary and systemic
+outlets and the actual phantom inlet. Record branches between planes.
+In an isolated segment use the local target. Les et al.~[81] found
+different mean flows at supraceliac and infrarenal locations in an
+aneurysm cohort. Their peak-aligned averages cannot supply a common
+pump trigger or a paired pressure trace.
+
+{\small\raggedright
+[12] PEAR \emph{PDS\_Pump.pdf}, P01--P10, pp.~1--2, 5. Amplitude, timing
+and pressure--flow phase limits are open.
+[81] Les et al., \href{https://doi.org/10.1007/s13239-010-0004-8}{\emph{Cardiovasc.\ Eng.\ Technol.}\ 1 (2010), 39--51}, abstract,
+methods and results. No patient value is adopted.\par}
+
+\clearpage
+\waveheading{ERROR MEASURES}{Separate mean, amplitude and shape}
+Use one clock for plunger position, pressure and signed flow. Choose the
+time origin before the comparison. Correct independently characterised
+channel delays and retain physical transit time. Aligning each measured
+peak to its own target would conceal the timing error of interest.
+
+\begin{nomenclature}
+$\langle f\rangle,\|f\|$ & Period mean and root mean square (RMS) of signal $f$ & as $f$\\
+$y',y_*'$ & Pulsatile components after subtracting each signal's own mean. A prime here denotes centring & as $y$\\
+$b_y,E_y,E_{y,\rm ac}$ & Mean error, total RMS error and pulsatile RMS error & as $y$\\
+$A_y,A_{y,*}$ & RMS amplitudes of measured and target pulsations & as $y$\\
+$D_y,g_y,\rho_y$ & Relative pulsatile error, amplitude ratio and zero-lag correlation & 1\\
+\end{nomenclature}
+
+\topic{2.44.3\quad Retain the mean error explicitly}
+Let $T_m$ be the full mechanical period from Section 2.1. Define
+\begin{equation}
+ \langle f\rangle=\frac{1}{T_m}\int_0^{T_m}f(t)\,\mathrm dt,\qquad
+ \|f\|^2=\langle f^2\rangle,\qquad y'=y-\langle y\rangle .
+\end{equation}
+Put $b_y=\langle y-y_*\rangle$ and $E_{y,\rm ac}=\|y'-y_*'\|$.
+The cross term vanishes because the centred error has zero mean.
+\begin{equation}
+ \boxed{E_y^2=\|y-y_*\|^2=b_y^2+E_{y,\rm ac}^2},\qquad
+ D_y=\frac{E_{y,\rm ac}}{A_{y,*}},\quad A_{y,*}=\|y_*'\|>0 .
+\end{equation}
+Report the dimensional error alongside $D_y$. Use absolute errors alone
+if the reference pulsation is zero or unresolved. Avoid dividing by
+instantaneous flow near a zero crossing. For flow, $E_Q$ is the total
+error in (F2.473). The two RMS errors agree at exact mean recovery.
+
+\topic{2.44.4\quad Identify why two traces disagree}
+For resolved amplitudes, put $A_y=\|y'\|$, $g_y=A_y/A_{y,*}$ and
+$\rho_y=\langle y'y_*'\rangle/(A_y A_{y,*})$. Expanding the square gives
+\begin{equation}
+ \boxed{D_y^2=(g_y-1)^2+2g_y(1-\rho_y)} .
+\end{equation}
+The first term measures the amplitude mismatch. The second includes
+timing and shape changes. Perfect correlation still permits an incorrect
+amplitude. If a programmed pulse disappears entirely, $D_y=1$ for a
+non-zero reference and the correlation is undefined.
+
+\topic{Link to the reverse-flow check}
+If $\epsilon_q$ is the available total RMS flow error in (F2.473)
+after allowing for uncertainty, a known mean bias $b_Q$ leaves
+\[
+ D_Q\le\frac{\sqrt{\epsilon_q^2-b_Q^2}}{A_{Q,*}},
+ \qquad |b_Q|\le\epsilon_q .
+\]
+If the bias exceeds the limit, no change in waveform shape alone can
+pass the test. At exact mean recovery the conversion reduces to
+$\epsilon_q=A_{Q,*}D_{\lim}$ for an allocated relative limit $D_{\lim}$.
+A mean-flow tolerance alone does not supply $\epsilon_q$.
+
+{\small\raggedright\textbf{Basis.} [79] Kim et al.,
+\href{https://doi.org/10.1016/j.medengphy.2019.10.020}{\emph{Med.\ Eng.\ Phys.}\ 77 (2020), 118--124}, abstract,
+reported separate errors in flow and stroke volume for a controlled
+piston pump. The normalisation and checks here are proposed for PEAR.\par}
+
+\clearpage
+\waveheading{TIMING AND REVERSAL}{What can a cycle average conceal?}
+Retain each beat and the entire signed trace. A pressure pulse and a
+flow pulse can both arrive late with their relative phase intact.
+Conversely, one channel can drift relative to the other.
+
+\begin{nomenclature}
+$e_1,e_2$ & First and second beat errors at matching times within the pair in Mode II & as $y$\\
+$e_+,e_-$ & Common and alternating components of the error & as $y$\\
+$Y_k,P_k,Q_k$ & Complex coefficients at mechanical harmonic $k$ of a signal, pressure and flow & as signal\\
+$\phi_k,\Delta\phi_k$ & Pressure phase relative to flow and wrapped phase error & rad\\
+$V^-(Q;W)$ & Reverse volume during a fixed observation window $W$ & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.44.5\quad Preserve the two pulses in parallel operation}
+Use each beat's own reference and the same scheduled origin within each
+beat. Write $\langle\cdot\rangle_h$ for an average over $T_h=60/H$
+seconds at rate $H$ in beats/min. In Mode II, $T_m=2T_h$. Then
+\begin{equation}
+ e_\pm=\tfrac12(e_1\pm e_2),\qquad
+ \boxed{E_y^2=\tfrac12\langle e_1^2+e_2^2\rangle_h
+                  =\langle e_+^2\rangle_h+\langle e_-^2\rangle_h} .
+\end{equation}
+Averaging the beats first discards the entire alternating term. Equal
+and opposite errors would appear perfect. Report both delivered volumes,
+onset spacings and peak times, including the return to the next pair.
+
+\topic{2.44.6\quad Check timing against the trigger and between channels}
+For each prescribed feature, compare its time from the common trigger.
+Define peak windows in advance. Report an unresolved time if there is
+no unique identifiable peak. At one plane, for resolved harmonics, use
+\begin{equation}
+ Y_k=\left\langle y(t)\exp(-2\pi\mathrm i kt/T_m)\right\rangle,\qquad
+ \phi_k=\arg(P_k\overline{Q_k}),\quad
+ \Delta\phi_k=\arg\!\left(\mathrm e^{\mathrm i(\phi_k-\phi_{k,*})}\right).
+\end{equation}
+The overbar here denotes complex conjugation. Beat frequency is $k=n_e$,
+where $n_e=1$ in Modes I and III and $n_e=2$ in Mode II. Retain $k=1$
+in Mode II to examine alternation. Omit phase claims for unresolved
+coefficients. A common time shift cancels from $\phi_k$.
+
+\topic{2.44.7\quad Check intended reversal independently}
+\begin{equation}
+ V^-(Q;W)=\int_W\max(-Q,0)\,\mathrm dt,\qquad
+ \Delta V^-=V^-(Q;W)-V^-(Q_*;W).
+\end{equation}
+Use the same window for both traces. Check onset, duration, most negative
+flow and extra reversals outside the window. Resolve sign against sensor
+uncertainty. Keep this difference distinct from $D_w$ in (F2.472).
+
+{\small\raggedright [82] Aghilinejad et al.,
+\href{https://doi.org/10.1371/journal.pone.0267765}{\emph{PLoS ONE} 17 (2022), e0267765},
+Section 2.4 and Fig.~6, simultaneous aortic pressure and flow and impedance.
+Equations here use the PEAR timing conventions.\par}
+
+\clearpage
+\waveheading{TIMING SENSITIVITY}{How expensive is a pure delay?}
+Isolate a rigid shift of the ideal Mode I delivery pulse. This is a
+comparison using Decision 15. A real valve can also change pulse width,
+peak, leakage and load. Its seating time need not equal this delay.
+
+\begin{nomenclature}
+$s,T_e$ & Systolic fraction of a beat and duration of the ideal ejection move & 1, s\\
+$u,f(u)$ & Time fraction of the move and normalised quintic flow pulse & 1\\
+$V_*,\Delta t$ & Net volume per beat and constant delay of the entire pulse & $\mathrm{m^3}$, s\\
+$d,C(d)$ & Absolute delay divided by move duration and overlap integral of two unit pulses & 1\\
+$K_s$ & Initial relative error per unit delay expressed as a fraction of one beat & 1\\
+\end{nomenclature}
+\topic{2.44.8\quad Use the agreed motion as an analytical test}
+In this comparison the full systolic window is available for motion,
+$T_e=sT_h$. Assume complete filling, direct displacement, zero leakage
+and instantaneous switching. For a single pulse repeated every $T_h$,
+\begin{equation}
+ f(u)=
+ \begin{cases}30u^2(1-u)^2,&0\le u\le1,\\0,&\text{otherwise},\end{cases}
+ \qquad Q_*(t)=\frac{V_*}{T_e} f(t/T_e),\quad 0\le t<T_h .
+\end{equation}
+The pulse is the derivative of the quintic position fraction.
+Integration gives $\int_0^1 f\,\mathrm du=1$ and
+$\int_0^1 f^2\,\mathrm du=10/7$. Thus the shifted periodic trace
+$Q(t)=Q_*(t-\Delta t)$ has the same mean, volume and peak as its target.
+
+\topic{2.44.9\quad Integrate the waveform error exactly}
+Use the shortest periodic shift, $0\le|\Delta t|\le T_h/2$, and
+$d=|\Delta t|/T_e$. For $0\le d\le1$, expanding the polynomial gives
+\begin{equation}
+ C(d)=\int_d^1 f(u)f(u-d)\,\mathrm du
+ =\frac{10}{7}(1-d)^5(1+5d+9d^2+5d^3+d^4).
+\end{equation}
+Set $C(d)=0$ for $d>1$. The product of the two periodic traces includes
+overlap from the neighbouring beat. Since their means agree,
+\begin{align}
+ A_{Q,*}^2&=\frac{V_*^2}{T_eT_h}\big[C(0)-s\big],\\
+ D_Q^2&=\frac{2[C(0)-C(d)-C(1/s-d)]}{C(0)-s} .
+\end{align}
+The second overlap matters when $s>1/2$ and $|\Delta t|>(1-s)T_h$.
+For small shifts $C(d)=10/7-60d^2/7+O(d^4)$, giving
+\begin{equation}
+ \boxed{D_Q=K_s\,\frac{|\Delta t|}{T_h}
+            +O\!\left((|\Delta t|/T_h)^3\right)},\qquad
+ K_s=\frac{1}{s}\sqrt{\frac{120}{10-7s}} .
+\end{equation}
+At fixed split the initial sensitivity scales with heart rate. The
+volume cancels in $D_Q$. Dimensional flow error still depends on volume.
+
+\clearpage
+\waveheading{TIMING COMPARISON}{The shorter ejection is more sensitive}
+Compare a delay of the whole ideal pulse at fixed flow and rate. Each
+trace is compared with its own undelayed target. The graph covers the
+first tenth of a beat solely to show the initial trend.
+
+\begin{center}
+\begin{tikzpicture}[x=1.10cm,y=5.85cm,font=\small,text=ink,>=latex]
+\definecolor{warm}{HTML}{B14C20}
+\foreach \x in {0,2,4,6,8,10}{
+ \draw[ink!15] (\x,0)--(\x,1);
+ \node[below] at (\x,-.009){\x};}
+\foreach \y/\lab in {0/0,.2/20,.4/40,.6/60,.8/80,1/100}{
+ \draw[ink!15] (0,\y)--(10,\y);
+ \node[left] at (-.04,\y){\lab};}
+\draw[ink,->] (0,0)--(10.32,0);
+\draw[ink,->] (0,0)--(0,1.055);
+\foreach \s/\tone/\style/\y/\lab in
+ {4/warm/solid/.933/40,5/ink/dashed/.810/50,6/accent/densely dotted/.727/60}{
+ \draw[\tone,\style,line width=1.45pt] plot[domain=0:10,samples=61,variable=\x]
+ ({\x},{(\x/(10*\s))*sqrt(20*(6-21*(\x/(10*\s))^2+21*(\x/(10*\s))^3-6*(\x/(10*\s))^5+(\x/(10*\s))^7)/(10-.7*\s))});
+ \node[anchor=west,\tone,font=\small\sffamily\bfseries] at (10.02,\y){\lab\%};}
+\node at (5,-.153){Absolute delay as a percentage of one beat};
+\node[rotate=90] at (-1.37,.5){Pulsatile flow error $D_Q$ (\%)};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 48.} Exact normalised RMS error from (F2.488).
+End labels give the systolic share of a beat. All curves have zero mean
+error. A $1\%$ beat delay produces approximately $10.20\%$, $8.59\%$
+and $7.58\%$ error for the three curves from top to bottom. These are
+responses to a shift, with no acceptable delay implied.\par}
+
+\topic{2.44.10\quad Compare the effect of a millisecond}
+The initial slope in percentage points of $D_Q$ per millisecond is
+$100K_s H/60000$ for $H$ in beats/min. This local slope describes
+sensitivity at zero delay. Use (F2.488) for a finite shift.
+\par{\small\renewcommand{\arraystretch}{1.26}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Systole / diastole & 40 bpm & 70 bpm & 100 bpm & 120 bpm & 180 bpm\\\midrule
+$40/60$ & 0.680 & 1.191 & 1.701 & 2.041 & 3.062\\
+$50/50$ & 0.573 & 1.003 & 1.432 & 1.719 & 2.578\\
+$60/40$ & 0.505 & 0.884 & 1.263 & 1.516 & 2.274\\
+\bottomrule
+\end{tabular*}\par}
+The $60/40$ case leaves the shortest filling time in Mode I. Lower
+sensitivity to delivery delay alone cannot select the split. Compare
+filling pressure, peak port flow and motor demand as well.
+
+\topic{2.44.11\quad Convert an agreed error into a timing check}
+A shift satisfies $\|Q_*(t-\Delta t)-Q_*(t)\|\le
+|\Delta t|\|\mathrm dQ_*/\mathrm dt\|$ by integrating the derivative
+and using periodicity. Since $\int_0^1(\mathrm df/\mathrm du)^2\mathrm du=120/7$,
+$D_Q\le K_s|\Delta t|/T_h$ holds for the full pulse. For an allocated
+relative error $D_{\lim}$, $|\Delta t|\le T_hD_{\lim}/K_s$ is sufficient
+for the shift alone. A larger delay requires the exact check.
+
+\clearpage
+\waveheading{LIMIT SELECTION}{How do we set an error limit?}
+First specify what the waveform must preserve. A numerical limit follows
+only after a tolerable change in that quantity and the response to the
+pump disturbance are known. This page offers a conservative design
+calculation for the circuit team to test.
+
+\begin{nomenclature}
+$v(t)$ & Additional zero-mean pump flow error relative to a characterised baseline & $\mathrm{m^3/s}$\\
+$a_j,r_j,B_j$ & Baseline error of feature $j$, response remainder and upper bound on its magnitude & feature\\
+$h_j$ & Local sensitivity of feature $j$ to the flow history, using a period mean in the product & see text\\
+$m_j$ & Remaining feature margin after uncertainty and other errors & feature\\
+$\epsilon_v$ & Sufficient RMS limit on the additional disturbance for the included checks & $\mathrm{m^3/s}$\\
+\end{nomenclature}
+
+\topic{2.44.12\quad Work backwards from a specified output}
+Hold mean delivery, fluid, load and configuration fixed. Identify the
+response from controlled perturbations or a checked circuit model with
+the Windkessel team. For a feature in units $[z_j]$, $h_j$ has units
+$[z_j]\,\mathrm{s/m^3}$. Over a stated range of disturbances assume
+\begin{equation}
+ z_j-z_{j,*}=a_j+\langle h_jv\rangle+r_j,\qquad
+ |r_j|\le B_j,\qquad \langle v\rangle=0 .
+\end{equation}
+Subtracting the mean of $h_j$ leaves its product mean with $v$ unchanged.
+Cauchy--Schwarz gives $|\langle h_jv\rangle|\le\|h_j'\|\|v\|$ with
+$h_j'=h_j-\langle h_j\rangle$. Apply (F2.478) and the triangle inequality.
+\begin{equation}
+ m_j=L_j-|a_j|-U_j-B_j,\qquad
+ \boxed{\|v\|\le\epsilon_v=\min_{j:\,\|h_j'\|>0}
+ \frac{m_j}{\|h_j'\|}} .
+\end{equation}
+Require every $m_j\ge0$. A negative margin leaves this sufficient test
+unsatisfied. A zero sensitivity supplies no finite first-order limit.
+Use the smallest bound over the applicable outputs, only inside the
+tested domain. A larger error can still pass a direct comparison.
+Count each uncertainty source once. Bound effects of mean error
+separately if the mean is allowed to change.
+
+\topic{2.44.13\quad Check a case with a known response}
+For a signed volume in a fixed window $W$ of duration $\tau$ at the
+same plane, $h=T_m\mathbf 1_W$ since $\int_Wv\,\mathrm dt=\langle hv\rangle$.
+Its centred RMS is $\sqrt{\tau(T_m-\tau)}$. A remaining volume margin
+$m_V$ therefore gives the sufficient limit
+\begin{equation}
+ \boxed{\|v\|\le\frac{m_V}{\sqrt{\tau(T_m-\tau)}}},
+ \qquad 0<\tau<T_m .
+\end{equation}
+This protects a fixed window for any such disturbance. Equation (F2.474)
+instead bounds a deficit given a measured reversal window. Neither test
+protects an instantaneous peak from an arbitrarily narrow spike.
+
+{\small\raggedright [83] \href{https://doi.org/10.59161/JCGM106-2012}{JCGM 106:2012}, Section 8.3.2,
+guarded acceptance. The margin and sensitivity equations are PEAR
+derivations. No uncertainty distribution or coverage factor is assumed.\par}
+
+\clearpage
+\waveheading{CLOSURE DECISION}{What can we pass to valve design?}
+A real valve produces a particular disturbance. A direct test of that
+event can be less restrictive than protecting against every possible
+shape. Compare the whole circuit at fixed load and predeclare the motion
+and compensation strategy.
+
+\begin{nomenclature}
+$R_{e,0},x$ & Baseline reverse volume of one closure and change to that volume, $x=R_e-R_{e,0}$ & $\mathrm{m^3}$\\
+$c_j$ & Change of feature $j$ per unit change in event volume & $[z_j]/\mathrm{m^3}$\\
+$\ell_j$ & Feature limit after accounting for uncertainty and bounded response remainder & feature\\
+$\mathcal X_j$ & Allowed event changes from feature $j$ within the characterised range & set\\
+\end{nomenclature}
+
+\topic{2.44.14\quad Retain both signs and the measured baseline}
+Use paired tests at nearby event volumes with a consistent event shape.
+Fit $z_j-z_{j,*}=a_j+c_jx+r_j$ with a checked bound $|r_j|\le B_j$
+for this fit. Set $\ell_j=L_j-U_j-B_j$. For $\ell_j\ge0$ the robust
+linear test is
+\begin{equation}
+ |a_j+c_jx|\le\ell_j,\qquad
+ x_1=\frac{-\ell_j-a_j}{c_j},\qquad x_2=\frac{\ell_j-a_j}{c_j}
+ \quad(c_j\ne0).
+\end{equation}
+\begin{equation}
+ \boxed{\mathcal X_j=[\min(x_1,x_2),\max(x_1,x_2)]}
+ \quad\text{before restricting to the tested range.}
+\end{equation}
+For $c_j=0$ require $|a_j|\le\ell_j$. A negative $\ell_j$ leaves no
+interval under this test. Re-evaluate actual traces for changing peaks,
+missing crossings, uncertain phase, rebound or a different pulse shape.
+
+For example, for a systemic arterial systolic reference of 120 mmHg
+and non-zero sensitivity $c_{\rm sys}$ in mmHg/mL, a sufficient
+two-sided allowance for the event change in mL is
+\[
+ |x|\le\frac{3.60\,\mathrm{mmHg}-|a_{\rm sys}|-U_{\rm sys}-B_{\rm sys}}
+ {|c_{\rm sys}|}.
+\]
+This symmetric bound requires a non-negative numerator. The signed
+interval above keeps any benefit from the direction of change.
+
+\topic{2.44.15\quad Intersect the checks for one closure}
+Intersect the feature intervals with $x\ge-R_{e,0}$, the tested range
+and the feasible changes from Section 2.43. Where a full RMS limit is
+specified, apply (F2.475) with its own uncertainty allowance. For an
+AC-only limit centre both the baseline error and the sensitivity first.
+Use either the conservative bound on p.~170 or a justified direct
+response for the same output. Do not subtract the same margin twice.
+
+Translate surviving changes back using $R_e=R_{e,0}+x$. Keep any
+lower bound. Only under the port assumptions of (F2.451) may the swept
+volume be removed as in (F2.477). If event timing or shape varies
+independently, volume alone cannot specify the valve.
+
+\topic{Evidence before numerical acceptance}
+Record simultaneous raw traces, locations, trigger, transfer response,
+calibration and uncertainty. Verify sampling and bandwidth against the
+shortest reversal. Use a common period grid and check convergence of
+integrals, maxima and crossing times. Check P06 repeatability over
+independent runs. Reserve different loads for validation after calibration.
+Retain both return arrangements and the impeller alternatives.
+
+{\small\raggedright\textbf{Open for review.} Agree the signed reference
+traces, protected outputs, tolerances and uncertainty with the circuit
+team. No pump timing limit, valve backflow volume or phantom error
+percentage is adopted. A bench pass applies to the stated rig and duty.\par}
+\clearpage
+\endgroup
