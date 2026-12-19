@@ -393,6 +393,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** The [independent checks](derivation/check_return_storage.py) recovered the uniform-return benchmark at all three filling fractions by integrating the flow. The largest error in swing relative to stroke volume was below 3 parts in 100 million at 5,000 intervals per phase. A further 10,000 synthetic comparisons of starting volume and 2,000 tests of tank pressure and slope passed. Uniform return is an arithmetic check only. Actual storage demand needs the synchronised return and feed histories from the rig or coupled circuit model. No tank size, gas charge or operating level has been chosen.
 
+## For review · Size return storage against the inlet limits
+
+**19 December 2026.** [Section 2.39, pp. 138–141](derivation/pump.pdf) and its [LaTeX source](derivation/return-sizing.tex) connect the allowable pressure fluctuations to the volume swing at the return. Keep Decision 27 open. No footprint, liquid level, gas charge or supply has been chosen.
+
+**Common comparison.** Transfer each instantaneous inlet constraint to the return by adding the simultaneous signed feed drop, including any upstream rise once. For a direct path without branches or storage, require equal instantaneous end flows, all three pressure tests during filling and the correct mean over the full cycle. Retain the independent timing, volume, voltage, closed-inlet and phantom checks.
+
+**Storage.** An interval common to all filling instants gives a conservative first test. At a prescribed mean use the actual average stored volume and the two distinct excursions. For the vented vessel check required free-surface area, height and usable volume together. For the sealed vessel subtract the hydrostatic swing before inverting the gas law. Distinguish gas remaining at maximum liquid level from headspace at minimum liquid level. Retain the strict outlet condition at a tie. If the gas allowance is non-positive at nonzero liquid swing, no finite headspace passes that common interval.
+
+**Timed comparison.** Before rejecting a layout, use the synchronised flow, return pressure and feed-drop histories. For a linear reservoir the time-dependent constraints give an interval of reciprocal compliance, which can also bound the largest feasible area. For a sealed vessel test the non-linear pressure trace directly. Recompute the coupled histories for each duty, using the same pump and phantom targets. Return pressure offset, geometry, usable level range, flow histories and uncertainties are still required for numerical sizing.
+
+**Verification.** [Independent arithmetic checks](derivation/check_return_sizing.py) passed 12,000 fixed-mean compliance and area cases, 40,000 simultaneous pressure comparisons and 5,000 non-linear headspace and charge cases. Tests included the strict outlet boundary, both signs and zero stored volume relative to the mean, cancellation between return pressure and feed drop and a non-positive gas allowance. These checks use synthetic data. Bench validation remains open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

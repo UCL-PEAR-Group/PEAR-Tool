@@ -1,0 +1,262 @@
+% Decision 27 remains open. These are conditional bounds for one Mode I duty.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\sizetitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.39\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\sizetitle{VENTED MODE I}{Which pressure range can the return use?}
+Start with one duty $k$ and fixed flow and pressure histories. The
+piston inlet and the return connection are separate pressure taps.
+Move the limits to the return before sizing storage. Keep direct,
+vented and sealed returns open under Decision 27.
+
+\begin{nomenclature}
+$D(t)$ & Signed pressure drop from the return reference to the piston inlet, including any upstream assistance & Pa\\
+$b_{{\rm ret},j}$ & Instantaneous limits referred to the return tap, for filling ($L$), mechanics ($H$) and outlet opening ($O$) & Pa\\
+$L_R,H_R,O_R$ & Common lower limit, inclusive upper limit and excluded outlet threshold for the return pressure & Pa\\
+$\bar p_R$ & Required full-cycle mean gauge pressure at the liquid return tap & Pa\\
+$x(t)$ & Stored volume above the cycle minimum, $V_{\rm ret}(t)-\min V_{\rm ret}$ & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.39.1\quad Transfer the three limits}
+Use the passive feed $D=D_{f,0}$ from Section 2.37. With an upstream
+impeller at the return reference use $D=D_f-G_B$ from Section 2.10.
+Include any intervening suction line once. A downstream pump can
+change the return and outlet histories. Recompute them for that case.
+\begin{equation}
+ p_{\rm in}^g=p_{\rm ret}^g-D,\qquad
+ b_{{\rm ret},j}(t)=b_{{\rm in},j}(t)+D(t),\quad j\in\{L,H,O\}.
+\end{equation}
+Thus for every required forward filling instant $t\in\mathcal F_k$,
+\begin{equation}
+ \boxed{b_{{\rm ret},L}\le p_{\rm ret}^g\le b_{{\rm ret},H},
+ \qquad p_{\rm ret}^g<b_{{\rm ret},O}} .
+\end{equation}
+The inlet limits in (F2.376)--(F2.378) already include the installed
+valve. If additional dip and crest limits from (F2.351) are specified,
+intersect the inlet interval with $[P_k-a_k^-,P_k+a_k^+]$ before
+transferring it. Keep the strict outlet test. For a prescribed inlet mean
+$P_k$, the separate mean condition is
+\begin{equation}
+ \boxed{\bar p_R=\overline{p_{\rm ret}^g}=P_k+\overline D} .
+\end{equation}
+The overbar spans the mechanical cycle, including the closed inlet.
+
+\topic{2.39.2\quad Direct return without local storage}
+Enforce $Q_{\rm ret}=Q_f$ at a connection with no storage or branches.
+For the co-located distal Windkessel node of Section 2.38.4, use
+$p_{\rm ret}^g=p_C-R_dQ_f$. Otherwise use the actual pressure at the
+connection. Apply (F2.395) at every filling instant and (F2.396) for
+the mean. Retain compliance elsewhere in the loop. A rigid direct
+connection cannot reconcile unequal flows at its two ends.
+
+\topic{2.39.3\quad Form a conservative pressure interval}
+For the reservoir comparison take extrema over $\mathcal F_k$,
+assuming they are attained. With known feed and limit histories,
+\begin{equation}
+ L_R=\max b_{{\rm ret},L},\qquad H_R=\min b_{{\rm ret},H},\qquad
+ O_R=\min b_{{\rm ret},O}.
+\end{equation}
+If the timing of the feed drop relative to the limits is unknown,
+use $L_k+\max D$, $U_{H,k}+\min D$ and $U_{O,k}+\min D$, respectively,
+from Section 2.36. A common interval can be empty even when a
+time-varying trace passes (F2.395).
+
+\textbf{Volume input.} Obtain $x$ by integrating $Q_{\rm ret}-Q_f$ as in
+Section 2.38 and shifting the minimum to zero. Its maximum is
+$S_{\rm ret}$. Require cycle closure. Use the actual time average
+$\bar x$ over the full beat. It need not be half the range.
+
+\clearpage
+\sizetitle{LINEAR STORAGE}{How much compliance and surface area?}
+Require the full return pressure swing to fit the common interval
+on p.~138. This sufficient test for filling pressure covers any alignment
+of reservoir level with the limiting instants. Retain the separate
+mean and closed-inlet checks.
+
+\begin{nomenclature}
+$p_*$ & Return gauge pressure at the lowest liquid volume over the cycle & Pa\\
+$W_H,W_O,W$ & Swings available to the mechanical limit, outlet threshold and nearer of the two, respectively & Pa\\
+$\Delta p_R$ & Full-cycle peak-to-peak return pressure & Pa\\
+$h_*$ & Liquid height above the return pressure reference at minimum liquid volume & m\\
+\end{nomenclature}
+
+\topic{2.39.4\quad Allocate the pressure swing}
+For a monotonically increasing pressure--volume law, start at
+$p_*\ge L_R$. The peak is $p_*+\Delta p_R$. Subtract $p_*$ from both
+upper limits.
+\begin{align}
+ W_H&=H_R-p_*,\qquad W_O=O_R-p_*,\qquad W=\min\{W_H,W_O\},\\
+ \Delta p_R&\le W_H,\qquad \Delta p_R<W_O.
+\end{align}
+Setting $p_*=L_R$ gives the widest range if the level is free.
+For $S_{\rm ret}>0$, $W\le0$ fails this test. If $W_O\le W_H$, each size threshold based on $W$
+must be \emph{exceeded}. Equality would reach the outlet threshold.
+
+\topic{2.39.5\quad Invert the compliance relation}
+Let $S_{\rm ret}$ be the full-cycle liquid volume swing in (F2.385).
+For constant positive compliance, integrate $\mathrm dV=C_{\rm ret}
+\,\mathrm dp_{\rm ret}^g$. With $S_{\rm ret}>0$ and $W>0$,
+\begin{equation}
+ \Delta p_R=\frac{S_{\rm ret}}{C_{\rm ret}},\qquad
+ \boxed{C_{\rm ret,lim}=\frac{S_{\rm ret}}{W}} .
+\end{equation}
+The units are $\mathrm{m^3/Pa}$. For a non-linear vessel the ratio
+$S_{\rm ret}/\Delta p_R$ is a secant compliance. A derivative at one
+level cannot establish the full pressure swing.
+
+\topic{2.39.6\quad Atmospheric reservoir}
+For a rigid vessel of constant surface area $A_s$ vented to atmosphere,
+$p_*=\rho g_0h_*$. Use (F2.390) [26] to obtain
+\begin{equation}
+ C_{\rm ret}=\frac{A_s}{\rho g_0},\qquad
+ \boxed{A_{s,\rm lim}=\frac{\rho g_0 S_{\rm ret}}{W}} .
+\end{equation}
+At a fixed mean, (F2.396) sets the low level for a selected area.
+\begin{equation}
+ \boxed{h_*=\frac{P_k+\overline D}{\rho g_0}-\frac{\bar x}{A_s}} .
+\end{equation}
+For a prescribed mean and $0<\bar x<S_{\rm ret}$, the pressures at
+the two extremes are $\bar p_R-\bar x/C_{\rm ret}$ and
+$\bar p_R+(S_{\rm ret}-\bar x)/C_{\rm ret}$. Thus the fixed-mean threshold is
+\[
+ \boxed{C_{\rm ret,lim}^{\rm mean}=\max\!\left\{
+ \frac{\bar x}{\bar p_R-L_R},\
+ \frac{S_{\rm ret}-\bar x}{H_R-\bar p_R},\
+ \frac{S_{\rm ret}-\bar x}{O_R-\bar p_R}\right\}} .
+\]
+All denominators must be positive. Exceed the threshold if the third
+term ties or governs. Multiply by $\rho g_0$ for the area threshold.
+For zero swing test pressure directly. Check submergence separately.
+
+\clearpage
+\sizetitle{SEALED RESERVOIR}{How much gas space must remain?}
+A sealed vessel spends part of the available swing on the rise in
+liquid level. Only the remainder can accommodate gas compression.
+Use the same constant section and quasi-static head as on p.~139.
+The gas occupies a separate space outside the wet pump chamber.
+
+\begin{nomenclature}
+$V_{h,*},p_{h,*}$ & Largest gas volume and corresponding \emph{absolute} gas pressure, both at minimum liquid volume & $\mathrm{m^3}$, Pa\\
+$V_{h,\min}$ & Gas volume remaining at maximum liquid volume & $\mathrm{m^3}$\\
+$B_h$ & Pressure swing left for compression of the gas & Pa\\
+$\lambda(t)$ & Gas pressure divided by its value at minimum liquid volume & 1\\
+\end{nomenclature}
+
+\topic{2.39.7\quad Fix the reference state}
+Let $V_{h,*}>S_{\rm ret}>0$, $p_{h,*}>0$ and $n_h>0$. For a fixed
+mass of gas obeying the polytropic model in (F2.391) [4],
+\begin{align}
+ V_{h,\min}&=V_{h,*}-S_{\rm ret},\qquad
+ p_*=p_{h,*}-p_{\rm atm}+\rho g_0h_*,\\
+ \lambda(t)&=\left(\frac{V_{h,*}}{V_{h,*}-x(t)}\right)^{n_h},\\
+ p_{\rm ret}^g(t)&=p_*+\frac{\rho g_0 x(t)}{A_s}+p_{h,*}[\lambda(t)-1].
+\end{align}
+Subtract the two extreme pressures. For fixed area and gas pressure
+at the lowest liquid level, the complete pressure swing and gas allowance are
+\begin{align}
+ \Delta p_R&=\frac{\rho g_0 S_{\rm ret}}{A_s}
+ +p_{h,*}\left[\left(1+\frac{S_{\rm ret}}{V_{h,\min}}\right)^{n_h}-1\right],\\
+ B_h&=W-\frac{\rho g_0 S_{\rm ret}}{A_s}.
+\end{align}
+For $B_h\le0$ no finite gas space can satisfy the common interval.
+Increasing gas space cannot eliminate the hydrostatic term.
+
+\topic{2.39.8\quad Invert the gas law}
+For $B_h>0$ the pressure increases with $S_{\rm ret}/V_{h,\min}$.
+Solving at equality gives the two size thresholds
+\begin{equation}
+ \boxed{V_{h,\min}^{\rm lim}=
+ \frac{S_{\rm ret}}{(1+B_h/p_{h,*})^{1/n_h}-1}},\qquad
+ V_{h,*}^{\rm lim}=V_{h,\min}^{\rm lim}+S_{\rm ret}.
+\end{equation}
+Exceed the thresholds when the outlet controls or ties. For $n_h=1$
+the remaining gas threshold reduces to $p_{h,*}S_{\rm ret}/B_h$.
+Internal volume must include the minimum liquid inventory plus the
+\emph{largest} gas volume, with any unusable space accounted for.
+
+\topic{2.39.9\quad Impose the specified inlet mean}
+If gas charge is adjustable, take the cycle mean of (F2.405) to obtain
+\begin{equation}
+ \boxed{p_{h,*}=\frac{P_k+\overline D+p_{\rm atm}
+ -\rho g_0(h_*+\bar x/A_s)}{\overline\lambda}} .
+\end{equation}
+Check positivity and re-evaluate $p_*,W,B_h$ and the entire pressure
+trace. Changing the charge changes the size threshold. This calculation
+assumes constant atmospheric pressure over one beat.
+
+\clearpage
+\sizetitle{SYNCHRONISED DATA}{Can the timing change the decision?}
+For known traces use the actual inlet pressure at each instant.
+Pressure variations at the return can offset or reinforce variations
+in the feed drop. Applying a second worst-case ripple allowance would
+count the same effect twice.
+
+\begin{nomenclature}
+$w(t),d(t)$ & Stored volume and signed feed drop relative to their full-cycle means & $\mathrm{m^3}$, Pa\\
+$K_R$ & Reciprocal of constant hydraulic compliance & $\mathrm{Pa/m^3}$\\
+$Y_j(t)$ & Pressure available against inlet bound $j$ after accounting for the prescribed mean and feed variation & Pa\\
+\end{nomenclature}
+
+\topic{2.39.10\quad Check a linear return at a fixed mean}
+Set $w=x-\bar x$, $d=D-\overline D$ and $K_R=1/C_{\rm ret}>0$.
+When the mean requirement is met, subtract the cycle mean of (F2.394)
+from its instantaneous value. For a linear return,
+\begin{equation}
+ \boxed{r_k(t)=K_R w(t)-d(t)},\qquad
+ Y_j(t)=b_{{\rm in},j}(t)-P_k+d(t).
+\end{equation}
+Substituting into (F2.378) gives, at every filling instant,
+\begin{equation}
+ \boxed{Y_L(t)\le K_R w(t)\le Y_H(t),\qquad K_R w(t)<Y_O(t)} .
+\end{equation}
+
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Stored volume & Filling and mechanical limits & Seated outlet\\\midrule
+$w>0$ & $Y_L/w\le K_R\le Y_H/w$ & $K_R<Y_O/w$\\
+$w<0$ & $Y_H/w\le K_R\le Y_L/w$ & $K_R>Y_O/w$\\
+$w=0$ & $Y_L\le0\le Y_H$ & $0<Y_O$\\
+\bottomrule
+\end{tabular*}\par}
+Intersect the rows over time. For an atmospheric reservoir
+$A_s=\rho g_0/K_R$. The largest feasible $K_R$ gives the smallest
+area, subject to level and capacity. An excluded upper endpoint gives
+an unattained lower size limit. A positive lower bound on $K_R$ can
+also restrict the largest area.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \x/\title/\sign in {0/{Equal variations}/1,7.75/{Opposite variations}/-1}{
+ \begin{scope}[shift={(\x,0)}]
+ \node[font=\sffamily\small\bfseries] at (3.7,1.7) {\title};
+ \draw[ink!35,->] (.44,0)--(7.03,0);
+ \draw[accent,line width=1.35pt] plot[domain=0:1,samples=91,variable=\u]
+ ({.5+6.3*\u},{.54*sin(360*\u)});
+ \draw[ink,dashed,line width=1pt] plot[domain=0:1,samples=91,variable=\u]
+ ({.5+6.3*\u},{.54*\sign*sin(360*\u)});
+ \draw[orange!85!black,line width=1.3pt] plot[domain=0:1,samples=91,variable=\u]
+ ({.5+6.3*\u},{.54*(1-\sign)*sin(360*\u)});
+ \node at (3.7,-1.41) {$\ifdim\sign pt>0pt r_k=0\else r_k=2K_Rw\fi$};
+ \end{scope}
+}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 43.} Algebraic examples over one cycle. Teal shows
+$K_Rw$, dashed navy shows $d$ and orange shows the inlet ripple. Equal
+amplitudes can give different results. No sinusoidal duty is prescribed.\par}
+
+{\small\raggedright\textbf{Design check.} For a sealed vessel apply (F2.405)
+directly. Recompute the coupled flow, valve timing and pressure slope
+for each layout and duty. Check the closed phases and full delivered
+pulse. [26] \href{https://datatool.pumps.org/pump-fundamentals/sys-curves.html}{Hydraulic Institute, static head}.
+[4] \href{https://doi.org/10.3389/fmech.2023.1163293}{Costa and Sepehri (2023), Sec.~2}, gas model.\par}
+\clearpage
+\endgroup
