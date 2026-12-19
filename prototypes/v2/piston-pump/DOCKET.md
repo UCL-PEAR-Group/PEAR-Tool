@@ -363,6 +363,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** The [reproducible arithmetic check](derivation/check_fill_window.py) compared the intersection with direct pressure tests at 490,000 settings across 10,000 synthetic traces. The results agreed, including equality at each limit and the case where different times require incompatible settings. Bench validation remains open.
 
+## For review · Inlet pressure fluctuations during Mode I filling
+
+**19 December 2026.** [Section 2.36, pp. 128–130](derivation/pump.pdf) and its [LaTeX source](derivation/inlet-ripple.tex) distinguish two uses of the inlet trace. For measured timing, apply Section 2.35 to the signed waveform. For unknown timing, start with the instantaneous pressure limits before subtracting ripple. Allow either extreme at every required filling instant. Keep dip and crest allowances separate. Use the smaller allowance for a symmetric specification and retain the strict outlet-opening condition, including a tie.
+
+**Mean and slope.** Test the specified duty mean first. Only compare the midpoint when free to adjust the mean within the PDS and when limits stay fixed. Check the rate of change against the voltage equation once. Recompute the pressure and flow histories if valve response, flow, pressure recovery, load or drive losses change. The pressure test assumes an already seated outlet and leaves timing, net volume and the delivered pulse to separate checks.
+
+**Handover.** Use the same piston inlet tap for return pressure alone and both impeller placements. Record time-aligned pressure, signed flow and position. Report the governing instant, uncertainty and slope as well as the cycle mean and the largest positive and negative departures during required inlet flow. The upstream impeller rise also depends on simultaneous return pressure and feed loss. No waveform, supply, numerical tolerance or setting has been selected.
+
+**Verification.** The [Python arithmetic check](derivation/check_inlet_ripple.py) compared direct chamber and voltage inequalities with the pressure bounds for 320,000 fixed-mean and 50,000 free-mean cases across 10,000 synthetic traces. The checks covered strict and inclusive endpoints, zero width, slope sensitivity and the sinusoidal identity. The arithmetic passed. Physical validation remains open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

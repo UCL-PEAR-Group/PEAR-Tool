@@ -1,0 +1,213 @@
+% The tolerance is a proposed pressure screen, not a choice of hardware.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\rippletitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.36\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\rippletitle{VENTED MODE I}{How much can inlet pressure fluctuate?}
+At a fixed duty $k$, the mean pressure may be adequate while a dip
+interrupts filling or a crest opens the seated outlet. Specify the
+permissible departures at the piston inlet tap after the feed line.
+The target pressure pulse downstream has a separate specification.
+
+\begin{nomenclature}
+$L_k$ & Largest instantaneous lower pressure limit at the inlet during required filling & Pa\\
+$U_{H,k}$ & Smallest inclusive upper inlet limit from the chamber, assembly and drive & Pa\\
+$U_{O,k}$ & Smallest inlet pressure at which the seated outlet reaches its opening criterion & Pa\\
+$a_k^-,a_k^+$ & Non-negative magnitudes of the allowed dip and crest relative to the cycle mean & Pa\\
+\end{nomenclature}
+
+\topic{2.36.1\quad Separate ripple from the pressure limits}
+Retain the full-cycle mean $P_k$ from (F2.260). Over required forward
+inlet flow $\mathcal F_k$ the ripple can have a non-zero average.
+\begin{equation}
+ p_{\rm in}^g(t)=P_k+r_k(t),\qquad
+ \int_0^{T_m} r_k(t)\,\mathrm dt=0,\qquad
+ -a_k^-\le r_k(t)\le a_k^+\quad(t\in\mathcal F_k).
+\end{equation}
+For a known waveform, apply Section 2.35 directly. For unknown timing,
+allow either extreme at any filling instant. Take the limits in (F2.345)
+\emph{before} subtracting any ripple. Assume the extrema are attained.
+\begin{align}
+ L_k&=\max_{t\in\mathcal F_k}\big[\Lambda_I(t)+p_{c,\rm req}^{L}(t)\big],\\
+ U_{H,k}&=\min_{t\in\mathcal F_k}\big[\Lambda_I(t)+p_c^H(t)\big],\\
+ U_{O,k}&=\min_{t\in\mathcal F_k}\big[\Lambda_I(t)+X_O(t)+\Delta p_{\rm cr,O}\big].
+\end{align}
+Here $\Lambda_I$ is the signed pressure drop from the inlet tap to
+the wet cap. The two cap bounds include the local pressure floor and
+mechanical limits. $X_O$ is the gauge pressure just beyond the seated
+outlet and $\Delta p_{\rm cr,O}$ is its cracking differential.
+
+Use limits valid across the proposed variations. Include the drive
+slope check on p.~130. Recalculate if the flow, pressure recovery,
+valve motion or downstream pressure changes.
+
+\topic{2.36.2\quad Allow different dips and crests}
+At the trough require $P_k-a_k^-\ge L_k$. At the crest require both
+$P_k+a_k^+\le U_{H,k}$ and $P_k+a_k^+<U_{O,k}$. Rearranging gives
+\begin{equation}
+ \boxed{\begin{aligned}
+ a_k^-&\le P_k-L_k &&\text{(filling)},\\
+ a_k^+&\le U_{H,k}-P_k &&\text{(assembly and drive)},\\
+ a_k^+&< U_{O,k}-P_k &&\text{(seated outlet)}.
+ \end{aligned}}
+\end{equation}
+These conditions are exact for the stated pointwise uncertainty and
+can be conservative for a particular waveform. A negative allowance,
+or zero at the strict limit, rejects even zero ripple at this mean
+under this test. Do not clip such a result to zero.
+
+{\small\raggedright\textbf{Scope.} Apply Decision 26 after the outlet has
+reseated [5]. Check inlet opening before conduction using Section 2.28.
+The bound does not prove refill volume or valve closure.\par}
+
+\clearpage
+\rippletitle{MEAN AND AMPLITUDE}{Where is the greatest tolerance?}
+Keep a prescribed test mean fixed. If the mean is free, raising it
+increases the allowable dip and reduces the allowable crest by the same
+amount, provided the three limits stay fixed.
+
+\begin{nomenclature}
+$a_k$ & Symmetric bound on the magnitude of the inlet pressure deviation during filling & Pa\\
+$U_k$ & Smaller upper limit, with its inclusion determined by the active constraint & Pa\\
+$P_{\rm mid,k}$ & Midpoint of the unshifted pressure interval & Pa\\
+$a_{\rm sup,k}$ & Least upper bound on symmetric amplitude when the inlet mean is free & Pa\\
+\end{nomenclature}
+
+\topic{2.36.3\quad Specify a peak deviation from the mean}
+Set $a_k^-=a_k^+=a_k\ge0$. The resulting range of candidate means is
+\begin{equation}
+ \boxed{P_k\in[L_k+a_k,\ U_{H,k}-a_k]\ \cap\ (-\infty,U_{O,k}-a_k)} .
+\end{equation}
+At a chosen mean the smallest of the three margins in (F2.355) controls.
+If the outlet margin is smallest or tied, stay strictly below it.
+The peak-to-peak variation during filling is at most $2a_k$. A measured
+peak-to-peak value alone cannot locate either extreme relative to $P_k$.
+
+\topic{2.36.4\quad Balance the two margins if the mean is free}
+For some mean to pass, the smallest permitted mean must pass both
+upper tests. Hence
+\begin{equation}
+ \boxed{2a_k\le U_{H,k}-L_k,\qquad 2a_k<U_{O,k}-L_k} .
+\end{equation}
+First require $L_k\le U_{H,k}$ and $L_k<U_{O,k}$. Equating
+$P_k-L_k$ and $U_k-P_k$ then gives
+\begin{equation}
+ U_k=\min\{U_{H,k},U_{O,k}\},\qquad
+ \boxed{P_{\rm mid,k}=\frac{L_k+U_k}{2},\qquad
+ a_{\rm sup,k}=\frac{U_k-L_k}{2}} .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \x/\title in {0/{Mechanical limit first},7.68/{Outlet first or tied}}{
+ \begin{scope}[shift={(\x,0)}]
+ \node[font=\sffamily\small\bfseries] at (3.58,2.79) {\title};
+ \fill[accent!10] (.82,.55)--(3.58,2.28)--(6.34,.55)--cycle;
+ \draw[ink,->] (.43,.55)--(6.97,.55) node[right] {$P_k$};
+ \draw[ink,->] (.43,.55)--(.43,2.37) node[above] {$a_k$};
+ \draw[ink!45,dashed] (3.58,.55)--(3.58,2.28);
+ \draw[accent,line width=1.4pt] (.82,.55)--(3.58,2.28);
+ \fill[accent] (.82,.55) circle (2.2pt);
+ \ifdim\x pt=0pt
+  \draw[accent,line width=1.4pt] (3.58,2.28)--(6.34,.55);
+  \fill[accent] (6.34,.55) circle (2.2pt) (3.58,2.28) circle (2.2pt);
+ \else
+  \draw[accent,line width=1.4pt,dashed] (3.58,2.28)--(6.34,.55);
+  \draw[accent,fill=white,line width=1pt] (3.58,2.28) circle (2.6pt) (6.34,.55) circle (2.6pt);
+ \fi
+ \node[below] at (.82,.53) {$L_k$};
+ \node[below] at (3.58,.53) {$P_{\rm mid,k}$};
+ \node[below] at (6.34,.53) {$U_k$};
+ \end{scope}
+}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 39.} Shading marks permissible combinations for a
+positive interval width. Solid edges are included. A dashed sloping edge
+and hollow points are excluded. Both sketches use arbitrary scales.\par}
+
+For $U_{H,k}<U_{O,k}$ the midpoint permits the full half-width
+in this ideal calculation. For $U_{O,k}\le U_{H,k}$ the half-width
+can only be approached. Choose a smaller amplitude. A single feasible
+mean with $L_k=U_{H,k}<U_{O,k}$ allows no symmetric variation.
+
+Intersect the candidate means with the permitted duty settings [12].
+The midpoint is a design comparison. It does not override a prescribed
+mean, guarantee a control margin or minimise impeller power.
+
+\clearpage
+\rippletitle{DRIVE AND SUPPLY}{Why does the rate of change matter?}
+Pressure amplitude alone cannot bound the voltage needed to follow a
+pulse. Use the signed drive equation from Section 2.30 on smooth parts
+of vented Mode I refill. Preserve the same mechanical demand and loss
+history when making this comparison.
+
+\begin{nomenclature}
+$S_k$ & Upper bound on the magnitude of the time derivative of the inlet ripple & Pa/s\\
+$E_k^-,E_k^+$ & Lower and upper mean inlet pressure limits from the motor voltage equation before adding ripple & Pa\\
+$\omega_{\rm test}$ & Angular frequency of a single sinusoidal check signal & rad/s\\
+\end{nomenclature}
+
+\topic{2.36.5\quad Bound the voltage contribution once}
+With $\Lambda_I$ fixed as a function of time and $\tau_e=L_a/R_a$,
+substitute $p_c^g=P_k+r_k-\Lambda_I$ into (F2.288)--(F2.289).
+\begin{equation}
+ \Pi=P_k-\Lambda_I-\tau_e\dot\Lambda_I+r_k+\tau_e\dot r_k,
+ \qquad \Pi_{U,-}\le\Pi\le\Pi_{U,+}.
+\end{equation}
+For a measured waveform use the signed combination $r_k+\tau_e\dot r_k$.
+For unknown timing assume $|r_k|\le a_k$ and $|\dot r_k|\le S_k$.
+The triangle inequality gives
+\begin{equation}
+ |r_k+\tau_e\dot r_k|\le a_k+\tau_e S_k .
+\end{equation}
+These two contributions both have units of Pa. Their extremes need
+not coincide. A sufficient voltage test follows by taking both signs.
+\begin{align}
+ E_k^- &= \max_{t\in\mathcal F_k}
+ [\Pi_{U,-}(t)+\Lambda_I(t)+\tau_e\dot\Lambda_I(t)],\\
+ E_k^+ &= \min_{t\in\mathcal F_k}
+ [\Pi_{U,+}(t)+\Lambda_I(t)+\tau_e\dot\Lambda_I(t)] .
+\end{align}
+\begin{equation}
+ \boxed{E_k^-+a_k+\tau_e S_k\le P_k\le E_k^+-a_k-\tau_e S_k} .
+\end{equation}
+In the bounds on p.~128, use $E_k^-+\tau_e S_k$ as an additional
+lower limit and $E_k^+-\tau_e S_k$ as an additional inclusive upper
+limit. In this construction keep only physical, local and current
+limits in the other chamber terms. This replaces the voltage part of
+(F2.290). Count it once. Treat jumps and current continuity separately.
+
+\textbf{Analytical check.} For $r_k=a_k\sin(\omega_{\rm test}t)$, the sine
+and cosine terms give a peak over one test period of
+\[
+ \max_t|r_k+\tau_e\dot r_k|=a_k\sqrt{1+(\tau_e\omega_{\rm test})^2}.
+\]
+This recovers $a_k$ at zero inductance and shows the frequency
+dependence for equal amplitudes. No sinusoidal supply is assumed.
+
+\topic{2.36.6\quad Compare the supply arrangements}
+For the piston alone, assess the return pressure after the feed line.
+For an upstream impeller use (F2.84) with synchronous suction pressure
+$p_S$ and signed feed loss $D_f$. Its required static rise is
+\begin{equation}
+ G_B(t)=P_k+r_k(t)-p_S(t)+D_f(t).
+\end{equation}
+A downstream booster can change $X_O$ and the loop return. Recompute
+both. Preserve the inlet tap in all cases. Report the limiting phase,
+signed flow, mean and excursions with uncertainty. Check the full cycle
+including outlet closure, inlet opening, net delivery and the phantom pulse.
+
+{\small\raggedright\textbf{Basis.} Algebra from Sections 2.10, 2.27, 2.30 and
+2.33--2.35. [41] \href{https://doi.org/10.1038/s41467-024-53924-9}{Lin et al., Nat. Commun. 15 (2024), Eqs.~(15)--(18)}, brushed motor law.
+[5] \href{https://www.swagelok.com/downloads/WebCatalogs/EN/MS-02-440.pdf}{Swagelok CH Series, MS-02-440, p.~2}, cracking and reseal definitions.
+No hardware threshold or measured ripple is assumed.\par}
+\clearpage
+\endgroup
