@@ -1,0 +1,414 @@
+% Section 2.50. Seal material behaviour and motor demand. Conditional comparisons for review.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\matsealhead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.50\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{mrust}{HTML}{A6441C}
+\matsealhead{MATERIAL INPUTS}{What can hardness tell us about drag?}
+For the drive calculation, use signed seal force measured under the
+intended fluid and motion conditions. For groove design, measure how
+the compound and the installed ring respond to compression. Hardness
+helps compare candidate compounds before those results exist.
+
+\begin{nomenclature}[Unit]
+$H_A$ & Indentation hardness, measured on the Shore A scale & Shore A\\
+$E_H$ & Initial modulus estimate from a hardness correlation & MPa\\
+$E_0,G$ & Initial Young's modulus and shear modulus of the material model & Pa\\
+\end{nomenclature}
+
+\topic{2.50.1\quad Use a correlation within its stated domain}
+Qi, Joyce and Boyce [94] simulated indentation. For the Shore A portion
+of their approximation, with the modulus divided by one MPa,
+\begin{equation}
+ \log_{10}\!\left(\frac{E_H}{1\,\mathrm{MPa}}\right)
+ =0.0235H_A-0.6403,\qquad 20<H_A<80 .
+\end{equation}
+Taking the difference between two readings in this interval removes
+the intercept. The ratio depends only on the change in hardness.
+\begin{equation}
+ \frac{E_H(H_A+\Delta H_A)}{E_H(H_A)}=10^{0.0235\Delta H_A}.
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=1.0cm,y=5.3cm,font=\small\sffamily,text=ink]
+\foreach \y in {0.8,0.9,1.0,1.1,1.2,1.3}{
+\draw[ink!15] (-5,\y)--(5,\y);
+\node[left] at (-5,\y){\y};}
+\foreach \x in {-5,-4,-3,-2,-1,0,1,2,3,4,5}{
+\draw[ink] (\x,.74)--(\x,.723) node[below]{$\x$};}
+\draw[ink](-5,1.36)--(-5,.74)--(5,.74);
+\draw[dashed,ink!45](-5,1)--(5,1);
+\draw[accent,line width=1.25pt,domain=-5:5,samples=70]
+plot(\x,{exp(0.0541107497*\x)});
+\foreach \x/\y in {-5/.76296,0/1,5/1.31069}{\fill[accent](\x,\y)circle(2.1pt);}
+\node[rotate=90] at (-6.22,1.05){Modulus ratio};
+\node at (0,.505){Change in Shore A points};
+\node[anchor=west,text=mrust] at (-4.75,1.24){Fixed indentation model};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 58.} Sensitivity within the correlation. Five
+points higher gives an estimated modulus ratio of $1.311$. The plot
+does not prescribe a hardness range or predict the same change in drag.\par}
+
+\topic{2.50.2\quad Preserve the measurement method}
+Record the scale, specimen curvature and thickness, dwell, conditioning
+and temperature. In particular, keep Shore A and IRHD results separate
+[95]. Chain extensibility can change indentation at the same initial
+modulus [94]. Use the correlation for sensitivity only. Replace it
+with measured material data before inferring contact stresses.
+
+{\small\raggedright [94] \href{https://doi.org/10.5254/1.3547752}{Qi, Joyce and Boyce, Rubber Chemistry and Technology 76 (2003), 419--435}, Eqs.~(9a), (12a--b) and Figs.~13--15.
+[95] Public scope and method descriptions,
+\href{https://www.iso.org/standard/74967.html}{ISO 48-2:2018},
+\href{https://www.iso.org/standard/74969.html}{ISO 48-4:2018} and
+\href{https://store.astm.org/standards/d2240}{ASTM D2240, Sec.~4.1}.\par}
+
+\clearpage
+\matsealhead{COMPRESSION}{From the material test to the installed ring}
+Use a simple elastic law to interpret a compression test. Treat the
+installed ring as a separate contact problem. Even the same compound
+can have different responses under free expansion and confinement.
+
+\begin{nomenclature}[Unit]
+$\lambda,A_0,A$ & Current height divided by original height, then original and current loaded areas of the coupon & 1, $\mathrm{m^2}$\\
+$\Psi,F_c$ & Strain energy per reference volume and magnitude of the applied compressive force & Pa, N\\
+$q_n,q_\infty,\Delta q_j$ & Normal line load, relaxed limit and decaying contributions for one installed state & N/m\\
+$t_s,\tau_j$ & Time from completion of the squeeze step and positive relaxation times & s\\
+\end{nomenclature}
+
+\topic{2.50.3\quad Use free compression to estimate stiffness}
+For a homogeneous, incompressible neo-Hookean coupon with freely
+sliding platens and negligible bulging, the two transverse stretches
+equal $\lambda^{-1/2}$, giving $A=A_0/\lambda$. With $0<\lambda\le1$,
+\begin{equation}
+ \Psi=\frac{G}{2}(\lambda^2+2/\lambda-3),\quad
+ \frac{F_c}{A_0}=-\frac{{\rm d}\Psi}{{\rm d}\lambda}
+ =G(\lambda^{-2}-\lambda),\quad
+ \frac{F_c}{A}=G(\lambda^{-1}-\lambda^2).
+\end{equation}
+The initial slope against compressive strain $1-\lambda$ is $3G=E_0$
+[94]. Check the fit over the measured strain range. Reconsider it
+if rate, hysteresis or lateral constraint dominates. Setting
+$\lambda=1-s$ in the coupon formula cannot recover the confined
+ring pressure. Retain the actual groove and stretch from Section 2.49.
+
+\topic{2.50.4\quad Distinguish installation time from plunger dwell}
+Hold the fitted geometry, temperature and conditioning constant. At
+zero pressure difference, test whether normal load after a squeeze
+step can be represented by a monotone relaxation curve
+\begin{equation}
+ q_n(t_s)=q_\infty+\sum_j\Delta q_j\exp(-t_s/\tau_j),\qquad
+ q_\infty,\Delta q_j\ge0,\quad \tau_j>0 .
+\end{equation}
+This proposed line-load fit borrows the exponential form of a relaxation
+spectrum [96]. Fit only terms supported by the duration and resolution
+of the experiment. A single value cannot identify a time constant.
+Record changes in dimensions due to liquid uptake separately.
+
+Plunger reversal changes the direction of sliding. It leaves the ring
+installed. Keep the installation clock running through the cycle and
+log each stationary dwell separately. For changing squeeze or fluid
+state, the fixed-step expression requires reassessment.
+
+\topic{What the fit predicts at a fixed state}
+In the uniform, solid-contact limit with fixed $\mu$ and diameter $D$,
+$|F_{\rm pl}|=\mu\pi D q_n$. A decreasing normal load would reduce
+running resistance under those assumptions. A rising restart peak
+can coexist with that decrease if the interface changes during dwell.
+Record both signals before attributing the change to relaxation.
+
+{\small\raggedright [96] \href{https://doi.org/10.1016/j.ijhydene.2024.06.427}{Repplinger et al., International Journal of Hydrogen Energy 80 (2024), 1046--1061}, Fig.~6 and Eq.~(25). Their low-temperature sealing study
+supports the model form. No compound parameters are transferred.\par}
+
+\clearpage
+\matsealhead{IDENTIFICATION}{Can a pull test separate stiffness and friction?}
+A pull test gives the combined force needed for motor sizing. Even
+with exact geometry and noiseless data, it can leave two material
+parameters inseparable.
+
+\begin{nomenclature}[Unit]
+$F_i,K_i$ & Seal drag magnitude at condition $i$ and its known geometric multiplier in the idealised reduction & N, $\mathrm{m^2}$\\
+$\mu,\alpha$ & Effective sliding coefficient and arbitrary positive scale factor & 1\\
+$H(\varphi),N_p$ & Separating force on one half of a split bore and integrated scalar normal load & N\\
+$\theta,\varphi$ & Bore angle and angular orientation of the split-plane normal & rad\\
+\end{nomenclature}
+
+\topic{2.50.5\quad A direct test of identifiability}
+Assume the favourable limit of uniform solid sliding in (F2.564).
+Take known bore $D$, band width $w_i$, pressure shape $\chi_i$ and
+normalised peak $P(s_i)$ at squeeze $s_i$. If the shape and coefficient
+are unchanged by a stiffness rescaling,
+\begin{equation}
+ F_i=K_i\mu E_0,\quad K_i=\pi D\chi_i w_iP(s_i),\qquad
+ (\alpha E_0)(\mu/\alpha)=E_0\mu .
+\end{equation}
+Every row has the same relative sensitivity to both parameters.
+Even a sweep of squeeze values identifies at most the product under
+these assumptions. A matched normal-load test can identify an apparent
+friction coefficient. A coupon test independently constrains stiffness.
+Mixed contact adds unknowns. Preserve the measured drag as its own result.
+
+\topic{2.50.6\quad Check the split sleeve for angular bias}
+A nonuniform load changes the interpretation of (F2.568). With bore
+radius $R$ and angular line load $q_n(\theta)$, projection gives
+\begin{equation}
+ H(\varphi)=R\int_{-\pi/2}^{\pi/2}q_n(\varphi+\beta)\cos\beta\,{\rm d}\beta,
+ \qquad N_p=\pi\langle H\rangle_{\varphi}.
+\end{equation}
+The brackets denote a full angular mean. The identity follows by
+interchanging integrals since the cosine integrates to two. The
+field must stay fixed as the instrument orientation changes.
+
+For the diagnostic field $q_n=q_0(1+A_1\cos\theta+A_2\cos2\theta)$
+with mean $q_0>0$ and nonnegative load everywhere, direct integration gives
+\begin{equation}
+ \frac{H(\varphi)}{Dq_0}=1+\frac{\pi A_1}{4}\cos\varphi+
+ \frac{A_2}{3}\cos2\varphi .
+\end{equation}
+Four readings a quarter turn apart cancel these two harmonics. Higher
+harmonics can remain. Verify that rotating or reassembling the sleeve
+does not alter its gap, stiffness or the imposed offset. A static sleeve
+reading does not establish the moving normal load.
+
+\topic{Synthetic check of the measurement}
+Set $A_1=0.20$ and $A_2=0.15$ solely to test the equation. At
+$\varphi=0$, a single reading interpreted as a uniform load overstates
+$N_p$ by $20.7\%$. The four-orientation mean recovers the imposed load.
+This example tests angular bias without assuming a PEAR misalignment.
+
+\clearpage
+\matsealhead{LUBRICATION}{Which part of the interface carries load?}
+Positive velocity points towards the cap. Preserve the sign of the
+effort the drive must apply. A pressure gradient can assist motion
+even when the fluid dissipates energy.
+
+\begin{nomenclature}[Unit]
+$z,y,h$ & Axial coordinate, distance from the fixed bore and local film thickness & m\\
+$u,v,\eta$ & Axial fluid velocity, plunger velocity and dynamic viscosity & m/s, m/s, Pa\,s\\
+$p_f,\tau_f$ & Local film pressure and signed drive shear at the moving surface & Pa\\
+$N_a,\mu_b$ & Scalar load carried by solid contact and effective boundary friction coefficient & N, 1\\
+$A_f,F_{\rm surf}$ & Fluid-covered sliding area and integrated surface effort & $\mathrm{m^2}$, N\\
+\end{nomenclature}
+
+\topic{2.50.7\quad Solve a local fluid patch}
+Assume a locally parallel, fully wetted gap, no slip, constant viscosity
+and negligible inertia. With pressure uniform through the thickness,
+\begin{equation}
+ \eta\,\partial_{yy}u=\partial_z p_f,\qquad
+ u(0)=0,\quad u(h)=v,\qquad
+ u(y)=\frac{vy}{h}+\frac{\partial_z p_f}{2\eta}y(y-h).
+\end{equation}
+Differentiate at the moving surface. For a boundary contribution
+during sliding and $v\ne0$, a reduced surface balance [97] is
+\begin{equation}
+ \begin{aligned}
+ \tau_f&=\eta\,\partial_y u(h)=\frac{\eta v}{h}
+                 +\frac{h}{2}\partial_z p_f,\\
+ F_{\rm surf}&=\operatorname{sgn}(v)\mu_b N_a+
+                       \int_{A_f}\tau_f\,{\rm d}A .
+ \end{aligned}
+\end{equation}
+Each stress has units Pa. On a cylindrical band of diameter $D$ and
+width $w$ the full area is $\pi Dw$. At uniform thickness and zero
+gradient, entirely fluid-supported motion gives $\pi Dw\eta v/h$
+in the thin-gap limit. Count the wetted fraction once. Bulk viscosity
+alone cannot determine $h$, the solid load or the local pressure.
+
+\topic{2.50.8\quad Choose one force balance}
+A surface calculation needs the pressure on the actual moving faces.
+For the PEAR drive estimate, retain the full-bore pressure balance and
+measure its residual. Adding a film model to that same measured residual
+counts part of the load twice. The next two pages test this distinction
+in a solvable geometry.
+
+\topic{Consequence for the lead-screw drive}
+For a matched motion with a measured incremental signed demand
+$\Delta F$ in N, define $\Delta M$ in N\,m and $\Delta i$ in A as the
+extra motor torque and armature current. With the rigid direct coupling,
+\[
+ \Delta M=k_z\Delta F,\qquad
+ \Delta i=\frac{k_z}{K_t}\Delta F,\qquad k_z=\frac{\ell}{2\pi}.
+\]
+Here $\ell$ is lead in m/rev and $K_t$ is torque per ampere. Retain
+the electrical rate term in Section 2.47 for voltage checks. A different
+transmission needs its own force-to-torque relation.
+
+{\small\raggedright [97] \href{https://doi.org/10.3390/app13010153}{Kim et al., Applied Sciences 13 (2023), 153}, Eq.~(16), oil-lubricated
+rod seal simulation. Surface integration here follows the area element
+in Section 2.49 and the stated sign convention.\par}
+
+\clearpage
+\matsealhead{FORCE CHECK}{A fully separated annular film}
+Replace the ring temporarily by a rigid concentric piston with an open
+annular clearance. This exact steady comparison tests force accounting.
+It supplies no clearance or leakage prediction for a working seal.
+
+\begin{nomenclature}[Unit]
+$a,R,w$ & Moving radius, stationary bore radius and axial overlap & m\\
+$r,L,M$ & Radius in the liquid, log radius ratio and logarithmic mean of the squared radii & m, 1, $\mathrm{m^2}$\\
+$\Delta p,p_r^g$ & Cap pressure minus rear pressure, then rear gauge pressure & Pa\\
+$A_{\rm rod},B$ & Exposed rod cross-section and viscous force per unit speed & $\mathrm{m^2}$, N\,s/m\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\fill[accent!9](2.1,.81)rectangle(10.2,1.82);
+\filldraw[fill=ink!12,draw=ink](2.1,-.03)rectangle(10.2,.81);
+\draw[ink,very thick](.3,1.82)--(12,1.82);
+\draw[densely dashed,ink!60](.3,-.03)--(12,-.03);
+\draw[ink,->,very thick] (5.1,.29)--(7.2,.29)node[midway,above]{$v$};
+\draw[accent,->,thick] (7.8,1.19)--(4.55,1.19)node[midway,above]{$\Delta p>0$};
+\node at (1.13,.67){Rear};
+\node at (11.16,.67){Cap};
+\draw[<->](2.1,-.36)--(10.2,-.36)node[midway,fill=white]{$w$};
+\draw[<->](2.47,.81)--(2.47,1.82)node[midway,right]{$R-a$};
+\draw[->](10.6,-.36)--(11.92,-.36)node[right]{$+z$};
+\node[above] at (6.1,1.83){Stationary bore};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 59.} Upper half-section, with the rod omitted.
+The upper arrow gives the pressure-driven component for higher cap
+pressure. Wall motion also transports fluid towards the cap.\par}
+
+\topic{2.50.9\quad Solve the cylindrical momentum balance}
+For $0<a<R$, steady fully developed axial flow and no entrance losses,
+take $u(a)=v$, $u(R)=0$ and $\eta(r u')'/r=\Delta p/w$.
+Integrating twice and applying the two wall velocities gives
+\begin{equation}
+ \begin{aligned}
+ L&=\ln(R/a),\qquad M=\frac{R^2-a^2}{2L},\qquad B=\frac{2\pi\eta w}{L},\\
+ u(r)&=v\frac{\ln(R/r)}{L}
+   +\frac{\Delta p}{4\eta w}\left[r^2-R^2+2M\ln(R/r)\right].
+ \end{aligned}
+\end{equation}
+Use $-2\pi aw\eta u'(a)$ for the drive effort against surface traction.
+The actual pressure areas on the two ends give the remaining term.
+\begin{equation}
+ \begin{aligned}
+ F_{\rm surf}&=Bv+\pi(M-a^2)\Delta p,\\
+ F_{\rm face}&=\pi a^2\Delta p+A_{\rm rod}p_r^g,\\
+ F_{\rm fluid,req}&=Bv+\pi M\Delta p+A_{\rm rod}p_r^g .
+ \end{aligned}
+\end{equation}
+The final expression is the signed drive demand to overcome the fluid.
+Mechanical losses and acceleration are excluded. Equal pressures
+leave $A_{\rm rod}p_r^g+Bv$. At zero speed with higher cap pressure,
+pressure-driven fluid still exerts shear on the stationary piston.
+
+\clearpage
+\matsealhead{ENERGY CHECK}{When a force residual can change sign}
+Section 2.23 uses the cylinder bore to define hydraulic force. In the
+annular comparison, that convention assigns more area to the pressure
+difference than the moving solid presents. The difference has a
+measurable consequence for the residual.
+
+\begin{nomenclature}[Unit]
+$F_{\rm res}$ & Fluid demand remaining after full-bore pressure subtraction & N\\
+$Q_{\rm gap}$ & Laboratory-frame axial flow through the annulus, positive towards the cap & $\mathrm{m^3/s}$\\
+$Q_c,Q_r$ & Signed cap outflow and rear inflow for the steady comparison & $\mathrm{m^3/s}$\\
+$C$ & Pressure conductance of the open annular clearance & $\mathrm{m^3/(Pa\,s)}$\\
+$\mathcal D$ & Mechanical power dissipated in the film & W\\
+\end{nomenclature}
+
+\topic{2.50.10\quad Compare the two pressure areas}
+Subtract $F_{\rm hyd}=\pi R^2\Delta p+A_{\rm rod}p_r^g$. The common
+rear pressure term cancels, even for a nonzero rod diameter.
+\begin{equation}
+ \boxed{F_{\rm res}=F_{\rm fluid,req}-F_{\rm hyd}
+ = Bv-\pi(R^2-M)\Delta p} .
+\end{equation}
+Because $a^2<M<R^2$, increasing positive differential pressure raises
+the surface demand but reduces this residual. For a small gap $h=R-a$,
+$M=a^2+ah+O(h^2)$ and $B\simeq2\pi a\eta w/h$. The pressure terms in
+surface effort and residual have opposite leading signs.
+
+\topic{2.50.11\quad Close the flow and power balances}
+Integrate $2\pi r u(r)$ across the gap and add the volume rate swept
+by the solid. In this benchmark the rod exits the rear face.
+\begin{equation}
+ \begin{aligned}
+ C&=\frac{\pi}{8\eta w}\left[R^4-a^4-\frac{(R^2-a^2)^2}{L}\right],\\
+ Q_{\rm gap}&=\pi(M-a^2)v-C\Delta p,\\
+ Q_c&=\pi a^2v+Q_{\rm gap}=\pi Mv-C\Delta p,\qquad
+ Q_r=Q_c-A_{\rm rod}v .
+ \end{aligned}
+\end{equation}
+With $p_c^g=p_r^g+\Delta p$ the cross terms cancel exactly.
+\begin{equation}
+ \boxed{\mathcal D=F_{\rm fluid,req}v-(p_c^gQ_c-p_r^gQ_r)
+       =Bv^2+C(\Delta p)^2\ge0 .}
+\end{equation}
+This equals $2\pi\eta w\int_a^R r[u'(r)]^2\,{\rm d}r$.
+At rest the pressure-driven flow still dissipates energy. Do not force
+the residual to have the sign of velocity. Keep separate records of
+chamber pressures, plunger motion and measured flow. The rigid annulus
+is an analytical check derived here, outside the operating model.
+
+\topic{Numerical stability for thin gaps}
+For small $L$, the two large terms in $C$ nearly cancel. The bracket
+in (F2.582) can be written as $4a^2R^2\sinh L\,(\cosh L-\sinh L/L)$.
+Use $L^2/3+L^4/30+L^6/840+\cdots$ for the second factor in parentheses.
+The leading conductance is $\pi a h^3/(6\eta w)$, positive for an open gap.
+
+\clearpage
+\matsealhead{BENCH DECISION}{What should we measure first?}
+Measure the change in drive effort when the piston seal is added to
+a guided assembly. Start at equal chamber pressures. Compare both
+directions at the same positions, then introduce the differential
+pressures seen in each pump mode.
+
+\begin{nomenclature}[Unit]
+$F_+,F_-$ & Corrected incremental efforts at equal forward and reverse speeds, both signed towards the cap & N\\
+$F_{\rm odd},F_{\rm even}$ & Parts that reverse sign and remain unchanged on reversing the motion, respectively & N\\
+$\delta i,\delta p_c$ & Armature current error and cap pressure error & A, Pa\\
+$\delta F$ & Their contribution to the inferred drag error & N\\
+\end{nomenclature}
+
+\topic{2.50.12\quad Use paired motions and separate starts}
+Correct each test for inertia and full-bore thrust, including both
+chamber pressures. Subtract a matched guide and rod baseline. Changing
+the contact can alter the guide reaction. If this cannot be controlled,
+report the incremental assembly load.
+\begin{equation}
+ F_{\rm odd}=\frac{F_+-F_-}{2},\qquad
+ F_{\rm even}=\frac{F_++F_-}{2}.
+\end{equation}
+Match pressure, speed magnitude, position, temperature, fluid,
+installation age and prior rest. Even effort can reflect pressure
+area, film asymmetry, changed contact or sensor bias. Check zero and
+reversed differential. A force decomposition alone cannot identify
+the cause.
+
+At a true hold, record the peak preceding sustained slip, direction,
+dwell and force ramp. Use plunger position alongside flow onset.
+Record continuous zero-dwell reversals separately [98,99].
+
+\topic{2.50.13\quad Check whether the signal is resolvable}
+For the direct screw only, hold other inputs exact in Section 2.23.
+With $k_z$ the travel per radian and $K_t$ the motor torque constant,
+\begin{equation}
+ \delta F=(K_t/k_z)\delta i-\pi R^2\delta p_c .
+\end{equation}
+Using the Section 2.47 comparison of $12$ mm/rev, $0.090$ N\,m/A
+and $60$ mm bore, a $1$ mmHg cap error mimics $0.377$ N, equal in
+magnitude to $8.00$ mA. These are sensitivities. Include rear pressure,
+alignment, current calibration and timing errors in the uncertainty.
+
+Repeat across assemblies. Reserve independent conditions for force,
+leakage and timing checks. Compare the full signed load with both
+motor limits in Section 2.47. No material or drive setting is approved.
+
+{\small\raggedright [98] \href{https://doi.org/10.1016/j.engfailanal.2024.109226}{Tao et al., Engineering Failure Analysis (2025), 109226},
+water-emulsion rod O-rings, abstract and accessible excerpts only.
+[99] \href{https://sealing-conference.com/publications/isc/2022/B07.pdf}{Feuchtm\"uller et al., ISC 2022}, Fig.~2 and Sec.~3,
+oil-lubricated U-cup, $30$--$10\,000$ s rests. Neither supplies a
+PEAR breakaway law. See \texttt{check\_seal\_material.py} for checks.\par}
+\clearpage
+\endgroup

@@ -533,6 +533,24 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Numerical checks](derivation/check_piston_seal.py) cover 5,000 synthetic tolerance cases, 80,000 size and offset combinations, the published fit evaluation, force symmetry, the small-offset expansion and the ideal split sleeve integral.
 
+## For review · Seal material, lubrication and motor demand
+
+**19 December 2026.** [Section 2.50, pp. 207–213](derivation/pump.pdf) and [working equations](derivation/seal-material.tex) combine three independent reviews of material response, lubrication and experimental identifiability. The following choices are proposed for discussion. Material, hardware, numerical fit and drive settings remain open.
+
+| Review | Consequence for V2 | Discriminating check |
+| --- | --- | --- |
+| Elastomer response | Hardness can support a sensitivity calculation. Installation age and stationary dwell are separate variables. | Characterise a conditioned coupon and measure relaxation under fixed installed squeeze. |
+| Lubrication | Separate boundary friction, fluid shear and pressure thrust in the analytical model. A measured full-bore residual already includes the effect of the pressure reference. | Compare forward and reverse efforts at matched position and both chamber pressures. Record pressure, motion, flow and bypass together. |
+| Independent review | Axial drag alone cannot recover both modulus and coefficient in (F2.574). Split sleeve response also depends on angular loading. | Constrain one parameter independently, check the sleeve in several orientations and account for guide reaction. |
+
+**Proposed drive input.** Use the incremental signed force observed after adding the piston seal, correcting each run for inertia, pressure and matched baseline losses. If the guide load changes, attribute the result to the assembly. Keep breakaway, continuous reversal and running drag separate. Carry the signed history into Section 2.47 once. The lead-screw current sensitivity applies only to that transmission.
+
+**Cross-check.** A fully open, concentric annular gap isolates the pressure accounting in (F2.579)–(F2.583). Its residual can change sign while total dissipation remains nonnegative. This benchmark cannot predict leakage or material performance of the installed ring.
+
+**Numerical evidence.** [Independent checks](derivation/check_seal_material.py) evaluate parameter rescaling, the coupon energy derivative, installation time, the split sleeve integral and a finite-volume solution of the annular flow. The maximum scaled error across force, flow and dissipation for 54 synthetic cases fell from about 0.000678 at 16 intervals to 0.000000662 at 512. Each difference is divided by the larger of unity and the magnitude of its dimensionless reference. Seven additional small gaps test the asymptotic conductance. No bench calibration or hardware validation is claimed.
+
+**Next decision.** Agree which controlled changes can be made in a matched test of the guided carriage with and without the piston seal. Establish the measurement uncertainty and acceptable bypass, breakaway and waveform limits before assessing independent assemblies.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
