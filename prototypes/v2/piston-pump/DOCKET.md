@@ -519,6 +519,20 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Checks.** [Arithmetic checks](derivation/check_seal_guide.py) use 5,000 synthetic cases including 40,000 squeeze corners, two-dimensional guide offsets, shaft coupling, moment reactions and loss envelopes. Hardware performance remains unmeasured.
 
+## For review · Piston seal compression, pressure and drag
+
+**19 December 2026.** [Section 2.49, pp. 201–206](derivation/pump.pdf) and [working equations](derivation/piston-seal.tex) treat one circular-section piston ring as an analytical reference. Product, nominal dimensions, seal count and material remain open.
+
+**Manufacture.** Use (F2.557)–(F2.560) to invert the loose and tight squeeze conditions into a feasible nominal groove root diameter interval. Under fixed fitted section bounds and independent size limits, a unit of additional radial offset allowance consumes four units of the nominal diameter interval. Reassess stretch for each actual root diameter. Check fill, land clearance, groove flanks, extrusion and fluid compatibility separately.
+
+**Force and pressure.** The radial fits of Green and English [93] compare two static numerical restraint conditions. Peak pressure alone does not identify the contact width, pressure distribution, lubricant shear or fraction of load carried by the solid. Use the sliding integral in (F2.563) or measure piston drag directly. Retain the directional restart test. The chamber pressure thrust is already included in the drive model.
+
+**V1 diagnostic.** Under smooth circumferentially uniform response with full contact and small eccentricity, minimum squeeze and the transverse reaction change at first order. The integrated axial seal drag has no linear offset term. Check offset, guide reactions, bypass and drag independently. Compare opposite offsets under matched conditions. No V1 cause is established.
+
+**Evidence to collect.** Measure the installed bore and root over travel, fitted section, temperature and fluid state. Measure the loss after correcting for guide load, inertia and pressure. Vary the sign of the chamber differential independently of stroke direction where possible. Quantify leakage separately from friction and reserve independent cases for bench validation.
+
+**Verification.** [Numerical checks](derivation/check_piston_seal.py) cover 5,000 synthetic tolerance cases, 80,000 size and offset combinations, the published fit evaluation, force symmetry, the small-offset expansion and the ideal split sleeve integral.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

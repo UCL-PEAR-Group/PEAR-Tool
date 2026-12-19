@@ -1,0 +1,376 @@
+% Section 2.49. Piston seal compression and friction. Conditional comparisons for review.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\psealhead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.49\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{pcopper}{HTML}{A94917}
+\psealhead{PISTON SEAL}{Where does the seal lose compression?}
+Start with one circular-section ring carried by the plunger. The
+loosest sector governs the minimum geometric compression. The drive
+feels drag integrated around the entire bore. These two measures can
+respond very differently to the same alignment error.
+
+\begin{nomenclature}[Unit]
+$R,r$ & Cylinder radius $D/2$ and piston groove root radius $G_p/2$ & m\\
+$e,\theta$ & Offset of the groove centre from the bore centre and polar angle measured from the offset direction & m, rad\\
+$c,h(\theta)$ & Effective section diameter before radial squeeze and space measured along a bore radius & m\\
+$s_0,s(\theta)$ & Concentric and local squeeze fractions & 1\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\filldraw[fill=accent!7,draw=ink,very thick] (0,0)circle(2.05);
+\filldraw[fill=ink!9,draw=ink,thick] (.31,0)circle(1.40);
+\draw[ink!60,dashed] (-2.28,0)--(2.26,0);
+\fill (0,0)circle(.037) (.31,0)circle(.037);
+\draw[pcopper,<->,thick] (-2.05,0)--(-1.09,0);
+\draw[accent,<->,thick] (1.71,0)--(2.05,0);
+\draw[ink!75] (-1.61,.12)--(-2.07,.81)--(-2.6,.81)
+node[left,align=right,text=pcopper]{Loose side\\$h_0+e$};
+\draw[ink!75] (1.88,.14)--(2.34,.81)--(2.63,.81)
+node[right,align=left,text=accent]{Tight side\\$h_0-e$};
+\draw[->] (0,-.70)--(0,-.02);
+\draw[->] (.31,-.70)--(.31,-.02);
+\node at (.155,-.94){Offset $e$};
+\draw[->,ink,thin] (0,0)--(65:2.05);
+\draw[ink] (.73,0) arc(0:65:.73);
+\node at (.81,.54){$\theta$};
+\draw[->,ink] (-3.05,-1.73)--(-1.34,-1.52);
+\node[anchor=east] at (-3.05,-1.73){Bore};
+\draw[->,ink] (3.08,-1.76)--(1.18,-1.09);
+\node[anchor=west] at (3.08,-1.76){Groove root};
+\end{tikzpicture}\par
+\end{center}
+{\small\textbf{Figure 56.} Transverse section through the groove.
+The annulus is space available to the seal. Offset is exaggerated.
+The drawing shows the two rigid boundaries before modelling deformation.\par}
+
+\topic{2.49.1\quad Resolve the local space}
+Take the bore centre as the origin and the root centre at $(e,0)$.
+The intersection of a bore ray with the groove circle gives, for
+$0\le e<r$ and $r+e<R$,
+\begin{equation}
+ h(\theta)=R-e\cos\theta-\sqrt{r^2-e^2\sin^2\theta},
+ \quad h_0=R-r,\quad s(\theta)=1-\frac{h(\theta)}{c}.
+\end{equation}
+This is a geometric measure. The deformed rubber can redistribute load
+between sectors. For constant $c$, the two extreme values are exact.
+\begin{equation}
+ s_0=1-\frac{D-G_p}{2c},\qquad
+ \boxed{s_{\min}=s_0-\frac{e}{c},\quad s_{\max}=s_0+\frac{e}{c}} .
+\end{equation}
+An offset of one per cent of the fitted section shifts each extreme
+by one percentage point. A zero or negative minimum flags loss of
+geometric preload at that sector. Establish sealing by testing bypass.
+
+\topic{What changes when the groove root is enlarged?}
+Holding $D$ fixed, allow the effective section to vary with ring stretch.
+The differential of the concentric expression is
+\[
+ \frac{{\rm d}s_0}{{\rm d}G_p}=\frac{1}{2c}
+ +\frac{h_0}{c^2}\frac{{\rm d}c}{{\rm d}G_p}.
+\]
+A section that thins as the root enlarges offsets part of the effect
+of a shallower groove. Use the installed section law for the selected
+compound or retain bounds on $c$ [91].
+
+\clearpage
+\psealhead{TURNING LIMITS}{Which groove diameters remain feasible?}
+Use the working bore limits and the installed section range to solve
+for the dimension that would be turned on the piston. The outcome is
+an interval. No nominal bore, material or numerical tolerance is assumed.
+
+\begin{nomenclature}[Unit]
+$G_0,T_G$ & Nominal groove root diameter and bilateral diametral half-tolerance, $G_p=G_0\pm T_G$ & m\\
+$D_\pm,c_\pm$ & Upper and lower working bore and effective section limits & m\\
+$e_\ast,s_L,s_U$ & Largest radial offset over travel and allowable lower and upper squeeze fractions & m, 1, 1\\
+$W,D_\ell$ & Groove width and adjacent piston land diameter & m\\
+$d_0,c_0$ & Free ring inside diameter and free circular section diameter & m\\
+$V_{\rm ring},V_{\rm cav}$ & Ring material volume and available gland volume & $\mathrm{m^3}$\\
+$\phi$ & Fraction of available volume occupied by ring material & 1\\
+\end{nomenclature}
+
+\topic{2.49.2\quad Invert the two squeeze inequalities}
+Use the largest bore, smallest root and smallest section for the loose
+side. Reverse the limits for the tight side. Section 2.48 then gives
+\begin{equation}
+ \begin{aligned}
+ G_{\rm low}&=D_++T_G+2e_\ast-2c_-(1-s_L),\\
+ G_{\rm high}&=D_--T_G-2e_\ast-2c_+(1-s_U),\\
+ &\hspace{8mm}\boxed{G_{\rm low}\le G_0\le G_{\rm high}} .
+ \end{aligned}
+\end{equation}
+Every extra micrometre of possible radial offset consumes four
+micrometres of the nominal diameter interval. If the interval is empty,
+examine alignment, size variation and the allowable squeeze range.
+For fixed section limits the midpoint gives equal dimensional margin.
+A fitted section that depends on root diameter requires recalculation
+for each candidate [91]. The turning depth is $(D_\ell-G_p)/2$.
+
+\topic{2.49.3\quad Check width and fill independently}
+For an ideal torus, multiply its section area by its centreline
+circumference. For a rectangular gland, subtract the root cylinder
+from the bore over width $W$. With the root fully contained,
+\begin{equation}
+ V_{\rm ring,0}=\frac{\pi^2}{4}(d_0+c_0)c_0^2,\quad
+ V_{\rm cav,ideal}=\frac{\pi W}{4}(D^2-G_p^2),\quad
+ \phi=\frac{V_{\rm ring}}{V_{\rm cav}} .
+\end{equation}
+The ideal volume is unchanged by offset. Local squeeze still changes.
+Check maximum conditioned ring volume against minimum actual cavity,
+including fillets and inserts. For approximately incompressible fitting,
+stretch changes section without changing material volume. Avoid a
+second volume correction. Check land contact and extrusion at both
+pressure signs. Increasing $G_p$ at fixed $D$ and $W$ reduces cavity
+volume and increases squeeze if $c$ is fixed.
+
+{\small\raggedright [91] Trelleborg Sealing Solutions,
+\href{https://www.trelleborg.com/seals/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/o_ring_gb_en.pdf?openpdf=1&rev=e614d1618fe34d73b2645a6a84b5bc5c}{\emph{O-Ring}, June 2024},
+Secs.~B.2.3--B.2.5. The catalogue suggests at most $85\%$ fill to
+provide expansion and tolerance space. Use that figure as a preliminary
+reference only. Check its basis against the actual service condition.\par}
+
+\clearpage
+\psealhead{CONTACT PRESSURE}{What does compression tell us about pressure?}
+Geometry gives squeeze. Converting it into contact pressure requires
+a material and a restraint model. Compare two published numerical
+cases to see what changes when the groove constrains the ring.
+
+\begin{nomenclature}[Unit]
+$E_0$ & Elastic modulus used to normalise the source model & Pa\\
+$p_{\rm pk}$ & Peak compressive contact stress on a primary wall & Pa\\
+$P_U,P_R$ & Normalised peak stresses for unrestrained and laterally restrained radial compression & 1\\
+\end{nomenclature}
+
+\topic{2.49.4\quad Compare like loading directions}
+Green and English [93] fitted their static, axisymmetric finite element
+results. Use the radial primary-wall rows of Table I, their Eq.~(10).
+With fractional squeeze $s$ and $P=p_{\rm pk}/E_0$,
+\begin{equation}
+ \begin{aligned}
+ P_U(s)&=3.4591s-11.2857s^2+21.7583s^3,\\
+ P_R(s)&=4.9363s-32.3232s^2+123.630s^3 .
+ \end{aligned}
+\end{equation}
+\begin{center}
+\begin{tikzpicture}[x=.73cm,y=7.1cm,>=latex,font=\small\sffamily,text=ink]
+\foreach \v in {0,0.1,0.2,0.3,0.4,0.5}{
+ \draw[ink!14] (0,\v)--(16,\v);
+ \node[left] at (0,\v){\v};}
+\foreach \v in {0,3.2,6.4,9.6,12.8,16}{
+ \draw[ink] (\v,0)--(\v,-.011)node[below]{\v};}
+\draw[ink] (0,.51)--(0,0)--(16,0);
+\node[rotate=90] at (-1.74,.25){Peak stress / modulus};
+\node at (8,-.113){Radial squeeze (\%)};
+\draw[thick,dotted,ink!50] (9.6,0)--(9.6,.32);
+\draw[accent,line width=1.2pt,domain=0:16,samples=100]
+ plot (\x,{(.01*\x)*(3.4591+(.01*\x)*(-11.2857+21.7583*.01*\x))});
+\draw[pcopper,line width=1.2pt,dashed,domain=0:16,samples=100]
+ plot (\x,{(.01*\x)*(4.9363+(.01*\x)*(-32.3232+123.630*.01*\x))});
+\fill[pcopper] (9.6,.285374)circle(2pt);
+\fill[accent] (9.6,.247315)circle(2pt);
+\draw[pcopper,line width=1.1pt,dashed] (.55,.454)--(1.65,.454);
+\node[right,text=pcopper] at (1.8,.454){Restrained};
+\draw[accent,line width=1.1pt] (.55,.389)--(1.65,.389);
+\node[right,text=accent] at (1.8,.389){Unrestrained};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 57.} First five squeeze increments of the source
+calculation, with zero as the reference. Lines are polynomial fits.
+At $s=0.096$ the values are $0.2854$ and $0.2473$, respectively. The
+restrained fit gives about $15.4\%$ higher peak stress. The marked
+squeeze is a source calculation point, with no preferred design status.\par}
+
+\topic{What can be transferred to V2?}
+The two calculations use frictionless radial compression with different
+lateral constraints. Their specific wall conditions and material model
+matter. A real groove can engage its flanks partway through deformation.
+Neither curve bounds every installed ring or predicts running friction.
+Use measured compound response and actual groove geometry for V2.
+Keep chamber differential pressure separate from contact stress.
+
+{\small\raggedright [93] Green I, English C.
+\href{https://itzhak.green.gatech.edu/rotordynamics/STRESSES\%20AND\%20DEFORMATION\%20OF\%20COMPRESSED\%20ELASTOMERIC\%20O-RING\%20SEALS.pdf}{Stresses and deformation of compressed elastomeric O-ring seals}.
+14th International Conference on Fluid Sealing, 1994.
+Figs.~7, 12, 17--18 and Table I. Numerical conference study.\par}
+
+\clearpage
+\psealhead{AXIAL DRAG}{From contact pressure to drive force}
+The piston seal presses against the cylindrical wall over a band.
+Peak pressure describes one point. To estimate friction, sum the
+traction over the band and around the circumference.
+
+\begin{nomenclature}[Unit]
+$z,w$ & Axial coordinate across the contact and local band width & m\\
+$p_n,p_a$ & Nominal compressive pressure and contribution carried by solid contact per nominal area & Pa\\
+$q_n,q_a$ & Total normal load and solid normal load per unit circumference & N/m\\
+$\chi,\mu$ & Pressure profile factor and effective solid sliding coefficient & 1\\
+$g,\tau_f$ & Axial drive effort per unit circumference and signed film shear demand per nominal area & N/m, Pa\\
+$N_p,F_{\rm pl}$ & Integrated scalar normal load and signed drive effort due to piston seal drag & N\\
+\end{nomenclature}
+
+\topic{2.49.5\quad Preserve the shape of the pressure distribution}
+At a given angle, time and operating state, integrate over the band.
+For a positive peak, define the profile factor by
+\begin{equation}
+ q_n=\int p_n\,{\rm d}z=\chi w p_{\rm pk},\qquad
+ \chi=\frac{1}{w}\int\frac{p_n}{p_{\rm pk}}\,{\rm d}z,\quad
+ q_a=\int p_a\,{\rm d}z .
+\end{equation}
+A rectangular pressure profile has $\chi=1$. A triangular profile has
+$\chi=1/2$. Both can have identical peak and width while producing
+different normal loads. The source fits alone cannot fix $q_n$.
+
+\topic{2.49.6\quad Add the shear on the moving interface}
+With $v$ the signed plunger velocity, take $\sigma=\operatorname{sgn}v$.
+For sliding, approximate solid shear by a local effective Coulomb law,
+with $\mu$ constant across each band. Use a separate film contribution
+where supported by evidence. With $\mathrm{d}A=R\,{\rm d}\theta\,{\rm d}z$,
+\begin{equation}
+ \begin{aligned}
+ g&=\sigma\mu q_a+\int\tau_f\,{\rm d}z,\\
+ F_{\rm pl}&=R\int_0^{2\pi}g\,{\rm d}\theta,\qquad
+ N_p=R\int_0^{2\pi}q_n\,{\rm d}\theta .
+ \end{aligned}
+\end{equation}
+For uniform, wholly solid sliding with negligible film shear, this gives
+\begin{equation}
+ \boxed{F_{\rm pl}=\sigma\mu\pi D\,\chi w p_{\rm pk}} .
+\end{equation}
+The units are $\mathrm{m^2\,Pa=N}$. In mixed lubrication, applying the
+same coefficient to the entire normal load can misrepresent drag.
+A coefficient fitted to total measured friction already includes the
+film effect at that condition. At rest use directional breakaway
+thresholds from Section 2.48. Keep the pressure thrust in $F_{\rm hyd}$.
+
+\topic{Separate preload from the effect of fluid pressure}
+At matched position, signed speed, temperature, wetting and rest
+history, use the signed differential $\Delta p_p=p_c^g-p_r^g$ in Pa.
+Record the additional axial resistance in newtons as
+\[
+ \Delta F_{\rm pl}=F_{\rm pl}(v,\Delta p_p)-F_{\rm pl}(v,0).
+\]
+Hold the low-side pressure fixed for each comparison and report both
+pressures. Compare both signs of the differential. This measurement
+allows a nonlinear response and requires no assumed pressure multiplier.
+
+{\small\raggedright [E2] \href{https://doi.org/10.3390/lubricants10040056}{Feuchtm\"uller et al., Lubricants 10 (2022), 56},
+Eqs.~(1), (5) and Sec.~3.2.2. Their oil-lubricated polyurethane rod seals
+illustrate film effects. No coefficient is transferred to a piston ring.\par}
+
+\clearpage
+\psealhead{ALIGNMENT}{Can low drag conceal a loose sector?}
+Yes, even with a smooth contact law. A small offset unloads one side
+while loading the opposite side. Their axial contributions can cancel
+to first order. This matters when using motor current to diagnose V1.
+
+\begin{nomenclature}[Unit]
+$\epsilon$ & Radial offset divided by effective ring section, $e/c$ & 1\\
+$g_0,g'_0,g''_0$ & Signed axial effort per unit circumference at $s_0$ and its first two derivatives with respect to squeeze & N/m\\
+$F_x,q'_{n,0}$ & Transverse force on the ring along the offset and derivative of the normal line load at $s_0$ & N, N/m\\
+\end{nomenclature}
+
+\topic{2.49.7\quad Compare local squeeze and integrated drag}
+Consider a smooth, fully contacting state with $e\ll r$ and $e\ll c$.
+Use the same local response $g(s)$ around the bore at fixed velocity,
+differential pressure, temperature and wetting history. Expanding
+the exact radial space of (F2.557) at fixed $c/r$ gives
+\begin{equation}
+ s(\theta)=s_0+\epsilon\cos\theta
+ -\frac{c}{2r}\epsilon^2\sin^2\theta+O(\epsilon^4).
+\end{equation}
+Expand $g$ around $s_0$. The mean of $\cos\theta$ is zero and those
+of $\sin^2\theta$ and $\cos^2\theta$ are both $1/2$. Therefore
+\begin{equation}
+ \boxed{\frac{F_{\rm pl}}{\pi D}=g_0+
+ \frac{\epsilon^2}{4}\left(g''_0-\frac{c}{r}g'_0\right)
+ +o(\epsilon^2)} .
+\end{equation}
+The sign of the change depends on the response curve. The weakest
+sector already loses $\epsilon$ of squeeze fraction at first order.
+
+\topic{2.49.8\quad Keep the lateral reaction in the guide model}
+The wall normal points towards the bore centre. Project the local
+normal load on the offset axis. For a smooth response $q_n(s)$,
+\begin{equation}
+ F_x=-R\int_0^{2\pi}q_n(s(\theta))\cos\theta\,{\rm d}\theta
+ =-\pi R q'_{n,0}\epsilon+o(\epsilon).
+\end{equation}
+If $q'_{n,0}>0$, this term tends to recentre the piston. The rod and
+carriage must balance the reaction. Their drag can change even when
+the axial piston seal term changes very little. Resolve reactions before
+using the guide law in Section 2.48. Avoid adding $F_x$ as an axial force.
+
+\topic{Limits of the conclusion}
+Contact loss, tilt across the band, ring rolling, local wear, asymmetric
+surface finish or nonuniform lubrication can invalidate this expansion.
+Use the integral and observations directly in those cases. A low motor
+current cannot establish uniform squeeze or acceptable bypass.
+
+\clearpage
+\psealhead{MEASUREMENT}{Which quantities can the rig identify?}
+Start with a centred seal at zero differential pressure. Measure
+the normal load and axial effort independently if the aim is to
+identify contact mechanics. For motor sizing alone a measured drag
+map can be used directly.
+
+\begin{nomenclature}[Unit]
+$H_s,\bar p_n$ & Separating force on one half of a split bore and average compressive pressure across a uniform contact band & N, Pa\\
+$\mu_{\rm app}$ & Measured drag magnitude divided by integrated normal load for a matched sliding state & 1\\
+$\Delta p_p,Q_{\rm by}$ & Cap pressure minus rod pressure and signed piston bypass towards the rod side & Pa, $\mathrm{m^3/s}$\\
+\end{nomenclature}
+
+\topic{2.49.9\quad Isolate a static normal load}
+Consider an instrumented split sleeve around the piston in an
+unpressurised fixture. Subtract fixture preload. For a uniform line
+load $q_n$, sum the components normal to the split plane on one half.
+\begin{equation}
+ H_s=R\int_{-\pi/2}^{\pi/2}q_n\cos\theta\,{\rm d}\theta
+ =Dq_n,\qquad N_p=\pi H_s,\qquad \bar p_n=\frac{H_s}{Dw}.
+\end{equation}
+Measure $w$ independently. A change in sleeve roundness, split gap
+or compliance biases the result. Check the fixture against a known
+load and repeat after rotating it. This proposed piston test adapts
+the measurement principle of [E2]. It cannot identify the peak stress
+without a pressure profile. A static load cannot be assumed to persist
+under sliding or pressure.
+
+\topic{2.49.10\quad Establish the running force and leakage}
+When the normal load is known in the same sliding state, use
+\begin{equation}
+ \mu_{\rm app}=\frac{|F_{\rm pl}|}{N_p}.
+\end{equation}
+Otherwise record the force directly. Use a continuous bore, measured
+chamber pressures and a matched guide baseline. Correct for pressure
+thrust and inertia as in Section 2.23. Test both directions and each
+pressure sign encountered. Record fluid, temperature, surface texture,
+groove dimensions, hardness, speed and rest time. Repeat on reassembly.
+
+During a controlled stationary hold, isolate valve paths and account
+for storage and external leakage before attributing transfer to
+$Q_{\rm by}$. Test dynamic bypass separately. Compare drag, directional
+breakaway and leakage at held-out conditions. Report uncertainty and
+detection limits. The acceptable bypass and the share of the drive
+budget available for the piston seal remain open.
+
+\topic{A direct test of the alignment prediction}
+Compare a centred assembly with equal small offsets in opposite
+directions at fixed speed and pressure. Measure transverse reaction,
+axial drag and bypass separately. Under the symmetry assumptions of
+p.~205, reversing the offset reverses the lateral reaction while
+preserving axial seal drag. Recheck the guide baseline at each offset.
+
+{\small\raggedright [34] \href{https://doi.org/10.1371/journal.pone.0280815}{Qin et al., PLOS ONE 18 (2023), e0280815},
+Eq.~(1) and Figs.~4--5, 8. Groove and hardness effects were observed
+without hydraulic pressure. [E2] Sec.~2, split mandrel and optical
+contact width. Run \texttt{check\_piston\_seal.py} for numerical checks.\par}
+\clearpage
+\endgroup
