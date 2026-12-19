@@ -1,0 +1,326 @@
+% Hydraulic capacity comparison. No mechanism, coefficient or size selected.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\areatitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.40\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\areatitle{VENTED MODE I}{What pressure can the valve use?}
+A specified flow through a given opening requires a pressure difference.
+Use the inlet during refill and the outlet during ejection. At each
+instant check the pressure in the wet cap and whether the opposite
+check valve can remain seated. Decision 26 applies to both sweeps.
+
+\begin{nomenclature}
+$X_I,X_O$ & Gauge pressures at the inlet entrance and outlet exit, with the branch state taken at the time of interest & Pa\\
+$B_{j,\rm lo},B_{j,\rm hi}$ & Inclusive lower and upper differential for conducting port $j$ from chamber, drive and local limits & Pa\\
+$B_{j,\rm sep}$ & Strict lower differential needed to keep the opposite passive check seated & Pa\\
+\end{nomenclature}
+
+\topic{2.40.1\quad Reconstruct the local pressures}
+Use $j=I$ for $I_1$ and $j=O$ for $O_1$. From (F2.321)--(F2.322)
+and (F2.394), the external pressure paths give
+\begin{equation}
+ X_I=p_{\rm ret}^g-D(t)-\ell_{I,1},\qquad
+ X_O=p_A^{g,*}+D_{\rm pass}-G_D+\ell_{O,1}.
+\end{equation}
+Here $D(t)$ is the net feed drop, including any upstream rise.
+The second path uses the phantom target and any downstream rise $G_D$.
+Use the actual terminal pressure of the closed branch, including static
+offsets. Do not continue a forward-flow loss through a closed valve.
+The mean pump pressure rise is a different quantity.
+
+\topic{2.40.2\quad Preserve separate admission and delivery}
+During filling $p_c^g=X_I-\Delta p_I$. Require
+$p_{c,\rm req}^L\le p_c^g\le p_c^H$ and
+$p_c^g<X_O+\Delta p_{\rm cr,O}$. During ejection
+$p_c^g=X_O+\Delta p_O$. Require $p_c^L\le p_c^g\le p_c^H$ and
+$X_I-p_c^g<\Delta p_{\rm cr,I}$. Substitution gives
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Conducting port & $B_{j,\rm lo}$ & $B_{j,\rm hi}$ & $B_{j,\rm sep}$\\
+\midrule
+Inlet $I_1$ & $X_I-p_c^H$ & $X_I-p_{c,\rm req}^L$ & $X_I-X_O-\Delta p_{\rm cr,O}$\\
+Outlet $O_1$ & $p_c^L-X_O$ & $p_c^H-X_O$ & $X_I-X_O-\Delta p_{\rm cr,I}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Here $p_c^L,p_c^H$ include both drive and physical limits. Use the
+stricter filling floor $p_{c,\rm req}^L$ from Section 2.34, including
+local pressure recovery. The two $\Delta p_{\rm cr}$ terms refer to
+the incipient opening of the \emph{other} valve.
+For a positive, quasi-steady forward differential the test is
+\begin{equation}
+ \boxed{B_{j,\rm lo}\le\Delta p_j\le B_{j,\rm hi},\qquad
+ \Delta p_j>\max(0,B_{j,\rm sep})} .
+\end{equation}
+If $B_{j,\rm hi}<B_{j,\rm lo}$ or $B_{j,\rm hi}\le\max(0,B_{j,\rm sep})$,
+no positive differential passes. Changing only the area cannot repair
+this pressure allocation. Check the opening, closure and seat leakage
+of the actual mechanism separately. For a commanded opposite valve,
+replace the passive threshold test by a verified shut-off condition.
+
+{\small\raggedright\textbf{Basis.} Sections 2.28 and 2.33--2.35.
+[1] \href{https://doi.org/10.1371/journal.pone.0140396}{Wang et al., PLoS ONE 10 (2015), Eq.~(7) and Fig.~15},
+closure lag in a plunger pump. The strict inequalities apply after
+reseating. No closure time has been assumed.\par}
+
+\clearpage
+\areatitle{FLOW AND PRESSURE}{How much effective area is required?}
+Use volumetric flow and differential pressure across the same
+restriction. No velocity measurement is required. Page 142 gives the
+allowance for the installed port. If isolating the seat, first deduct
+the other signed drops within that port, each at the same instant.
+
+\begin{nomenclature}
+$q_j$ & Required positive flow at the plane used for the area model & $\mathrm{m^3/s}$\\
+$A_{\rm eff,j}$ & Effective flow area for the stated pressure planes and opening & $\mathrm{m^2}$\\
+$A_{\rm req,j}$ & Least effective area allowed by the positive pressure ceiling at that instant & $\mathrm{m^2}$\\
+$A_{\rm pk,j}$ & Largest effective area attainable by the valve over the available forward-flow window & $\mathrm{m^2}$\\
+$\mathcal W_j,V_j^+$ & Available forward-flow times and required gross forward volume through the modelled restriction & s, $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.40.3\quad Invert the forward flow law}
+For a single-phase, quasi-steady orifice at density $\rho>0$, use
+(F2.65) with $A_{\rm eff,j}=C_{d,j}A_{\rm ref,j}$ [9]. Rearrange at
+positive flow, with the appropriate area convention and tap corrections.
+\begin{equation}
+ q_j=A_{\rm eff,j}\sqrt{\frac{2\Delta p_j}{\rho}},\qquad
+ \Delta p_j=\frac{\rho q_j^2}{2A_{\rm eff,j}^2}.
+\end{equation}
+Provided the interval on p.~142 passes, (F2.68) becomes
+\begin{equation}
+ \boxed{A_{\rm eff,j}(t)\ge A_{\rm req,j}(t)
+ =q_j(t)\sqrt{\frac{\rho}{2 B_{j,\rm hi}(t)}}} .
+\end{equation}
+Because the differential falls with increasing area at fixed flow,
+the two lower pressure tests can also limit opening from above.
+Apply each only when its denominator is positive.
+\begin{align}
+ B_{j,\rm lo}>0:\quad&A_{\rm eff,j}\le q_j\sqrt{\rho/(2B_{j,\rm lo})},\\
+ B_{j,\rm sep}>0:\quad&A_{\rm eff,j}<q_j\sqrt{\rho/(2B_{j,\rm sep})}.
+\end{align}
+These are conditional limits at the specified pressures. Recompute the
+state when the mechanism changes. A zero-flow sample cannot identify
+effective area. Retain reverse flow in the signed volume balance.
+
+\topic{2.40.4\quad When only a volume target is known}
+With a known pulse require
+$A_{\rm pk,j}\ge\sup_{t\in\mathcal W_j} A_{\rm req,j}(t)$
+and check actual lift at every instant. If only volume is known,
+integrate the upper bound on forward flow instead.
+\begin{equation}
+ \boxed{A_{\rm pk,j}\ge
+ \frac{V_j^+}{\displaystyle\int_{\mathcal W_j}
+ \sqrt{2 B_{j,\rm hi}(t)/\rho}\,\mathrm dt}} .
+\end{equation}
+Use only times with a feasible positive allowance. A zero denominator
+cannot deliver a positive volume. The denominator has units of metres.
+Allow for reflux when converting a net target to gross forward volume.
+The result is necessary only. Actual opening can be late or partial.
+
+{\small\raggedright [9] Knutson and Van de Ven,
+\href{https://doi.org/10.1080/14399776.2016.1160718}{\emph{Int. J. Fluid Power} 17 (2016), Eqs.~(21)--(25)}.
+For a moving disc, separate through-gap flow from the signed swept
+volume rate at the meter plane (F2.66). Use the matched installed curve
+directly if viscous or dynamic effects invalidate this approximation.\par}
+
+\clearpage
+\areatitle{PULSE TIMING}{Does peak flow set the valve size?}
+A lower flow can require a larger area if the available differential
+falls sufficiently. The governing instant can be found analytically for
+a specified pressure history without choosing a trial valve diameter.
+
+\begin{nomenclature}
+$u_p,u_e$ & Fraction of one move at peak flow and at either extremum of flow slope & 1\\
+$q_p,B_p$ & Flow at $u_p$ and positive pressure allowance at that same instant & $\mathrm{m^3/s}$, Pa\\
+$r_q,r_B$ & Flow and positive allowance divided by their respective values at $u_p$ & 1\\
+\end{nomenclature}
+
+\topic{2.40.5\quad Compare two points on the same pulse}
+Use the ideal Mode I quintic of (F2.311) and (F2.373), constant density,
+complete filling and no dwell, leakage, valve lag or storage. For a
+moving fraction $\xi_j$ of a beat,
+\begin{equation}
+ q_j(u)=\frac{\overline Q}{\xi_j}30u^2(1-u)^2,\qquad
+ q_p=\frac{15\overline Q}{8\xi_j},\qquad u_p=\frac12 .
+\end{equation}
+At any other forward instant, set $r_q=q_j/q_p$ and $r_B=B_{j,\rm hi}/B_p$.
+Divide (F2.415) by its value at peak flow.
+\begin{equation}
+ \frac{A_{\rm req,j}(u)}{A_{\rm req,j}(u_p)}=\frac{r_q}{\sqrt{r_B}},
+ \qquad \boxed{A_{\rm req,j}(u)>A_{\rm req,j}(u_p)
+ \ \Longleftrightarrow\ r_B<r_q^2} .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=10.5cm,y=4.15cm,>=latex,font=\small,text=ink]
+\fill[accent!12] (0,0) plot[domain=0:1,samples=81,variable=\x] ({\x},{\x*\x})--(1,0)--cycle;
+\foreach \x/\lab in {0/0,.25/{0.25},.5/{0.50},.75/{0.75},1/1}{
+ \draw[ink!12] (\x,0)--(\x,1) (0,\x)--(1,\x);
+ \node[below] at (\x,-.012){\lab};
+ \node[left] at (-.005,\x){\lab};}
+\draw[ink,->] (0,0)--(1.06,0);
+\draw[ink,->] (0,0)--(0,1.09);
+\draw[accent,line width=1.4pt] plot[domain=0:1,samples=81,variable=\x] ({\x},{\x*\x});
+\draw[ink,dashed] (0,.197531)--(.444444,.197531)--(.444444,0);
+\fill[ink] (.444444,.197531) circle (2.5pt);
+\draw[ink,->] (.325,.395)--(.438,.215);
+\node at (.31,.465) {$(4/9,\ 16/81)$};
+\node[font=\small\sffamily] at (.325,.814) {Less area than at peak flow};
+\node[anchor=east,font=\small\sffamily\bfseries,accent] at (.98,.12) {More area required};
+\node at (.51,-.193){Flow ratio $r_q$};
+\node[rotate=90] at (-.153,.51){Pressure allowance ratio $r_B$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 44.} The curve gives equal required area. The
+marked point is a calculated boundary. Its vertical coordinate is
+not a measured pressure. The zero axes are limiting cases only.\par}
+
+At either slope extremum $u_e=(3\mp\sqrt3)/6$, (F2.324) gives
+$r_q=4/9$. Thus a pressure allowance below $16/81$ of the allowance
+at peak flow makes that lower-flow instant more demanding. Evaluate
+the accelerating and decelerating phases separately, then check every
+other instant. A shorter opening window can move the controlling point.
+
+\topic{A check against the flow target}
+For the upper mean flow in [12, p.~1], the ideal through-flow peaks
+and the flows at either slope extremum are
+\par{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Fraction of beat used by this move & $40\%$ & $50\%$ & $60\%$\\
+\midrule
+$q_p$ at $\overline Q=7\,\mathrm{L/min}$ ($\mathrm{L/min}$) & 32.81 & 26.25 & 21.88\\
+$q_j(u_e)$ ($\mathrm{L/min}$) & 14.58 & 11.67 & 9.72\\
+\bottomrule
+\end{tabular*}\par}
+Assign the shorter move to each port in turn. These are calculated
+flows for the reference pulse, pending measurement.
+
+\clearpage
+\areatitle{MECHANISM AND BORE}{How does area become a physical bore?}
+Start with a measured reference passage $d_b$ in metres. For a
+candidate mechanism and installed state, express the hydraulic
+capacity relative to the circular reference area from Section 2.32.
+
+\begin{nomenclature}
+$\phi_j$ & Ratio of effective area to the chosen circular reference area & 1\\
+$d_{\rm req,j}$ & Conditional physical bore threshold at a given instant & m\\
+$h_{\rm req}$ & Minimum gap height in the flat-disc geometry for the stated coefficient & m\\
+\end{nomenclature}
+
+\topic{2.40.6\quad Separate the passage from the opening}
+With matching flow and pressure planes, (F2.304) and (F2.414) give
+\begin{equation}
+ A_{\rm ref,b}=\frac{\pi d_b^2}{4},\qquad
+ \phi_j=\frac{A_{\rm eff,j}}{A_{\rm ref,b}}
+ =\frac{1}{\sqrt{K_{b,j}}}.
+\end{equation}
+Use the measured steady coefficient for that flow and state [14].
+For positive $\phi_j$, the lower area test gives
+\begin{equation}
+ \boxed{d_b\ge d_{\rm req,j}=
+ \sqrt{\frac{4A_{\rm req,j}}{\pi\phi_j}}}
+ =\left(\frac{8\rho K_{b,j} q_j^2}{\pi^2 B_{j,\rm hi}}\right)^{1/4}.
+\end{equation}
+This recovers (F2.313). At fixed $\phi_j$ and pressure allowance the
+40\% move requires $1.5$ times the peak effective area of the 60\% move
+and $\sqrt{1.5}$ times the bore. If $\phi_j$ depends on bore or opening,
+evaluate every candidate at its own lift and differential. Do not assign
+one coefficient to the family.
+
+A loss of opening can move the governing time even with a constant
+pressure allowance. Dividing the squared bore thresholds gives
+\[
+ \frac{d_{\rm req,j}^2(u)}{d_{\rm req,j}^2(u_p)}
+ =\frac{r_q}{\sqrt{r_B}}\frac{\phi_j(u_p)}{\phi_j(u)} .
+\]
+At equal allowance, either slope extremum is more demanding than
+peak flow if $\phi_j(u_e)/\phi_j(u_p)<4/9$. This comparison uses
+the same reference passage throughout the pulse.
+
+\topic{2.40.7\quad Test a flat disc as a candidate}
+For an ideal axial disc with seat diameter $d_s$ and lift $h$,
+use the two-area convention of Section 2.8.4 [9]. With a consistent
+positive $C_d$, define the geometric area needed before discharge losses.
+\begin{equation}
+ C_d\min\{\pi d_s h,\ \pi d_s^2/4\}\ge A_{\rm req,j}
+ \ \Longrightarrow\
+ \boxed{d_s\ge\sqrt{\frac{4A_{\rm req,j}}{\pi C_d}},
+ \quad h\ge h_{\rm req}=\frac{A_{\rm req,j}}{\pi C_d d_s}} .
+\end{equation}
+If the port passes but the lift stop is below $h_{\rm req}$, this
+geometry fails. If the stop permits it, the disc must still reach that
+lift on time. For the static spring model (F2.64) check
+$A_f\Delta p_v\ge F_0+k_v h_{\rm req}$ as well as travel. This uses
+the same differential as the gap model when the planes coincide.
+Keep cracking pressure in the opening model. Subtracting it again
+from an installed loss curve counts the opening load twice.
+
+{\small\raggedright\textbf{Evidence.} [14] Carpintero et al.,
+\href{https://doi.org/10.3390/w15132475}{\emph{Water} 15 (2023), Figs.~4--6}, variable loss coefficient in steady water tests.
+[9] Knutson and Van de Ven, \href{https://doi.org/10.1080/14399776.2016.1160718}{Eqs.~(21)--(25)}, axial opening and disc displacement.
+No test coefficient or physical size is transferred.\par}
+
+\clearpage
+\areatitle{DESIGN MATRIX}{Which mechanisms pass the same duty?}
+Compare the inlet and outlet separately at the same effective-area
+requirement for a matched local duty. Repeat for each supply and
+return arrangement. Keep the installed pressure--flow curve whenever
+available. A measured mean cannot resolve a short opening transient.
+
+\topic{2.40.8\quad Obtain the opening and loss data}
+{\small\renewcommand{\arraystretch}{1.20}
+\begin{tabularx}{\linewidth}{@{}p{30mm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Mechanism & Geometry to resolve & Evidence for the area test\\\midrule
+Axial flat disc & Seat diameter, lift and cage & Check port and curtain limits on p.~145.\\
+Guided poppet & Seat angle, annular throat and guide & Use the actual throat normal to the passage and loss at each lift.\\
+Flexible duckbill & Deformed slit under load & Measure the opening and pressure--flow loop through both phases [18].\\
+Flexible umbrella & Carrier holes and skirt gap & Characterise the assembled carrier and membrane together.\\
+Single hinged flap & Angle, hinge and swept clearance & Pair angle history with measured differential and flow.\\
+Twin plates & Two angles, centre post and seats & Verify both leaves move and measure total flow at the common differential.\\
+Free ball in cage & Seat clearance, ball position and cage windows & Test orientation, bounce and obstruction by the retainer.\\
+Actuated shut-off & Open passage and actuator travel & Verify command delay, attained opening, power loss state and reverse flow.\\
+\bottomrule
+\end{tabularx}\par}
+
+\topic{2.40.9\quad Use each shared allowance once}
+With two wet faces and both external paths conducting, retain
+$R_L\le A_E\Delta p_O+A_F\Delta p_I\le R_H$ from (F2.328). For a
+common effective area $A$ at that instant, the upper force test gives
+\begin{equation}
+ A\ge\sqrt{\frac{\rho(A_Eq_O^2+A_Fq_I^2)}{2R_H}}\quad (R_H>0).
+\end{equation}
+On rod-to-cap transfer let $B_{12}$ (Pa) be the common upper limit
+on the sum of the valve drops after the line loss and physical limits.
+For equal effective areas, (F2.329)--(F2.330) give
+\begin{equation}
+ A\ge\sqrt{\frac{\rho(q_{O1}^2+q_{I2}^2)}{2B_{12}}}\quad (B_{12}>0).
+\end{equation}
+Equal bores need not give equal effective areas. For unequal openings,
+use each actual differential in the original paired tests. Preserve the
+lower bounds. Confirm the Mode III volume balance before assigning flows.
+
+\topic{2.40.10\quad Return one result per candidate}
+For each layout require the same hardware to pass all compatible
+duties, phases and modes. Record the limiting port, time, flow, pressure,
+opening and uncertainty. Check physical bore in mm or inches separately
+from the housing and the two faceplate constraints (F2.302)--(F2.303).
+Keep the high-rate stress case separate. Missing data leave a result
+unknown. Reserve independent loads for validation.
+
+{\small\raggedright [18] Lee, Wilkinson and Wood,
+\href{https://doi.org/10.1080/00221686.2001.9628291}{\emph{J. Hydraul. Res.} (2001), abstract only}, flexible slit response in outfalls.
+The table specifies proposed tests for Section 2.9.13. No ranking is assigned.\par}
+\clearpage
+\endgroup

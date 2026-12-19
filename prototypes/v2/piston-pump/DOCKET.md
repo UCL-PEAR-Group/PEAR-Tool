@@ -405,6 +405,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Independent arithmetic checks](derivation/check_return_sizing.py) passed 12,000 fixed-mean compliance and area cases, 40,000 simultaneous pressure comparisons and 5,000 non-linear headspace and charge cases. Tests included the strict outlet boundary, both signs and zero stored volume relative to the mean, cancellation between return pressure and feed drop and a non-positive gas allowance. These checks use synthetic data. Bench validation remains open.
 
+## For review · Effective area through the valve pulse
+
+**19 December 2026.** [Section 2.40, pp. 142–146](derivation/pump.pdf) and its [LaTeX source](derivation/valve-area.tex) relate the required flow history to opening, pressure and physical bore. Decisions 23, 26 and 27 remain in force. No mechanism, coefficient, bore, return layout or impeller has been selected.
+
+**Pressure and timing.** Use simultaneous volumetric flow and differential pressure at matching locations. In vented Mode I the chamber limits give an inclusive pressure interval. Keeping the opposite passive check seated adds a strict condition after reseating. At a prescribed positive flow a positive lower pressure limit also constrains effective area from above. A gross forward volume alone gives a necessary capacity bound. Check the actual lift throughout the pulse, signed reflux and the net volume at the intended delivery plane.
+
+**Finding.** At either extremum of flow slope in the ideal quintic move, the flow is $4/9$ of peak. That instant requires more effective area than peak flow if its positive differential allowance is less than $16/81$ of the allowance at peak flow. Even at equal allowance the physical bore requirement can be higher there if the effective area per unit bore area falls below $4/9$ of its value at peak flow. These are analytical comparisons, not assigned pressure or opening histories.
+
+**Design matrix.** Obtain installed loss and opening data for each mechanism and check the active area against the entire admissible interval. Preserve both shared-load checks in the wet modes and resolve the Mode III transfer deficit. Record the controlling port and instant, uncertainty and separate faceplate envelope. Numerical size selection awaits the local pressure histories and mechanism evidence. Keep the high-rate stress check distinct.
+
+**Verification.** [Reproducible arithmetic checks](derivation/check_valve_area.py) passed 50,000 synthetic port comparisons including 1,443 excluded threshold ties and 7,516 accepted physical boundaries. Additional checks cover the three ideal move fractions, volume conservation, 5,000 bore, lift and paired-path cases and 1,000 integrated volume cases. These verify the algebra. Bench calibration and independent validation remain open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
@@ -412,7 +424,7 @@ The difference between successive pulses divided by their mean is twice this val
 - Keep differential pressure, lift, open passage area, effective flow area and external mounting dimensions distinct. The binary valve state records the intended route. A valve may be only partly open.
 - For a catalogue valve, start with measured pressure loss against flow for the complete part. For a custom valve, characterise the relationship between pressure, lift and gap flow. Avoid applying a spring threshold twice.
 - Compare pulse onset, peak pressure loss, signed volume and reverse flow against synchronised measurements. Distinguish moving-disc displacement from flow across the seat. Flag unintended valve overlap.
-- Confirm the pressure budget, motion profile and operating cases before calculating a minimum effective area. Where transient evidence is missing, record an unknown result in the matrix.
+- Confirm the pressure budget, motion profile and operating cases before assigning a numerical minimum effective area. Where transient evidence is missing, record an unknown result in the matrix.
 
 ## What the V2 brief fixes
 
