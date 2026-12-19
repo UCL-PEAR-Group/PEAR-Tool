@@ -495,6 +495,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification and next evidence.** [Offline checks](derivation/check_asymmetry.py) cover 104 ramp comparisons, current integration, varying loads, the timing search and [Figure 50](derivation/asymmetry-comparison.pdf). Measure drive inertia and drag and obtain time-aligned position, terminal voltage, armature current, chamber pressures and signed flow. The shared supply current limit alone cannot set the bridge current envelope. Retain both return paths and impeller options. The physical phantom plane remains open.
 
+## For review · Loaded plunger timing and bore
+
+**19 December 2026.** [Section 2.47, pp. 187–194](derivation/pump.pdf) and the [derivation](derivation/loaded-timing.tex) connect signed chamber pressure, mechanical loss, bore, reflected inertia and ramp timing. No cylinder diameter, actuator setting or pressure bound is adopted. Keep the physical phantom inlet location open.
+
+**Two ways to check a load.** When signed traces exist, evaluate both motor equations through both sweeps and holds. Before measurement, use (F2.528)–(F2.530) to bound pressure and loss including their rates of change. The resulting test allows their worst contributions to coincide. Failure of that test alone cannot rule out a particular time history. Check the bridge current, braking, heat, travel and mechanical constraints separately.
+
+**Comparison.** Use the vented Mode I resting example at 5 L/min, 70 beats/min and a 40/60 split with a symmetric return. Include the rotor, estimated coupling body and archived Rev F screw with a proxy density. The 60 mm bore is a discussion point. The 120 mmHg effective pressure bound is a sensitivity coordinate, not a measured chamber load or an inference from mean outlet pressure. Before allocating mass to the moving assembly and other rotating parts, the RS voltage calculation leaves 50.32 N for equivalent losses at 79 ms and 40.26 N at 45.76 ms. See the [timing](derivation/loaded-peak.pdf), [mass](derivation/loaded-mass.pdf) and [bore](derivation/loaded-bore.pdf) comparisons. The 79 ms pressure optimum and loss optimum differ. At that load coordinate, moving from 60 mm to the calculated loss optimum of 61.35 mm gains only about 0.09 N under these assumptions.
+
+**Next evidence.** Preserve the symmetric, reference-timed and lower RMS candidates. Identify the winding and signed armature limits. Weigh the moving parts and establish actual rotary inertias. Estimate the combined drag from position, current and chamber pressures, then separate plunger seal and rod gland effects. Compare pressure and signed flow on independent loads. Keep both return layouts and impeller options. Use 7 L/min at 180 beats/min as a separate stress case.
+
+**Verification.** [Numerical checks](derivation/check_loaded_timing.py) cover 24,048 signed samples with synthetic pressure and drag, 10,000 diameter interval comparisons, 606 mass bounds and 51,000 signed mass tests. No bench validation is implied.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

@@ -1,0 +1,459 @@
+% Section 2.47. Loaded timing envelope. Conditional comparisons for review.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\ltitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.47\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\ltitle{LOADED MOTION}{Which peaks survive the load?}
+Keep $79$ ms as the reference timing and $45.76$ ms as the alternative
+with lower source-flow RMS error. In the comparison below the earlier
+peak leaves about $10$ N less for mechanical losses at $60$ mm bore, before
+adding the translating assembly. Neither motion has been verified on the loaded rig. The available force depends on the actual bore and load.
+
+\begin{nomenclature}[Unit]
+$D,T,t_a$ & Bore, moving advance duration and time to peak plunger speed & m, s, s\\
+$\mathcal A$ & Early asymmetry, $1-2t_a/T$ & 1\\
+$P,F$ & Bounds on effective chamber pressure and effective axial loss force, including their rate terms on p.~189 & Pa, N\\
+$m_\Delta$ & Moving mass plus rotary inertia omitted from the reference, expressed as equivalent translating mass & kg\\
+\end{nomenclature}
+
+\topic{2.47.1\quad Compare both diameters under the same load bound}
+Use the ideal vented Mode I comparison from Section 2.46 at $5$ L/min,
+$70$ beats/min and $40/60$ advance/return. Each beat delivers
+$71.43$ mL. Retain the symmetric return, no cruise and zero holds.
+Figure 51 uses the RS torque constant and reference inertia on p.~190,
+$m_\Delta=0$ and $P=120$ mmHg as a sensitivity calculation.
+The PDS specifies external pressures. It supplies no such chamber bound.
+
+\medskip
+\includegraphics[width=\linewidth]{loaded-peak.pdf}\par
+{\small\textbf{Figure 51.} Maximum loss force allowed by the voltage
+magnitude test for the specified bound. At a given peak time the load
+passes this test if $F$ is at or below the corresponding curve.
+A negative ordinate means that even $F=0$ cannot cover the pressure
+bound at every phase. The actual trace may be less demanding.\par}
+
+\topic{2.47.2\quad Read the two intersections}
+At $39.42$ mm the earliest peak covered at zero loss is $57.84$ ms.
+The $45.76$ ms candidate lies to its left. At $60$ mm it lies to the
+right of the $19.63$ ms intersection. The change comes from the shorter
+travel needed at larger area. The pressure force increases at the same
+time. Pages 191--192 show how moving mass and bore alter the result.
+
+The smaller diameter follows from the speed comparison on p.~182.
+The larger diameter is the project discussion point. Both are
+comparators. Neither sets a minimum bore or a command for the rig.
+
+\clearpage
+\ltitle{SIGNED LOADS}{Use both chamber pressures and both sweeps}
+First consider known pressure, loss and motion histories. The same
+sign convention applies when the motor brakes or a pressure assists
+motion. Positive travel runs from BDC towards TDC.
+
+\begin{nomenclature}
+$A_c,A_r,p$ & Cap and annular working areas, and equivalent pressure & $\mathrm{m^2}$, Pa\\
+$k_z,b$ & Travel and cap displacement per shaft radian & m/rad, $\mathrm{m^3/rad}$\\
+$q,f$ & Signed rate of cap displacement and signed mechanical loss force referred to the carriage & $\mathrm{m^3/s}$, N\\
+$J,J_0$ & Total shaft inertia including reflected moving mass, and the reference rotary inertia & $\mathrm{kg\,m^2}$\\
+$G_I,G_U$ & Required current and voltage scaled to torque units & N\,m\\
+$\tau_e$ & Winding electrical time constant & s\\
+\end{nomenclature}
+
+\topic{2.47.3\quad Refer every load to the same shaft}
+Let $\ell$ be lead in m/rev, $\omega_m$ shaft speed in rad/s and $M_{\rm loss}$
+the signed loss torque of Section 2.23 in N\,m. With chamber gauge
+pressures $p_c^g,p_r^g$ in Pa [62],
+\begin{equation}
+ \begin{aligned}
+ k_z&=\ell/(2\pi),\qquad b=k_z A_c=\ell D^2/8,\qquad q=b\omega_m,\\
+ p&=p_c^g-(A_r/A_c)p_r^g,\qquad f=M_{\rm loss}/k_z,\qquad
+ J=J_0+k_z^2m_\Delta .
+ \end{aligned}
+\end{equation}
+With the dry rear vented, use $p=p_c^g$. A pressurised return can help
+refill yet resist a change of motion. Use both pressures in the wet modes.
+The rate $q$ comes from travel. Actual port flow can differ during valve
+delay, compression and leakage. Keep the measured flow as a separate signal.
+
+\topic{2.47.4\quad Retain the time derivative of each load}
+Set $\tau_e=L_a/R_a$ using winding inductance and resistance. With the
+motor constants of p.~190 and fixed inertia and bore, the torque and
+voltage balances [41] give
+\begin{equation}
+ \boxed{\begin{aligned}
+ G_I=K_t i &= J\dot q/b+bp+k_z f,\\
+ G_U=K_t U/R_a
+ &=\frac{(K_t K_e/R_a)q+J(\dot q+\tau_e\ddot q)}{b}\\
+ &\quad +b(p+\tau_e\dot p)+k_z(f+\tau_e\dot f).
+ \end{aligned}}
+\end{equation}
+Here $i$ is armature current in A and $U$ is terminal voltage in V.
+Check the signed lower and upper limits at the same instant throughout
+the cycle. At a physical discontinuity preserve winding current and
+solve the coupled equations. Do not differentiate a step in friction.
+
+\topic{Relate the loss term to the V1 seal problem}
+For a level axis under sliding motion, Section 2.23 gives the force
+needed to overcome the plunger seal, rod gland and guides. Add the
+thread, support and motor drag torques in equivalent axial units,
+\[
+ f=F_{\rm pl}+F_{\rm gland}+F_{\rm guide}
+      +\frac{M_{\rm thread}+M_{\rm support}+M_{\rm drag}}{k_z}.
+\]
+If a measured transmission efficiency already includes thread and
+support losses, remove those contributions before using it. The sign
+of sliding friction follows travel. Inertial demand changes sign at
+peak speed, while the plunger still moves in the same direction.
+
+{\small\raggedright [41] \href{https://doi.org/10.1038/s41467-024-53924-9}{Lin et al. (2024), Eqs.~(15)--(18)}, motor law.
+[62] \href{https://doi.org/10.1007/s11071-021-06526-9}{Jaiswal et al. (2021), Eq.~(20)}, hydraulic cylinder force.
+PEAR uses the drive demand sign. No friction coefficient is taken from either study.\par}
+
+\clearpage
+\ltitle{UNKNOWN LOADS}{Bound the waveform before it is measured}
+Use one calculation with signed traces when they are available. Until
+then, ask how large pressure and friction could be while the drive can
+still cover their worst coincidence. This gives a sufficient test.
+
+\begin{nomenclature}
+$\Pi,\Phi$ & Effective pressure and loss force entering the voltage law & Pa, N\\
+$C_I,C_U$ & Maximum absolute motion terms before division by $b$ & $\mathrm{N\,m^4/rad}$\\
+$I_b,U_b$ & Symmetric current and voltage magnitude limits used in this test & A, V\\
+$H_I,H_U$ & Current and voltage limits in torque units & N\,m\\
+$W,W_I,W_U$ & Combined force bound and the two available force budgets & N\\
+\end{nomenclature}
+
+\topic{2.47.5\quad Define the pressure and drag inputs}
+Write $\|x\|_\infty$ for the largest magnitude over the cycle, including
+both sides of ramp joins. Choose bounds satisfying
+\begin{equation}
+ \begin{aligned}
+ \Pi&=p+\tau_e\dot p,&
+ P&\ge\max(\|p\|_\infty,\|\Pi\|_\infty),\\
+ \Phi&=f+\tau_e\dot f,&
+ F&\ge\max(\|f\|_\infty,\|\Phi\|_\infty).
+ \end{aligned}
+\end{equation}
+A brief pressure rise can make $\Pi$ larger than the local pressure.
+A steady seal pull test alone cannot determine $F$. Split the motion
+terms out of (F2.527) and define
+\begin{equation}
+ C_I=J\|\dot q\|_\infty,\qquad
+ C_U=\left\|\frac{K_t K_e}{R_a}q+J(\dot q+\tau_e\ddot q)\right\|_\infty .
+\end{equation}
+
+\topic{2.47.6\quad Solve for the remaining force}
+For $j\in\{I,U\}$, put $H_I=K_t I_b$ and $H_U=K_t U_b/R_a$.
+The triangle inequality gives
+\begin{equation}
+ \|G_j\|_\infty\le C_j/b+bP+k_zF,\qquad
+ \boxed{W=A_c P+F\le\min(W_I,W_U)},\quad
+ W_j=\frac{H_j-C_j/b}{k_z}.
+\end{equation}
+A shortfall means the guarantee is lost. Pressure and drag may peak
+at different times, so test the measured trajectories before excluding
+the mechanism. If limits vary with sign or speed, return to (F2.527).
+
+\topic{2.47.7\quad Convert force back to an earliest time}
+For the specified load and bore, retain times $0<t_a\le T/2$ satisfying
+(F2.530) and the other cycle constraints of (F2.515). If this set
+$\mathcal F_L$ is nonempty, the earliest boundary and greatest asymmetry are
+\begin{equation}
+ t_{\inf}=\inf\mathcal F_L,\qquad
+ \sup\mathcal A_L=1-2t_{\inf}/T .
+\end{equation}
+Check the boundary itself and each candidate. Unknown current or
+mechanical limits leave the complete result open.
+
+For a direct current check on one ramp, let $\Omega$ be the peak speed
+magnitude in rad/s, $d_r$ the ramp time in seconds and $K_h=8/(3\sqrt3)$.
+With $H_I>k_z W$, (F2.509) and (F2.530) require
+\[
+ d_r\ge\frac{J\Omega K_h}{H_I-k_zW}.
+\]
+Apply this lower bound to both $t_a$ and $T-t_a$ and to each return
+ramp using its own peak speed. If $H_I\le k_z W$, the magnitude test
+cannot cover a nonzero acceleration at this load bound.
+
+\clearpage
+\ltitle{INPUTS}{Build a traceable reference inertia}
+Use a rigid direct drive and a level guide axis. The rotor, coupling
+and screw rotate together. Count the nut, carriage, rod, plunger and
+carried seals in the translating assembly. The figures use one archived
+geometry for sensitivity. Update each contribution from the built unit.
+
+\begin{nomenclature}
+$W_s,\rho_s$ & Screw polar volume integral and assumed density & $\mathrm{m^5}$, $\mathrm{kg/m^3}$\\
+$J_s$ & Inertia of the reference screw about its axis & $\mathrm{kg\,m^2}$\\
+$J_m,J_h$ & Rotor inertia and estimated coupling body inertia & $\mathrm{kg\,m^2}$\\
+$m_{\rm CR},J_{\rm extra}$ & Translating mass and other rotary inertia, including coupling fasteners & kg, $\mathrm{kg\,m^2}$\\
+\end{nomenclature}
+
+\topic{2.47.8\quad Separate the reference from outstanding masses}
+Ooznest [44,50] lists a $12$ mm lead, $2$ mm pitch and A2 stainless
+steel. The Rev.~F fit calculation on p.~73 gives
+$W_s=264\,115.74\,\mathrm{mm^5}$. For sensitivity use
+$\rho_s=7\,900\,\mathrm{kg/m^3}$, the published density of 1.4301 stainless
+steel [88,89]. The stock designation does not certify this specific grade
+or the finished geometry. With $J_m=2.14\times10^{-5}\,\mathrm{kg\,m^2}$
+[39,58] and $J_h=3.19\times10^{-6}\,\mathrm{kg\,m^2}$ from Section 2.19,
+\begin{equation}
+ \begin{aligned}
+ J_s&=\rho_s W_s=2.087\times10^{-6}\,\mathrm{kg\,m^2},
+    &J_s/k_z^2&=0.572\,\mathrm{kg},\\
+ J_0&=J_m+J_h+J_s=2.668\times10^{-5}\,\mathrm{kg\,m^2},
+    &m_\Delta&=m_{\rm CR}+J_{\rm extra}/k_z^2 .
+ \end{aligned}
+\end{equation}
+Do not add the $0.572$ kg again. Replace $J_s$ with the measured value
+when available. A zero value of $m_\Delta$ gives a mathematical intercept
+for the plots. The assembled unit necessarily has a moving mass.
+
+\topic{2.47.9\quad Keep the two motor specifications separate}
+Use $R_a=7.8\,\Omega$, $L_a=5.0$ mH,
+$K_e=10.3/(1\,000\times2\pi/60)$ in V\,s/rad, and
+$\tau_e=0.641$ ms. Use $K_t=0.090$ for RS [39] and $0.098$ for
+McLennan [58], both in N\,m/A. These are sensitivity cases.
+The fitted winding and bridge still need characterisation.
+
+Use ideal $U_b=24$ V availability in both directions. The shared
+$5$ A supply limit [12] does not give $I_b$. Values calculated below for
+$I_b$ are demands under the stated bounds. They imply no permission
+to apply a particular current or voltage to the hardware.
+
+\topic{2.47.10\quad Choose the load axis}
+The PDS includes an external resting peak near $120$ mmHg [12].
+Use that magnitude on the $P$ axis solely to illustrate the equations.
+An external peak cannot determine $P$. The conversion used throughout
+is $1\,\mathrm{mmHg}=133.3224$ Pa to the precision of [90].
+
+{\small\raggedright [12] PEAR, \emph{PDS\_Pump.pdf}, pp.~1, 3, 5.
+[39] \href{https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf}{RS V10751}, p.~2.
+[58] \href{https://www.mclennan.co.uk/datasheet/1455}{McLennan M66CE-24}, pp.~2--3.
+[44,50] \href{https://ooznest.co.uk/product/tr12x12-2p-lead-screw-cut-to-size/}{Ooznest TR12$\times$12--2P}.
+[88] \href{https://swisssteel-group.com/content-media/documents/Data-Sheets/Stainless-Steel/Datenblatt_4301_UK.pdf}{Swiss Steel, 1.4301}, Physical properties.
+[89] \href{https://otke-cdn.outokumpu.com/-/media/files/products/core/outokumpu-core-range-datasheet.pdf}{Outokumpu Core, 304/4301}, density table.
+[90] \href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8}{NIST SP 811, Appendix B.8}, conventional mmHg.\par}
+
+\clearpage
+\ltitle{MASS AND FRICTION}{How much drag can the motion tolerate?}
+At $D=60$ mm the cap area converts each mmHg of $P$ into $0.37696$ N.
+The $120$ mmHg coordinate therefore consumes $45.24$ N. Include the
+seal, gland and guide forces plus all rotary losses divided by $k_z$ in
+the remaining allowance. Use the rate terms on p.~189.
+
+\medskip
+\includegraphics[width=\linewidth]{loaded-mass.pdf}\par
+{\small\textbf{Figure 52.} Recomputed voltage allowance $W_U-A_cP$
+over the whole cycle at $60$ mm and $P=120$ mmHg. The $9.53$ kg point is the zero-loss intercept of the earliest profile.
+Actual moving mass is unknown.\par}
+
+\topic{2.47.11\quad Obtain a simple conservative calculation}
+Define $a_U$ in $\mathrm{m/s^2}$ as the maximum effective acceleration
+from the commanded motion. With $J=J_0+k_z^2m_\Delta$, another triangle
+inequality gives a sufficient linear check for voltage.
+\begin{equation}
+ a_U=\frac{k_z}{b}\|\dot q+\tau_e\ddot q\|_\infty,\qquad
+ \boxed{F+A_cP+a_Um_\Delta\le W_U(J_0)} .
+\end{equation}
+For the resting $40/60$ RS case, use the following coefficients.
+The linear check reserves all peak acceleration demand at the instant
+of highest reference voltage. Figure 52 retains their different timings.
+\par{\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Peak time & $W_U(J_0)$ & $a_U$ & $F$ at zero added mass$^*$ & $m_\Delta$ at zero loss$^*$\\
+ms & N & N/kg & N & kg\\\midrule
+171.43 & 100.52 & 1.241 & 55.29 & 55.28\\
+79.00 & 95.55 & 2.693 & 50.32 & 21.63\\
+45.76 & 85.50 & 4.652 & 40.26 & 9.53\\
+\bottomrule
+\end{tabular*}\par}
+{\small $^*$Separate intercepts from (F2.530) with the full phase
+calculation at $P=120$ mmHg. They cannot be used simultaneously.\par}
+
+For $79$ ms the linear calculation gives $18.68$ kg at zero loss.
+Re-evaluating the extrema gives $21.63$ kg. Both omit current, structure,
+thermal and braking limits. Neither is a permissible payload.
+
+\textbf{Using the result.} For the $79$ ms timing at the same pressure
+coordinate, the rounded linear voltage check becomes
+\[
+ F+(2.693\,\mathrm{N/kg})m_\Delta\ \le\ 50.32\,\mathrm N .
+\]
+Near the boundary or after a failed linear check, use (F2.529) at full precision.
+
+\clearpage
+\ltitle{BORE SELECTION}{Which diameter gives the most margin?}
+Holding the displacement history, inertia and losses fixed reveals two
+different optima. The diameter that maximises pressure capability can
+differ from the diameter that tolerates the most drag at a chosen pressure.
+
+\begin{nomenclature}
+$h_j$ & Remaining torque after reserving loss force for constraint $j$ & N\,m\\
+$D_P,D_F$ & Bores maximising pressure allowance at fixed loss, and loss allowance at fixed pressure, for one constraint & m\\
+\end{nomenclature}
+
+\topic{2.47.12\quad Solve the two-sided diameter problem}
+For either constraint let $h_j=H_j-k_z F$. Multiplying (F2.530)
+by $b>0$ gives
+\begin{equation}
+ Pb^2-h_j b+C_j\le 0,\qquad
+ b_\pm=\frac{h_j\pm\sqrt{h_j^2-4PC_j}}{2P},\qquad
+ D_\pm=\sqrt{8b_\pm/\ell}.
+\end{equation}
+For $P,C_j>0$, require $h_j>0$ and a nonnegative discriminant.
+At $P=0$ require $b\ge C_j/h_j$ for positive $h_j$. For fixed $F$,
+maximise $h_j/b-C_j/b^2$ over $b$. For fixed $P>0$, maximise
+$(H_j-Pb-C_j/b)/k_z$. Differentiation gives
+\begin{equation}
+ \boxed{b(D_P)=2C_j/h_j},\qquad
+ \boxed{b(D_F)=\sqrt{C_j/P}} .
+\end{equation}
+
+\includegraphics[width=\linewidth]{loaded-bore.pdf}\par
+{\small\textbf{Figure 53.} Voltage pressure allowance with $J_0$, $F=0$
+and the RS motor case. Dots show $D_P$. The dashed guides locate the
+two project comparison coordinates. The curves are analytical limits,
+unrelated to allowable working pressure of the parts.\par}
+
+At $79$ ms, $D_P=49.55$ mm at zero loss, whereas $D_F=61.35$ mm
+at $120$ mmHg. The latter gives $50.41$ N for losses compared with
+$50.32$ N at $60$ mm. The small difference is of limited design value
+until actual friction and inertia are known. Intersect both electrical
+intervals across required duties. Recalculate with each candidate's
+mass, valve layout, seals, available travel and pressure history.
+
+\clearpage
+\ltitle{TIMING AND CURRENT}{Check what the voltage boundary demands}
+The voltage boundary generally requires appreciable current. It also
+assumes the drive can absorb braking energy. In the paired columns the
+RS value appears first, followed by McLennan.
+
+\topic{2.47.13\quad Invert the voltage calculation}
+In the magnitude test reserve $W=A_cP+F$ first. The voltage left for
+motion alone is $U_{\rm rem}$ in V. The smallest symmetric current limit
+that covers the separate worst-case current calculation is $I_{\rm need}$ in A.
+\begin{equation}
+ \boxed{U_{\rm rem}=U_b-\frac{R_a k_z W}{K_t}},\qquad
+ \boxed{I_{\rm need}=\frac{C_I/b+k_zW}{K_t}}.
+\end{equation}
+Use the ramp polynomial of (F2.512) with zero imposed load, inertia
+$J$ and the reduced voltage. Test both endpoints and all interior
+stationary points of each ramp. With $P=120$ mmHg, $F=0$ and $m_\Delta=0$,
+the resting $40/60$ calculation gives
+\par{\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Bore & Travel & Earliest speed peak$^*$ & $\sup\mathcal A_V$ & $I_{\rm need}$ there\\
+mm & mm & ms & 1 & A\\\midrule
+39.42 & 58.51 & 57.84 / 51.16 & 0.663 / 0.702 & 1.74 / 1.75\\
+60.00 & 25.26 & 19.63 / 17.15 & 0.886 / 0.900 & 2.64 / 2.65\\
+\bottomrule
+\end{tabular*}\par}
+{\small $^*$Earliest \emph{speed} peak covered by voltage alone. Travel
+is the ideal swept volume divided by cap area, before clearance checks.\par}
+
+At $60$ mm the RS calculation reserves $7.49$ V for the pressure
+bound. At the $79$ ms peak timing it needs up to $15.67$ V and
+$1.38$ A, including that reserve. At $45.76$ ms the demands rise to
+$17.34$ V and $1.68$ A. At $79$ ms, with mass in kg and $F$ in N, the
+current screen at the same $P$ is
+\begin{equation}
+ I_{\rm need}\simeq 1.378\,\mathrm A+
+ (0.05714\,\mathrm{A/kg})m_\Delta+(0.02122\,\mathrm{A/N})F .
+\end{equation}
+At the voltage intercept of $50.32$ N and zero added mass the
+current screen requires $2.45$ A. A lower driver limit reduces the
+available force even though the voltage calculation passes. For the
+same $79$ ms case, subtracting the pressure reserve from both budgets
+gives an immediate conservative check for the RS calculation,
+\[
+ F\le\min\left\{50.32\,\mathrm N-(2.693\,\mathrm{N/kg})m_\Delta,\
+ \frac{I_b-1.378\,\mathrm A-(0.05714\,\mathrm{A/kg})m_\Delta}
+ {0.02122\,\mathrm{A/N}}\right\}.
+\]
+Use unrounded coefficients near either boundary.
+
+\topic{2.47.14\quad Compare the return and the stress case}
+The table gives $W_U(J_0)$ in N at $60$ mm. Subtract the pressure
+force and account for moving mass before reading a drag allowance.
+Rest uses $79$ ms on advance. The stress comparison uses two symmetric
+sweeps, with no prescribed simultaneous pressure extreme.
+\par{\small\renewcommand{\arraystretch}{1.21}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+Split & 5 L/min, 70 beats/min & 7 L/min, 180 beats/min & Stress limit\\\midrule
+$40/60$ & 95.55 / 105.09 & 72.58 / 80.95 & Advance\\
+$50/50$ & 105.44 / 115.65 & 90.29 / 99.38 & Both sweeps\\
+$60/40$ & 100.52 / 109.71 & 72.58 / 80.95 & Return\\
+\bottomrule
+\end{tabular*}\par}
+A positive number leaves room for load in this voltage calculation.
+Test filling time, pulse shape and the full signed load independently.
+
+\clearpage
+\ltitle{VERIFICATION}{Replace the bounds with measured loads}
+A smaller driver limit, a changing valve state or drag at breakaway
+can change the limiting phase. Evaluate peak timing, signed flow and
+pressure on the same clock. A good fit to motor current alone cannot
+establish the delivered waveform.
+
+\begin{nomenclature}
+$g_j,c_j$ & Required torque at reference inertia and sensitivity to added mass for constraint $j$ & N\,m, $\mathrm{N\,m/kg}$\\
+$L_j,B_j$ & Signed lower and upper limits in torque units & N\,m\\
+\end{nomenclature}
+
+\topic{2.47.15\quad Solve for the moving mass at a known duty}
+For fixed histories use (F2.527) with $J=J_0$ to compute $g_j$. Then
+\begin{equation}
+ L_j\le g_j+c_jm_\Delta\le B_j,\qquad
+ c_I=\frac{k_z^2}{b}\dot q,\qquad
+ c_U=\frac{k_z^2}{b}(\dot q+\tau_e\ddot q).
+\end{equation}
+For $c_j\ne0$ sort the two values $(L_j-g_j)/c_j$ and $(B_j-g_j)/c_j$.
+Intersect all such intervals with $m_\Delta\ge0$. For $c_j=0$ require
+$g_j$ itself to lie in range. The result covers acceleration and braking
+even when the upper limit changes into a lower mass bound. If pressure
+or friction depends on mass, recalculate the histories for each design.
+
+\topic{2.47.16\quad Establish the physical inputs}
+\textbf{Drive.} Weigh the translating assembly, establish the finished
+screw and coupling inertias, and identify the winding and driver.
+Measure signed armature current, terminal voltage and position together.
+Check thermal duty, reversal, stopping clearance, shaft load path and
+braking energy before interpreting a candidate as operable.
+
+\textbf{Hydraulics.} Measure pressure at the active chambers and ports,
+with signed flow at the chosen flow plane. Use the residual of Section
+2.23.4 to estimate total drag. Separate seal and guide contributions
+with staged measurements. Characterise pressure and friction slopes
+with calibrated bandwidth and timing uncertainty. Test independent
+loads after calibration. Keep direct and reservoir returns, with and
+without impeller assistance. Leave the phantom inlet plane open.
+
+\textbf{Other modes.} Insert the two wet-face pressures and actual
+sweep schedule for parallel delivery. For rod-to-cap transfer, close
+the volume deficit before using delivered volume to set stroke.
+Do not transfer the Mode I tables to either configuration.
+
+\topic{2.47.17\quad Reproducibility}
+Run \texttt{check\_loaded\_timing.py} next to
+\texttt{check\_asymmetry.py}. Add \texttt{--export} with Matplotlib to
+rebuild Figures 51--53. The checks cover $24\,048$ synthetic signed
+samples, $10\,000$ bore comparisons, $606$ mass bounds and $51\,000$
+signed mass tests. The largest sampled voltage peak error fell from
+$2.22$ mV at 64 intervals to $0.474$ $\mu$V at $4\,096$ intervals per
+ramp. The earliest peaks use the shorter-time exclusion of p.~182
+with $U_{\rm rem}$. If $h''\ge0$ at the limiting rise phase, the voltage
+at that phase increases with inverse duration. This directly excludes
+shorter rises. These tests verify arithmetic only.
+\clearpage
+\endgroup
