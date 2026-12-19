@@ -373,6 +373,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** The [Python arithmetic check](derivation/check_inlet_ripple.py) compared direct chamber and voltage inequalities with the pressure bounds for 320,000 fixed-mean and 50,000 free-mean cases across 10,000 synthetic traces. The checks covered strict and inclusive endpoints, zero width, slope sensitivity and the sinusoidal identity. The arithmetic passed. Physical validation remains open.
 
+## For review · Passive return and the need for inlet assistance
+
+**19 December 2026.** [Section 2.37, pp. 131–134](derivation/pump.pdf) and the [LaTeX source](derivation/passive-return.tex) compare the piston-only case with the filling, mechanical and seated-outlet limits at the external inlet tap. Keep the pressure on the liquid return independent of the dry rear vent. Use a measured or coupled return pressure, or derive it from an initial pressure and the volume balance for a specified return compliance. Omit any storage already included by the circuit team. Record elevations, the actual passive feed path, fluid properties, pressure and signed flow on a common time base.
+
+**Timing result.** At fixed mean delivery, heart rate and feed geometry with ideal quintic filling, the peak inertial drops for 40%, 50% and 60% of a beat spent filling are in the ratio 2.25 to 1.44 to 1. This comparison isolates inertia. Check the measured flow derivative, pressure recovery, friction and actual valve timing before inferring the lowest inlet pressure. Revisit the moving fraction if dwell is added.
+
+**Interpretation.** A lower-bound shortfall is the extra pressure needed at the piston tap for fixed histories. If either upper limit would be violated at that addition, more pressure alone cannot solve the problem. Recompute suction, feed losses and loop response for an upstream impeller. Keep downstream assistance separate. A pressure pass leaves the target mean, full cycle, signed volume, drive and phantom waveform to verify. No return layout, compliance, pressure datum value or impeller choice has been agreed.
+
+**Verification.** The [arithmetic checks](derivation/check_passive_return.py) passed 80,000 comparisons against the direct chamber and valve tests for 10,000 synthetic traces. Numerical differences of the swept volume recovered the peak ratios and frequency scaling. The normalised peak error fell from 0.02475 with 40 intervals to 0.00000264 with 2,560. For a sinusoidal feed and constant return, the integrated volume returned to its starting value and the largest storage error fell by about fourfold per grid doubling. These tests verify the equations. Independent bench validation remains open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

@@ -1,0 +1,264 @@
+% Proposed hydraulic comparison for the existing Mode I route.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\returntitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.37\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\returntitle{VENTED MODE I}{Can the return line supply the piston?}
+Remove both impellers for the baseline. Compare pressure available
+at the piston inlet with pressure required at the same tap and time.
+Keep the prescribed net flow, heart rate, timing and phantom targets
+for each comparison.
+
+\begin{nomenclature}
+$p_{\rm in,0}^g$ & Piston inlet gauge pressure with the piston as the only pump & Pa\\
+$D_{f,0}$ & Signed drop from the return tap to the piston inlet through the actual passive path & Pa\\
+$p_{\rm ret}^g,Q_f$ & Return gauge pressure and signed feed flow towards the piston & Pa, $\mathrm{m^3/s}$\\
+$z_{\rm ret}$ & Elevation of the return tap above the common datum & m\\
+$I_f$ & Hydraulic inertance of the feed line & $\mathrm{Pa\,s^2/m^3}$\\
+$R_f$ & Hydraulic resistance if a linear loss law is justified & $\mathrm{Pa\,s/m^3}$\\
+\end{nomenclature}
+
+\topic{2.37.1\quad Fix the two pressure taps}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small,text=ink]
+\foreach \x/\title/\sym in {1.6/{Return tap}/{p_{\rm ret}^g},8.15/{Piston inlet}/{p_{\rm in,0}^g},14.05/{Wet cap}/{p_c^g}}{
+ \node[font=\small\sffamily\bfseries] at (\x,1.28) {\title};
+ \draw[ink!60,fill=ink!4] (\x-1.23,0) rectangle (\x+1.23,.87);
+ \node at (\x,.435) {$\sym$};}
+\draw[accent,thick,fill=accent!9] (6.92,0) rectangle (9.38,.87);
+\node[accent] at (8.15,.435) {$p_{\rm in,0}^g$};
+\draw[ink,thick,->] (2.83,.44)--node[above] {$Q_f$}node[below] {Feed line $D_{f,0}$} (6.92,.44);
+\draw[ink,thick,->] (9.38,.44)--node[above] {$Q_{I,1}$}node[below] {Inlet path $\Lambda_I$} (12.82,.44);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 40.} Positive flow is towards the cap during refill.
+The feed ends before the inlet branch and valve. Include any bypass
+fittings in the passive feed. A stationary impeller left in place
+would require its own measured loss.\par}
+
+Use the same atmosphere for both gauge pressures. By the tap definitions,
+\begin{equation}
+ \boxed{p_{\rm in,0}^g(t)=p_{\rm ret}^g(t)-D_{f,0}(t)} .
+\end{equation}
+The dry rear vent sets the rear gas pressure. It leaves the liquid
+return pressure to the circuit. With a measured inlet trace, compare
+it directly with the bounds on p.~134. Subtract no further feed loss.
+
+\topic{2.37.2\quad Predict the feed drop from flow}
+For a rigid uniform tube with length $L_f$, area $A_f^{\rm line}$,
+constant density $\rho$ and matching end velocity profiles, substitute
+the passive feed into (F2.90) [26,76]. With upward elevation positive,
+\begin{align}
+ I_f&=\frac{\rho L_f}{A_f^{\rm line}},\\
+ D_{f,0}&\simeq\rho g_0(z_{\rm in}-z_{\rm ret})+
+ D_{\rm fr}(Q_f)+I_f\dot Q_f .
+\end{align}
+The first term vanishes for level taps. The signed friction and fitting
+drop opposes flow. Use $D_{\rm fr}=R_f Q_f$ only over a verified linear
+range. Accelerating liquid towards the cap costs pressure. Deceleration
+can recover part of it. For unequal end areas include the kinetic head
+change. Resolve storage or wave effects if the rigid model is inadequate.
+
+For the same rigid line and a linear loss law, the useful limiting case is
+\[
+ \boxed{p_{\rm in,0}^g=p_{\rm ret}^g+\rho g_0(z_{\rm ret}-z_{\rm in})
+      -R_f Q_f-I_f\dot Q_f} .
+\]
+At rest, equal tap elevations imply equal static pressures. During
+refill $Q_f=Q_{I,1}$ only if the intervening volume has no net storage
+or other branches. Obtain $\dot Q_f$ from the local flow trace.
+
+{\small\raggedright [26] Hydraulic Institute, \href{https://datatool.pumps.org/pump-fundamentals/sys-curves.html}{System curves}, static head and losses.
+[76] Menon, Hu and Marsden, \href{https://doi.org/10.1017/flo.2024.5}{\emph{Flow} 4 (2024), E7, Eq.~(7.1)}, lumped hydraulic elements.
+The line dimensions and coefficients remain open.\par}
+
+\clearpage
+\returntitle{RETURN COMPLIANCE}{What fixes the return pressure?}
+Pressure differences around a closed loop leave the common
+pressure level undetermined. Measure $p_{\rm ret}^g$ or establish the
+initial pressure from the liquid charge and storage characteristics.
+A vent on the dry side of the piston cannot provide this datum.
+
+\begin{nomenclature}
+$Q_{\rm ret}$ & Net signed flow entering the return storage node from the rest of the circuit & $\mathrm{m^3/s}$\\
+$V_{\rm ret}$ & Liquid volume held at that node & $\mathrm{m^3}$\\
+$C_{\rm ret}$ & Local change of stored liquid volume per unit change of return pressure at fixed exterior pressure & $\mathrm{m^3/Pa}$\\
+$\Delta V_{\rm ret}$ & Accumulated change of stored liquid volume since the reference time & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.37.3\quad Exchange pressure and flow with the circuit team}
+If the return tap coincides with the distal pressure node of the
+three-element load in (F2.275), with no intervening element or branch,
+\begin{equation}
+ p_v=p_{\rm ret}^g,\qquad Q_{\rm ret}=\frac{p_C-p_{\rm ret}^g}{R_d}.
+\end{equation}
+Here $p_C$ is the arterial compliance pressure and $R_d$ is the distal
+resistance. Otherwise use the pressure and net flow at the actual return
+node. The circuit team retains the load calibration. Each storage volume
+appears once. If the circuit model already supplies the return pressure,
+use it directly in (F2.365).
+
+\topic{2.37.4\quad Allow storage on the return side}
+As an optional model, concentrate return storage at the upstream tap.
+For incompressible liquid with no other withdrawal, conservation gives
+\begin{align}
+ \dot V_{\rm ret}&=Q_{\rm ret}-Q_f,\qquad
+ C_{\rm ret}=\frac{\mathrm d V_{\rm ret}}{\mathrm d p_{\rm ret}^g},\\
+ \Delta V_{\rm ret}(t)&=\int_{t_0}^{t}\big[Q_{\rm ret}(s)-Q_f(s)\big]\,\mathrm ds .
+\end{align}
+For constant $C_{\rm ret}>0$ and a known starting pressure, integrate
+and substitute into (F2.365).
+\begin{equation}
+ \boxed{p_{\rm in,0}^g(t)=p_{\rm ret}^g(t_0)
+ +\frac{\Delta V_{\rm ret}(t)}{C_{\rm ret}}-D_{f,0}(t)}
+\end{equation}
+When the piston draws faster than the return replenishes the node,
+the stored volume and its pressure fall. For negligible storage enforce
+$Q_{\rm ret}=Q_f$ and solve the pressure balance. For variable compliance
+use the measured pressure--volume relation [76].
+
+\topic{2.37.5\quad Require a repeatable cycle}
+For a periodic state and constant line inertance,
+\begin{equation}
+ \Delta V_{\rm ret}(t_0+T_m)=0,\qquad
+ \overline{I_f\dot Q_f}=\frac{I_f}{T_m}[Q_f(t_0+T_m)-Q_f(t_0)]=0 .
+\end{equation}
+The first test requires equal cycle volumes. Equal means can still
+hide a pressure dip within refill. The second test removes inertia
+from the mean alone. Check both time histories at a common phase.
+
+\clearpage
+\returntitle{PLUNGER TIMING}{Which refill timing demands more pressure?}
+Isolate the inertia of the feed line using the agreed quintic.
+For this comparison only, assume ideal valves, no leakage, negligible
+storage between the feed and the moving cap, and full replacement of
+the swept volume. Use the same mean delivery $\overline Q$ in each case.
+
+\begin{nomenclature}
+$\xi_f$ & Fraction of the full beat spent moving on the filling stroke, excluding dwell & 1\\
+$u$ & Time since the start of that move divided by its duration $\xi_f/f_h$ & 1\\
+$D_{I,\rm pk}$ & Peak magnitude of the inertial contribution to the feed pressure drop & Pa\\
+\end{nomenclature}
+
+\topic{2.37.6\quad Differentiate the filling flow}
+For beat frequency $f_h$ in Hz the ideal volume is $\overline Q/f_h$.
+With $G(u)=10u^3-15u^4+6u^5$, (F2.284) on return gives
+\begin{align}
+ Q_f&=\frac{\overline Q}{\xi_f}\,30u^2(1-u)^2,\\
+ \dot Q_f&=\frac{\overline Q f_h}{\xi_f^2}\,60u(1-u)(1-2u).
+\end{align}
+The extrema of the slope satisfy $1-6u+6u^2=0$. At
+$u=(3\mp\sqrt{3})/6$ the slopes have opposite signs and equal
+magnitude. Hence
+\begin{equation}
+ \boxed{D_{I,\rm pk}=\max|I_f\dot Q_f|
+ =\frac{10}{\sqrt{3}}\,\frac{I_f\overline Q f_h}{\xi_f^2}} .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=11.85cm,y=.93cm,>=latex,font=\sffamily\small,text=ink]
+\foreach \y/\lab in {-2/{$-2$},-1/{$-1$},0/{$0$},1/{$1$},2/{$2$}}{
+ \draw[ink!13] (0,\y)--(1,\y);
+ \node[left] at (0,\y) {\lab};}
+\draw[ink!60] (0,-2.38)--(0,2.38);
+\draw[ink!55] (0,0)--(1,0);
+\foreach \x/\lab in {0/0,.25/25,.5/50,.75/75,1/100}{
+ \node[below] at (\x,-2.32) {\lab};}
+\foreach \x in {.21132487,.78867513}{\draw[ink!36,dashed] (\x,-2.26)--(\x,2.26);}
+\foreach \s/\colour/\style in {2.25/accent/solid,1.44/ink/dashed,1/orange!80!black/densely dotted}{
+ \draw[\colour,\style,line width=1.35pt] plot[domain=0:1,samples=81,variable=\u]
+ ({\u},{\s*6*sqrt(3)*\u*(1-\u)*(1-2*\u)});}
+\node[rotate=90] at (-.096,0) {Signed inertial drop / 60\% peak};
+\node at (.5,-3.06) {Elapsed fraction of filling move (\%)};
+\foreach \yy/\lab/\colour/\style in {1.95/40/accent/solid,1.36/50/ink/dashed,.77/60/orange!80!black/densely dotted}{
+ \draw[\colour,\style,line width=1.35pt] (.635,\yy)--(.718,\yy);
+ \node[anchor=west] at (.73,\yy) {\lab\% filling};}
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 41.} Each curve uses the peak magnitude of the
+60\% case as its denominator. Reference lines mark both slope extrema.
+The instantaneous inertial term vanishes at peak flow.\par}
+
+At the same $f_h$, $\overline Q$ and line geometry the 40\% and 50\%
+cases reach $2.25$ and $1.44$ times the 60\% peak, respectively.
+These ratios concern inertia alone. The actual pressure minimum also
+depends on return storage, resistance and valve timing. For dwell or
+delayed admission use the actual flow history.
+
+\textbf{Consequence for testing.} At fixed mean flow and move fraction,
+doubling $f_h$ leaves the ideal peak flow unchanged and doubles
+$D_{I,\rm pk}$. Pair each pressure reading with the rising or falling
+side of the flow pulse. A steady flow test misses this distinction.
+
+\clearpage
+\returntitle{ASSISTANCE TEST}{When would inlet assistance help?}
+Compare the passive inlet trace with every limit at the same time
+during required inlet flow $\mathcal F_k$. This test starts with the
+outlet already seated. Keep the signed quantities before taking peaks.
+
+\begin{nomenclature}
+$b_{{\rm in},j}$ & Inlet limits for filling ($j=L$), mechanical loading ($H$) and opening of the seated outlet ($O$) & Pa\\
+$g_L,g_H,g_O$ & Corresponding bounds on an added pressure at that tap for fixed histories & Pa\\
+$g_{\rm need}$ & Pointwise non-negative shortfall relative to the lower bound & Pa\\
+\end{nomenclature}
+
+\topic{2.37.7\quad Test the measured or predicted passive trace}
+Take the three limits in (F2.345) before subtracting ripple.
+Here $\Lambda_I$ spans the inlet branch and valve, $p_{c,\rm req}^L$
+includes the local pressure floor and $p_c^H$ includes the drive limit.
+The pressure just beyond the outlet is $X_O$.
+\begin{align}
+ b_{{\rm in},L}&=\Lambda_I+p_{c,\rm req}^L,\qquad b_{{\rm in},H}=\Lambda_I+p_c^H,\\
+ b_{{\rm in},O}&=\Lambda_I+X_O+\Delta p_{\rm cr,O}.
+\end{align}
+For the piston alone require both inequalities at every filling instant.
+\begin{equation}
+ \boxed{b_{{\rm in},L}(t)\le p_{\rm in,0}^g(t)\le b_{{\rm in},H}(t),\qquad
+ p_{\rm in,0}^g(t)<b_{{\rm in},O}(t)}
+\end{equation}
+Use the actual trace here. Adding an allowance for the same ripple
+from Section 2.36 would count it twice. A pressure pass still requires
+the specified mean, timely admission, signed refill volume, valve
+closure, drive feasibility and the target pressure and flow at the phantom.
+
+\topic{2.37.8\quad Calculate the shortfall before choosing hardware}
+For a hypothetical added pressure $g(t)\ge0$ hold the other histories
+fixed. Subtract the passive pressure from each bound to obtain
+\begin{equation}
+ g_j(t)=b_{{\rm in},j}(t)-p_{\rm in,0}^g(t),\qquad j\in\{L,H,O\}.
+\end{equation}
+Then the possible additions satisfy
+\begin{equation}
+ \boxed{g_{\rm need}(t)=\max\{0,g_L(t)\}\le g(t)\le g_H(t),
+ \qquad g(t)<g_O(t)} .
+\end{equation}
+If either upper test fails at $g_{\rm need}$, increasing pressure
+alone cannot work at that instant. For one constant addition over
+refill, with attained extrema, require
+\begin{equation}
+ \boxed{\max_{\mathcal F_k}g_{\rm need}\le g\le\min_{\mathcal F_k}g_H,
+ \qquad g<\min_{\mathcal F_k}g_O} .
+\end{equation}
+A varying addition changes the pressure slope. Apply the voltage
+check in Section 2.36 again. For prescribed pressure targets verify
+the mean over the whole cycle, including the closed inlet interval.
+
+A non-zero shortfall can also motivate a shorter or wider feed line,
+revised timing or a different return charge. For an upstream impeller
+recompute suction, losses and flow together and use (F2.364) for its
+actual static rise. Recalculate the return and $X_O$ for downstream
+assistance. Neither arrangement has been selected.
+
+{\small\raggedright\textbf{Bench comparison.} Record synchronised tap pressures,
+flow, plunger position, fluid state and pressure uncertainty. Resolve
+flow acceleration with a checked bandwidth. Verify on independent loads.
+The numerical pressure margin is unresolved until these inputs are known.\par}
+\clearpage
+\endgroup
