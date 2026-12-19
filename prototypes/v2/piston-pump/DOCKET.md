@@ -601,6 +601,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Reproducible checks](derivation/check_carriage_guides.py) cover seven constraint ranks, five geometry cases and 6,000 signed equilibria with independent stiffness solves, spacing inversions and drag checks. An independent cubic beam discretisation confirmed deflections, reactions and maximum bending moments for 2,000 synthetic cases and both Figure 75 profiles at 81 positions. Numerical consistency does not validate the real contact or end restraints. Retain the existing notebook and model implementation until review.
 
+## Decision 28 · Four brass bushes on steel shafts
+
+**Agreed on 19 December 2026.** Use four brass bushes, two per steel shaft. The pair of shafts restrains rotation about the leadscrew. Machine the carriage, piston rod and plunger. This settles the guide arrangement discussed in Section 2.54. The fits, shaft supports and carriage material remain open.
+
+## For review · Machined carriage profile
+
+[Section 2.55, pp. 253–254](derivation/pump.pdf) and [its drawings and equations](derivation/carriage-shape.tex) compare profiles at equal depth and a common volume limit. Carry the solid taper B into the next CAD review. Use the Rev B interfaces, a 28 mm rod head, a 44 mm theoretical root and R9 blends. Machine the three parallel bores in one setup. The old switch pusher needs new mounting centres at 24 mm body depth.
+
+The [14-profile comparison](derivation/carriage/README.md) predicts 27.5% less pin displacement for B than the straight reference A under the same idealised 100 N axial load. The wider, pocketed C gives 2.6% less displacement than B. Only the four finalists were refined. The fixed nut floor can carry some pitch moment. Check the actual pin contact, screw torque, flexible guides and reversing load history before accepting a geometry or load rating. The study leaves the pump model and notebook unchanged.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

@@ -1,0 +1,135 @@
+% Section 2.55  |  common Rev B interfaces, competing external profiles
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{3pt}
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\newcommand{\cshead}[2]{{\sffamily\bfseries\color{accent}SECTION 2.55\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\newcommand{\cssmall}[1]{{\small\raggedright #1\par}}
+\newcommand{\cspart}[3]{\begin{minipage}[t]{.315\linewidth}\centering
+\includegraphics[height=52mm]{carriage-#1.jpg}\par
+{\sffamily\bfseries\color{#3}#2}\end{minipage}}
+\cshead{MACHINED CARRIAGE}{Widen the foot of the upright}
+\textbf{Choose B for the first prototype.} Keep the nut and both guide seats in one solid crossbar.
+Flare the upright from 28\,mm at the rod head to 44\,mm where it meets the
+crossbar. A generous blend spreads the load into the base. This shape gives
+almost all of the benefit of C without cutting either side pocket.
+
+\medskip
+\noindent\cspart{straight}{A\quad Straight reference}{ink}\hfill
+\cspart{s22}{B\quad Solid taper}{accent}\hfill
+\cspart{w28}{C\quad Tapered I-section}{ink}\par
+\medskip
+\cssmall{\textbf{Figure 76.} Motor face and right side of each STEP solid.
+A uses the earlier V1.3 outline at the Rev B depth of 24\,mm. The earlier
+30\,mm solid would give a different comparison. All three share the same bores.}
+
+\topic{How much does the shape change the result?}
+For the same material and a volume limit equal to A, minimise axial movement
+at the rod pin. The table shows three of the 14 profiles tested. Lower
+movement means a stiffer carriage under the same load.
+\par\smallskip
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textsf{\bfseries Body}&\textsf{\bfseries Root width}&\textsf{\bfseries Volume}&\textsf{\bfseries Pin movement}&\textsf{\bfseries Reduction}\\
+&mm&cm$^3$&$\mu$m at 100\,N&relative to A\\
+\midrule
+A\quad Straight&28&111.26&3.93&---\\
+\textbf{\color{accent}B\quad Solid taper}&44&111.22&2.85&27.5\%\\
+C\quad Tapered I&56&110.70&2.78&29.4\%\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+C gave the smallest movement in this set. Its advantage over B was about
+0.07\,$\mu$m at 100\,N (2.6\%). C also has a wider root, so the difference
+cannot be attributed to pocketing alone. Percentages use unrounded results.
+
+\topic{Where the load goes}
+The four brass bushes on two steel shafts restrain rotation about the
+leadscrew axis $Y$. The rod pushes along $Y$ at 65\,mm above the screw,
+creating a separate pitching moment about $X$. For axial force magnitude
+$|F|$, the internal bending moment magnitude at height $z$ in the upright is
+\begin{equation}
+ |M_X(z)|=|F|\,(h-z),\qquad
+ |M_X(21\,\mathrm{mm})|=100\,\mathrm{N}\,(65-21)\,\mathrm{mm}
+ =4.4\,\mathrm{N\,m}.
+\end{equation}
+Here $h$ is the rod height. The moment grows towards the crossbar on
+both strokes. Trim the lower outside corners to put material into the
+root while keeping the pin boss, nut seat and bush seats solid.
+
+\medskip
+\cssmall{\textbf{Machining priority.} Bore the two guide seats and the rod hole from
+one face in a common setup. Check the machined rod and plunger for runout
+relative to the guide travel. The old switch pusher needs a new hole pattern.
+Its outer 2.5\,mm pilot would break through the face of the 24\,mm body.}
+\clearpage
+\cshead{SECTION AND MACHINING}{Where an I-section helps}
+Take a horizontal slice through the upright. The front and rear faces are
+furthest from the neutral axis in pitch. Mill from the left and right to
+keep those faces continuous. Cutting the broad faces would remove the
+material that contributes most to bending stiffness.
+
+\medskip
+\begin{minipage}[c]{.41\linewidth}
+\centering\includegraphics[width=.96\linewidth]{carriage-assembly.jpg}
+\end{minipage}\hfill
+\begin{minipage}[c]{.56\linewidth}
+\centering
+\begin{tikzpicture}[x=.134cm,y=.134cm,>=latex,font=\small\sffamily,text=ink]
+\filldraw[fill=accent!15,draw=accent,very thick]
+(-20.176,-12)--(20.176,-12)--(20.176,-5)--(10,-5)--(10,5)--(20.176,5)--(20.176,12)--(-20.176,12)--(-20.176,5)--(-10,5)--(-10,-5)--(-20.176,-5)--cycle;
+\draw[dashed,ink!55](-24,0)--(24,0)node[right]{$X$};
+\draw[->,ink](-26,-5)--(-26,8)node[above]{$Y$};
+\draw[<->](-10,-.1)--(10,-.1)node[midway,fill=accent!10]{20};
+\draw[<->](23,-12)--(23,-5)node[midway,right]{7};
+\draw[<->](23,5)--(23,12)node[midway,right]{7};
+\draw[ink!60](-20.176,13)--(-20.176,19) (20.176,13)--(20.176,19);
+\draw[<->](-20.176,17)--(20.176,17)node[midway,fill=white]{40.35};
+\node[font=\footnotesize\sffamily] at (0,-8.5){Motor face};
+\node[font=\footnotesize\sffamily] at (0,8.5){Pump face};
+\node[font=\small\sffamily\bfseries] at (0,-18){Plan section at $z=40$ mm};
+\end{tikzpicture}
+\end{minipage}
+\par\smallskip
+\cssmall{\textbf{Figure 77.} C with the four bushes and shortened shafts for clarity.
+The section on the right shows the 20\,mm central web and two 7\,mm flanges.
+All dimensions are in mm. The nut and rod are omitted.}
+
+At this slice let $b$ be the full width, $t$ the depth along $Y$, $w$ the
+web width and $d$ the gap between flanges. With dimensions in mm, the
+second moment of area $I_X$ about the horizontal centroidal axis is
+\begin{equation}
+ I_X=\frac{bt^3-(b-w)d^3}{12},\qquad
+ \frac{I_X}{bt^3/12}=1-\frac{(40.35-20)\,10^3}{40.35\,(24)^3}=0.964.
+\end{equation}
+The pockets remove 21\% of this slice's area and retain 96.4\% of its
+second moment of area compared with the same uncut taper.
+
+\topic{Dimensions for the next CAD revision}
+\textbf{B and C.} Use an $88\times24\times99$\,mm envelope. Start the
+taper at $z=21$ and finish at $z=55$ with a 28\,mm head. Measure root
+width before the R9 blends. Use R12 at the transition into the head.
+Keep the two 12\,mm guide bores on 64\,mm centres and the Rev B nut and rod details.
+
+\textbf{C only.} Mill two opposed slots from $\pm X$, each 28\,mm overall
+by 10\,mm with R5 ends. Centre each at $Y=12$, $z=40$, measured from
+the motor face and screw axis. Stop at $X=\pm10$.
+
+\topic{What the calculation covers}
+\cssmall{Use the larger load-weighted axial displacement from $\pm100$\,N
+distributed over opposite halves of the pin bore. Restrain axial motion at
+the nut recess floor and both transverse directions over 6\,mm at each
+end of each guide seat. The fixed floor can carry some pitch moment. Use $E=70$\,GPa and
+$\nu=0.33$. Linear tetrahedra [120] at 1.65 and 1.35\,mm maximum target
+size gave the same ranking. The three reported movements changed by less than 2\%.}
+\cssmall{Check the real joint, guide flexibility, fillet stresses [121] and
+fatigue under the pump duty before manufacture. This stiffness comparison gives no load
+rating. Confirm fits, tap depths and switch clearance on the assembled drive.}
+\cssmall{\textbf{[120]} Cifuentes and Kalbag, \href{https://doi.org/10.1016/0168-874X(92)90040-J}{Finite Elements in Analysis and Design 12 (1992), 313--318}.
+\textbf{[121]} \href{https://doi.org/10.1016/S0142-1123(97)82050-6}{Shoulder fillets under various loads, International Journal of Fatigue 19 (1997), 75--84}.}
+\clearpage
+\endgroup
