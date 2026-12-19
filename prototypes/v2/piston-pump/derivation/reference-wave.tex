@@ -1,0 +1,359 @@
+% Section 2.45. An offline flow-shape comparison, no new design decision.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\rootheading}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.45\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\rootheading{REFERENCE FLOW}{Which pulse should the pump follow?}
+Use a published aortic-root model to test the ability of the motion law
+to shape the source flow. Keep the physical phantom inlet location open.
+The comparison below concerns the systemic source at rest. It does not
+specify pulmonary flow, phantom pressure or patient-specific loading.
+
+\begin{nomenclature}
+$H,\overline Q$ & Heart rate and target net mean flow, expressed below in beats/min and L/min & display\\
+$T_h,V_*$ & Beat duration and net volume delivered per beat & s, $\mathrm{m^3}$\\
+$t_p,t_e,t_r$ & Reference times of peak flow, end of forward flow and end of the reverse lobe from flow onset & s\\
+$V_-,V_+$ & Positive magnitudes of the reverse and forward volumes of the reference & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.45.1\quad Set one comparison duty}
+Use the PDS resting reference [12] in Mode I with the rear vented.
+Take the start of ejection as time zero for both curves. In display units,
+\begin{equation}
+ T_h=\frac{60}{H}\,\mathrm{s}=0.857143\,\mathrm{s},\qquad
+ V_*=\frac{1000\overline Q}{H}\,\mathrm{mL}
+     =\frac{5000}{70}\,\mathrm{mL}=71.43\,\mathrm{mL}.
+\end{equation}
+The time origin assumes no valve lag for this comparison. Use the common
+trigger from Section 2.44 when testing a real pump.
+
+\par{\small\renewcommand{\arraystretch}{1.24}
+\begin{tabularx}{\linewidth}{@{}lll>{\raggedright\arraybackslash}X@{}}
+\toprule
+Input & Value & Source & Use in this comparison\\\midrule
+$\overline Q,H$ & 5 L/min, 70 bpm & [12] & Project resting case\\
+$t_p$ & 79 ms & [84, 85] & Model peak timing\\
+$t_e$ & 282 ms & [84] & Fixed model mean ejection time\\
+$t_r-t_e$ & 27 ms & [86] & Template duration, $309-282$ ms\\
+$V_-$ & 0.730 mL & [84] & Signed-flow model input\\
+\bottomrule
+\end{tabularx}\par}
+This combination is a PEAR adaptation. Charlton et al.~[84] prescribe
+waveforms for virtual subjects and vary ejection time with rate and
+stroke volume. We take the Table A2 central values for this one comparison.
+We do not extrapolate the timing to 180 bpm or assign it to every adult
+aged 65--84. Their peak time uses Doppler time to peak \emph{velocity}
+in a control subgroup [85]. Treating it as time to peak volume flow
+is a modelling assumption. The rig comparison uses volumetric flow.
+
+\topic{2.45.2\quad Retain the anatomical distinction}
+Les et al.~[81] describe appreciable end-systolic reversal in the
+infrarenal average of an aneurysm cohort. Flow differs by plane.
+An abdominal reference needs its own local mean, branch configuration
+and timing. Do not scale that trace to total pump output by default.
+
+{\small\raggedright [12] PEAR \emph{PDS\_Pump.pdf}, pp.~1, 2, 5.
+[81] \href{https://doi.org/10.1007/s13239-010-0004-8}{Les et al.}, Results, Fig.~4 description.
+[84] \href{https://doi.org/10.1152/ajpheart.00218.2019}{Charlton et al., \emph{Am.\ J.\ Physiol.\ Heart Circ.\ Physiol.} 317 (2019), H1062--H1085},
+Cardiac properties, Appendix and Table A2.
+[85] \href{https://doi.org/10.1161/JAHA.116.003907}{Kamimura et al., \emph{J.\ Am.\ Heart Assoc.} 5 (2016), e003907},
+Table 1, Control PEF, TPV.\par}
+
+\clearpage
+\rootheading{RECONSTRUCTION}{Build a signed reference over one beat}
+The supplied template and its documentation [86] provide the shape.
+Section 2.45.1 defines our time and volume targets. We retain the
+published numerical ordinates and specify the interpolation explicitly
+so another calculation can reproduce the curve without MATLAB.
+
+\begin{nomenclature}
+$b_k,k$ & Original relative ordinate and its local zero-based sample index & 1\\
+$k_0$ & Interpolated index of the downward zero crossing & 1\\
+$b(t)$ & Piecewise linear template after mapping its time axis & 1\\
+$J_+,J_-$ & Time integrals of the positive and negative magnitudes of the template & s\\
+$Q_*(t)$ & Signed aortic-root comparison flow & $\mathrm{m^3/s}$\\
+\end{nomenclature}
+\topic{2.45.3\quad Retain the peak and zero crossings}
+Take entries 53--361 inclusive, using the source's one-based indexing.
+Number the retained ordinates from 0 to 308. Append zero anchors at
+$-1$ and 309. The maximum occurs at 80. The first 282 ordinates are
+positive, then 27 are negative. Insert a zero at
+\begin{equation}
+ k_0=281+\frac{b_{281}}{b_{281}-b_{282}} .
+\end{equation}
+Map $(-1,80,k_0,309)$ to $(0,t_p,t_e,t_r)$ linearly on each successive
+interval. Interpolate the ordinates linearly in time. Continue with zero
+flow to $T_h$. This preserves the three segments described by [84].
+The added anchors, exact crossing and continuous integrals differ from
+the discrete resampling in [86]. No source simulation was run.
+
+\topic{2.45.4\quad Restore both signed volumes}
+Write $[b]_+=\max(b,0)$. Integrate each linear interval by trapezoids,
+splitting at the zero crossing. For positive $J_+$ and $J_-$,
+\begin{align}
+ J_\pm&=\int_0^{T_h}[\pm b(t)]_+\,\mathrm dt,\qquad V_+=V_*+V_-,\\
+ Q_*(t)&=\frac{V_+}{J_+}[b(t)]_+-
+          \frac{V_-}{J_-}[-b(t)]_+ .
+\end{align}
+The forward and reverse volumes are $72.159$ and $0.730$ mL. Their
+difference gives $71.429$ mL. The calculated peak is $456.1$ mL/s
+at $79$ ms. The minimum is $-49.5$ mL/s at approximately $298$ ms.
+Local backward motion can coexist with forward flow in the same
+cross-section [87]. Here reversal means a negative \emph{net} section
+flow. The chosen $V_-$ is neither a valve leakage allowance nor a direct
+measurement from the PEAR phantom.
+
+{\small\raggedright [86] P.\ H.\ Charlton, \href{https://github.com/peterhcharlton/pwdb/blob/5a0d472706b5f87fa1962fa5d1b8412f4e432315/pwdb_v0.1/Additional\%20Functions/AorticFlowWave_orig.m}{PWDB v0.1, \texttt{AorticFlowWave\_orig.m}},
+lines 170--182, 376--425 and 572--580, pinned to commit \texttt{5a0d472}.
+The input extract includes the King's College London MIT notice.
+[87] \href{https://doi.org/10.1152/ajpheart.00647.2013}{Bensalah et al., \emph{Am.\ J.\ Physiol.\ Heart Circ.\ Physiol.} 306 (2014), H1408--H1416},
+abstract, phase-contrast MRI. The numerical reversal input is from
+[84], Table A2.\par}
+
+\clearpage
+\rootheading{MOTION CONSTRAINT}{Can duration alone match the peak?}
+Take an ideal Mode I outlet. Assume full filling, incompressible
+displacement with constant active area, no leakage, no delay and no
+storage before the outlet. Compare from a common onset, without
+shifting the peaks after calculation. Pressure and valve dynamics
+enter the subsequent loaded comparison.
+
+\begin{nomenclature}
+$T,t_a$ & Duration of the advance and time from onset to peak plunger speed & s\\
+$Q_p,Q_{\rm pk}$ & Ideal pump delivery and its peak value & $\mathrm{m^3/s}$\\
+$S,A_c$ & One-way travel and cap-side area, with $A_cS=V_*$ & m, $\mathrm{m^2}$\\
+$h(w)$ & Fraction of peak speed on the rising ramp at local time fraction $w$ & 1\\
+\end{nomenclature}
+
+\topic{2.45.5\quad Eliminate the sweep time}
+For Decision 15, $u=t/T$ and $Q_p=(V_*/T)30u^2(1-u)^2$ during the
+move. Delivery vanishes outside it. The derivative changes sign at
+$u=1/2$, so
+\begin{equation}
+ Q_{\rm pk}=\frac{15V_*}{8T},\qquad
+ t_a=\frac{T}{2},\qquad
+ \boxed{Q_{\rm pk}t_a=\frac{15}{16}V_*}.
+\end{equation}
+With the required volume the product must be $66.96$ mL. The root model
+gives $456.1\,\mathrm{mL/s}\times0.079\,\mathrm{s}=36.03\,\mathrm{mL}$.
+A change in duration alone cannot match both. Changing the bore at
+fixed volume changes the motion and force demands but leaves this
+product unchanged under these assumptions.
+
+\par{\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Symmetric quintic choice & $T$ (ms) & $t_a$ (ms) & Peak (mL/s)\\\midrule
+Match peak time & 158.0 & 79.0 & 847.6\\
+Match peak flow & 293.6 & 146.8 & 456.1\\
+Match end of forward flow & 282.0 & 141.0 & 474.9\\
+\bottomrule
+\end{tabular*}\par}
+
+\topic{2.45.6\quad Move the peak independently}
+Use the split speed curve of Section 2.15 without cruise. Put
+$h(w)=w^2(2-w)^2$ and $0<t_a<T$. The flow is
+\begin{equation}
+ Q_p(t)=Q_{\rm pk}
+ \begin{cases}
+ h(t/t_a),&0\le t\le t_a,\\
+ h((T-t)/(T-t_a)),&t_a<t\le T,\\
+ 0,&T<t\le T_h .
+ \end{cases}
+\end{equation}
+Since $\int_0^1 h(w)\,\mathrm dw=8/15$, the volume still equals
+$8Q_{\rm pk}T/15$. Varying $t_a$ at fixed $T$ preserves peak flow and
+volume. It changes the acceleration and the time available for braking.
+
+\clearpage
+\rootheading{PULSE COMPARISON}{What changes when the peak moves?}
+Both commands below deliver the same $71.43$ mL in $342.86$ ms at the
+$40/60$ split. The split law moves the peak from $171.43$ to $79$ ms.
+Both peak at $390.6$ mL/s. The root reference retains its signed flow.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{reference-comparison.pdf}
+\end{center}
+{\small\textbf{Figure 49.} Calculated ideal flows and their integrated
+differences, using [12, 84--86]. The shaded interval is the reference
+reversal. From $400$ ms to the end of the $857$ ms beat the three flows
+and both differences are zero. No measured PEAR data enter the plot.\par}
+
+\topic{2.45.7\quad Translate the timing difference into volume}
+For a hypothetical unbranched path between these two flow planes, with
+no additional source, define the inventory change $B(t)$ and its required
+swing $S_B$, both in $\mathrm{m^3}$. Conservation gives
+\begin{equation}
+ B(t)=\int_0^t[Q_p(\xi)-Q_*(\xi)]\,\mathrm d\xi,\qquad
+ S_B=\max_t B(t)-\min_t B(t),\quad B(T_h)=0 .
+\end{equation}
+A negative $B$ means the path must release previously stored liquid.
+The swing falls from $25.39$ to $9.64$ mL. A rigid, fully filled path
+with no storage cannot make this correction. These volumes alone do
+not establish whether a passive compliance can supply the required
+pressure and phase. Include any branch flows at their actual planes.
+Section 2.38 treats return storage separately.
+
+\clearpage
+\rootheading{PROFILE TRADE-OFF}{Flow fidelity and the cost to the drive}
+Keep the PDS resting case and vary the ejection window only. For the
+three agreed comparisons use $T=sT_h$, with systole first. Use
+$t_a=T/2$ for the symmetric pulse and $t_a=79$ ms for the split pulse.
+
+\begin{nomenclature}
+$D_Q$ & Relative pulsatile RMS error from Section 2.44 & 1\\
+$E_Q,A_{Q,*}$ & RMS flow error and RMS amplitude of the centred root reference & $\mathrm{m^3/s}$\\
+$a_\uparrow,a_{\rm sym}$ & Peak upward acceleration magnitude for the split law and the symmetric comparator at the same $T,S$ & $\mathrm{m/s^2}$\\
+\end{nomenclature}
+\topic{2.45.8\quad Score the full beat}
+At equal means the RMS of the total error equals that of its pulsatile
+part. With $\langle\cdot\rangle$ over the full beat in consistent units,
+\begin{equation}
+ D_Q=\frac{E_Q}{A_{Q,*}}
+ =\sqrt{\frac{\langle(Q_p-Q_*)^2\rangle}
+                    {\langle(Q_*-\overline Q)^2\rangle}},
+ \quad A_{Q,*}=145.78\,\mathrm{mL/s}.
+\end{equation}
+\par{\small\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Split & Profile & Peak time & Peak flow & $E_Q$ & $D_Q$ & $S_B$\\
+& & ms & mL/s & mL/s & \% & mL\\\midrule
+$40/60$ & Symmetric & 171.4 & 390.6 & 108.5 & 74.4 & 25.39\\
+        & Split & 79.0 & 390.6 & 42.2 & 28.9 & 9.64\\
+$50/50$ & Symmetric & 214.3 & 312.5 & 139.2 & 95.5 & 35.47\\
+        & Split & 79.0 & 312.5 & 68.8 & 47.2 & 17.36\\
+$60/40$ & Symmetric & 257.1 & 260.4 & 157.3 & 107.9 & 43.03\\
+        & Split & 79.0 & 260.4 & 87.5 & 60.0 & 23.53\\
+\bottomrule
+\end{tabular*}\par}
+A value above $100\%$ means the RMS difference exceeds the reference
+pulsation amplitude. All rows have zero net volume error. These are
+direct waveform differences before the circuit response.
+
+\topic{2.45.9\quad Account for the acceleration penalty}
+Using $K_h=8/(3\sqrt3)$ from Section 2.15 and $v_*=Q_{\rm pk}/A_c$,
+\begin{equation}
+ a_\uparrow=\frac{K_hv_*}{t_a},\qquad
+ \boxed{\frac{a_\uparrow}{a_{\rm sym}}=\frac{T}{2t_a}},\qquad
+ \frac{a_{\downarrow,*}}{a_{\rm sym}}=\frac{T}{2(T-t_a)} .
+\end{equation}
+The acceleration ratios are $2.17$, $2.71$ and $3.25$, respectively.
+Each denominator is the symmetric acceleration for its own duration.
+The absolute acceleration of the split profile is greatest at $40/60$.
+At fixed screw lead and inertia the acceleration torque scales by the
+same ratio. The total torque also includes pressure, friction and other
+losses. Check signed current and voltage before selecting a profile.
+
+\clearpage
+\rootheading{ATTAINABILITY}{How close can forward flow come?}
+The signed reference contains a negative lobe. An ideal outlet check
+allows only non-negative forward delivery at its own port. Isolate that
+restriction before attributing the entire waveform error to the drive.
+Downstream storage and branches can change the answer at another plane.
+
+\begin{nomenclature}
+$q,q_0$ & A trial non-negative flow and the best such flow in the RMS sense at fixed net volume & $\mathrm{m^3/s}$\\
+$\lambda$ & Constant offset removed from the reference before clipping at zero & $\mathrm{m^3/s}$\\
+$D_{\min}$ & Smallest relative pulsatile RMS error under this sign and volume constraint alone & 1\\
+\end{nomenclature}
+\topic{2.45.10\quad Derive an optimistic lower bound}
+Relax all timing, force, pressure and smoothness requirements. Minimise
+$\int_0^{T_h}(q-Q_*)^2/2\,\mathrm dt$ subject to $q(t)\ge0$ and
+$\int_0^{T_h}q\,\mathrm dt=V_*$. Introduce a multiplier $\lambda$ for
+the volume. The pointwise derivative is $q-Q_*+\lambda$. At an interior
+minimum it vanishes. At zero it must be non-negative. Hence
+\begin{equation}
+ \boxed{q_0(t)=[Q_*(t)-\lambda]_+},\qquad
+ \int_0^{T_h}[Q_*(t)-\lambda]_+\,\mathrm dt=V_* .
+\end{equation}
+At zero offset the integral equals $V_*+V_-$. At the reference peak
+it is zero. It decreases strictly between these endpoints for this
+continuous reference. Solve for the unique offset by bisection.
+Strict convexity gives the global minimum up to changes of measure zero.
+If $V_-=0$ and $Q_*\ge0$, recover $\lambda=0$ and $D_{\min}=0$.
+\begin{equation}
+ \lambda=2.61\,\mathrm{mL/s},\qquad
+ \boxed{D_{\min}=\frac{\|q_0-Q_*\|}{A_{Q,*}}\simeq3.99\%} .
+\end{equation}
+Clipping alone would add $0.730$ mL to net delivery. The offset removes
+that excess. This limit belongs to this particular signed curve at the
+same plane. It is neither a proposed tolerance nor a prediction of the
+real valve's backflow.
+
+\topic{2.45.11\quad Separate the timing constraints}
+For comparison only, release the requirement that the advancing motion
+occupy the whole nominal systolic window. Complete the motion earlier
+and hold at TDC. Using $T=282$ ms gives $D_Q=56.1\%$ for the symmetric
+pulse and $21.1\%$ for the split pulse. With $T=293.6$ ms and $t_a=79$ ms,
+the split pulse matches both peak height and time, but $D_Q=20.8\%$.
+The latter is a two-feature match, with no optimisation claim. These
+comparisons leave the three agreed schedules in force. Check dwell,
+refill, current, heating and sealing under load before changing them.
+
+\clearpage
+\rootheading{CHECKS AND DECISIONS}{How robust is the comparison?}
+\topic{2.45.12\quad Vary the reference inputs one at a time}
+Use the model input spreads in [84, Table A2] as sensitivity probes,
+holding the two $40/60$ commands fixed. The split command always peaks
+at $79$ ms. Keep reverse duration at $27$ ms and restore the same net
+volume after each perturbation. These are model variations, with no
+claim of confidence bounds or population coverage.
+
+\par{\small\renewcommand{\arraystretch}{1.23}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Change to reference only & Symmetric $D_Q$ & Split $D_Q$\\\midrule
+Central inputs & 74.4\% & 28.9\%\\
+Peak at 68 ms & 78.3\% & 33.9\%\\
+Peak at 90 ms & 70.4\% & 24.5\%\\
+End forward flow at 258.7 ms & 80.0\% & 36.3\%\\
+End forward flow at 305.3 ms & 69.8\% & 23.2\%\\
+Reverse volume 0.10 mL & 74.4\% & 28.2\%\\
+Reverse volume 1.36 mL & 74.5\% & 30.0\%\\
+No reverse flow, limiting case & 74.4\% & 28.1\%\\
+\bottomrule
+\end{tabular*}\par}
+Moving the peak earlier improves agreement in each comparison. In this
+set the error is more sensitive to the reference timing than to the
+reverse volume. This does not remove the independent P04 reversal check.
+
+\topic{2.45.13\quad Numerical verification and reuse}
+Use \texttt{check\_reference\_wave.py} with
+\texttt{reference-ordinates.txt}. The checks use Python 3. The optional
+\texttt{--export} flag requires Matplotlib for Figure 49. The CSV gives
+times in seconds and flows in mL/s for one complete beat. Integrate using
+the actual times. The grid includes every reference knot and motion
+transition, so the step is variable. The last row closes the period.
+
+Five-point Gauss integration on each smooth piece covers squared
+polynomials up to degree eight here. The largest absolute difference in
+$D_Q$ from uniform sampling across nine commands fell from
+$2.14\times10^{-6}$ at 512 bins to $3.03\times10^{-9}$ at 32,768.
+Refining the inventory calculation from 4,096 to 65,536 intervals changed
+the swings by less than $0.00003$ mL. Independent integration of the
+CSV recovers all net volumes to within $0.001$ mL. These numerical checks
+do not quantify sensor or model uncertainty.
+
+\topic{What remains open}
+Retain the symmetric motion as a baseline. Compare the split law
+against the loaded motor and valve equations at the same bore and duty.
+Obtain simultaneous port and downstream pressure and signed flow, test
+the source-to-circuit response, then validate on independent cases.
+No phantom plane, pressure trace, valve, impeller layout or controller
+has been selected.
+
+{\small\raggedright\textbf{Source scope.} [86] supplies the actual array
+and credits Mynard. The earlier \href{https://doi.org/10.1007/s10439-015-1313-8}{Mynard and Smolich model}
+has a \href{https://doi.org/10.1007/s10439-016-1564-z}{2016 erratum}.
+Only the notice was accessible. The calculation uses the later released
+array, without assuming the effect of that correction.\par}
+\clearpage
+\endgroup

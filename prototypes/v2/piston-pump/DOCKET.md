@@ -471,6 +471,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Independent arithmetic checks](derivation/check_waveform_error.py) passed 2,000 error decompositions, 3,027 periodic shift integrals, 406 window bounds and 4,000 signed response cases. The periodic integral includes 205 cases with contributions from neighbouring pulses. All 15 initial sensitivities agreed. The largest absolute error in squared relative distortion on the sampled comparisons fell from 0.0003772 to below 0.000000010 on refinement from 32 to 1,024 bins. These checks use synthetic traces. Reserve independent physical loads for validation.
 
+## For review · Resting aortic-root flow and motion comparison
+
+**19 December 2026.** [Section 2.45, pp. 172–178](derivation/pump.pdf) and the [derivation](derivation/reference-wave.tex) assess source flow at 5 L/min and 70 beats/min. **Keep the physical phantom inlet plane open.** The systemic root comparison does not define the abdominal or pulmonary targets. No controller command or acceptance threshold is selected.
+
+**Reference.** Use the central times and reverse volume from Charlton et al., Table A2, with the PEAR net volume and a [pinned template extract and licence](derivation/reference-ordinates.txt). The 79 ms timing originates in Doppler velocity measurements and is a modelling assumption for volumetric flow. Use sign-preserving interpolation and separate lobe areas as specified on p. 173. Retain these as comparison inputs only. The trace is neither a measured subject nor an age-specific target for all 65–84 year olds.
+
+**Shape and cost.** At fixed volume and common onset, changing symmetric quintic duration cannot match both peak timing and peak flow. For the ideal Mode I comparison at 40/60, the split profile from Section 2.15 moves the peak from 171.4 to 79 ms. Relative pulsatile RMS error falls from 74.4% to 28.9% at unchanged peak flow and stroke. Peak acceleration is 2.17 times the symmetric value. Keep all three splits for the loaded comparison and the symmetric pulse as a baseline.
+
+**Circuit interpretation.** The inventory swing needed between the two assumed flow planes in a branch-free path falls from 25.39 to 9.64 mL in that comparison. This volume difference alone does not establish the response of a compliance or size the return reservoir. The 3.99% minimum error is conditional on a non-negative source, fixed volume and this particular signed reference at the same plane. Preserve intended downstream reversal independently from pump leakage.
+
+**Verification and next evidence.** The [checks and export script](derivation/check_reference_wave.py) compare nine commands by piecewise and sampled integration. The [waveform CSV](derivation/PEAR_Root_Flow_Comparison.csv) uses a variable time step in seconds and flows in mL/s. All integrated volumes agree within 0.001 mL. Check loaded drive voltage, current, acceleration and valve timing at matched duty before a motion decision. Obtain paired pressures and signed flows at the selected planes, then check circuit predictions on independent loads.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
