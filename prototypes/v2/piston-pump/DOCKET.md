@@ -589,6 +589,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Numerical checks](derivation/check_rod_joint.py) cover 6,000 synthetic grip, preload and fit cases, 6,000 single and paired contact cases, the area integral, motion inversion, and both plots. A separate piecewise-linear slope calculation used 192 comparisons per mesh across six meshes. Its largest relative flexibility error fell from 0.00977 at 16 elements to 0.00000954 at 512. The opposed-edge example gives signed dimensionless reactions of −48.304 and +28.423. No experimental load or calibration follows from those examples. Keep the notebook and pump modules unchanged until agreement.
 
+## For review · Carriage loading and linear guides
+
+**19 December 2026.** [Section 2.54, pp. 242–252](derivation/pump.pdf) and [working equations](derivation/carriage-guides.tex) follow the carriage from the nut to the rod joint. Compare two round shafts with four flanged bushes first. If transverse installation error drives drag, compare a laterally floating second pair under the same loads. The V1.3 Rev B geometry is a reference. No bushing type, shaft stock, allowable reaction or carriage thickness has been released for V2.
+
+**Drawing check.** Confirm whether 8 mm includes the 2 mm flange, where the bore carries load and whether the intended seat alters clearance after assembly. With uniform barrel contact and the 24 mm body, a 6 mm insertion gives 18 mm between reaction centres. An 8 mm insertion gives 16 mm. At 100 N axial force and 65 mm offset, the ideal equal-share bush reactions are 180.6 and 203.1 N respectively. The longer active barrel lowers average projected pressure despite the higher reaction. Neither the 64 mm transverse shaft pitch nor the 8.10 mm piston rod bore sets that spacing.
+
+**Guidance.** Equations (F2.658)–(F2.661) show three redundant reactions in the four-point model. A primary pair with one vertical follower restrains all five unwanted rigid motions but doubles the primary reactions under pure pitch. Check minimum spacing, pressure distribution and available travel using (F2.663)–(F2.665). Include preload, misalignment, nut torque and signed guide friction. The rod offset alone does not set a locking threshold. Test the actual contact arrangement in both directions.
+
+**Position and compliance.** Use the measured effective shaft span and end restraints. With the illustrative 150 mm simply supported span, 8 mm diameter, 200 GPa modulus, 110 mm travel, 18 mm axial spacing and constant 100 N comparison, the mean height shift peaks around 43 mm either side of centre. The largest pitch occurs at the ends. Record guide position, carriage pitch, pin travel, plunger travel, applied loads and drag on one clock. Use the simultaneous correction (F2.679) only if position is measured at the nut. Keep the sensor boundaries from Sections 2.51–2.53.
+
+**Verification.** [Reproducible checks](derivation/check_carriage_guides.py) cover seven constraint ranks, five geometry cases and 6,000 signed equilibria with independent stiffness solves, spacing inversions and drag checks. An independent cubic beam discretisation confirmed deflections, reactions and maximum bending moments for 2,000 synthetic cases and both Figure 75 profiles at 81 positions. Numerical consistency does not validate the real contact or end restraints. Retain the existing notebook and model implementation until review.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

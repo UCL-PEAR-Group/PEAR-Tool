@@ -1,0 +1,729 @@
+% Section 2.54. Rev B reference and symbolic V2 comparisons.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{3pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\cghead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.54\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{cgfire}{HTML}{A34415}
+\newcommand{\cgnote}[1]{{\small\raggedright #1\par}}
+\newcolumntype{G}{>{\raggedright\arraybackslash}X}
+\cghead{CARRIAGE EQUILIBRIUM}{Which spacing resists the rod load?}
+The Rev B carriage puts the piston rod 65\,mm above the screw. Under
+axial push the rod tries to pitch the carriage. To oppose this motion
+the guides need a couple along the direction of travel. The 64\,mm
+distance across the two shafts serves a different purpose.
+
+\begin{nomenclature}[Unit]
+$B,s,h$ & Transverse shaft spacing, axial spacing between radial resultants on one shaft and rod height above the screw & m\\
+$T,F,D_i$ & Nut thrust, joint demand from (F2.634) and signed axial drag demand at guide station $i$ & N\\
+$m_c,a_Y$ & Mass carried between the nut and joint cuts, including moving bushes and nut, and axial acceleration & kg, $\mathrm{m/s^2}$\\
+$M_X,M_Y,M_Z$ & Applied and inertial moments about the carriage centre, excluding forces from the guide shafts & N\,m\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\node[font=\sffamily\bfseries] at (2.85,3.4){Motor face};
+\node[font=\sffamily\bfseries] at (10.45,3.4){Side view};
+\filldraw[fill=ink!6,draw=ink] (.66,-.42)--(5.02,-.42)--(5.02,.48)--(3.45,.48)--(3.45,2.87)--(2.23,2.87)--(2.23,.48)--(.66,.48)--cycle;
+\foreach \x in {1.13,4.55}{\filldraw[draw=accent,fill=accent!18](\x,0)circle(.3);}
+\filldraw[draw=ink,fill=white](2.84,0)circle(.39);
+\filldraw[draw=cgfire,fill=white](2.84,2.43)circle(.22);
+\draw[<->] (1.13,-.79)--(4.55,-.79)node[midway,fill=white]{$B$};
+\draw[<->] (5.55,0)--(5.55,2.43)node[midway,fill=white]{$h$};
+\draw[ink!50,dashed](.3,0)--(5.7,0) (2.84,2.43)--(5.7,2.43);
+\draw[->] (.45,.7)--(.45,1.65)node[above]{$Z$};
+\draw[->] (.45,.7)--(1.4,.7)node[right]{$X$};
+\filldraw[draw=ink,fill=ink!6](9.1,-.35)rectangle(11.95,2.78);
+\filldraw[draw=cgfire,fill=cgfire!8](10.53,2.32)rectangle(14.1,2.54);
+\draw[cgfire,very thick,->] (14.10,2.43)--(12.24,2.43)node[midway,above]{$F$};
+\draw[ink!60,dashed](7,0)--(14.1,0);
+\foreach \x in {9.42,11.63}{\filldraw[draw=accent,fill=accent!22](\x-.31,-.19)rectangle(\x+.31,.19);}
+\draw[ink,very thick,->](7.14,0)--(8.88,0)node[midway,above]{$T$};
+\draw[accent,very thick,->](9.42,.21)--(9.42,1.48)node[left]{$2R$};
+\draw[accent,very thick,->](11.63,-.21)--(11.63,-1.33)node[right]{$2R$};
+\draw[ink!45](9.42,-.38)--(9.42,-1.68) (11.63,-1.39)--(11.63,-1.68);
+\draw[<->](9.42,-1.60)--(11.63,-1.60)node[midway,fill=white]{$s$};
+\draw[->](12.68,.31)--(14.02,.31)node[right]{$Y$};
+\end{tikzpicture}
+\end{center}
+\cgnote{\textbf{Figure 71.} Upright $Z$, travel $+Y$ towards the cap.
+The side view combines both shafts under pure pitch.
+Each arrow marked $2R$ combines one bush on each shaft.}
+
+\topic{2.54.1\quad Cut through the carriage}
+Move the origin from the motor face in [J1] to mid-thickness on the
+screw axis. With no other axial forces the nut pushes along $+Y$ and
+the rod applies $-F$ along $Y$ at height $h$. Include the mass centre
+$(x_G,y_G,z_G)$ and gravity $g$ in a level, translating reference.
+\begin{equation}
+ T=F+m_ca_Y+\sum_iD_i,\qquad
+ M_X=hF+z_Gm_ca_Y-y_Gm_cg+M_{X,\rm other}.
+\end{equation}
+Include joint couples, transverse forces at their actual stations and
+any angular inertia in the remaining moment. The nut also transmits
+a torque about $Y$. The centred thrust has no pitch arm. In particular,
+using $hT$ would incorrectly give the guide drag the rod's lever arm.
+
+\topic{2.54.2\quad Recover the V1 hand calculation}
+For pure pitch, opposite rows and equal sharing between the shafts,
+\begin{equation}
+ 2Rs=|M_X|,\qquad R=\frac{h|F|}{2s}\quad\text{when }M_X=hF .
+\end{equation}
+The V1 check [J3] used $s=12$\,mm and $F=100$\,N, giving $271$\,N
+per reaction. Retain the force for comparison only and update $s$.
+
+\cgnote{[J1] PEAR, V1.3 carriage interface sketch, Rev B. [J2] PEAR,
+V1.3 design review, pp.~1--3. [J3] PEAR, \emph{Carriage stress},
+15 December 2026, p.~1. These are project records.}
+
+\clearpage
+\cghead{BUSHING GEOMETRY}{What does the 8 mm length include?}
+The sketch [J1] shows two flanged bushes per shaft in a 24\,mm body.
+Check the journal drawing before specifying the seats. The part's total
+length, the depth inside the body and the length carrying load can all
+differ.
+
+\begin{nomenclature}[Unit]
+$t,f,l$ & Body thickness, proud flange thickness and barrel insertion per side & m\\
+$g_b,\lambda,o$ & Gap between barrel ends, active length of one bearing band and extension of that band beyond a body face & m\\
+$d_g,p_{\rm proj}$ & Shaft diameter and mean pressure on a projected rectangle & m, Pa\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=.43cm,y=1cm,font=\small\sffamily,text=ink,>=latex]
+\filldraw[draw=ink,fill=ink!8] (0,-.68)rectangle(24,.68);
+\foreach \k in {1,-1}{
+\begin{scope}[yscale=\k]
+\filldraw[draw=accent,fill=accent!25] (0,.14)rectangle(6,.50);
+\filldraw[draw=accent,fill=accent!25] (18,.14)rectangle(24,.50);
+\filldraw[draw=cgfire,fill=cgfire!22] (-2,.14)rectangle(0,.82);
+\filldraw[draw=cgfire,fill=cgfire!22] (24,.14)rectangle(26,.82);
+\end{scope}}
+\filldraw[draw=ink,fill=white] (-3,-.14)rectangle(27,.14);
+\foreach \x in {3,21}{\draw[accent,dashed,thick](\x,-.77)--(\x,1.33);}
+\draw[<->](3,1.13)--(21,1.13)node[midway,fill=white]{$s=18$};
+\foreach \x in {0,6,18,24}{\draw[ink!70] (\x,-.68)--(\x,-1.27);}
+\draw[<->](0,-1.07)--(6,-1.07)node[midway,fill=white]{6};
+\draw[<->](6,-1.07)--(18,-1.07)node[midway,fill=white]{$g_b=12$};
+\draw[<->](18,-1.07)--(24,-1.07)node[midway,fill=white]{6};
+\node[cgfire] at (-1,1.19){2};
+\node[cgfire] at (25,1.19){2};
+\end{tikzpicture}
+\end{center}
+\cgnote{\textbf{Figure 72.} Section along one shaft, dimensions in mm.
+The shaded barrels carry uniform radial load in this comparison. The
+orange flanges locate the bushes. Their bores may have a relief.}
+
+\topic{2.54.3\quad Locate the load centroids}
+For equal bands running from a distance $o$ outside the face inwards
+over $\lambda$, the midpoint spacing under uniform loading is
+\begin{equation}
+ g_b=t-2l,\qquad s=t+2o-\lambda,\qquad p_{\rm proj}=\frac{R}{d_g\lambda}.
+\end{equation}
+Use $o=0,\lambda=l$ for a barrel alone. With a fully active flange and
+barrel use $o=f,\lambda=l+f$. Chamfers and grooves can reduce the
+active length. The following cases use $d_g=8$\,mm, $h=65$\,mm,
+$f=2$\,mm and $F=100$\,N solely for comparison.
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+Interpretation & $t$ & $l$ & $g_b$ & $\lambda$ & $s$ & $R$ (N) & $p_{\rm proj}$ (MPa)\\
+\midrule
+\textbf{A}\quad 8 overall, barrel only &24&6&12&6&18&180.6&3.76\\
+\textbf{B}\quad 8 barrel, barrel only &24&8&8&8&16&203.1&3.17\\
+A with active flange &24&6&12&8&20&162.5&2.54\\
+B with active flange &24&8&8&10&18&180.6&2.26\\
+Earlier [J2], barrel only &30&14&2&14&16&203.1&1.81\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\cgnote{Lengths in mm. The two active-flange rows require evidence of
+actual radial support. The 8.10\,mm through bore on [J1] belongs to
+the piston rod. It says nothing about guide running clearance.}
+
+\topic{2.54.4\quad Compare like with like}
+From A to B the bearing centres move closer. The reaction rises by
+12.5\%, while the added projected area reduces mean pressure by 15.6\%.
+Changing the barrel length alone cannot minimise both quantities. Verify
+the actual pressure distribution before using a catalogue load rating.
+
+\clearpage
+\cghead{LOAD DISTRIBUTION}{How much does each bush carry?}
+Four radial supports provide more unknowns than the rigid carriage can
+resolve. A balanced set of reactions is a starting point for a compliance
+calculation. The torque from the nut, unequal drag and guide errors
+can each move the largest load to a different bush.
+
+\begin{nomenclature}[Unit]
+$\sigma,\tau$ & Shaft side and axial row, each $-1$ or $+1$ & 1\\
+$x_i,y_i$ & Signed coordinates of an ideal reaction in the guide plane & m\\
+$X_i,Z_i$ & Lateral and vertical components of guide force on the carriage & N\\
+$W_X,W_Z$ & External and inertial transverse force sums excluding the guides & N\\
+$M_Z^*$ & Applied yaw moment corrected for the signed guide drag & N\,m\\
+$A_1,A_2,A_3$ & Three force amplitudes that leave the resultant and moment unchanged & N\\
+\end{nomenclature}
+
+\topic{2.54.5\quad Keep all five transverse balances}
+Take $x_i=\sigma B/2$, $y_i=\tau s/2$ and $z_i=0$. Each reaction
+$(X_i,-D_i,Z_i)$ contributes a moment about the origin equal to
+$(y_iZ_i,-x_iZ_i,-x_iD_i-y_iX_i)$. For positive $B,s$ this gives
+\begin{equation}
+ \begin{aligned}
+ \sum_i X_i&=-W_X, & \sum_i Z_i&=-W_Z,\\
+ \sum_i y_i Z_i&=-M_X, & \sum_i x_i Z_i&=M_Y,\\
+ \sum_i y_i X_i&= M_Z^*, & M_Z^*&=M_Z-\sum_i x_iD_i .
+ \end{aligned}
+\end{equation}
+Use actual force lines when drag acts above or below this plane. Include
+the nut reaction torque in $M_Y$ with its sign. A measured motor torque
+can include rotor inertia and losses upstream of the nut.
+
+\topic{2.54.6\quad Write every solution at fixed drag}
+Expand each component in $1,\sigma,\tau,\sigma\tau$. Summation cancels
+each odd pattern. The five balances fix five of the eight coefficients.
+\begin{equation}
+ \begin{aligned}
+ X_{\sigma\tau}&=-\frac{W_X}{4}+\tau\frac{M_Z^*}{2s}
+                  +\sigma A_1+\sigma\tau A_2,\\
+ Z_{\sigma\tau}&=-\frac{W_Z}{4}-\tau\frac{M_X}{2s}
+                  +\sigma\frac{M_Y}{2B}+\sigma\tau A_3 .
+ \end{aligned}
+\end{equation}
+Identical independent radial springs on a rigid, aligned rectangle,
+with all supports engaged and no preload, give $A_1=A_2=A_3=0$.
+Gravity and torque can still give unequal magnitudes. For pure pitch
+with $A_3\ne0$, one shaft can take a greater share than the other.
+
+\topic{2.54.7\quad Establish a lower bound before assuming equal loads}
+Since $|y_i|=s/2$, the pitch balance and triangle inequality require
+\begin{equation}
+ \sum_i\sqrt{X_i^2+Z_i^2}\ \geq\ \sum_i|Z_i|\
+ \geq\frac{2|M_X|}{s},\qquad
+ \max_i\sqrt{X_i^2+Z_i^2}\geq\frac{|M_X|}{2s}.
+\end{equation}
+Case A therefore needs at least 722.2\,N of summed radial reaction for
+the 100\,N comparison at the stated stations. Increasing $B$ reduces
+the torque contribution about $Y$ but leaves this pitch bound unchanged.
+
+\clearpage
+\cghead{CONSTRAINTS}{Do we need four bushes?}
+The guides should allow axial travel and restrain the other five rigid
+motions. Exclude the nut and rod first to see which motions the guides
+can restrain independently of the screw and gland.
+
+\begin{nomenclature}[Unit]
+$u_X,u_Z$ & Small rigid translations at the carriage origin & m\\
+$\theta_X,\theta_Y,\theta_Z$ & Pitch, rotation about the travel axis and yaw & rad\\
+$\mathbf q,\mathbf B_i$ & Vector of these five motions and the map to the two transverse displacements of bush $i$ & mixed\\
+\end{nomenclature}
+
+\topic{2.54.8\quad Count independent directions}
+For a point bush in the shaft plane the first-order relative motion
+against fixed, straight shafts is
+\begin{equation}
+ \mathbf q=(u_X,u_Z,\theta_X,\theta_Y,\theta_Z)^{\mathsf T},\qquad
+ \mathbf B_i\mathbf q=
+ \begin{pmatrix}u_X-y_i\theta_Z\\ u_Z+y_i\theta_X-x_i\theta_Y\end{pmatrix}.
+\end{equation}
+Stack the restrained rows in $\mathbf B$. A full radial point contributes
+two rows. For a follower free along $X$ retain only the second row.
+The rank counts independent constraints. Subtract it from the number
+of rows to find the number of redundant reaction components.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,font=\small\sffamily,>=latex]
+\foreach \x/\lab in {0/{One shaft},4.95/{Four bushes},9.90/{Primary and follower}}{
+\begin{scope}[xshift=\x cm]
+\node[font=\small\sffamily\bfseries] at (2,2.19){\lab};
+\draw[line width=2pt,ink!36] (.4,1.18)--(3.62,1.18);
+\foreach \u in {1.05,2.97}{\filldraw[draw=accent,fill=accent!22,thick] (\u,1.18)circle(.19);}
+\ifdim\x pt>0pt
+\draw[line width=2pt,ink!36] (.4,.08)--(3.62,.08);
+\fi
+\end{scope}}
+\foreach \u in {6,7.92}{\filldraw[draw=accent,fill=accent!22,thick] (\u,.08)circle(.19);}
+\filldraw[draw=cgfire,fill=cgfire!22,thick](11.9,.30)--(12.14,-.12)--(11.66,-.12)--cycle;
+\draw[->] (.45,.2)--(2.4,.2)node[right]{$Y$};
+\node at (2,-.54){Rank 4};
+\node at (6.95,-.54){Rank 5, three redundant};
+\node at (11.9,-.54){Rank 5, none redundant};
+\end{tikzpicture}
+\end{center}
+\cgnote{\textbf{Figure 73.} Plan views. Circles restrain $X$ and $Z$.
+The triangle represents a bilateral $Z$ reaction with freedom across
+the shaft pitch. Axial locations are schematic.}
+
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Ideal radial support layout & Rows & Rank & Free motions of five\\\midrule
+Two stations on one round shaft &4&4&1\\
+Two shafts, one station each at the same $Y$ &4&3&2\\
+Two shafts, one station each staggered in $Y$ &4&4&1\\
+Three full stations forming a triangle &6&5&0\\
+Four full stations on a rectangle &8&5&0\\
+Primary pair and two $Z$-only followers &6&5&0\\
+Primary pair and one $Z$-only follower &5&5&0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\topic{2.54.9\quad Check the price of removing a constraint}
+For pure pitch and no vertical resultant or travel-axis torque, the
+single follower carries zero vertical force by equilibrium. The primary
+pair then carries $|M_X|/s$ per station, twice the four-bush reference.
+A single round shaft also leaves rotation about itself free. A profiled
+guide with a verified moment rating has different constraints. Finite
+bush length, play and loss of contact require separate checks.
+
+\clearpage
+\cghead{MINIMUM SPACING}{How far apart should the bushes sit?}
+Use the load at each instant and the allowable reaction at that same
+speed, direction and duration. The following inverse calculation gives
+an explicit spacing in the aligned, four-spring model. It also shows
+when increasing the carriage thickness cannot solve the problem.
+
+\begin{nomenclature}[Unit]
+$R_a$ & Permitted radial resultant per station for the current case & N\\
+$Q,q_Z$ & Moment on one shaft and signed vertical load per length & N\,m, N/m\\
+$\mathbf a_\sigma,\mathbf b$ & Reaction terms independent of axial spacing and proportional to its reciprocal & N, N\,m\\
+$p_a$ & Allowed maximum projected pressure in a specified contact model & Pa\\
+$L_w,S,g_{\min}$ & Clear wall gap, travel envelope and required minimum space between barrels & m\\
+$c_-,c_+$ & Additional end allowances including protrusions beyond flanges, stopping margin and tolerances & m\\
+\end{nomenclature}
+
+\topic{2.54.10\quad Invert the largest radial resultant}
+For (F2.659) set $A_1=A_2=A_3=0$ and hold the load vector and $B$
+fixed. On each shaft the two vectors are $\mathbf a_\sigma\pm\mathbf b/s$,
+where
+\begin{equation}
+ \mathbf a_\sigma=\left(-W_X/4,-W_Z/4+\sigma M_Y/(2B)\right),
+ \qquad \mathbf b=(M_Z^*/2,-M_X/2).
+\end{equation}
+The larger squared magnitude is
+$\|\mathbf a_\sigma\|^2+2|\mathbf a_\sigma\cdot\mathbf b|/s+
+\|\mathbf b\|^2/s^2$. Set $H_\sigma=R_a^2-\|\mathbf a_\sigma\|^2$
+and $J_\sigma=|\mathbf a_\sigma\cdot\mathbf b|$. For $\mathbf b\ne0$
+require $H_\sigma>0$ on both shafts. Solve the quadratic in $s$.
+\begin{equation}
+ s\ge s_{\min}=\max_\sigma
+ \frac{J_\sigma+\sqrt{J_\sigma^2+H_\sigma\|\mathbf b\|^2}}{H_\sigma}.
+\end{equation}
+With no moment term $\mathbf b$, require $H_\sigma\geq0$ and retain the
+geometric constraints. Pure pitch recovers $s_{\min}=|M_X|/(2R_a)$.
+If drag, joint reaction or contact position changes with $s$, recalculate
+the complete case at each geometry.
+
+\topic{2.54.11\quad Check pressure without assuming a fixed centroid}
+On one shaft the two symmetric bands have length $\lambda$ and geometric
+centre spacing $s\geq\lambda$. A transverse line load $q_Z(y)$ bounded by
+$d_gp_a$ gives this necessary moment condition for that shaft.
+\begin{equation}
+ |Q|=\left|\int yq_Z\,\mathrm dy\right|
+ \leq d_gp_a\int_{\rm bands}|y|\,\mathrm dy=d_gp_a\lambda s .
+\end{equation}
+Using the furthest edges as reaction points while also crediting uniform
+pressure over the full length overstates capacity. Check edge pressure
+and wear separately [116,117].
+
+\topic{2.54.12\quad Fit the spacing inside the travel envelope}
+For uniform loading with (F2.657), a movable centre setting requires
+\begin{equation}
+ \max\{2l+g_{\min},\,s_{\min}+\lambda-2o\}
+ \le t \le L_w-S-2f-c_--c_+ .
+\end{equation}
+For a fixed centre check each end. With the earlier 150\,mm wall gap
+and 110\,mm travel [J2], a 24\,mm body and two 2\,mm flanges leave
+12\,mm total before other allowances. This is a packaging comparison.
+
+\clearpage
+\cghead{INSTALLATION ERROR}{Can the guides load each other at rest?}
+A diagonal height error can load the two ends of each shaft in opposite
+directions without producing any net force or moment. A simple static
+balance would miss the resulting bearing load and drag.
+
+\begin{nomenclature}[Unit]
+$\mathbf e_i,\mathbf d_i$ & Installed bush centre minus shaft centre at the nominal pose, and offset after motion & m\\
+$\mathbf r_i,c_i,k_i$ & Radial force on the carriage, radial gap and local radial stiffness after contact & N, m, N/m\\
+$\mathbf w$ & Stacked forces and moments in the same order as the five carriage motions, $(W_X,W_Z,M_X,M_Y,M_Z^*)^{\mathsf T}$ & N, N\,m\\
+$e_0$ & Signed height error amplitude & m\\
+$\mathbf H_g$ & Coupled shaft and mounting displacement per unit applied force & m/N\\
+\end{nomenclature}
+
+\topic{2.54.13\quad Close the compatibility equations}
+First take rigid shafts. For circular clearance and a linear normal
+spring, use $[a]_+=\max(a,0)$. At zero offset assign zero reaction.
+\begin{equation}
+ \mathbf d_i=\mathbf B_i\mathbf q+\mathbf e_i,\qquad
+ \mathbf r_i=-k_i[\|\mathbf d_i\|-c_i]_+\,
+              \frac{\mathbf d_i}{\|\mathbf d_i\|},\qquad
+ \mathbf B^{\mathsf T}\mathbf r+\mathbf w=0 .
+\end{equation}
+For zero gaps, positive spring stiffness matrix $\mathbf K$ and full
+column rank, substitute $\mathbf r=-\mathbf K(\mathbf B\mathbf q+\mathbf e)$.
+\begin{equation}
+ (\mathbf B^{\mathsf T}\mathbf K\mathbf B)\mathbf q
+ =\mathbf w-\mathbf B^{\mathsf T}\mathbf K\mathbf e .
+\end{equation}
+An error that is itself a rigid motion can be removed by the opposite
+free pose. The same shift could still misalign the nut or gland once
+these elements are installed.
+
+\topic{2.54.14\quad Isolate the error that cannot be adjusted out}
+Give all four bushes the same stiffness $k$ and set
+$e_{Z,\sigma\tau}=\sigma\tau e_0$, $e_{X,\sigma\tau}=0$. For zero gaps
+and $\mathbf w=0$ this pattern has zero projection on every rigid motion.
+\begin{equation}
+ \mathbf q=0,\qquad Z_{\sigma\tau}=-k\sigma\tau e_0,\qquad
+ \sum_i\|\mathbf r_i\|=4k|e_0|.
+\end{equation}
+With flexible shafts the load on the shaft is $-\mathbf r$. Stack
+the offsets as $\mathbf d=\mathbf B\mathbf q+\mathbf e+\mathbf H_g\mathbf r$.
+In the linear engaged case replace $\mathbf K$ by
+$(\mathbf K^{-1}+\mathbf H_g)^{-1}$. Include each compliance once.
+
+\topic{2.54.15\quad Locate edge loading}
+For a finite bush use several contact slices with their own $y_i$,
+clearance and stiffness per slice. Refine until resultant, moment and
+peak pressure stabilise. Inspect the active tangent stiffness for
+remaining free motions. Check errors throughout travel and after
+tightening the end walls [118].
+
+A useful assembly check is the signed diagonal sum of the measured
+heights. With common rigid translation and tilt removed, the quantity
+$\sum_{\sigma,\tau}\sigma\tau e_{Z,\sigma\tau}/4$ isolates $e_0$.
+For the ideal pattern with gap $c$ at every point, the symmetric
+centred solution carries total radial load $4k[|e_0|-c]_+$. Below
+contact the centred pose need not be unique.
+
+\cgnote{[116] Chernets et al., \href{https://doi.org/10.12913/22998624/137965}{Adv. Sci. Technol. Res. J. 15 (2021), 30--33},
+metal--polymer guide pressure and clearance. [117] Colbert et al.,
+\href{https://doi.org/10.1016/j.wear.2009.06.030}{Wear 268 (2010), 41--49}, rotating bushing edge effects.
+[118] Liu et al., \href{https://doi.org/10.1016/j.triboint.2023.109079}{Tribol. Int. 191 (2024), 109079},
+geometric errors in rolling guides. No material coefficients are transferred.}
+
+\clearpage
+\cghead{FRICTION AND BINDING}{Does the 65 mm offset cause locking?}
+The offset amplifies radial load. Whether increasing the drive thrust
+further increases this load depends on where that thrust acts. First
+separate a large but finite drag demand from a force balance that has
+no positive sliding solution.
+
+\begin{nomenclature}[Unit]
+$N_i,\mu_i$ & Integral of compressive normal pressure over a contact and effective local sliding coefficient & N, 1\\
+$v,D_g$ & Common axial sliding velocity and total signed guide drag demand & m/s, N\\
+$e_T$ & Offset of the thrust line below the guide plane, positive when it adds to the applied positive pitch & m\\
+$H_0,M_0$ & Axial demand excluding guide drag and pitch demand excluding the moment due to thrust & N, N\,m\\
+$\chi$ & Ratio of the added friction demand to a thrust increment on the stated sliding branch & 1\\
+\end{nomenclature}
+
+\topic{2.54.16\quad Calculate the drag during motion}
+For dry Coulomb sliding at common velocity and constant coefficient
+on each patch,
+\begin{equation}
+ D_g=\sum_iD_i=\operatorname{sgn}(v)\sum_i\mu_i N_i,\qquad
+ D_gv\geq0,\qquad N_i\geq\sqrt{X_i^2+Z_i^2}.
+\end{equation}
+The last bound assumes normal tractions in the transverse plane.
+Integrate the local magnitudes before allowing opposite reactions to
+cancel. At rest, static friction admits an interval of reactions. A zero
+velocity by itself cannot assign a friction sign.
+
+\topic{2.54.17\quad Isolate the effect of thrust height}
+Consider positive steady sliding, equal coefficients $\mu$, opposite
+point reactions under pure pitch, equal sharing and no preload.
+Take $M_X=M_0+e_T T\geq0$ and $H_0,M_0\geq0$. Force equilibrium gives
+\begin{equation}
+ T=H_0+\frac{2\mu}{s}(M_0+e_TT),\qquad
+ \chi=\frac{2\mu e_T}{s},\qquad
+ T=\frac{H_0+2\mu M_0/s}{1-\chi}\quad(\chi<1).
+\end{equation}
+For a positive numerator and $\chi\geq1$ this assumed sliding state
+has no finite positive thrust solution. Change the signs or the
+contact state and solve again if the moment reverses. Wedging depends
+on contact geometry [119]. This restricted test cannot exclude binding
+from installation error, local tilt, preload or static friction.
+
+\topic{2.54.18\quad Apply the actual screw datum}
+The Rev B screw and guides are nominally coplanar, so $e_T=0$ for this
+comparison. With only rod resistance $F>0$ and $M_0=hF$,
+\begin{equation}
+ \frac{T}{F}=1+\frac{2\mu h}{s}=
+ \begin{cases}1+7.222\,\mu & \text{A, rounded},\\
+               1+8.125\,\mu & \text{B}.\end{cases}
+\end{equation}
+The 65\,mm rod arm belongs in the numerator. It cannot establish a
+locking threshold. Return measured guide losses once to (F2.527),
+with rod guide and carriage guide contributions distinguished.
+
+\cgnote{[119] Zhechev and Khramova,
+\href{https://doi.org/10.1243/09544062JMES1278}{Proc. IMechE C 223 (2009), issue 5}, abstract.
+The paper examines frictional wedging for specific contacts. The
+carriage expression is derived above for the stated force lines.}
+
+\clearpage
+\cghead{GUIDE SHAFT BENDING}{What do the two end walls carry?}
+Isolate one round shaft. Assume simple supports at the two effective
+reaction planes. These planes can lie inside the end walls. A clear
+wall gap alone does not specify their separation or fixity.
+
+\begin{nomenclature}[Unit]
+$L,\xi,z,u$ & Effective shaft span, local coordinate from the left support, carriage centre and offset $u=z-L/2$ & m\\
+$a,b,c$ & Load positions $a=z-s/2$, $b=z+s/2$ and distance $c=L-b$ from the second load to the right support & m\\
+$Q,R$ & Pitch moment assigned to one shaft and magnitude of each radial force for positive $Q$ & N\,m, N\\
+$E_g,I_g$ & Shaft modulus and second moment of area about a diameter & Pa, $\mathrm{m^4}$\\
+$w,M$ & Downward deflection and sagging-positive bending moment & m, N\,m\\
+\end{nomenclature}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,font=\small\sffamily,>=latex]
+\filldraw[draw=ink,fill=ink!12](.6,-.08)rectangle(13.8,.08);
+\foreach \x in {.6,13.8}{\draw[ink,fill=ink!15](\x,-.08)--(\x-.22,-.42)--(\x+.22,-.42)--cycle;}
+\draw[->,cgfire,very thick](5.65,1.29)--(5.65,.12)node[midway,left]{$R$};
+\draw[->,cgfire,very thick](8.42,.12)--(8.42,1.29)node[midway,right]{$R$};
+\draw[->,accent,very thick](.60,.13)--(.6,1.14)node[midway,right]{$Q/L$};
+\draw[->,accent,very thick](13.8,1.14)--(13.8,.13)node[midway,left]{$Q/L$};
+\foreach \x in {.6,5.65,8.42,13.8}{\draw[ink!50](\x,-.45)--(\x,-.97);}
+\draw[<->] (.6,-.77)--(5.65,-.77)node[midway,fill=white]{$a$};
+\draw[<->] (5.65,-.77)--(8.42,-.77)node[midway,fill=white]{$s$};
+\draw[<->] (8.42,-.77)--(13.8,-.77)node[midway,fill=white]{$c$};
+\end{tikzpicture}
+\end{center}
+\cgnote{\textbf{Figure 74.} Forces on the shaft for $Q=Rs>0$. The
+load arrows reverse relative to Figure 71. Both end seats must be able
+to exert a reaction in either direction as the load reverses.}
+
+\topic{2.54.19\quad Find the moment along the shaft}
+Vertical force and moment balance give upward reactions $Q/L$ and
+$-Q/L$. Between the supports the moment is piecewise linear, so its
+largest absolute value occurs at a load station.
+\begin{equation}
+ \begin{aligned}
+ M(\xi)&=\frac{Q\xi}{L}-R[\xi-a]_+ +R[\xi-b]_+,\\
+ |M|_{\max}&=\frac{|Q|}{L}\max(a,c),\qquad
+ |\sigma|_{\max}=\frac{32|M|_{\max}}{\pi d_g^3}.
+ \end{aligned}
+\end{equation}
+The stress is nominal elastic bending of a solid round shaft.
+Add other forces with their actual directions before taking the
+maximum. Under biaxial bending use the resultant section moment.
+
+\topic{2.54.20\quad Integrate the curvature}
+For a slender uniform shaft $I_g=\pi d_g^4/64$ and
+$E_g I_g w''=-M$. With $w(0)=w(L)=0$,
+\begin{equation}
+ \begin{aligned}
+ 6E_gI_g w(\xi)&=A\xi-Q\xi^3/L+R[\xi-a]_+^3-R[\xi-b]_+^3,\\
+ A&=\{QL^2-R(L-a)^3+R(L-b)^3\}/L .
+ \end{aligned}
+\end{equation}
+This contributes to the shaft flexibility in Section 2.54.14. Check real
+seat rotation, wall movement and shaft support slip. A fixed-end
+model requires different end moments. The concentrated forces are
+suited to overall bending and cannot estimate local bearing stress.
+
+\topic{Support reaction check}
+For the 100\,N comparison each shaft carries $3.25$\,N\,m under
+equal sharing. If $L=150$\,mm, each end seat reacts with 21.7\,N in
+magnitude even though the individual bush force in A is 180.6\,N.
+These forces act on different parts. Applying the bush load directly
+at an end wall would misrepresent the pure couple.
+
+\clearpage
+\cghead{TRAVEL DEPENDENCE}{Where is the worst alignment error?}
+The pitch and mean height of a moving carriage respond differently to
+a pair of opposing loads. A measurement at the centre and both stroke
+limits can miss the largest vertical offset.
+
+\begin{nomenclature}[Unit]
+$\theta_g,\bar w$ & Pitch of the chord between the two loaded stations and their mean downward displacement & rad, m\\
+$C_g$ & Pitch compliance of one shaft under its assigned couple & rad/(N\,m)\\
+$u_*$ & Positive offset at the internal extremum of mean displacement & m\\
+\end{nomenclature}
+
+\topic{2.54.21\quad Separate translation and rotation}
+Evaluate (F2.673) at $a$ and $b$. Subtract to find the chord angle,
+then average to obtain the downward translation.
+\begin{equation}
+ \begin{aligned}
+ \theta_g&=\frac{w(a)-w(b)}{s}=Q C_g,\qquad
+ C_g=\frac{(L-s)^2+12u^2}{12E_g I_g L},\\
+ \bar w&=\frac{w(a)+w(b)}{2}=\frac{Q u(L^2-s^2-4u^2)}{6E_gI_g L}.
+ \end{aligned}
+\end{equation}
+For constant $Q$ the pitch is even in $u$. Over a centred sweep of
+length $S$, its end-to-centre magnitude ratio is $1+3[S/(L-s)]^2$.
+The translation is odd. Setting its derivative to zero gives
+\begin{equation}
+ u_*=\sqrt{(L^2-s^2)/12}.
+\end{equation}
+Test both $\pm u_*$ when inside the allowed travel. A varying $Q$
+requires the actual product of position-dependent compliance and load.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\foreach \xx/\lab in {0/{Pitch (mrad)},7.68/{Mean shift (mm)}}{
+\begin{scope}[xshift=\xx cm]
+\node[anchor=west,font=\sffamily\bfseries] at (0,3.94){\lab};
+\foreach \x in {-55,0,55}{\draw[ink!12] ({(\x+55)*.05+.62},0)--({(\x+55)*.05+.62},3.25);
+\node[below] at ({(\x+55)*.05+.62},-.05){$\x$};}
+\draw[ink](.62,3.25)--(.62,0)--(6.12,0);
+\node at (3.37,-.78){Offset $u$ (mm)};
+\end{scope}}
+\foreach \y in {0,1,2,3}{\draw[ink!13](.62,\y)--(6.12,\y);\node[left] at (.62,\y){$\y$};}
+\foreach \y/\lab in {.20/{-0.06},1.6/0,3.0/{+0.06}}{
+\draw[ink!16](8.30,\y)--(13.8,\y);\node[left] at (8.30,\y){$\lab$};}
+\draw[accent,very thick] plot[domain=-1:1,samples=81] ({3.37+2.75*\x},{.782346+1.629888*\x*\x});
+\draw[cgfire,very thick] plot[domain=-1:1,samples=81] ({11.05+2.75*\x},{1.6+2.555664*\x-1.394459*\x*\x*\x});
+\foreach \x in {-1,1}{
+\fill[accent] ({3.37+2.75*\x},2.412234)circle(2pt);
+\draw[cgfire,dashed]({11.05+2.14942*\x},0)--({11.05+2.14942*\x},{1.6+1.33168*\x});
+\fill[cgfire]({11.05+2.14942*\x},{1.6+1.33168*\x})circle(2pt);}
+\end{tikzpicture}
+\end{center}
+\cgnote{\textbf{Figure 75.} Case A at constant 100\,N rod force and
+equal shaft loading. For scale only, set $L=150$\,mm, $d_g=8$\,mm,
+$E_g=200$\,GPa and $S=110$\,mm. The span and modulus are illustrative.
+The free wall distance and a material description cannot verify them.}
+
+\topic{2.54.22\quad Identify the extra measurement stations}
+Here $Q=3.25$\,N\,m. Pitch rises from 0.782 to 2.412\,mrad at
+the ends. Mean shift peaks at 0.0571\,mm in magnitude near
+$u=\pm43.0$\,mm, then falls to 0.0498\,mm at $\pm55$\,mm.
+These values isolate shaft flexibility. The signed mean shift changes
+when the rod force reverses.
+
+\clearpage
+\cghead{PLUNGER ACCURACY}{How much travel does pitch absorb?}
+The nut and rod joint sit at different heights on the carriage. An
+encoder reading screw travel cannot by itself show the motion at the
+rod pin. Carry the measured pitch into the plunger position calculation
+before attributing the discrepancy to rod stretch or joint clearance.
+
+\begin{nomenclature}[Unit]
+$k_b$ & Radial stiffness of each engaged bush & N/m\\
+$C_{\rm pair}$ & Pitch compliance of two identical guided shafts in parallel & rad/(N\,m)\\
+$z_n,z_j$ & Axial coordinates at nut and rod joint, measured towards the cap from consistent unloaded datums & m\\
+$u_{\rm link}$ & Local shortening from the rod joint reference to the plunger, including local pin play once & m\\
+$\theta_a$ & Allowed pitch magnitude for one operating state & rad\\
+\end{nomenclature}
+
+\topic{2.54.23\quad Combine bearing and shaft compliance}
+For a pure couple $Q$ on one shaft the opposite bearing deflections
+have magnitude $|Q|/(sk_b)$. Their difference divided by $s$ adds to
+the shaft chord angle. Two independent identical pairs share the total
+pitch moment $M_X$ equally.
+\begin{equation}
+ C_{\rm pair}=\frac{1}{2}\left(C_g+\frac{2}{k_b s^2}\right),\qquad
+ \theta_X=M_X C_{\rm pair}.
+\end{equation}
+For nonzero $M_X$ a positive residual angle allowance is necessary
+for any finite bearing stiffness. At the current position this requires
+\begin{equation}
+ \theta_a>|M_X|C_g/2,\qquad
+ k_b\geq \frac{|M_X|}{s^2(\theta_a-|M_X|C_g/2)} .
+\end{equation}
+If the shaft term alone consumes the allowance, increasing bearing
+stiffness cannot meet it. Reconsider the load arm, shaft diameter,
+support span or support stiffness. Include common wall flexibility
+separately. Use measured compliance to the frame in Section 2.53.
+
+\topic{2.54.24\quad Follow the pin through both reversals}
+Small rotation about $X$ moves the rod point by $-h\theta_X$ along $Y$.
+Take the joint reference on the carriage at the pin and let $\ell_0$
+be the constant unloaded distance to the plunger reference.
+\begin{equation}
+ z_j=z_n-h\theta_X,\qquad
+ z_p=z_n-h\theta_X+\ell_0-u_{\rm link}.
+\end{equation}
+For simultaneous samples at the actual plunger reversals, $\Delta$
+denotes the TDC value less the BDC value. Then
+\begin{equation}
+ S_p=\Delta z_n-h\Delta\theta_X-\Delta u_{\rm link}.
+\end{equation}
+A constant pitch changes the end gaps while cancelling from travel. If
+$z_j$ is measured directly, use (F2.623) from that station and omit the
+nut-to-joint correction.
+
+\topic{2.54.25\quad Interpret the illustrative case}
+In Figure 75 the shaft-only contribution $h|\theta_g|$ is 0.051\,mm
+at centre and 0.157\,mm at a travel limit. Equal opposite loads at
+opposite ends could produce 0.314\,mm of differential motion. Equal
+loads of the same sign at the symmetric ends give zero difference.
+Use the actual force phase before converting travel to swept volume.
+
+\clearpage
+\cghead{DESIGN REVIEW}{Which arrangement should go to FEA?}
+Retain the two-shaft, four-bush Rev B layout as the first comparison.
+It spreads the pitch load over both shafts and permits direct comparison
+with the prototype. If measured alignment produces high drag, compare
+a second layout that releases transverse constraint on one shaft.
+
+\topic{2.54.26\quad Compare at the same load and travel}
+{\small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{35mm}GG@{}}
+\toprule
+\textsf{\bfseries\color{accent}Arrangement} &
+\textsf{\bfseries\color{accent}What it offers} &
+\textsf{\bfseries\color{accent}What must be verified}\\\midrule
+Four full bushes on two round shafts &
+Both shafts can resist pitch. The existing seat layout can be tested. &
+Check load sharing, diagonal error, guide clearance and drag after securing both walls.\\
+One primary pair and two laterally floating bushes &
+The follower can accommodate a transverse spacing error while retaining vertical reactions. &
+One vertical redundancy remains. Measure float under load, available travel, tilt and stop contact.\\
+One primary pair and one vertical follower &
+Five independent radial constraints in the point model. &
+The primary shaft takes the full pure pitch couple. Size its two contacts and the follower for the other load cases.\\
+Single round or profiled guide &
+A single round shaft simplifies mounting. A profiled guide may provide moment restraint. &
+The round shaft needs an independent anti-rotation feature. Verify all moment capacities, stiffness and life for a profiled guide.\\
+\bottomrule
+\end{tabularx}}
+
+\topic{2.54.27\quad Isolate the source of resistance}
+\textbf{Measure the seats first.} Establish barrel length, flange relief,
+installed running diameter, shaft diameter, wall spacing, actual support
+planes and the centreline of each shaft. Record the guide spacing and
+relative height at several stations before and after tightening.
+
+\textbf{Traverse the carriage.} On a restrained fixture, compare the
+guides alone, guides with the nut, the added rod and finally the gland
+and piston. Keep the applied force line fixed between comparisons.
+Record breakaway and running force on both sweeps at matched speeds.
+Use fore and aft height probes to separate pitch from translation. Repeat on the other shaft to measure roll. Check centre,
+both extrema and any interior candidates from (F2.675). Repeat after
+reassembly. Misalignment can change the friction loop [115].
+
+\textbf{Apply matched loads.} For each compatible duty use simultaneous
+force, moment, position and acceleration. Include both 60/40 orientations,
+equal timing, starts, holds and stops. Keep the 7\,L/min at 180 beats/min
+case separate. Validate on independent assemblies and load histories.
+
+\topic{2.54.28\quad Transfer the correct boundary conditions}
+In a full assembly apply nut thrust and torque, the rod wrench and
+inertia with measured wall restraint. Let contact generate reactions.
+In a separate carriage submodel apply the recovered traction patches
+and balance all six components. Check the nominal web cut in [J3] only
+where its geometry still applies. Refine contact and fillet meshes
+separately. No safe load, bushing rating or released dimension follows
+from these comparisons.
+
+\topic{Numerical verification}
+\texttt{check\_carriage\_guides.py} verifies the seven constraint ranks,
+the five dimensional comparisons and 6,000 synthetic load cases.
+A separate Euler--Bernoulli beam calculation with three cubic elements
+reproduced the pitch, mean shift, end reactions and peak moment in
+2,000 cases. Both curves in Figure 75 were checked at 81 positions.
+These checks share the analytical support assumptions.
+
+\clearpage
+\endgroup
