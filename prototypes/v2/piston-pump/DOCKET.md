@@ -345,9 +345,11 @@ The difference between successive pulses divided by their mean is twice this val
 
 **19 December 2026.** Carry forward the air-equilibrated reference and the comparison with a known lower dissolved-gas content from [Section 2.34](derivation/fill-floor.tex). Use the air-equilibrated case for the initial comparison. No actual batch state, gas margin or safe suction limit has been established.
 
-## For review · Notebook dashboard
+## Decision 25 · Retain all four assembly views and link a calculation sheet
 
-**19 December 2026.** Review the [proposed interface and model coverage](design/GUI_REVIEW.md) before extending the notebook. The choice is whether the moving longitudinal section or a rotatable 3D cutaway should open beside the synchronised plots. Keep the dimensions optional and show the transfer deficit explicitly. The separate preview illustrates ideal demand. Rendering technology and production implementation remain open.
+**19 December 2026.** Provide a selector for the animated section, orbitable 3D body, switchable cutaway and simultaneous views. Use the shared case for the [live calculation sheet and assembly](design/GUI_REVIEW.md). The MAN actuator workbook provides the input and results layout. Keep its test dimensions separate from V2. The supplied preview uses WebGL 2 with a 2D fallback. An example 3D shape cannot certify hardware fit.
+
+**Review limits.** Face pressures are prescribed per moving sweep. Missing load inputs stay unset. Geometric displacement, net pulse targets and measured flow remain distinct. Keep the earlier pressure, drive, valve, transfer and bench checks open.
 
 ## On hold · From outlet opening to delivery
 
