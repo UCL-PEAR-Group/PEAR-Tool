@@ -1,0 +1,395 @@
+% Section 2.48. Dynamic seals and rod guidance. Conditional comparisons for review.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\tabcolsep}{2pt}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\sealhead}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.48\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\definecolor{sealrust}{HTML}{A9441A}
+\sealhead{INTERFACES}{What must the rod guide control?}
+The guide must allow the carriage to travel freely while keeping the rod
+and plunger within their respective sealing limits. A tight guide can
+bind a misaligned carriage. A loose guide can allow excessive offset at
+the plunger. Derive both limits before specifying a fit.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\fill[accent!7] (5.02,-1.25) rectangle (10.08,1.25);
+\fill[sealrust!6] (10.9,-1.25) rectangle (14.1,1.25);
+\foreach \s in {1,-1}{
+\begin{scope}[yscale=\s]
+\filldraw[fill=ink!14,draw=ink] (4.96,1.25) rectangle (14.2,1.45);
+\filldraw[fill=ink!15,draw=ink] (3.98,.23)--(4.28,.23)--(4.28,.54)--(4.78,.54)--(4.78,.23)--(5.02,.23)--(5.02,1.45)--(3.98,1.45)--cycle;
+\filldraw[fill=ink!14,draw=ink] (1.45,.49) rectangle (3.06,.95);
+\filldraw[fill=accent!36,draw=accent] (1.45,.19) rectangle (3.06,.49);
+\filldraw[fill=sealrust!82,draw=sealrust] (4.53,.36) ellipse (.205 and .18);
+\filldraw[fill=ink!19,draw=ink] (10.02,0)--(10.02,1.17)--(10.25,1.17)--(10.25,.89)--(10.73,.89)--(10.73,1.17)--(10.96,1.17)--(10.96,0);
+\filldraw[fill=sealrust!82,draw=sealrust] (10.49,1.07) ellipse (.205 and .18);
+\end{scope}}
+\filldraw[fill=ink!20,draw=ink] (14.07,-1.45) rectangle (14.34,1.45);
+\filldraw[fill=ink!10,draw=ink] (.02,-.18) rectangle (10.02,.18);
+\draw[densely dashed,ink!50] (-.08,0)--(14.5,0);
+\draw[<->,line width=.85pt] (.04,.59)--(1.19,.59);
+\node[anchor=west] at (0,-.52) {Rod};
+\draw[accent,thick] (2.25,.32)--(2.25,1.83) node[above,text=accent]{Linear guide};
+\draw[sealrust,thick] (4.53,.37)--(4.53,1.83) node[above,text=sealrust]{Rod seal};
+\draw[sealrust,thick] (10.49,1.08)--(10.49,1.83) node[above,text=sealrust]{Piston seal};
+\node at (7.48,.72){Rod chamber};
+\node at (12.55,.72){Cap chamber};
+\node at (7.48,-.73){$p_r^g$};
+\node at (12.55,-.73){$p_c^g$};
+\draw[ink] (3.53,-.50)--(3.53,-1.69) node[below]{Leak observation gap};
+\draw[ink] (10.5,-.56)--(10.5,-1.69) node[below]{Plunger};
+\end{tikzpicture}\par
+\end{center}
+{\small\textbf{Figure 54.} Proposed axial section, schematic. The carriage
+guides set the travel datum. An outboard guide supports the rod. A
+drained gap exposes gland leakage for collection. The rear chamber has
+its own vent in Mode I. Ports, fasteners and static seals are omitted.\par}
+
+\begin{nomenclature}
+$\Delta p_p,\Delta p_r$ & Signed pressure difference across piston and rod seals, respectively & Pa\\
+$e_p,e_r$ & Magnitudes of relative radial offset at the piston seal and the rod seal & m\\
+$L_j,S_{\max},L_f$ & Usable smooth rod length, maximum travel and axial span of all fixed running contacts & m\\
+$m_1,m_2$ & End allowances for transitions, travel uncertainty and assembly variation & m\\
+\end{nomenclature}
+
+\topic{2.48.1\quad Separate the pressure boundaries}
+With cap and rear pressures measured relative to the exposed rod,
+and an atmospheric observation gap, use the local pressure differences
+\begin{equation}
+ \Delta p_p=p_c^g-p_r^g,\qquad \Delta p_r=p_r^g .
+\end{equation}
+In vented Mode I the rod seal can still drag at zero differential if
+it remains installed. Check dry running separately. In the two wet
+modes evaluate both pressure signs through the entire cycle. A piston
+bypass changes delivery. Rod leakage can escape the loop. The guide
+carries lateral load and provides no assumed pressure retention.
+
+\topic{2.48.2\quad Keep the running surfaces on the journal}
+The union of rod locations swept by the outermost contacts extends
+by one full travel beyond their installed span. Include the space
+between guide and seal once.
+\begin{equation}
+ \boxed{L_j\ge S_{\max}+L_f+m_1+m_2}
+\end{equation}
+Locate this interval on the rod at both physical stroke limits. Keep
+threads, shoulders and tool run-out clear of both contacts. If stroke centres move, take $S_{\max}$ across the full range of
+permitted endpoints.
+
+\clearpage
+\sealhead{SEAL GEOMETRY}{How much eccentricity can a seal accept?}
+Start with circular-section elastomer rings as a calculable reference.
+A profiled lip requires its own interference and contact law. The same
+axis and load checks still apply. No seal profile or size is fixed.
+
+\begin{nomenclature}[Unit]
+$D,G_p$ & Working cylinder bore and piston groove root diameter & m\\
+$d,G_r$ & Working rod diameter and rod gland root diameter & m\\
+$h_i,c_i$ & Concentric radial space and effective ring section after fitting, before radial squeeze, $i=p,r$ & m\\
+$s_i,s_{L,i},s_{U,i}$ & Squeeze fraction and its required lower and upper limits for the stated conditions & 1\\
+$E_i$ & Maximum radial offset permitted by the squeeze test alone & m\\
+\end{nomenclature}
+
+\topic{2.48.3\quad Write the two radial spaces separately}
+Each groove has one moving and one fixed boundary. The diametral
+difference gives twice the concentric space. For a section $c_i>0$,
+\begin{equation}
+ h_p=\frac{D-G_p}{2},\qquad h_r=\frac{G_r-d}{2},\qquad
+ s_i=1-\frac{h_i}{c_i}.
+\end{equation}
+Opening the cylinder bore reduces piston squeeze. Increasing the rod
+diameter increases rod squeeze. Groove cut depth also depends on the
+adjacent land. Ring stretch can change the effective section [91].
+Use installed bounds including temperature and fluid exposure.
+
+\topic{2.48.4\quad Check the loose and tight sides together}
+Let $-$ and $+$ denote lower and upper size limits. For the piston
+$h_{p,+}=(D_+-G_{p,-})/2$ and for the rod $h_{r,+}=(G_{r,+}-d_-)/2$.
+Reverse the subscripts for the minima. For locally circular sections,
+offset $e_i$ opens one side and closes the other by that same amount.
+With positive gaps, independent extrema give conservative bounds
+\begin{equation}
+ s_{i,\min}=1-\frac{h_{i,+}+e_i}{c_{i,-}},\qquad
+ s_{i,\max}=1-\frac{h_{i,-}-e_i}{c_{i,+}}.
+\end{equation}
+Require $s_{i,\min}\ge s_{L,i}$ and $s_{i,\max}\le s_{U,i}$. Rearranging,
+\begin{equation}
+ \boxed{0\le e_i\le E_i=
+ \min\!\left\{\underbrace{c_{i,-}(1-s_{L,i})-h_{i,+}}_{\text{loose side}},
+ \underbrace{h_{i,-}-c_{i,+}(1-s_{U,i})}_{\text{tight side}}\right\}.}
+\end{equation}
+For a symmetric radial tolerance $h_{i,\pm}=h_{i,0}\pm t_i$ about
+nominal space $h_{i,0}$, let $t_i$ denote its half-width in metres.
+There is a nominal space satisfying both sides only if
+\begin{equation}
+ e_i+t_i\le\frac{c_{i,-}(1-s_{L,i})-c_{i,+}(1-s_{U,i})}{2}.
+\end{equation}
+Centring $h_{i,0}$ between these two limiting spaces maximises the
+geometric allowance. Each micrometre lost to radial size variation
+removes a micrometre of offset capacity at that setting.
+
+A negative allowance fails this worst-case screen even with perfect
+centring. Resolve correlated dimensions before rejecting a design.
+Check local form, gland fill, extrusion clearance, land contact, surface
+texture and swelling separately. Squeeze alone cannot guarantee a seal.
+
+{\small\raggedright [91] Trelleborg Sealing Solutions,
+\href{https://www.trelleborg.com/seals/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/o_ring_gb_en.pdf?openpdf=1&rev=e614d1618fe34d73b2645a6a84b5bc5c}{\emph{O-Ring}, June 2024},
+Secs.~B.2.3--B.2.5 and Table 23. Manufacturer guidance. The limits
+above are derived here. ISO 3601-2:2025 [S1] was checked for scope only.\par}
+
+\clearpage
+\sealhead{ROD GUIDANCE}{Find the clearance window}
+For a rigid rod in a cylindrical plain guide, check both ends of the
+installed guide. This bounds how far the axis can move at each seal
+without assuming that the rod stays parallel to the bore.
+
+\begin{nomenclature}[Unit]
+$B,L$ & Guide bore after assembly and effective separation of the two limiting guide planes & m\\
+$C_-,C_+$ & Minimum and maximum radial running clearance & m\\
+$a_i,u_i$ & Distance beyond the nearer guide face to seal $i$ and residual radial error relative to the guide datum & m\\
+$\kappa_i,b_0$ & Offset amplification and radial space needed for the imposed unloaded carriage path & 1, m\\
+\end{nomenclature}
+\begin{equation}
+ C_-=\frac{B_- - d_+}{2},\qquad C_+=\frac{B_+ - d_-}{2}.
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=latex,font=\small\sffamily,text=ink]
+\fill[accent!6] (1.3,-.42)rectangle (5.5,.42);
+\foreach \s in {-1,1}{
+\draw[ink,very thick] (1.3,\s*.42)--(5.5,\s*.42);
+\draw[accent!65,thin] (5.5,\s*.42)--(10.75,\s*1.47);}
+\draw[ink!60,densely dashed] (.45,0)--(11.5,0);
+\draw[sealrust,thick] (1.3,-.42)--(10.75,1.47);
+\foreach \x/\y in {1.3/-.42,5.5/.42,10.75/1.47}
+{\fill[sealrust] (\x,\y) circle(2.25pt);}
+\draw[<->] (.95,-.42)--(.95,.42) node[midway,left]{$2C_+$};
+\draw[<->] (1.3,-1.05)--(5.5,-1.05)node[midway,fill=white]{$L$};
+\draw[<->] (5.5,-1.73)--(10.75,-1.73)node[midway,fill=white]{$a_i$};
+\draw[<->,accent,thick] (11.18,0)--(11.18,1.47)node[midway,right]{$\kappa_i C_+$};
+\draw[densely dotted] (5.5,-1.8)--(5.5,.35);
+\draw[densely dotted] (10.75,-1.8)--(10.75,1.45);
+\node at (3.4,.90){Guide planes};
+\node at (8.22,1.68){Seal plane};
+\draw[->] (9.24,1.68)--(10.5,1.5);
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 55.} Centreline construction with exaggerated
+clearance. The most tilted straight line joins opposite radial limits.
+The guide planes constrain rod centre position. No reaction force is
+inferred from this sketch.\par}
+
+\topic{2.48.5\quad Extrapolate the two end offsets}
+For transverse centre offsets $\mathbf x_0,\mathbf x_L$ at the two
+planes, each of magnitude at most $C_+$, straight-line extrapolation gives
+\begin{equation}
+ \mathbf x_i=(1+a_i/L)\mathbf x_L-(a_i/L)\mathbf x_0,\qquad
+ \|\mathbf x_i\|\le \kappa_i C_+,\quad \kappa_i=1+2a_i/L .
+\end{equation}
+Allow $u_i$ for residual datum error, straightness and bending beyond
+this line. A conservative screen against forced interference and excess
+offset is
+\begin{equation}
+ \boxed{b_0\le C_-\le C_+\le
+ \min_{i=p,r}\frac{E_i-u_i}{\kappa_i}.}
+\end{equation}
+Use the largest overhang in the stroke. Obtain $b_0$ from carriage
+alignment and tilt at both guide ends, including any required running
+reserve. Count each error once. This is a small-angle envelope. Under
+load, edge contact, deflection and carriage stiffness require a reaction
+model [92]. A rolling or preloaded guide needs its installed play and
+stiffness law in place of the plain clearance model.
+
+\topic{Shared dimension on the drawing}
+With $B$, $G_r$ and $c_r$ fixed, an increase $\delta d$ in rod diameter
+reduces radial clearance $C$ and increases concentric rod squeeze.
+\begin{equation}
+ \delta C=-\frac{\delta d}{2},\qquad
+ \delta s_r=\frac{\delta d}{2c_r},\qquad
+ \delta C+c_r\,\delta s_r=0.
+\end{equation}
+Evaluate the same actual rod in both calculations. Combining minimum
+clearance and minimum rod squeeze can describe two different shafts.
+
+\clearpage
+\sealhead{FRICTION}{Which normal loads create axial drag?}
+Use signed drive effort, positive towards the cap. Sliding resistance
+in the force balance has the sign of the velocity. The force exerted
+by friction on the moving assembly has the opposite sign.
+
+\begin{nomenclature}[Unit]
+$v,\sigma$ & Axial plunger speed with sign and its sign during sliding & m/s, 1\\
+$D_i^\ast,w_i$ & Counterface diameter and equivalent axial width of the seal contact band & m\\
+$\bar\tau_i,F_i$ & Mean resisting shear stress and signed drive effort at seal $i$ & Pa, N\\
+$N_b,\mu_b,F_b$ & Integrated guide normal load, effective sliding coefficient and signed guide demand & N, 1, N\\
+$F_{\rm rail}$ & Drag of the existing carriage guides referred to the rod & N\\
+\end{nomenclature}
+
+\topic{2.48.6\quad Integrate contact shear at each seal}
+Use $D_p^\ast=D$ for the piston and $D_r^\ast=d$ for the rod.
+With $A_i^\ast$ the actual sliding band and $\tau_i$ the local resisting
+shear magnitude, the dissipative sliding approximation gives
+\begin{equation}
+ \sigma=\operatorname{sgn}(v),\qquad
+ F_i=\sigma\!\int_{A_i^\ast}\!\tau_i\,{\rm d}A
+ =\sigma\pi D_i^\ast w_i\bar\tau_i,\qquad v\ne0 .
+\end{equation}
+Define $w_i=|A_i^\ast|/(\pi D_i^\ast)$ so the identity also covers a
+nonuniform band. Multiple seals require their own contacts and local
+pressures. Section squeeze, hardness, groove geometry and signed
+pressure difference can alter the band and contact stresses [34].
+Film condition, speed, surface texture, temperature and fluid affect
+shear [E2]. A seal can resist motion at zero differential pressure.
+The chamber thrust is already in $F_{\rm hyd}$.
+
+\topic{2.48.7\quad Resolve the guide separately}
+For a sliding bush, integrate compressive contact pressure $p_b$ over
+its contact area $A_b^\ast$. A first effective friction model is
+\begin{equation}
+ N_b=\int_{A_b^\ast}p_b\,{\rm d}A,\quad
+ F_b\simeq\sigma\mu_b N_b,\quad F_{\rm guide}=F_{\rm rail}+F_b .
+\end{equation}
+Opposing edge reactions can sum to almost zero lateral resultant
+while both add axial drag. Estimate the individual reactions from guide
+spacing, alignment, lateral force, moment and compliance. Axial pump
+thrust alone cannot determine $N_b$. A rolling guide requires measured
+running and preload resistance. Retain the same force balance.
+
+\topic{A bending moment without a lateral resultant}
+Suppose the guide alone reacts a transverse bending moment of magnitude
+$M_\perp$ in N\,m through two opposed contact forces of magnitude $R$
+in N, separated by $L_R$ in m. With equal coefficients and no preload,
+\begin{equation}
+ R=\frac{M_\perp}{L_R},\qquad N_b\simeq 2R,\qquad
+ |F_b|\simeq\frac{2\mu_b M_\perp}{L_R}.
+\end{equation}
+This two-contact idealisation explains why a side force measurement
+alone can miss binding. $L_R$ is the spacing of the contact resultants.
+The carriage can share the moment in the actual assembly.
+
+{\small\raggedright [34] \href{https://doi.org/10.1371/journal.pone.0280815}{Qin et al., PLOS ONE (2023)}, O-ring experiments.
+[E2] \href{https://doi.org/10.3390/lubricants10040056}{Feuchtm\"uller et al., Lubricants (2022)}, oil-lubricated rod seals.
+[92] SKF, \href{https://cdn.skfmediahub.skf.com/api/public/0901d19680229dfc/pdf_preview_medium/0901d19680229dfc_pdf_preview_medium.pdf}{\emph{Composite dry sliding bearings}, 6110 EN}, pp.~9, 23,
+and \href{https://www.skf.com/group/products/plain-bearings/bushings-thrust-washers-strips/principles/friction/index.html}{friction guidance}. No coefficients have been transferred to PEAR.\par}
+
+\clearpage
+\sealhead{REVERSAL}{Can the motor restart the plunger?}
+Breakaway can shift the start of delivery. Measure the force that initiates motion separately from
+the force needed to keep the plunger sliding. Keep the previous stroke
+direction, dwell and wetting state with each result.
+
+\begin{nomenclature}[Unit]
+$B^+,B^-$ & Positive magnitudes of breakaway demand towards the cap and towards the drive, referred to the rod & N\\
+$F_0$ & Signed available drive force after subtracting hydraulic demand for the stationary assembly & N\\
+$f_{\rm int},f_{\rm other}$ & Three interface demands and remaining equivalent mechanical losses & N\\
+$\mathcal B[x]$ & Upper envelope of a force history and its electrical rate correction during smooth motion & N\\
+\end{nomenclature}
+
+\topic{2.48.8\quad At rest, check the force in the intended direction}
+On the level direct drive of Section 2.47, with all static losses
+included in the measured thresholds, the range admitting a stationary
+balance is
+\begin{equation}
+ F_0=\frac{K_t i_a}{k_z}-(p_c^g A_c-p_r^g A_r),\qquad
+ -B^-\le F_0\le B^+ .
+\end{equation}
+Here $i_a$ is signed armature current, $K_t$ is the torque constant
+and $k_z$ is travel per radian. A command must overcome the relevant
+threshold to guarantee breakaway in this model. A zero-speed crossing
+without a dwell can retain a lubricating film. Characterise that
+transition separately [63].
+
+\topic{2.48.9\quad During travel, carry the losses into the drive}
+Use $F_p=F_{\rm pl}$ and $F_r=F_{\rm gland}$. Refer thread, support and
+motor losses to the rod once, as in Section 2.23.
+\begin{equation}
+ f_{\rm int}=F_p+F_r+F_b,\quad
+ f_{\rm other}=F_{\rm rail}+\frac{M_{\rm thread}+M_{\rm support}+M_{\rm drag}}{k_z},
+ \quad f=f_{\rm int}+f_{\rm other}.
+\end{equation}
+With electrical time constant $\tau_e$ and the peak norm over smooth
+segments, Section 2.47 requires
+\begin{equation}
+ \mathcal B[x]=\max\{\|x\|_\infty,\|x+\tau_e\dot x\|_\infty\},
+ \quad \mathcal B[f]\le\mathcal B[f_{\rm int}]+\mathcal B[f_{\rm other}].
+\end{equation}
+Use the measured combined trace where possible. Summing the separate
+bounds allows their worst phases to coincide. Preserve winding current
+through reversal. Differentiating an instantaneous sign switch creates
+an artificial voltage demand.
+
+\topic{Distinguish plunger delay from hydraulic delay}
+Within each stroke, record the command time $t_c$, first sustained
+plunger travel $t_x$ and onset of forward flow $t_q$ at the monitored
+outlet, all in seconds on a common clock. For identifiable events,
+\begin{equation}
+ t_q-t_c=(t_x-t_c)+(t_q-t_x).
+\end{equation}
+Compare the first interval with current and breakaway. Check the
+second against chamber pressure, compliance and valve motion. Report
+thresholds, sensor delay and timing uncertainty. Continuous delivery
+or reverse flow can remove a distinct onset. In that case compare
+signed flow histories without forcing a crossing time.
+
+{\small\raggedright [63] \href{https://doi.org/10.3390/ma17102427}{Bai et al., Materials (2024)}, Secs.~2--3. Experiments in air
+with long rests motivate testing dwell. They give no short-hold
+breakaway value for the PEAR fluid.\par}
+
+\clearpage
+\sealhead{BENCH CHECK}{How much resistance can we accept?}
+Use the drive result to set a testable target. Load the proposed
+guide and both seals on the same time base as the motion. Measure
+pressure, movement and actual flow independently.
+
+\topic{2.48.10\quad Reserve the rest of the drive losses}
+For the illustrative vented Mode I case on pp.~187--191, the linear
+voltage screen leaves the following sufficient allowance for the three
+interfaces. Use $m_\Delta$ in kg for the added equivalent moving mass.
+\begin{equation}
+ \boxed{\mathcal B[f_{\rm int}]\le 50.32\,\mathrm N
+ -(2.693\,\mathrm{N/kg})m_\Delta-\mathcal B[f_{\rm other}].}
+\end{equation}
+This is the rounded $79$ ms comparison at $5$ L/min, $70$ beats/min,
+$40/60$ timing, $60$ mm bore and $120$ mmHg effective pressure bound,
+with the RS constants and ideal $24$ V availability. These are sensitivity
+inputs. A negative remainder loses the sufficient guarantee. Recheck
+signed loads, current, braking, thermal limits and actual pressure.
+Never allocate the entire intercept to a single seal or to breakaway.
+
+\topic{2.48.11\quad Separate the interfaces experimentally}
+\par{\small\renewcommand{\arraystretch}{1.17}
+\begin{tabularx}{\linewidth}{@{}p{34mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Configuration} & \textbf{Record and compare}\\\midrule
+Carriage and rod & Map unloaded centre offsets along travel in two transverse directions. Log forward and return force against position.\\
+Add rod guide & Measure installed bore and coaxiality after tightening. Repeat at known side loads. Look for drag rising towards one end.\\
+Add rod seal & Compare dry vented and wetted duties where permitted. Measure leakage and start force after each specified rest.\\
+Add piston seal & Test both differential signs. Record bypass separately from external leakage. Check pressure and delivery onset against position.\\
+Complete pump & Repeat at independent speeds, pressure histories and temperatures. Compare flow, pressure and force with uncertainty.\\
+\bottomrule
+\end{tabularx}\par}
+Correct each trace for inertia and pressure using Section 2.23.4.
+Match speed, alignment, temperature, fluid and prior motion before
+subtracting traces. A changed guide reaction confounds the increment.
+Use a separate fixture if required. Record force resolution, leakage
+detection limit, sampling bandwidth and timing error. The PDS visible
+leak check [12] alone cannot quantify internal bypass.
+
+\topic{2.48.12\quad What remains open}
+Establish permissible squeeze or lip interference, material response
+in fluid and cleaner, guide alignment and measured force histories.
+Run \texttt{check\_seal\_guide.py} for arithmetic checks. No hardware
+has been selected, calibrated or validated.
+
+{\small [12] PEAR, \emph{PDS\_Pump.pdf}, pp.~2--3. See Sections 2.23 and
+2.47 for force, motor inputs and the original voltage calculation.\par}
+\clearpage
+\endgroup

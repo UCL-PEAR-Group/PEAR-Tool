@@ -507,6 +507,18 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** [Numerical checks](derivation/check_loaded_timing.py) cover 24,048 signed samples with synthetic pressure and drag, 10,000 diameter interval comparisons, 606 mass bounds and 51,000 signed mass tests. No bench validation is implied.
 
+## For review · Seal tolerances, guidance and friction
+
+**19 December 2026.** [Section 2.48, pp. 195–200](derivation/pump.pdf) and [working equations](derivation/seal-guide.tex) cover the piston seal, rod seal and linear rod guide. The design brief requires all three functions. Future procurement is through Simply Bearings or a UCL-approved supplier. No product, nominal fit, seal profile, friction coefficient or bearing type is fixed.
+
+**What the drawing must control.** Use the carriage travel as the proposed datum. Measure the installed guide bore, both radial seal spaces and their offsets over travel, including clamping and operating effects. For the circular-section reference, (F2.543)–(F2.544) allocate the allowable squeeze range between manufacturing variation and eccentricity. The plain guide screen (F2.547) checks both forced interference and maximum overhang. Use the same shaft size in the guide and gland checks. Revisit the contact law for lip seals and the play and compliance model for rolling guidance.
+
+**What the drive must overcome.** Keep rod seal drag in vented Mode I if installed. In both wet modes track the actual differential across each seal. Keep guide reactions separate from axial hydraulic force. Count the new guide once within the existing guide term of Section 2.23. Compare directional breakaway, running losses and the rate-sensitive voltage constraint in (F2.552)–(F2.556). The reference voltage allowance is shared with the rest of the mechanism.
+
+**Next evidence.** Obtain compatible squeeze or interference limits, installed size and form limits, relative alignment under load and material behaviour in the working liquid and cleaner. Measure staged drag with controlled wetting, temperature, pressure, alignment and rest. Separate external leakage from internal bypass. Time command, first motion and actual outlet flow on a common clock. Hold out independent operating cases for verification against the bench.
+
+**Checks.** [Arithmetic checks](derivation/check_seal_guide.py) use 5,000 synthetic cases including 40,000 squeeze corners, two-dimensional guide offsets, shaft coupling, moment reactions and loss envelopes. Hardware performance remains unmeasured.
+
 ## Pending validation · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
