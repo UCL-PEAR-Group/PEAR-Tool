@@ -341,6 +341,14 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification and evidence.** Independent pressure comparisons for 100,000 synthetic states agreed with the combined lower bound and the inlet margin. Checks of the required mean inlet setting recovered the smallest instantaneous margin for four window lengths. Actual mixture, gas state, temperature, atmospheric pressure, recovery, pressure margins and qualified component limits remain open. Record measured flow, pressures and position on a common time base before testing predictions at independent loads.
 
+## Decision 24 · Retain both fluid preparation cases for screening
+
+**19 December 2026.** Carry forward the air-equilibrated reference and the comparison with a known lower dissolved-gas content from [Section 2.34](derivation/fill-floor.tex). Use the air-equilibrated case for the initial comparison. No actual batch state, gas margin or safe suction limit has been established.
+
+## For review · Notebook dashboard
+
+**19 December 2026.** Review the [proposed interface and model coverage](design/GUI_REVIEW.md) before extending the notebook. The choice is whether the moving longitudinal section or a rotatable 3D cutaway should open beside the synchronised plots. Keep the dimensions optional and show the transfer deficit explicitly. The separate preview illustrates ideal demand. Rendering technology and production implementation remain open.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.
