@@ -383,6 +383,16 @@ The difference between successive pulses divided by their mean is twice this val
 
 **Verification.** The [arithmetic checks](derivation/check_passive_return.py) passed 80,000 comparisons against the direct chamber and valve tests for 10,000 synthetic traces. Numerical differences of the swept volume recovered the peak ratios and frequency scaling. The normalised peak error fell from 0.02475 with 40 intervals to 0.00000264 with 2,560. For a sinusoidal feed and constant return, the integrated volume returned to its starting value and the largest storage error fell by about fourfold per grid doubling. These tests verify the equations. Independent bench validation remains open.
 
+## Decision 27 · Keep direct return and reservoir options open
+
+**Agreed on 19 December 2026.** Retain the direct connection and a reservoir in the return line. Compare both against the same piston inlet, delivered flow and phantom pressure requirements. Include vented and sealed vessels as alternative models for review. The reservoir layout and the choice of impeller assistance remain separate decisions.
+
+**For review.** [Section 2.38, pp. 135–137](derivation/pump.pdf) and the [LaTeX derivation](derivation/return-storage.tex) distinguish the total change in liquid volume outside the pump from the working volume needed locally at the return. For ideal single-chamber operation the former is one stroke volume. To calculate the latter, integrate the difference between the returning flow and the piston feed. Check cycle closure first, then use the full range between the extrema. Reserve additional volume for submergence, dead volume, freeboard and headspace.
+
+**Return boundary.** On a direct path with no storage or branches, instantaneous flow at both ends must agree, including when the inlet is closed. Account for compliance elsewhere in the circuit once. The vented model relates surface height to pressure and area to pressure swing. The sealed model adds the pressure change from the external gas space. This leaves the wet chamber gas assumption unchanged. Recalculate the coupled flow and pressure histories for each arrangement before comparing the pressure margins of Section 2.37.
+
+**Verification.** The [independent checks](derivation/check_return_storage.py) recovered the uniform-return benchmark at all three filling fractions by integrating the flow. The largest error in swing relative to stroke volume was below 3 parts in 100 million at 5,000 intervals per phase. A further 10,000 synthetic comparisons of starting volume and 2,000 tests of tank pressure and slope passed. Uniform return is an arithmetic check only. Actual storage demand needs the synchronised return and feed histories from the rig or coupled circuit model. No tank size, gas charge or operating level has been chosen.
+
 ## On hold · From outlet opening to delivery
 
 [Section 2.8](derivation/operating.tex) extends the pressure balance to a chamber exchanging liquid. The reference case is a passive, spring-loaded flat disc. This is a candidate geometry for the derivation. No valve type, spring or diameter has been selected.

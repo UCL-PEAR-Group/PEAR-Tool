@@ -1,0 +1,201 @@
+% Decision 27. Shared storage calculation with alternative return boundaries.
+\clearpage
+\begingroup
+\fancyfoot[L]{\small\sffamily\color{ink}Working derivation \quad / \quad 19 December 2026}
+\setlength{\parskip}{4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\storagetitle}[2]{%
+{\sffamily\bfseries\color{accent}SECTION 2.38\quad / \quad #1\quad / \quad FOR REVIEW}\par
+{\sffamily\bfseries\fontsize{22}{26}\selectfont\color{ink}#2}\par}
+\storagetitle{VENTED MODE I}{Where does one stroke volume go?}
+\textbf{Decision 27.} Keep direct return and reservoir options open.
+Use the same piston inlet tap and target duty for each. First separate
+the volume accommodated by the entire external loop from the share
+accommodated locally at the return.
+
+\begin{nomenclature}
+$V_{\rm ext}$ & Liquid inventory outside the two fixed pump flow planes, including any return reservoir & $\mathrm{m^3}$\\
+$S_{\rm ext}, S_{\rm ret}$ & Peak-to-peak changes of external and return liquid inventory over one cycle & $\mathrm{m^3}$\\
+$V_{\rm lo},V_{\rm hi}$ & Usable lower and upper liquid volumes in a proposed reservoir & $\mathrm{m^3}$\\
+\end{nomenclature}
+
+\topic{2.38.1\quad Draw the boundary around the piston}
+Take an incompressible liquid, a closed recirculating liquid path and
+no unintended external flows. Treat $Q_{O,1}$ as positive out of the
+pump and $Q_{I,1}$ as positive into it. Over one mechanical cycle,
+\begin{equation}
+ \dot V_{\rm ext}=Q_{O,1}-Q_{I,1},\qquad
+ S_{\rm ext}=\max_t V_{\rm ext}(t)-\min_t V_{\rm ext}(t) .
+\end{equation}
+In ideal Mode I there is one delivery interval followed by one fill,
+with no overlap or reverse flow. Each passes the same volume $V_m$.
+The external inventory rises throughout delivery and falls during refill.
+For cycle-mean delivery $\overline Q$ and beat frequency $f_h$ in Hz,
+\begin{equation}
+ \boxed{S_{\rm ext}=V_m=\overline Q T_m=\frac{\overline Q}{f_h}} .
+\end{equation}
+The Windkessel, flexible phantom, tubing and any reservoir share this
+change. Their individual extremes can occur at different times.
+Use the signed flow integral if valves overlap or leak.
+
+\topic{2.38.2\quad Move the boundary to the return}
+From (F2.370), integrate the net inflow into the return volume over
+a full cycle starting at $t_0$. Check that $\Delta V_{\rm ret}(t_0+T_m)=0$.
+\begin{align}
+ \Delta V_{\rm ret}(t)&=\int_{t_0}^t[Q_{\rm ret}(s)-Q_f(s)]\,\mathrm ds,\\
+ S_{\rm ret}&=\max_t\Delta V_{\rm ret}(t)-\min_t\Delta V_{\rm ret}(t) .
+\end{align}
+Here $Q_{\rm ret}$ enters from the circuit and $Q_f$ leaves for the pump.
+Their difference can change sign within refill. Look for equal flows
+at smooth extrema and check switches and endpoints too. If inventory
+drifts over a cycle, resolve the imbalance or measurement bias before
+sizing.
+For usable limits $V_{\rm lo},V_{\rm hi}$ the starting liquid volume must obey
+\begin{equation}
+ V_{\rm lo}-\min_t\Delta V_{\rm ret}\ \le V_{\rm ret}(t_0)\le\
+ V_{\rm hi}-\max_t\Delta V_{\rm ret}.
+\end{equation}
+Thus $V_{\rm hi}-V_{\rm lo}\ge S_{\rm ret}$ is the volume test.
+Allow separately for submergence, dead volume, freeboard and headspace.
+
+{\small\raggedright\textbf{Basis.} Conservation with the port signs in Sections
+2.27 and 2.37. [77] Taylor and Miller, \href{https://doi.org/10.1115/1.4007943}{\emph{J. Med. Devices} 6 (2012), Sec.~1.1}, describe separate arterial compliance and a return reservoir in a pulsatile rig.\par}
+
+\clearpage
+\storagetitle{TIMING COMPARISON}{How much can arrive during refill?}
+Use a uniform return as an analytical check on the volume integral.
+This is a test waveform, independent of the eventual Windkessel
+calibration. It illustrates the effect of timing without choosing a
+heart rate, bore, stroke length or reservoir size.
+
+\begin{nomenclature}
+$u_1,u_2$ & First and second times when demand equals return flow, as fractions of the filling move & 1\\
+$\psi$ & Change in liquid stored at the return since filling began, divided by $V_m$ & 1\\
+\end{nomenclature}
+
+\topic{2.38.3\quad Locate the maximum and minimum inventory}
+Let $Q_{\rm ret}=\overline Q>0$ throughout the beat. Set $t_0$ at the
+start of filling. Use the ideal quintic feed from (F2.373) for a
+fraction $\xi_f$ of the beat and zero feed for the remainder.
+During the move, $t-t_0=u\xi_f T_m$ and $G(u)=10u^3-15u^4+6u^5$.
+\begin{equation}
+ \psi(u)=\frac{\Delta V_{\rm ret}(t)}{V_m}=\xi_f u-G(u),\qquad
+ \frac{\mathrm d\psi}{\mathrm du}=\xi_f-30u^2(1-u)^2 .
+\end{equation}
+The return initially supplies more than the piston draws. The inventory
+peaks at $u_1$, falls until $u_2$ and then recovers. Solving for equality,
+\begin{equation}
+ u_1=\frac{1-\sqrt{1-4\sqrt{\xi_f/30}}}{2},\qquad u_2=1-u_1 .
+\end{equation}
+Outside refill the inventory rises monotonically. Using $G(1-u)=1-G(u)$,
+\begin{equation}
+ \boxed{\frac{S_{\rm ret}}{V_m}=\psi(u_1)-\psi(u_2)
+ =1-\xi_f+2\big[\xi_f u_1-G(u_1)\big]} .
+\end{equation}
+
+\begin{center}
+\begin{tikzpicture}[x=11.2cm,y=4.75cm,>=latex,font=\sffamily\small,text=ink]
+\fill[ink!4] (.5,-.59) rectangle (1,.13);
+\foreach \y/\lbl in {-.5/{-0.5},-.25/{-0.25},0/{0}}{
+ \draw[ink!20] (0,\y)--(1,\y);
+ \node[left] at (0,\y) {$\lbl$};}
+\draw[ink!65] (0,.13)--(0,-.59)--(1,-.59);
+\draw[ink!55,dashed] (.5,.13)--(.5,-.59);
+\draw[accent,line width=1.5pt] plot[domain=0:1,samples=91,variable=\u]
+ ({.5*\u},{.5*\u-10*\u^3+15*\u^4-6*\u^5})--(1,0);
+\foreach \x/\y in {.076146/.048402,.423854/-.548402}{
+ \fill[accent] (\x,\y) circle (2.4pt);
+ \draw[ink!50,dashed] (\x,\y)--(.59,\y);}
+\draw[ink,thick,<->] (.575,.048402)--(.575,-.548402);
+\node[anchor=west] at (.59,-.066) {$S_{\rm ret}/V_m=0.597$};
+\node[anchor=west] at (.035,-.345) {Filling};
+\node[anchor=west] at (.625,-.46) {Inlet closed};
+\foreach \x/\lb in {0/0,.25/25,.5/50,.75/75,1/100}
+ \node[below] at (\x,-.595) {\lb};
+\node at (.5,-.79) {Beat elapsed from start of filling (\%)};
+\node[rotate=90] at (-.126,-.23) {$\Delta V_{\rm ret}/V_m$};
+\end{tikzpicture}
+\end{center}
+{\small\textbf{Figure 42.} For 50\% filling the end-to-end draw is $0.50V_m$.
+The two marked extremes are further apart. Sizing from the end values
+alone would miss $0.097V_m$ of required working volume.\par}
+
+{\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Filling fraction $\xi_f$ & 40\% & 50\% & 60\%\\ \midrule
+Inventory swing $S_{\rm ret}/V_m$ & 66.8\% & 59.7\% & 52.9\%\\
+\bottomrule
+\end{tabular*}\par}
+Replace the uniform return with the paired circuit and feed flow traces
+for each design. These fractions are neither guaranteed bounds nor
+predictions of the installed rig.
+
+\clearpage
+\storagetitle{RETURN OPTIONS}{How does storage change inlet pressure?}
+Apply the same flow balance to each proposed boundary. Recompute
+the circuit response when the boundary changes. The following tank
+models assume a rigid vessel, upright constant section, a quiescent
+liquid surface and negligible velocity at the return pressure reference.
+
+\begin{nomenclature}
+$A_s,h_0$ & Reservoir surface area and initial surface height above the return tap & $\mathrm{m^2}$, m\\
+$p_h^{\rm abs},p_{h,0}^{\rm abs}$ & Absolute pressure above the liquid, instantaneous and initial & Pa\\
+$V_h,V_{h,0}$ & Instantaneous and initial headspace volumes & $\mathrm{m^3}$\\
+$n_h$ & Positive polytropic exponent for a sealed gas charge & 1\\
+\end{nomenclature}
+
+\topic{2.38.4\quad Direct return}
+With negligible local storage, $Q_{\rm ret}=Q_f$ instantaneously.
+Use the circuit solution or measured pressure at the connection.
+The upstream system still has to accommodate $S_{\rm ext}$.
+Retain any real hose compliance in the circuit model. Do not impose
+constant return flow on a rigid connection to an intermittently open
+inlet. If $Q_{\rm ret}\ne Q_f$, identify the volume or branch between
+the two measurement planes. For the co-located taps of (F2.368),
+\[
+ \boxed{p_{\rm ret}^g=p_C-R_d Q_f} .
+\]
+With the inlet shut and no branching or storage along the return path,
+$Q_f=0$ and the distal resistance has no pressure drop. Check the
+inlet opening criterion after accounting for elevation and feed losses.
+
+\topic{2.38.5\quad Vented reservoir}
+Set the surface pressure to local atmospheric pressure. The free
+surface moves through $\Delta V_{\rm ret}/A_s$. By hydrostatics [26],
+\begin{equation}
+ p_{\rm ret}^g=\rho g_0\left(h_0+\frac{\Delta V_{\rm ret}}{A_s}\right),
+ \qquad \boxed{\max p_{\rm ret}^g-\min p_{\rm ret}^g
+ =\frac{\rho g_0 S_{\rm ret}}{A_s}} .
+\end{equation}
+Raising the starting level increases the initial gauge pressure.
+Increasing surface area reduces the pressure swing for a specified
+volume trace. The return pressure and the piston inlet pressure differ
+by the feed drop. Include the tank exit and acceleration once.
+
+\topic{2.38.6\quad Sealed reservoir}
+For fixed gas mass and $V_h=V_{h,0}-\Delta V_{\rm ret}>0$, assume a
+polytropic relation [4]. Use absolute pressure for the gas and gauge
+pressure for the hydraulic interface.
+\begin{align}
+ p_h^{\rm abs}&=p_{h,0}^{\rm abs}
+ \left(\frac{V_{h,0}}{V_h}\right)^{n_h},\\
+ p_{\rm ret}^g&=p_h^{\rm abs}-p_{\rm atm}+
+ \rho g_0\left(h_0+\frac{\Delta V_{\rm ret}}{A_s}\right),\\
+ \frac{\mathrm d p_{\rm ret}^g}{\mathrm d V_{\rm ret}}
+ &=\frac{n_h p_h^{\rm abs}}{V_h}+\frac{\rho g_0}{A_s} .
+\end{align}
+For the same geometry and liquid volume history, gas compression
+increases the pressure swing. The headspace is external to the pump.
+No gas pocket in the wet cap is assumed. Check the actual gas process,
+liquid levels and pressure limits before sizing.
+
+{\small\raggedright\textbf{Interface.} Use the return pressure once in
+Section 2.37, or include the selected impeller through Section 2.10.
+[26] Hydraulic Institute, \href{https://datatool.pumps.org/pump-fundamentals/sys-curves.html}{System curves}, static head.
+[4] Costa and Sepehri, \href{https://doi.org/10.3389/fmech.2023.1163293}{\emph{Front. Mech. Eng.} 9 (2023), Sec.~2}, gas model.\par}
+\clearpage
+\endgroup
