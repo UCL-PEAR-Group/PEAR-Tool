@@ -17,7 +17,7 @@
   saveBlob=(s,n)=>{file=s;name=n;};
   async function restore(data) {
     const input=document.getElementById('studyFile');
-    Object.defineProperty(input,'files',{value:[new File([JSON.stringify(data)],'study.json',{type:'application/json'})]});
+    Object.defineProperty(input,'files',{configurable:true,value:[new File([JSON.stringify(data)],'study.json',{type:'application/json'})]});
     input.dispatchEvent(new Event('change',{bubbles:true}));
     for(let i=0;i<80&&!panel.querySelector('[data-v=replace]');i++)
       await new Promise(res=>setTimeout(res,10));
@@ -127,6 +127,29 @@
     press('port8_1');press('save');const opDoc=JSON.parse(file);
     set('trial.COp4',1);check(get8('ports8').includes('Fixed rod OD'),'Relaxed local bound');
     await restore(opDoc);check(field('trial.COp4').value==='0.01'&&get8('summary8').includes('Falling marker'),'Opening restore');
+    press('motion9');
+    check(get8('demo9').includes('211.12')&&!field('geo.ref').value,'Independent example');
+    check(panel.querySelectorAll('#matrix9 tbody tr').length===12,'12 opening models');
+    for(let i=0;i<12;i++){
+      const id='M'+String(1+i).padStart(2,'0');
+      set('model9',id);check(field('geo.p0')&&panel.querySelector('.detail img')&&text().includes(id),'Geometry '+id);
+    }
+    check(text().includes('Excluded for present routing'),'Selector stays excluded');
+    set('model9','M03');set('geo.ref','Trial geometry');set('geo.C',.8);
+    set('geo.p0',24);set('geo.F',400);set('geo.x',3.5);
+    check(get8('answer9').includes('211.12')&&get8('answer9').includes('Below demand'),'Disc inversion');
+    press('export9');check(file.split('\r\n').length===14&&file.includes('Trial geometry')&&file.includes('M12'),'Motion CSV');
+    set('event9','2');check(!field('geo.ref').value,'Time isolation');
+    set('event9','1');set('model9','M05');check(!field('geo.ref').value,'Model isolation');
+    set('model9','M03');press('port8_0');check(!field('geo.ref').value,'Port isolation');
+    press('port8_1');set('trial.rho8',1050);check(!field('geo.ref').value,'Fluid isolation');
+    set('trial.rho8',1051);check(field('geo.ref').value==='Trial geometry','Restore fluid');
+    press('save');const motionDoc=JSON.parse(file);
+    set('geo.ref','Changed');await restore(motionDoc);
+    check(field('geo.ref').value==='Trial geometry'&&field('model9').value==='M03','Motion study restore');
+    await restore({...motionDoc,motion:[12,4]});check(text().includes('Study unchanged'),'Invalid mechanism index');
+    await restore(opDoc);press('motion9');check(!field('geo.ref').value,'Old study has no geometry');
+    press('open8');
     act('mode2');check(!panel.querySelector('[data-v="port8_0"]')&&!!panel.querySelector('[data-v="port8_2"]'),'Unresolved transfer');
     act('mode1');press('demand8');
     check(field('datum.0.0').value==='0','Installed evidence independent');

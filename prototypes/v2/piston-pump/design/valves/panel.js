@@ -191,7 +191,7 @@ const ValveWorkspace = (() => {
        return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
      })]);
  }
- const group=()=>({trials:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ const group=()=>({trials:[],motion:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
  let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
@@ -220,7 +220,7 @@ const ValveWorkspace = (() => {
     <div class="detail"><figure><img src="data:image/png;base64,${sections[v.id]}" alt="${eb(v.illustration)}">
       <figcaption>Orange shows the moving part. Teal shows flow. ${index===8?'End view.':index===11?'Two routes.':'Section view.'} Schematic only.</figcaption></figure>
       <div><small>Operating principle</small><p>${eb(v.principle)}</p></div></div>
-    ${btn('hydRec'+index,'Hydraulic evidence and next test →',false,'primary')}
+    ${btn('hydRec'+index,'Hydraulic evidence and next test →',false,'primary')} ${btn('jump9_'+index,'Opening model →')}
     ${evidence(v.id)}
     <h3>${eb(v.example)}</h3><p>${eb(v.context)}</p>
     ${table(['Property','Reported value','Basis and applicability','Ref.'],v.facts.map(k=>[eb(k.field),'<b>'+eb(k.value)+'</b>',eb(k.condition),source(v,k.source)]))}
@@ -300,7 +300,7 @@ const ValveWorkspace = (() => {
    if(!opActive(openingPort))openingPort=1;
    const r=trial()||{},id=ports[openingPort],row=d.rows[openingPort];
    const entry=(k,title,typ='number')=>field(title,input('trial.'+k,r[k]||'',title,typ));
-   return `<div class="row"><h3>Pressure and opening · Study 08</h3><span class="push"></span>${btn('demand8','← Installed checks',false,'link')}</div>
+   return `<div class="row"><h3>Pressure and opening · Study 08</h3><span class="push"></span>${btn('demand8','← Installed checks',false,'link')} ${btn('motion9','Mechanism opening →',false,'primary')}</div>
    <div class="row">${ports.map((p,i)=>opActive(i)?btn('port8_'+i,portNames[i],i===openingPort):'').join('')}<span class="push"></span>${pill(id+' · '+row.stage+' · '+row.phase)}</div>
    ${d.tr?notice('Advance only. The return split depends on the make-up path. Resolve that flow before screening the transfer ports.'):''}
    ${state.q===7&&state.h===180?notice('Separate stress case. Compatibility remains open.',true):''}
@@ -324,13 +324,110 @@ const ValveWorkspace = (() => {
    <p>At positive flow, q ≤ 0.06 √(2000 B / ρ) × min(A, R t) with t in ms. A is the effective area ceiling and R bounds area divided by elapsed time. Published travel time alone cannot establish R. Pre-opening, lift-dependent losses and signed transient pressure require their own model. Check lower and strict isolation bounds, uncertainty and every other instant separately.</p>
    <p>The delay calculation integrates the uniform bound from zero opening, ignoring local restrictions. It only tests volume. The exact ideal curve is positive immediately after departure. Keep pressure and timing evidence in Hydraulic acceptance. Download a study before changing the source. Changing the reference label alone retains the numbers.</p></details>`;
  }
- function showOpening(){
-   const r=trial()||{},d=demand(state);
+ // Study 09 • mechanism-specific records at one of the five Study 08 instants.
+ const M9=ValveMotion,models=data.motion;
+ let motionView=false,modelIndex=2,eventIndex=1;
+ const fields9=['ref','C','F','x','stop','p0','p1','p2'];
+ function common9(){
+   const r=trial()||{},port=ports[openingPort],p=port+'p'+eventIndex;
+   const key=JSON.stringify([trialKey(),port,eventIndex,...['opRef','rho8',port+'B',p].map(k=>r[k]?.trim()||'')]);
+   const point=openingResults(demand(state))[openingPort].points[eventIndex];
+   return {key,r,port,point};
+ }
+ function records9(){
+   const {key,point}=common9();
+   return models.map(m=>{
+     const v=work.motion.find(t=>t.key===key&&t.id===m.id)||{};
+     const num=k=>v[k]?.trim()?Number(v[k]):null;
+     const known=!!v.ref?.trim();
+     const z=M9.evaluate(m.id,known?{p:m.params.map((_,i)=>num('p'+i)),x:num('x'),
+       C:num('C'),F:num('F'),stop:num('stop'),need:point.need}:{});
+     const message=!known?'No geometry reference':point.head===0?'No positive head':z.reason;
+     return {v,m,z,message};
+   });
+ }
+ function recordForm9(){
+   const {v,m}=records9()[modelIndex];
+   const entry=(k,name)=>field(name,input('geo.'+k,v[k]||'',name,k==='ref'?'text':'number'));
+   return `<div class="opRef">${entry('ref','Geometry, coefficient and trial or measurement reference')+entry('C','Effective / geometric ratio C')}</div>
+   <div class="three">${m.params.map((p,j)=>entry('p'+j,p)).join('')}</div>
+   <div class="three">${entry('F','Other fixed free area F (mm²)')+entry('x',m.coord+' ('+m.unit+')')+entry('stop','Optional maximum ('+m.unit+')')}</div>`;
+ }
+ function demo9(d){
+   const y=O8.solve(d.rows[openingPort],{rho:1051,B:1}).points[eventIndex];
+   const z=M9.evaluate('M03',{p:[24],C:.8,F:400,x:3.5,need:y.need});
+   return `<details id="demo9"><summary>Worked example · 24 mm spring disc at this instant</summary>
+     <p>Independent illustration at 1 kPa and 1,051 kg/m³. Use an assumed C of 0.8, fixed free area 400 mm² and lift 3.5 mm. None of these values enter the records.</p>
+     <p>Target ${fmt(y.need)} mm² effective. The geometric opening must be at least ${fmt(z.goal)} mm². ${z.coordinate==null?'This exceeds the available passage.':'The disc would need at least '+fmt(z.coordinate,3)+' mm lift.'} The trial lift provides ${fmt(z.effective)} mm² effective. Residual ${fmt(z.residual)} mm².</p></details>`;
+ }
+ function motionPanel(d){
+   if(!opActive(openingPort))openingPort=1;
+   const m=models[modelIndex],v=spec(m.id),r=trial()||{},id=ports[openingPort];
+   const entry=(k,name,typ='number')=>field(name,input('trial.'+k,r[k]||'',name,typ));
+   const opts=O8.events.map((e,j)=>e[0]+' · '+fmt(e[1]*d.rows[openingPort].ms,2)+' ms');
+   return `<div class="row"><h3>Mechanism opening · Study 09</h3><span class="push"></span>
+     ${btn('open8','← Pressure & opening',false,'link')+btn('export9','Compare 12 · CSV')}</div>
+     <div class="row">${ports.map((p,i)=>opActive(i)?btn('port8_'+i,portNames[i],i===openingPort):'').join('')}
+     <span class="push"></span>${pill('Exploration only')}</div>
+     ${d.tr?notice('Advance only. The return split is unresolved.'):''}
+     ${state.q===7&&state.h===180?notice('Separate stress case. Compatibility remains open.',true):''}
+     <div class="twocol">${field('Mechanism to explore',select('model9',m.id,M9.ids,labels,'Mechanism to explore'))+
+       field('Point on the move',select('event9',String(eventIndex),opts.map((_,i)=>String(i)),opts,'Point on the move'))}</div>
+     <div id="basis9"></div>
+     <details id="hydraulic9" ${r.opRef?.trim()?'':'open'}><summary>Pressure inputs shared with Study 08 · ${id}</summary>
+     ${entry('opRef','Calculation or test reference · fluid, load, planes and revision','text')}
+     <div class="three">${entry('rho8','Density (kg/m³)')+entry(id+'B','Whole-move ceiling (kPa)')+entry(id+'p'+eventIndex,'Local ceiling (kPa)')}</div>
+     <p>Enter a positive allowable differential at the selected instant or an upper bound on all instants. The lower of the two applies. Never use the inlet mean as a valve budget. Changing a shared input switches to a separate set of geometry records. Restore the earlier values to recall them.</p></details>
+     ${demo9(d)}
+     <div class="detail"><figure><img src="data:image/png;base64,${sections[m.id]}" alt="${eb(v.illustration)}">
+       <figcaption>Operating schematic · illustrative geometry</figcaption></figure>
+       <div><small>${m.id} · ${eb(v.name)}</small><h3>${eb(m.eq)}</h3><p>${eb(m.scope)}</p></div></div>
+     ${modelIndex===11?notice('Excluded for present routing. The two stops cannot isolate both routes during a hold. Overlap is a diagnostic only.',true):''}
+     <p>${eb(m.action)} &nbsp; ${link(m.url,m.source)}</p>
+     <p>Use C for this opening, fluid and installation. F is the smallest other free section including fixed restrictions. Use the seat or port area for F if that is the only fixed section. Leave unknowns blank.</p>
+     <div id="geometry9">${recordForm9()}</div>
+     <div id="answer9" aria-live="polite"></div>
+     <details><summary>Read the result and check the limits</summary><p>The reference area is the smaller of the opening model and F. Multiply it by the matched C to estimate effective area. For the required coordinate hold C fixed locally and invert the model. Recheck the new opening and stop against actual pressure and motion. A positive residual cannot approve a valve.</p>
+     <p>The one-third checkpoint tests cumulative effective area growth under the Study 08 assumptions. The most demanding lift or angle may occur elsewhere. Verify the full trace on each limb. Keep motion, hydraulic ratio, clearance and uncertainty records under the same reference. Download before changing a trial.</p></details>
+     <div class="row"><h3>Same port and instant · all mechanisms</h3><span class="push"></span>${btn('hydRec'+modelIndex,'Hydraulic evidence →',false,'link')}</div>
+     <p>No weights or scores. Compare effective area at equivalent conditions. Each row is an independent proposal. Changing a mechanism here leaves the selected assembly untouched.</p><div id="matrix9"></div>`;
+ }
+ function showMotion(reset=false){
+   const {r,point:y}=common9(),rows=records9(),{m,z,message}=rows[modelIndex];
+   if(reset)$('geometry9').innerHTML=recordForm9();
+   const cards=a=>'<div class="caseScale">'+a.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>';
+   $('basis9').innerHTML=cards([['Move time',fmt(y.t)+' ms'],['Gap demand',fmt(y.q,3)+' L/min'],
+     ['Pressure ceiling',fmt(y.head,4)+' kPa'],['Effective area needed',fmt(y.need)+' mm²']])+
+     (y.head===0?notice('No positive flow under this ceiling. Check the available pressure.',true):
+      y.need==null?notice('Use the shared pressure inputs below to calculate the target.'): '');
+   $('answer9').innerHTML=cards([['Geometric area needed',fmt(z.goal)+' mm²'],['Minimum · '+eb(m.coord),fmt(z.coordinate,4)+' '+m.unit],
+     ['Effective area at input',fmt(z.effective)+' mm²'],['Area residual',fmt(z.residual)+' mm²']])+
+     notice(message+(z.excluded?' · Routing remains excluded.':''),z.excluded||message==='Below demand'||message.includes('exceeds'));
+   $('matrix9').innerHTML=table(['Mechanism','State variable','Minimum','Effective mm²','Residual mm²','Evidence or limit'],
+     rows.map(({m,z,message},i)=>[btn('jump9_'+i,m.id+' · '+eb(spec(m.id).name),false,'link'),
+       eb(m.coord),fmt(z.coordinate,3)+' '+m.unit,fmt(z.effective),fmt(z.residual),z.excluded?'Excluded routing':message]));
+ }
+ function exportMotion(){
+   const {port,point:y,r}=common9();
+   csv('Motion_'+slots[slot]+'_'+port+'_'+eventIndex,[
+     ['Build','Revision','Mode','Mean L/min','bpm','Advance fraction','Port','Event','Time ms','Gap L/min','Hydraulic basis','Density kg/m3','Upper kPa','Target effective mm2',
+       'ID','Mechanism','Geometric model','Scope','Coordinate','Unit','Geometry basis','Parameters','C','F mm2','Input','Stop','Required geometric mm2','Minimum coordinate',
+       'Geometric mm2','Effective mm2','Residual mm2','Condition','Routing','Measurement','Source','URL'],
+     ...records9().map(({v,m,z,message})=>[slots[slot],current().revision,state.mode+1,state.q,state.h,state.s,port,y.name,y.t,y.q,r.opRef,r.rho8,y.head,y.need,
+       m.id,spec(m.id).name,m.eq,m.scope,m.coord,m.unit,v.ref,m.params.map((name,i)=>name+' = '+(v['p'+i]||'unknown')).join(' | '),
+       v.C,v.F,v.x,v.stop,z.goal,z.coordinate,z.geometric,z.effective,z.residual,message,z.excluded?'Excluded':'Open',m.action,m.source,m.url])]);
+ }
+ function openingResults(d){
+   const r=trial()||{};
    const n=k=>r.opRef?.trim()&&r[k]?.trim()?Number(r[k]):null;
-   const results=ports.map((id,i)=>!opActive(i)?null:O8.solve(d.rows[i],{
+   return ports.map((id,i)=>!opActive(i)?null:O8.solve(d.rows[i],{
       rho:n('rho8'),db:state.db,B:n(id+'B'),A:n(id+'A'),R:n(id+'R'),
       local:O8.events.map((_,j)=>n(id+'p'+j))
    }));
+ }
+ function showOpening(){
+   const r=trial()||{},d=demand(state),results=openingResults(d);
+   const n=k=>r.opRef?.trim()&&r[k]?.trim()?Number(r[k]):null;
    const x=results[openingPort],bound=x.cap!=null,short=bound&&x.cap<x.Q*(1-1e-12);
    $('graph8').innerHTML=openingChart(x);
    const info=x.blocked?'A non-positive ceiling prevents positive prescribed flow at that instant.':
@@ -350,9 +447,10 @@ const ValveWorkspace = (() => {
      (d.two?'<p>Exploratory bounds only. Freeze this rod OD and the four hydraulic bounds for the calculation below. Recheck simultaneous pressures and the force budget before using a candidate ID.</p>'+windowNote(results.map(v=>v?.cap)):'');
  }
  function dutyPanel(d) {
+    if(motionView)return slotNav()+motionPanel(d);
     if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')}</div>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -537,7 +635,7 @@ const ValveWorkspace = (() => {
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Static demand only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2){if(openingView)showOpening();else showMargins();}
+    if(page===2){if(motionView)showMotion();else if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -562,7 +660,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,openingPort:page===2&&openingView?openingPort:null,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
       saveBlob(JSON.stringify(file,null,2),'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
     }
     if(cmd==='discard'){
@@ -635,10 +733,28 @@ const ValveWorkspace = (() => {
          return x;
        });
     }
+    if(latest&&file.work.motion!==undefined){
+      check(Array.isArray(file.work.motion));
+      const seen=new Set();
+      fresh.motion=file.work.motion.map(r=>{
+        check(typeof r.key==='string'&&M9.ids.includes(r.id)&&!seen.has(r.key+'|'+r.id));
+        seen.add(r.key+'|'+r.id);
+        const z={key:r.key,id:r.id};
+        for(const k of fields9)if(r[k]!==undefined){
+          check(string(r[k])&&(k==='ref'||r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&+r[k]>=0));
+          z[k]=r[k];
+        }
+        return z;
+      });
+    }
+    if(file.motion!=null)check(latest&&file.page===2&&file.openingPort!=null&&Array.isArray(file.motion)&&
+      file.motion.length===2&&at(file.motion[0],12)&&at(file.motion[1],5));
     demand(pump);
     if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
-    openingView=file.page===2&&file.openingPort!=null;
-    openingPort=openingView?file.openingPort:1;
+    motionView=file.motion!=null;
+    [modelIndex,eventIndex]=file.motion||[2,1];
+    openingView=!motionView&&file.page===2&&file.openingPort!=null;
+    openingPort=openingView||motionView?file.openingPort:1;
     activeOffer=-1;partsView=false;
     state={...pump,view:5};work=fresh;slot=file.slot;index=file.index;page=file.page;stage=file.stage;sub=file.sub;overview=file.overview;
     hydroView=overview&&['hyd','hMeans','detail'].includes(file.hydroView)?file.hydroView:'';
@@ -647,10 +763,15 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
-    if(cmd==='open8'){page=2;openingView=true;}
+    if(cmd==='export9')return exportMotion();
+    if(cmd==='motion9'||cmd.startsWith('jump9_')){
+       if(cmd!=='motion9')modelIndex=n;
+       page=2;openingView=false;motionView=true;
+    }
+    else if(cmd==='open8'){page=2;openingView=true;motionView=false;}
     else if(cmd==='demand8'){openingView=false;}
     else if(cmd.startsWith('port8_'))openingPort=Number(cmd.slice(6));
-    else if(cmd.startsWith('page')) {page=n;openingView=false;if(n===0){overview=true;hydroView='';}if(n===5){activeOffer=-1;partsView=false;}}
+    else if(cmd.startsWith('page')) {page=n;openingView=false;motionView=false;if(n===0){overview=true;hydroView='';}if(n===5){activeOffer=-1;partsView=false;}}
     else if(cmd==='basis'){page=3;sub=1;}
     else if(cmd==='removeOffer'&&activeOffer>=0){work.offers.splice(activeOffer,1);activeOffer=-1;}
     else if(cmd==='parts'||cmd==='offers'){activeOffer=-1;partsView=cmd==='parts';}
@@ -683,11 +804,20 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='model9'){modelIndex=M9.ids.indexOf(v);return;}
+    if(key==='event9'){eventIndex=Number(v);return;}
+    if(key==='geo'&&fields9.includes(i)){
+       const id=models[modelIndex].id,scope=common9().key;
+       let z=work.motion.find(row=>row.key===scope&&row.id===id);
+       if(!z){z={key:scope,id};work.motion.push(z);}
+       z[i]=el.validity.valid?v:'';
+       showMotion();return;
+    }
     if(key==='trial'&&trialFields.includes(i)){
        let r=trial();
        if(!r){r={key:trialKey()};work.trials.push(r);}
        r[i]=el.validity.valid?v:'';
-       if(page===2&&openingView)showOpening();else preview();return;
+       if(page===2&&motionView)showMotion(true);else if(page===2&&openingView)showOpening();else preview();return;
     }
     if(key==='offer'){
        if(host.querySelector('[data-v=removeOffer]'))tell('');
