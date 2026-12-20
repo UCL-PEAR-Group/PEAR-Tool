@@ -18,10 +18,10 @@ near(m.base+m.Fv,m.hyd);near(r.base+r.Fv,-r.hyd);
 near(m.Fv,duty.resistance(a,[1,3,1,3],true));near(r.Fv,duty.resistance(a,[1,3,1,3],false));
 near(m.torque,k*(m.hyd+8)+.003);near(m.thrust,m.hyd+8);
 near(m.torque,calc(1,{dc:0,dr:0}).torque);
-near(e.thrust,m.thrust+.5*e.acc);near(e.torque-l.torque,2*e.acc*(.5*k+25e-6/k));
-near(e.upper-l.upper,-2*e.acc*(.5+25e-6/k**2));
+near(e.thrust,m.thrust+.5*e.acc);near(e.torque-l.torque,2*e.acc*(.5*k+26.68e-6/k));
+near(e.upper-l.upper,-2*e.acc*(.5+26.68e-6/k**2));
 near(m.upper,(m.dcMax*m.Ac+x.dr*m.Ar)/1000);near(r.upper,(r.drMax*r.Ar+r.Ac)/1000);
-near(m.voltage,c.Ke*m.w+c.R*m.current+.001*m.di);
+near(m.voltage,c.Ke*m.w+c.R*m.current+.005*m.di);
 near(m.di,m.Jeq*m.jerk/(k*c.Kt));near(calc(1,{rate:.09}).di,m.di+1);
 near(calc(1,{pc:10,pr:10}).hyd,Math.PI*16/100);
 near(calc(1,{pc:10,pr:10},{},{b:0}).hyd,0);
@@ -36,7 +36,7 @@ near(calc(4,{},{},{mode:0}).ms,(.4+.6*.5)*60000/a.h);
 near(r.ms,1.2*60000/a.h);near(calc(8,{pct:50}).rpm,m.rpm);
 near(calc(4,{},{},{length:60,thick:10,gB:3,gT:4}).room,42-r.travel);
 for(const z of [e,m,l,r,calc(3),calc(5)]){
-  near(z.power,z.thrust*z.v+.003*Math.abs(z.w)+25e-6*z.acc*z.w/k);
+  near(z.power,z.thrust*z.v+.003*Math.abs(z.w)+26.68e-6*z.acc*z.w/k);
   near(z.inert+z.pressureTorque+z.loss,z.torque);
 }
 let brake=calc(2,{pc:0,pr:0,dc:0,dr:0,wet:0,guide:0,gland:0,rot:0});
@@ -69,4 +69,6 @@ for(let i=0;i<=400;i++){
  const b=50+i/10,j=D.compare(a,b),asym=t=>64/(2*t*t-64),f=t=>1/asym(t)+3*asym(t);
  near(j.ratio,f(b)/f(60));near(j.cap,32.8125*(1+asym(b)));near(j.rear,32.8125*(1-asym(b)));
 }
+near(calc(0,{},{Kt:.098}).current,e.current*.09/.098);
+near(calc(0,{},{Kt:.098}).voltage,c.Ke*e.w+(e.voltage-c.Ke*e.w)*.09/.098);
 console.log('Study 13 · '+checks+' analytical comparisons plus signed limits, missing data, isolation and rest checks passed.');

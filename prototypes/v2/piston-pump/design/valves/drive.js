@@ -11,7 +11,7 @@ const ValveDrive=(()=>{
  const signs=[1,1,1,-1,-1,-1,0,0,1,-1];
  const sample={mode:1,D:60,b:8/60,lead:12,gear:1,h:70,s:.4,q:7,etaC:1,etaR:1,mass:.5};
  // Deliberately constructed load case, not data for a purchased motor or valve.
- const example={J:25,Kt:.09,Ke:.098,R:7.8,L:1,ref:'Synthetic arithmetic only'};
+ const example={J:26.68,Kt:.09,Ke:10.3*60/(1000*tau),R:7.8,L:5,ref:'Synthetic arithmetic only'};
  function trial(n){
    const s=signs[n];
    if(!s)return {pc:10,pr:2,Bp:8,Bm:6,hold:.45};
