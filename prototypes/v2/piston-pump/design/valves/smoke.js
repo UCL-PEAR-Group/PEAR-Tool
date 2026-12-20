@@ -107,6 +107,29 @@
     check(text().includes('no shared ID'),'Incompatible capacities');
     state.D=64;refresh();check(field('trace').value===''&&text().includes('retained'),'Modified assembly');
     state.D=60;refresh();check(field('trace').value==='Test only','Restored assembly');
+    press('open8');
+    const get8=id=>document.getElementById(id).textContent;
+    check(get8('summary8').includes('Add a calculation')&&get8('points8').includes('Rising third'),'Pressure and opening');
+    check(get8('example8').includes('93.75%')&&!field('trial.rho8').value,'Illustration is separate');
+    set('trial.rho8',1051);set('trial.COB',1);set('trial.COA',400);set('trial.COR',5);
+    check(get8('summary8').includes('Add a calculation'),'No unreferenced bound');
+    set('trial.opRef','Synthetic jig only');check(get8('summary8').includes('Upper bound only'),'Finite ceiling');
+    set('trial.COp4',.01);check(get8('summary8').includes('Falling marker'),'Falling local budget');
+    press('port8_0');check(!field('trial.CIB').value&&field('trial.rho8').value==='1051','Separate ports');
+    set('trial.CIB',0);check(get8('summary8').includes('non-positive'),'Zero head');
+    set('trial.CIB',1);set('trial.CIA',400);set('trial.CIR',5);
+    for(const j of [2,3]){
+      press('port8_'+j);const id='trial.'+(j===2?'RI':'RO');
+      set(id+'B',1);set(id+'A',400);set(id+'R',5);
+    }
+    check(get8('ports8').includes('no shared ID'),'Conditional bounds linked to ID');
+    press('slot1');check(!field('trial.opRef').value,'Isolated worksheet');press('slot0');
+    press('port8_1');press('save');const opDoc=JSON.parse(file);
+    set('trial.COp4',1);check(get8('ports8').includes('Fixed rod OD'),'Relaxed local bound');
+    await restore(opDoc);check(field('trial.COp4').value==='0.01'&&get8('summary8').includes('Falling marker'),'Opening restore');
+    act('mode2');check(!panel.querySelector('[data-v="port8_0"]')&&!!panel.querySelector('[data-v="port8_2"]'),'Unresolved transfer');
+    act('mode1');press('demand8');
+    check(field('datum.0.0').value==='0','Installed evidence independent');
     press('page3');press('checks');check(panel.querySelectorAll('details').length===16,'Requirements');
     press('accept');check(panel.querySelectorAll('.reviews details').length===7,'Seven checks');
     press('matrixcsv');check(file.includes('Objective P04')&&file.includes('S06'),'Acceptance basis exported');

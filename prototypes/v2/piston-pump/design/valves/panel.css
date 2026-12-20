@@ -130,3 +130,15 @@
 #valveWorkspace .reviews details p{padding:.35em .5em 0}
 #valveWorkspace .reviews small{display:block;margin:.75em}
 #valveWorkspace .task p[aria-live]{margin:.85em 0 0}
+
+/* Study 08. Keep the reference curve legible at the narrow pane width. */
+#valveWorkspace .opCard{display:grid;grid-template-columns:1.32fr 1fr;gap:1.5em;align-items:center;background:#f3f8fa;border-radius:9px;padding:1.2em;margin:1em 0}
+#valveWorkspace .opCard h3{margin:.45em 0}
+#valveWorkspace .opCard b{color:#006a65}
+#valveWorkspace .opLegend{font-size:.85em;color:#35586b;text-align:center;margin-top:.65em}
+#valveWorkspace .opRef,#valveWorkspace .opInputs{display:grid;grid-template-columns:2fr 1fr;gap:1em}
+#valveWorkspace .opInputs{grid-template-columns:repeat(5,minmax(0,1fr));gap:.6em}
+@media(max-width:920px){
+ #valveWorkspace .opCard{grid-template-columns:1fr}
+ #valveWorkspace .opInputs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

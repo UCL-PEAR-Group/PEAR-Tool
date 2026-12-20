@@ -256,9 +256,103 @@ const ValveWorkspace = (() => {
     ${list([...a.open,...a.notes])}
     <details><summary>What these checks cover</summary><p>Checks cover the shared selector, powered control, pinch interface, direct transfer, common bore and selected manufacturer restrictions. No inference about remaining option pairs is made. Validate the actual installation, all depths, both faces and the pressure history. Switching the mechanism resets the affected part and evidence basis.</p></details>`;
  }
+ // Proposed S04 worksheet. This cannot populate the installed evidence fields.
+ const O8=ValveOpening;
+ let openingView=false,openingPort=1;
+ const opKeys=['B','A','R','p0','p1','p2','p3','p4'];
+ const opFields=['opRef','rho8',...ports.flatMap(id=>opKeys.map(k=>id+k))];
+ const opActive=i=>O8.applicable(state.mode,i);
+ function openingChart(x){
+   // These curves are the closed-form reference and a straight upper bound.
+   // Interpolation below draws the polynomial only. No sampled extrema are used.
+   const X=u=>39+412*u,Y=f=>146-112*f;
+   const curve=Array.from({length:101},(_,i)=>X(i/100)+','+Y(O8.shape(i/100))).join(' ');
+   const teal='#00766f',rust='#aa4a16',ink='#35586b';
+   const known=Number.isFinite(x.S)&&Number.isFinite(x.C);
+   const slope=x.S*x.T/x.Q, top=Math.min(x.C/x.Q,1.16,slope);
+   const turn=slope>0?top/slope:0;
+   const label=(u,t)=>'<text x="'+X(u)+'" y="164" text-anchor="middle">'+t+'</text>';
+   const ramp=known?`<polyline points="39,146 ${X(turn)},${Y(top)} ${top>=1.16?X(turn):451},${Y(top)}" fill="none" stroke="${rust}" stroke-dasharray="6 3" stroke-width="2.3"/>`:'';
+   return `<svg role="img" aria-label="Reference flow as a fraction of peak against elapsed move time. The rising marker, one-third and peak are highlighted." viewBox="0 0 472 185">
+     <g font-family="Inter,Arial" fill="${ink}" font-size="11.6">
+     <text x="7" y="13">Fraction of peak</text>
+     <path d="M39 34 H451 M39 90 H451 M39 146 H451" stroke="#d2dfe8" fill="none"/>
+     <text x="15" y="38">1</text><text x="9" y="94">0.5</text><text x="15" y="149">0</text>
+     <polyline points="${curve}" stroke="${teal}" stroke-width="2.7" fill="none"/>
+     ${ramp}
+     ${x.points.slice(0,3).map(p=>`<path d="M${X(p.u)} ${Y(p.q/x.Q)} V146" stroke="${ink}" stroke-dasharray="2 3"/><circle cx="${X(p.u)}" cy="${Y(p.q/x.Q)}" r="3.7" fill="${teal}"/>`).join('')}
+     ${label(0,'0')+label(x.points[0].u,'21.1%')+label(1/3,'33.3%')+label(.5,'50%')+label(1,'100%')}
+     <text x="235" y="182" text-anchor="middle">Elapsed move time</text></g></svg>
+     <div class="opLegend">Solid · ideal flow${known?' &nbsp; &nbsp; Dashed · flow ceiling at uniform head (plot up to 116%)':''}</div>`;
+ }
+ function openingExample(row){
+   // Standalone counterexample on the current geometrical reference. No state changes.
+   const p={rho:1051,B:1},A=O8.solve(row,p).areaMin,R=A/(.45*row.ms);
+   const x=O8.solve(row,{...p,A,R});
+   return `<details id="example8"><summary>Worked example · how peak sizing misses a 6.25% shortfall</summary>
+    <div class="opCard"><div>${openingChart(x)}</div><div><small>Illustration only · separate from records</small>
+    <p>Use a 1 kPa scale and the 37 °C reference density of 1,051 kg/m³ (F2.106). Size maximum area exactly for this peak. Let the linear ceiling reach that area at 45% of the move.</p>
+    <b>${fmt(A,2)} mm² maximum · ${fmt(R,4)} mm²/ms growth</b></div></div>
+    ${table(['Checkpoint','Demand L/min','Ceiling L/min','Minimum head kPa'],x.points.slice(0,3).map(z=>[z.name,fmt(z.q,3),fmt(x.C*z.top/A,3),fmt(z.headNeeded,4)]))}
+    <p>The rising marker and peak fit, but the one-third bound admits only 93.75% of the flow needed there. At fixed head the growth ceiling would have to increase by at least 6.67%. Increasing maximum area alone leaves the deficit. No example inputs are saved.</p></details>`;
+ }
+ function openingPanel(d){
+   if(!opActive(openingPort))openingPort=1;
+   const r=trial()||{},id=ports[openingPort],row=d.rows[openingPort];
+   const entry=(k,title,typ='number')=>field(title,input('trial.'+k,r[k]||'',title,typ));
+   return `<div class="row"><h3>Pressure and opening · Study 08</h3><span class="push"></span>${btn('demand8','← Installed checks',false,'link')}</div>
+   <div class="row">${ports.map((p,i)=>opActive(i)?btn('port8_'+i,portNames[i],i===openingPort):'').join('')}<span class="push"></span>${pill(id+' · '+row.stage+' · '+row.phase)}</div>
+   ${d.tr?notice('Advance only. The return split depends on the make-up path. Resolve that flow before screening the transfer ports.'):''}
+   ${state.q===7&&state.h===180?notice('Separate stress case. Compatibility remains open.',true):''}
+   <div class="opCard"><div id="graph8"></div><div><small>Ideal through-gap reference</small><h3>${fmt(row.peak,2)} L/min peak · ${fmt(row.ms,2)} ms move</h3>
+   <p>The steepest rise is at 21.13%. The required area per elapsed millisecond peaks at one-third under constant head. The area itself peaks halfway through.</p>
+   <b>${fmt(row.ms/3,2)} ms &nbsp; · &nbsp; ${fmt(row.peak*64/81,2)} L/min at one-third</b></div></div>
+   ${openingExample(row)}
+   <p>Use a positive upper bound B on the available differential throughout this move, after line, local and shared drive constraints. A mean inlet pressure or peak-time reading cannot establish B. Use one source revision per build and duty.</p>
+   <div class="opRef">${entry('opRef','Calculation or test reference · fluid, load, planes and revision','text')+entry('rho8','Density (kg/m³)')}</div>
+   <div class="three">${entry(id+'B','Whole-move B (kPa)')+entry(id+'A','Area ceiling (mm²)')+entry(id+'R','Growth ceiling (mm²/ms)')}</div>
+   <p class="fine">Enter density and B to size the effective opening. Supply area and growth only if independently supported or clearly labelled as a trial. Both apply to this port. Effective area must start at zero and stay at or below both ceilings.</p>
+   <div id="summary8" aria-live="polite"></div>
+   <h3>Local pressure ceilings · ${id}</h3>
+   <p>Optional lower ceilings tighten the bound at each instant. Record rising and falling values separately. Zero means no head. Blank leaves only the whole-move bound where available.</p>
+   <div class="opInputs">${O8.events.map(([name],i)=>entry(id+'p'+i,name+' (kPa)')).join('')}</div>
+   <div id="points8"></div>
+   <p>Area ratio is minimum effective area divided by the common reference passage area. Set the physical passage in Dimensions to show it. The equivalent diameter describes an effective area only. Check installed lift, seat, carrier, gland, fasteners and faceplate depth separately.</p>
+   <div id="ports8"></div>
+   <details><summary>Assumptions, measurements and limits</summary>
+   <p>F2.414–423, 433, 440 and 687–691. Each displayed port uses its swept-volume quintic as the prescribed gap demand. Correct measured flow for storage, motion of the element, bypass and return before comparing. An independently verified upper bound can exclude this reference. A surplus gives no approval.</p>
+   <p>At positive flow, q ≤ 0.06 √(2000 B / ρ) × min(A, R t) with t in ms. A is the effective area ceiling and R bounds area divided by elapsed time. Published travel time alone cannot establish R. Pre-opening, lift-dependent losses and signed transient pressure require their own model. Check lower and strict isolation bounds, uncertainty and every other instant separately.</p>
+   <p>The delay calculation integrates the uniform bound from zero opening, ignoring local restrictions. It only tests volume. The exact ideal curve is positive immediately after departure. Keep pressure and timing evidence in Hydraulic acceptance. Download a study before changing the source. Changing the reference label alone retains the numbers.</p></details>`;
+ }
+ function showOpening(){
+   const r=trial()||{},d=demand(state);
+   const n=k=>r.opRef?.trim()&&r[k]?.trim()?Number(r[k]):null;
+   const results=ports.map((id,i)=>!opActive(i)?null:O8.solve(d.rows[i],{
+      rho:n('rho8'),db:state.db,B:n(id+'B'),A:n(id+'A'),R:n(id+'R'),
+      local:O8.events.map((_,j)=>n(id+'p'+j))
+   }));
+   const x=results[openingPort],bound=x.cap!=null,short=bound&&x.cap<x.Q*(1-1e-12);
+   $('graph8').innerHTML=openingChart(x);
+   const info=x.blocked?'A non-positive ceiling prevents positive prescribed flow at that instant.':
+     !r.opRef?.trim()?'Add a calculation reference for hydraulic results. Blank values stay unknown.':
+     !(n('rho8')>0)?'Enter positive density. PEAR F2.106 uses 1,051 kg/m³ at 37 °C for screening only.':
+     !bound?'Add the whole-move pressure, effective area and growth ceilings to bound peak demand.':
+     (short?'Reference shortfall':'Upper bound only')+' · '+x.governing+' · '+fmt(x.cap,3)+' L/min against '+fmt(x.Q,3)+' L/min required.';
+   $('summary8').innerHTML='<div class="caseScale">'+
+     [['Least area ceiling',fmt(x.areaMin)+' mm²'],['Least growth ceiling',fmt(x.riseMin,4)+' mm²/ms'],['Equivalent diameter',fmt(x.eqDiameter)+' mm'],['Least uniform head',fmt(x.pressureMin,4)+' kPa']]
+      .map(([key,v])=>'<div>'+key+'<b>'+v+'</b></div>').join('')+'</div>'+notice(info,short||x.blocked)+
+      (Number.isFinite(x.volumeDelay)?'<p>Volume alone · '+(x.volumeDelay<0?'short by '+fmt(-x.volumeDelay)+' ms even without delay.':'at most '+fmt(x.volumeDelay)+' ms of initial delay under the uniform bound. Check waveform timing separately.')+'</p>':'');
+   $('points8').innerHTML=table(['Instant','Time ms','Flow L/min','Bound kPa','Area needed mm²','Area ratio','Area ceiling mm²','Head needed kPa'],
+      x.points.map(p=>[p.name,fmt(p.t),fmt(p.q,3),fmt(p.head,4),fmt(p.need),fmt(p.phi,3),fmt(p.top),fmt(p.headNeeded,4)]));
+   $('ports8').innerHTML='<h3>Compare active ports · '+slots[slot]+'</h3>'+
+     table(['Port','Peak required L/min','Peak bound L/min','Setting the bound','Volume delay ceiling ms'],
+       results.flatMap((v,i)=>v?[[portNames[i],fmt(v.Q,3),fmt(v.cap,3),v.governing||'—',fmt(v.volumeDelay)]]:[]))+
+     (d.two?'<p>Exploratory bounds only. Freeze this rod OD and the four hydraulic bounds for the calculation below. Recheck simultaneous pressures and the force budget before using a candidate ID.</p>'+windowNote(results.map(v=>v?.cap)):'');
+ }
  function dutyPanel(d) {
+    if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<h3>Physical port demand · ${modes[state.mode]}</h3>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -348,13 +442,13 @@ const ValveWorkspace = (() => {
    out('wave','Unwrapped phase magnitude · '+fmt(L7.phase(state.h,n('lag')),3)+'°. Reverse-volume error bound · '+
      fmt(L7.reversal(n('windowMs'),n('rmse')),5)+' mL.');
  }
- const trialFields=[...boundsFields,'trace','forward','reverse','uq','seated','next','guard','ut','dpMargin','up','kind'];
+ const trialFields=[...opFields,...boundsFields,'trace','forward','reverse','uq','seated','next','guard','ut','dpMargin','up','kind'];
  const trialKey=()=>JSON.stringify([slot,stamp()]);
  const trial=()=>work.trials.find(r=>r.key===trialKey());
  function acceptancePanel(){
     const a=A.scales(state),r=trial()||{};
     const control=(k,title,signed=false)=>field(title,input('trial.'+k,r[k]||'',title,'number').replace('min="0"',signed?'':'min="0"'));
-    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('page2','Port duty →',false,'link')}</div>
+    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('open8','Pressure & opening',false,'link')}${btn('page2','Port duty →',false,'link')}</div>
     <p>Review the installed build at each compatible load. Keep the intended reversal in the phantom trace. Supplier and mechanism averages do not set the limits below.</p>
     <div class="caseScale">${[['Target per mechanical period',fmt(a.target,2)+' mL'],['Total ±2% allowance',fmt(a.volumeTolerance,3)+' mL'],['Period · '+a.beats+(a.beats===1?' beat':' beats'),fmt(a.periodMs,2)+' ms'],['Hold after each move',a.holdMs?fmt(a.holdMs,2)+' ms':'No hold']].map(([name,value])=>'<div>'+name+'<b>'+value+'</b></div>').join('')}</div>
     <p class="fine">At ${state.q} L/min and ${state.h} beats/min the external mean has ±${fmt(a.flowTolerance,3)} L/min for error and uncertainty together. A hold is a command interval. Actual seating must be measured.</p>
@@ -443,7 +537,7 @@ const ValveWorkspace = (() => {
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Static demand only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2)showMargins();
+    if(page===2){if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -468,7 +562,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,openingPort:page===2&&openingView?openingPort:null,work};
       saveBlob(JSON.stringify(file,null,2),'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
     }
     if(cmd==='discard'){
@@ -534,7 +628,7 @@ const ValveWorkspace = (() => {
            if(r[k]===undefined)continue;
            check(string(r[k]));
            if(k==='kind')check(['','Lower','Upper','Strict'].includes(r[k]));
-           else if(k!=='trace')check(r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&
+           else if(k!=='trace'&&k!=='opRef')check(r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&
              (['seated','next','dpMargin','pin','low'].includes(k)||+r[k]>=0));
            x[k]=r[k];
          }
@@ -542,6 +636,9 @@ const ValveWorkspace = (() => {
        });
     }
     demand(pump);
+    if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
+    openingView=file.page===2&&file.openingPort!=null;
+    openingPort=openingView?file.openingPort:1;
     activeOffer=-1;partsView=false;
     state={...pump,view:5};work=fresh;slot=file.slot;index=file.index;page=file.page;stage=file.stage;sub=file.sub;overview=file.overview;
     hydroView=overview&&['hyd','hMeans','detail'].includes(file.hydroView)?file.hydroView:'';
@@ -550,7 +647,10 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
-    if(cmd.startsWith('page')) {page=n;if(n===0){overview=true;hydroView='';}if(n===5){activeOffer=-1;partsView=false;}}
+    if(cmd==='open8'){page=2;openingView=true;}
+    else if(cmd==='demand8'){openingView=false;}
+    else if(cmd.startsWith('port8_'))openingPort=Number(cmd.slice(6));
+    else if(cmd.startsWith('page')) {page=n;openingView=false;if(n===0){overview=true;hydroView='';}if(n===5){activeOffer=-1;partsView=false;}}
     else if(cmd==='basis'){page=3;sub=1;}
     else if(cmd==='removeOffer'&&activeOffer>=0){work.offers.splice(activeOffer,1);activeOffer=-1;}
     else if(cmd==='parts'||cmd==='offers'){activeOffer=-1;partsView=cmd==='parts';}
@@ -587,7 +687,7 @@ const ValveWorkspace = (() => {
        let r=trial();
        if(!r){r={key:trialKey()};work.trials.push(r);}
        r[i]=el.validity.valid?v:'';
-       preview();return;
+       if(page===2&&openingView)showOpening();else preview();return;
     }
     if(key==='offer'){
        if(host.querySelector('[data-v=removeOffer]'))tell('');

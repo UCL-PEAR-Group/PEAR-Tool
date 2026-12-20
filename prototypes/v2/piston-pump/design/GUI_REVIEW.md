@@ -1,10 +1,47 @@
 # V2 piston pump · visual prototype handler
 
-**Study 07 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 08 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Pressure and opening · Study 08
+
+Use **Valves → Port duty → Pressure & opening**. Select the physical port. The worked example recalculates for the current move without editing any case data. This is an analytical test of a stated ideal flow demand. It cannot release a mechanism, fix a pressure budget, or set the cylinder ID. PDS-PUMP-001 Rev 0.13 P05 assesses the installed circuit. Study 07 pp. 1–2 keeps the local floor, opening criterion and branch references open.
+
+### Which input supports which result?
+
+- Enter a calculation or test reference, fluid density ρ (kg/m³) and an upper bound B (kPa) on the allowable positive valve differential for the whole move. B must cover all instants as an upper bound, after allocating simultaneous loads. If the true available head varies, a uniform maximum yields an optimistic exclusion test. A chosen scenario tests only that scenario. Instantaneous Study 07 results belong at the matching instants. Never equate the inlet mean or peak-flow loss with a whole-move allowance.
+- The area ceiling A (mm²) and cumulative growth ceiling R (mm²/ms) are independent **upper bounds** under the same load, fluid and configuration. From zero conducting area, require effective area at elapsed time t to be no greater than min(A, R t). A measured full-stroke time cannot establish this inequality. If the path is already open at departure, this model is inapplicable. Label trial inputs explicitly and preserve their provenance.
+- The five optional local pressure ceilings use the smaller of B and the entered value. A zero ceiling cannot support positive flow under this law. Blank leaves the local limit unknown. Positive local inputs without B can size individual points. They cannot establish a continuous bound. The minimum uniform head result uses A and R independently of the proposed B. The graph shows only the uniform bound. Local restrictions enter the tables.
+- Use the physical common passage in Dimensions to see the required effective area ratio. Area equivalent diameter is √(4 × area / π). A carrier, thread, disc, measured throat and cylinder ID are distinct dimensions. Retain positive and strict lower pressure restrictions, verified lift and paired-port force checks separately (F2.413, F2.416–417, F2.423, F2.692). Account for cracking and adaptor effects once.
+- The worksheet uses the existing geometric port pulse, including each swept volume. Equality to required gap flow assumes no storage, swept valve displacement, leakage or other parallel path, with the selected delivery ratios treated as stroke settings. Resolve these terms for real measurements (F2.440). In Mode III only advance is shown. Return requires the transfer and make-up split.
+- **Download study** preserves inputs under each build and duty. The density and reference apply to all ports in that case. Save a separate file before changing a reference or fluid. Changing a label alone keeps the existing data. New fields are optional in `PEAR-valves-3`. Use this version for subsequent saves to avoid older viewers dropping the fields. Installed evidence and eligibility entries are separate.
+
+### Analytical extension to F2.688
+
+Let Q be the peak reference gap flow in L/min, T the move time in ms and u = t/T. The prescribed unsplit quintic gives q = Q f(u), where f(u) = 16u²(1 − u)². The pressure and opening laws in F2.414–415, F2.433 and F2.687 give
+
+- k = 0.06 √(2000 B/ρ) in L/min per mm². One mm² at 1 m/s transmits 0.06 L/min.
+- q ≤ k min(A, R t). Meeting the full target requires both Q ≤ k A and Q f(u)/u ≤ k R T.
+- The derivative of f(u)/u is 16(1 − u)(1 − 3u), so its maximum is 64/27 at u = 1/3. At this instant the required flow is 64/81 of peak. The earlier Study 07 marker at 21.13% maximises the instantaneous rate of change of flow. These are different questions.
+- Least possible ceilings under uniform head are A ≥ Q/k and R ≥ 64 Q/(27 T k). The resulting upper bound on peak is min(k A, 27 k R T/64). Conversely the least uniform head is (ρ/2000) [max(Q/A, 64 Q/(27 T R))/0.06]². These are exact for the two upper inequalities alone. A passive valve can fall well below them, especially on release (F2.438–439).
+- At a local upper head Bᵢ use kᵢ and tighten the peak bound with kᵢ min(A, R tᵢ)/fᵢ. Tighten the area and growth requirements with qᵢ/kᵢ and qᵢ/(kᵢ tᵢ). The controlling instant can move between recorded points. For full pressure and lift histories use F2.688 over the entire pulse. Include measurement uncertainty and timing alignment.
+
+**Analytical check.** Set k A = Q and A/R = 0.45 T. Both the rising 4/9 marker and the peak fit. At T/3 the upper flow is 20/27 of peak against a required 64/81. The ratio is 15/16. At unchanged B the growth ceiling would have to rise by at least 6.67%. At unchanged opening the minimum head rises by 13.78%. Neither extra head nor faster motion is assumed available. Increasing A alone leaves the growth constraint intact. At constant mean flow, timing fraction and head, doubling heart rate doubles required R without changing required A. Moving from 60% to 40% of the beat multiplies A by 1.5 and R by 2.25.
+
+**Volume check.** For a gross forward volume V mL after release, let C = k A and S = k R. Integrating min(C, S t) over usable time D ms and dividing by 60 gives at most S D²/120 mL up to C/S and C(D − C/(2S))/60 mL thereafter. The two expressions meet at V = C²/(120 S). The minimum usable time is √(120 V/S) below this volume and 60 V/C + C/(2S) above it. Subtract from T for the upper delay bound. This uses the ideal V = (8/15) Q T/60, no pre-opening and only the uniform pressure ceiling. Any positive closed delay conflicts with the exact ideal shape near departure. A positive volume margin cannot settle waveform acceptance.
+
+**Geometry.** Mode II uses the four exploratory peak bounds and existing F2.689–691 for a conditional ID interval at unit delivery. Freeze the rod OD and input bounds only for this inversion. Recompute them together with F2.692 and the installation diameters at each plate depth, F2.695–698, for any proposed ID. A common controller can limit both paths simultaneously. Increasing fluid loads feeds back into motion and recovery.
+
+### Evidence and next measurement
+
+[Hatoum et al., Figs. 3–4 and 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC6650367/) measured differing pressure gradients on rising and falling flow even for a fixed orifice. The pressure loop alone cannot identify delayed opening. [Knutson and Van de Ven, §3.3](https://doi.org/10.1080/14399776.2016.1160718) used shims to limit disc motion during coefficient measurement and observed disc position optically in a single-cylinder piston pump. [Wang et al., §4.5 and Fig. 17](https://doi.org/10.1371/journal.pone.0140396) found reduced lift and later opening with a stiffer spring for their plunger pump. These support the measurement method. No coefficients or performance ratings transfer to PEAR.
+
+Use an installed carrier with known pressure planes. Measure both pressure limbs, local absolute inlet pressure, signed branch flow, piston and valve motion on one clock. Independently characterise area against lift or opening state under controlled flow, using the same fluid, temperature and installation. Bound storage, inertial and tap effects before interpreting loss. Use direct signed traces where the quasi-steady law is inadequate. Report uncertainties and reserve independent specimens and loads for validation. Keep selection and procurement on hold until the applicable evidence gates are met.
+
+Reproduce with [opening.js](valves/opening.js), [analytical checks](valves/opening.test.cjs) and the viewer tests below. No time-marching simulation or hydraulic measurements are included.
 
 ## Five open limits · Study 07
 
@@ -140,6 +177,7 @@ node valves/means.test.cjs
 node valves/hydraulics.test.cjs
 node valves/acceptance.test.cjs
 node valves/limits.test.cjs
+node valves/opening.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```
