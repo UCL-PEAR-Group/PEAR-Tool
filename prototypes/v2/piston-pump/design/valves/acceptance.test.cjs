@@ -1,0 +1,35 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {scales,interval,netFlow,closure}=require('./acceptance.js');
+const a={mode:0,q:5,h:70,s:.4};
+function near(v,w){assert(Math.abs(v-w)<1e-9,v+' vs '+w);}
+const r=scales(a),p=scales({...a,mode:1}),t=scales({...a,mode:2});
+near(r.target,500/7);near(p.target,1000/7);near(t.target,r.target);
+near(r.volumeTolerance,10/7);near(p.volumeTolerance,20/7);
+near(p.flowTolerance,.1);near(p.periodMs,p.advanceMs+p.returnMs+2*p.holdMs);
+near(t.periodMs,t.advanceMs+t.returnMs);
+near(scales({...a,h:180,mode:1}).holdMs,200);
+assert(scales({...a,h:180,q:7}).stress);
+for(const variation of [{s:0},{mode:4},{q:0},{h:null}])
+  assert.throws(()=>scales({...a,...variation}),RangeError);
+const demo={...a,q:6,h:60};
+assert.equal(netFlow(demo,102,0,0).state,'Inside');
+assert.equal(netFlow(demo,98,0,0).state,'Inside');
+assert.equal(netFlow(demo,105,5,0).mean,6);
+assert.equal(netFlow(demo,100,0,.13).state,'Inconclusive');
+assert.equal(netFlow(demo,110,0,.01).state,'Outside');
+assert.equal(netFlow(demo,100,null,0).state,'Inconclusive');
+near(netFlow(a,r.target,0,.03).remaining,1);
+assert.equal(closure(100,96,3,1).state,'Inside');
+assert.equal(closure(100,98,3,1).state,'Inconclusive');
+assert.equal(closure(100,99,3,1).state,'Outside');
+assert.equal(closure(100,99,null,0).state,'Inconclusive');
+assert.equal(closure(100,99,-1,0).state,'Inconclusive');
+assert.equal(closure(100,99,0,null).state,'Inconclusive');
+assert.equal(interval(0,0,true),'Outside');
+assert.equal(interval(0,0,false),'Inside');
+assert.equal(interval(2,2,true),'Inconclusive');
+assert.equal(interval(-2,2,true),'Outside');
+assert.equal(interval(-2,2,false),'Inconclusive');
+assert.equal(interval(0,-1),'Inconclusive');
+console.log('PASS · hydraulic scales, external balance, seating margins and missing inputs');
