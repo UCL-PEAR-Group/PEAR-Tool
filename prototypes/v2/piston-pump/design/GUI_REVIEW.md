@@ -1,10 +1,91 @@
 # V2 piston pump · visual prototype handler
 
-**Study 09 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 10 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Force and timing · Study 10
+
+**Question for S04 and S05.** For one installed valve, can the same seat preload allow the required opening by the specified instant and a return to first contact before the opposite path opens? This section extends the reference calculations in F2.429–438, F2.441, F2.444–458 and F2.460. It adds a viscous term at fixed stiffness. The master derivation remains unchanged.
+
+Use **Valves → Port duty → Mechanism opening → Force and timing**. Start with a referenced hydraulic case and a Study 09 inverse. Select a rising checkpoint or the peak. Enter a separate force and timing reference. Zeros are deliberate inputs. The two falling checkpoints retain the independent return calculation. The selector stays excluded. The worksheet cannot qualify an assembly or assign scores.
+
+**Evidence boundary.** The comparison below is a PEAR derivation. [Knutson and Van de Ven (2016), §3](https://doi.org/10.1080/14399776.2016.1160718) separate disc pressure, spring, flow, contact and stiction terms and measure valve position in a hydraulic pump. Their rig supplies a method for checking the force balance. No coefficient or timing has been transferred. For each mechanism the cited evidence motivates the observation to make. The suggested idealisations and decision rules are working assumptions.
+
+### Choose the coordinate and force boundary
+
+Take positive opening from the seat. Use one repeatable physical coordinate, a known closing start from rest and a fixed carrier. Let Δp be the signed uniform differential in kPa acting on a projected area A in mm². The ideal pressure force is Δp A/1000 N. With a perpendicular arm e in mm the ideal moment is Δp A e/1000 N·mm. Integrating pressure over a moving surface generally requires local pressures. For uniform pressure doing virtual work on a single mode x in mm, use Δp (dV/dx)/1000 N for signed swept volume V in mm³. This volume derivative, the flow opening and the coefficient-corrected area have different meanings. A pressure ceiling at the checkpoint cannot supply the full force history.
+
+| ID | How to obtain the loading and timing evidence | Basis or limit |
+|---|---|---|
+| M01 | At the seat use the projected area inside the contact circle. Include submerged weight with its installed sign and count the entrained fluid only once. Set stiffness and preload to zero. Check cage impacts, roll and off-axis reseating on video. | [Force decomposition only · Knutson & Van de Ven, §3](https://doi.org/10.1080/14399776.2016.1160718) |
+| M02 | Use signed axial projected areas, allowing for stem and balancing cavities. Measure guide breakaway after dwell. Bound flow force separately across lift and check the guide for binding. Resolve axial motion along the stem. | [Force decomposition only · Knutson & Van de Ven, §3](https://doi.org/10.1080/14399776.2016.1160718) |
+| M03 | Use the pressure footprint at the seat. Across travel, account for the changing jet reaction and fluid inertia. Check wet adhesion at release, then distinguish lift from stop impact and final reseating. | [Knutson & Van de Ven · §§3.1–3.3](https://doi.org/10.1080/14399776.2016.1160718) |
+| M04 | For a uniform differential at rest multiply projected area by the perpendicular lever arm. Replace this estimate with a torque envelope during swing. Record hinge drag, orientation, angle and return impact. | [Li & Liou · hydraulic torque, Figs 9–11](https://doi.org/10.1115/1.1625689) |
+| M05 | Use the pressure moment of one segment about its own hinge. Repeat with the leaves exchanged. Asynchronous closure was reported in a pipeline model. Check the last stable seat and withhold this bound for unresolved coupled springs. | [Chang & Jiang · numerical closing study](https://www.mdpi.com/2227-9717/10/9/1892) |
+| M06 | Use a measured wet bending mode. Project pressure onto that mode and identify effective tip mass and stiffness on the installed clamp. Check root strain and tip rebound. A different bending shape changes both force and opening. | [Woo et al. · reciprocating pump valve stiffness](https://www.mdpi.com/2072-666X/11/10/894) |
+| M07 | Use mean separation only for a repeatable deformation mode. Identify pressure work from swept volume. Check both lips after wet dwell and test low reverse head. Vernay’s example requires some reverse pressure to seal. | [Vernay V451310300 · operating principle](https://vernay.com/product/v451310300/) |
+| M08 | Use mean rim lift only if it represents the wet deformation. Check mounting thickness at both tolerance limits. Record the last sector to reseat and check support under reverse pressure. If sectors move independently, use the measured traces. | [Minivalve · seat thickness and opening](https://minivalve.com/valve-school/umbrella-valves-how-they-work/) |
+| M09 | Map the required projected opening fraction to a measured physical displacement on the rising limb. Check all three leaflets on return. Regurgitant volume alone cannot identify the instant of final coaptation. | [PoliValve study · hydrodynamic tests](https://doi.org/10.5301/ijao.5000452) |
+| M10 | Include current, air gap, differential pressure and hot-coil limits. Check the return path on loss of power. Type 6027 reports pressure switching at 20 °C and 6 bar at the outlet. Obtain command-to-lift and final seat times separately. | [Bürkert 6027 · p. 5, note 1](https://www.burkert.com/en/Media/plm/DTS/DS/ds6027-standard-eu-en.pdf#page=5) |
+| M11 | Map the required lumen height to jaw travel on release. For the return, include tube resistance and internal pressure once. Use wet, cycled tubing. Time command, travel, useful flow and isolation separately. | [Calò et al. · calibration and position–flow measurements](https://pmc.ncbi.nlm.nih.gov/articles/PMC7192551/) |
+| M12 | The present routing cannot isolate both branches at a hold. The example drive stays at its last position on power loss. A revised route needs independent isolation, port overlap checks and a separate shaft torque assessment. | [Valworx 5657QC · pp. 1 and 3](https://s3.amazonaws.com/cdn.valworx.com/downloads/datasheets/valworx/5657QC.pdf) |
+
+**Two geometry checks.** For M05 let r be the port radius, a half the rib width and s = √(r² − a²), all in mm. For one closed circular segment of area P = r² acos(a/r) − a s, the first area moment about the rib edge is ∫[a,r] 2(x − a)√(r² − x²) dx = 2s³/3 − aP in mm³. Multiply by Δp/1000 for N·mm. This moment differs from the rim integral in Study 09. For M06, if a rectangular reed of width w and length L is uniformly loaded, an assumed normalised mode φ(u) = u²(6 − 4u + u²)/3 with u = axial distance / L gives a tip force area wL ∫[0,1] φ du = 2wL/5 and modal dry mass fraction ∫[0,1] φ² du = 104/405. The bending energy gives stiffness 16EI/(5L³), where E is Young’s modulus in N/mm² and I is the second moment of area in mm⁴. Verify the shape in the liquid before use. With M11, for positive jaw closure x, a uniform internal gauge pressure p contributes resisting force p(−dV/dx)/1000. Omit this contribution if the measured jaw effort includes it.
+
+### First reach from rest
+
+Use y for directed travel towards the target. For opening, y is lift. For closure, y = d_c − lift, where d_c is independent starting lift. Assume constant wet inertia M > 0, damping b ≥ 0 and linear return stiffness k ≥ 0. Work in seconds. Convert the inputs as follows.
+
+| Quantity | Linear model | Hinge model |
+|---|---|---|
+| Travel and external effort | mm and N | degrees × π/180 and N·mm |
+| Wet inertia M, including added fluid once | mass in g × 10⁻⁶ gives N·s²/mm | inertia in kg·mm² × 10⁻³ gives N·mm·s²/rad |
+| Viscous damping b | N·s/m × 10⁻³ gives N·s/mm | N·mm·s/rad |
+| Stiffness k | N/mm | N·mm/rad |
+| Seat preload P₀ | N | N·mm |
+
+With primes denoting time derivatives, **M y″ + b y′ + k y = P(t)**. Start each comparison at y = y′ = 0. Assume monotone travel up to first reach with no impacts, impulses or advance motion at the chosen origin. Reject that modelling assumption where a lag, overshoot, variable mode, dominant sticking, flow coupling or impact cannot be bounded. Use observed traces in that case.
+
+Let Q_o and Q_c be upper bounds on the respective **signed external efforts for the entire motion**. Positive assists the named direction. Include actuator, pressure, buoyancy, weight, guide friction and residual fluid terms with appropriate signs. Do not count inertia, spring or damping already represented. Opening gives P(t) ≤ Q_o − P₀. Substituting lift = d_c − y for return gives P(t) ≤ Q_c + P₀ + k d_c. The preload is the total installed value P₀ = P_independent + k x₀ for initial compression x₀. Use the corresponding angle for rotation.
+
+For a constant unit input, let J(T) be the largest displacement available up to time T. Write a = b/(2M), u = k/M. For k > 0 use J = (1 − φ)/k.
+
+| Case | First-reach compliance |
+|---|---|
+| k = b = 0 | J = T²/(2M) |
+| k = 0, b > 0 | J = [T − (M/b)(1 − exp(−bT/M))]/b |
+| u > a² | w = √(u − a²), t = min(T, π/w), φ = exp(−at)[cos(wt) + (a/w) sin(wt)] |
+| u = a² > 0 | φ = exp(−aT)(1 + aT) |
+| 0 < u < a² | g = √(a² − u), l = u/(a + g), φ = exp(−lT)[1 + l(1 − exp(−2gT))/(2g)] |
+
+**Why the cap works.** Before the first peak the impulse response is non-negative. Replacing the input by its upper bound can only increase displacement. For real roots this holds at all positive times. For complex roots use the last half-period p = π/w if first reach occurs later. The free response over p is −exp(−ap) y(t − p) with zero coefficient on starting velocity. Since directed travel has stayed non-negative, this term cannot increase the result. The input over the last p therefore contributes at most its upper bound times J(p). Required positive displacement d needs an input ceiling of at least d/J(T). This proves only a necessary condition. No terminal speed, holding force or sustained flow follows.
+
+### One preload for both directions
+
+1. Opening time T_o is the hydraulic checkpoint minus the earliest possible onset after departure. For pre-opening, rebase both times before using the model. Use the Study 09 minimum coordinate d_o or an independently measured map for M09 and M11. A larger required coordinate can occur elsewhere.
+2. From the independent closing start, take T_c = time until first conflicting unseating − guard − contact-to-stable-seat allowance − residual timing uncertainty. Count each allowance once. Use a shared clock. A non-positive budget cannot accommodate positive travel. Hold duration and piston reversal alone do not establish seating.
+3. **Minimum P₀ = max(0, d_c[1/J(T_c) − k] − Q_c)**. **Maximum P₀ = Q_o − d_o/J(T_o)**. If a seat drive ceiling D and minimum breakaway resistance R are known independently of preload, also require **P₀ < D − R**. For a free ball set k = P₀ = 0. For static holding at d_o under a separate drive ceiling H require P₀ ≤ H − k d_o. The worksheet reports first reach, with static holding left as a separate check where the duty needs it.
+4. Intersect intervals manually across all relevant checkpoints, ports sharing hardware and tolerance conditions. Use the largest lower bound and the smallest upper bound and retain strict limits. Check the entire installed preload range, recalculating it for each k and compression. Equality gives no allowance for error. A conflict rejects only the stated comparison. A surviving interval leaves actual motion unproved.
+5. For M10 and M11 also check command timing on an unwrapped clock. Let s be the earliest safe unseating time with guard, l the minimum command-to-unseat lag, L the maximum command-to-target delay, j the symmetric command jitter bound and t the target time, all in ms. A nominal command must fall in **[s − l + j, t − L − j]** to guarantee these two limits using the stated bounds. An empty interval means these bounds cannot guarantee timing. Use the measured delays once. Verify de-energisation and final seating independently.
+
+### Reproduce the sensitivity example
+
+Use the Study 09 Mode I cap outlet, 5 L/min, 70 beats/min, ejection fraction 0.40, screening density 1,051 kg/m³ at 37 °C, prescribed gap flow, 1 kPa whole-move ceiling, 24 mm seat, C = 0.80 and fixed area 400 mm². Assume separately that the *force* diameter is also 24 mm and uniform loading at 1 kPa bounds opening throughout. Then Q_o = 0.144π N. Choose a wet mass of 10 g, k = 0.07 N/mm and critical damping b = √2.8 N·s/m. Allow motion from 0 ms. All mechanical inputs, timing allowances and pressure loads are illustrative.
+
+| Rising checkpoint | Time (ms) | Target (mm) | Maximum preload (N) |
+|---|---:|---:|---:|
+| Marker | 72.45 | 2.086 | 0.304 |
+| One third | 114.29 | 3.709 | 0.193 |
+| Peak | 171.43 | 4.695 | 0.124 |
+
+Assume separate return travel of 4.6945643 mm from rest with Q_c = 0. Contact in 35 ms needs at least 0.0874 N. Reserving 5 ms leaves 30 ms and raises this to 0.1312 N. Solving the critical expression for the peak upper bound gives a crossing at about **30.7 ms**. A fixed 0.100 N preload would need **33.3 ms**. These times depend on the chosen wet dynamics and available drive. An actual pressure-lift trace is still needed.
+
+**Records and verification.** Compare 12 exports Study 10 inputs and results alongside each opening record. Download study preserves them per build, port, hydraulic basis, mechanism and instant. Save a copy before revising a geometry. Changing its basis removes the effort reference, mapped travel and maximum delay. Remaining trial inputs are retained for sensitivity work. The separate example never populates a record. [Analytical tests](valves/dynamics.test.cjs) check the undamped and damped limits, first peak, small-time evaluation, torque conversion, sign, timing and routing guards. [Interface checks](valves/smoke.js) cover input, export and restore.
+
+**Next measurement.** On a representative carrier synchronise both valve motions, chamber and line pressures, signed flow, drive current where applicable and plunger position. Log release, useful opening, initial contact, last rebound, stable isolation and opposite opening. Integrate reverse volume before and after stable seating separately. Keep the sensor delay and uncertainty budget with the raw traces. Fit using calibration runs, then check withheld loads and repeat installations including the shortest available interval. Repeat for the specified duty envelope and label the 180 beats/min stress case separately. This step has no rig data or independent validation.
 
 ## Mechanism opening · Study 09
 
@@ -231,6 +312,7 @@ node valves/acceptance.test.cjs
 node valves/limits.test.cjs
 node valves/opening.test.cjs
 node valves/motion.test.cjs
+node valves/dynamics.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

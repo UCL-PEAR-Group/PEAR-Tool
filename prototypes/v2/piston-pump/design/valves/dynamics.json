@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M01",
+    "title": "A centred, freely moving ball",
+    "basis": "At the seat use the projected area inside the contact circle. Include submerged weight with its installed sign and count the entrained fluid only once. Set stiffness and preload to zero. Check cage impacts, roll and off-axis reseating on video.",
+    "source": "Force decomposition only · Knutson & Van de Ven, §3",
+    "url": "https://doi.org/10.1080/14399776.2016.1160718"
+  },
+  {
+    "id": "M02",
+    "title": "A guided poppet",
+    "basis": "Use signed axial projected areas, allowing for stem and balancing cavities. Measure guide breakaway after dwell. Bound flow force separately across lift and check the guide for binding. Resolve axial motion along the stem.",
+    "source": "Force decomposition only · Knutson & Van de Ven, §3",
+    "url": "https://doi.org/10.1080/14399776.2016.1160718"
+  },
+  {
+    "id": "M03",
+    "title": "A disc with a return spring",
+    "basis": "Use the pressure footprint at the seat. Across travel, account for the changing jet reaction and fluid inertia. Check wet adhesion at release, then distinguish lift from stop impact and final reseating.",
+    "source": "Knutson & Van de Ven · §§3.1–3.3",
+    "url": "https://doi.org/10.1080/14399776.2016.1160718"
+  },
+  {
+    "id": "M04",
+    "title": "Moment about the hinge",
+    "basis": "For a uniform differential at rest multiply projected area by the perpendicular lever arm. Replace this estimate with a torque envelope during swing. Record hinge drag, orientation, angle and return impact.",
+    "source": "Li & Liou · hydraulic torque, Figs 9–11",
+    "url": "https://doi.org/10.1115/1.1625689"
+  },
+  {
+    "id": "M05",
+    "title": "First leaf, conditional on the second",
+    "basis": "Use the pressure moment of one segment about its own hinge. Repeat with the leaves exchanged. Asynchronous closure was reported in a pipeline model. Check the last stable seat and withhold this bound for unresolved coupled springs.",
+    "source": "Chang & Jiang · numerical closing study",
+    "url": "https://www.mdpi.com/2227-9717/10/9/1892"
+  },
+  {
+    "id": "M06",
+    "title": "Reed tip as the reference coordinate",
+    "basis": "Use a measured wet bending mode. Project pressure onto that mode and identify effective tip mass and stiffness on the installed clamp. Check root strain and tip rebound. A different bending shape changes both force and opening.",
+    "source": "Woo et al. · reciprocating pump valve stiffness",
+    "url": "https://www.mdpi.com/2072-666X/11/10/894"
+  },
+  {
+    "id": "M07",
+    "title": "Two compliant lips",
+    "basis": "Use mean separation only for a repeatable deformation mode. Identify pressure work from swept volume. Check both lips after wet dwell and test low reverse head. Vernay’s example requires some reverse pressure to seal.",
+    "source": "Vernay V451310300 · operating principle",
+    "url": "https://vernay.com/product/v451310300/"
+  },
+  {
+    "id": "M08",
+    "title": "A flexible rim",
+    "basis": "Use mean rim lift only if it represents the wet deformation. Check mounting thickness at both tolerance limits. Record the last sector to reseat and check support under reverse pressure. If sectors move independently, use the measured traces.",
+    "source": "Minivalve · seat thickness and opening",
+    "url": "https://minivalve.com/valve-school/umbrella-valves-how-they-work/"
+  },
+  {
+    "id": "M09",
+    "title": "A calibrated leaflet displacement",
+    "basis": "Map the required projected opening fraction to a measured physical displacement on the rising limb. Check all three leaflets on return. Regurgitant volume alone cannot identify the instant of final coaptation.",
+    "source": "PoliValve study · hydrodynamic tests",
+    "url": "https://doi.org/10.5301/ijao.5000452"
+  },
+  {
+    "id": "M10",
+    "title": "A driven plunger",
+    "basis": "Include current, air gap, differential pressure and hot-coil limits. Check the return path on loss of power. Type 6027 reports pressure switching at 20 °C and 6 bar at the outlet. Obtain command-to-lift and final seat times separately.",
+    "source": "Bürkert 6027 · p. 5, note 1",
+    "url": "https://www.burkert.com/en/Media/plm/DTS/DS/ds6027-standard-eu-en.pdf#page=5"
+  },
+  {
+    "id": "M11",
+    "title": "Jaw travel from occlusion",
+    "basis": "Map the required lumen height to jaw travel on release. For the return, include tube resistance and internal pressure once. Use wet, cycled tubing. Time command, travel, useful flow and isolation separately.",
+    "source": "Calò et al. · calibration and position–flow measurements",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7192551/"
+  },
+  {
+    "id": "M12",
+    "title": "Two-position selector",
+    "basis": "The present routing cannot isolate both branches at a hold. The example drive stays at its last position on power loss. A revised route needs independent isolation, port overlap checks and a separate shaft torque assessment.",
+    "source": "Valworx 5657QC · pp. 1 and 3",
+    "url": "https://s3.amazonaws.com/cdn.valworx.com/downloads/datasheets/valworx/5657QC.pdf"
+  }
+]

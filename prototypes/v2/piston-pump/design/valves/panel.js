@@ -327,7 +327,77 @@ const ValveWorkspace = (() => {
  // Study 09 • mechanism-specific records at one of the five Study 08 instants.
  const M9=ValveMotion,models=data.motion;
  let motionView=false,modelIndex=2,eventIndex=1;
- const fields9=['ref','C','F','x','stop','p0','p1','p2'];
+ // Study 10 • effort envelopes and timing budgets at a fixed installation.
+ const D10=ValveDynamics;
+ const signed10=['qo','qc','seat','safe'];
+ const inputs10=['mass','drag','k','pre','release','qo','seat','stick','linked','travel',
+   'close','guard','bounce','unc','qc','safe','lag','delay','jitter'];
+ const fields9=['ref','C','F','x','stop','p0','p1','p2','effortRef',...inputs10];
+ const unit10=id=>D10.angular(id)?'N·mm':'N';
+ function force10({m,z,v},y){
+   const inputs={};
+   if(v.effortRef?.trim())for(const k of inputs10)inputs[k]=v[k]?.trim()?Number(v[k]):null;
+   return D10.screen(m.id,eventIndex,y.t,z.coordinate,inputs);
+ }
+ function form10(){
+   const {m,v}=records9()[modelIndex],info=data.dynamics[modelIndex],id=m.id;
+   const rot=D10.angular(id),u=unit10(id),d=rot?'°':'mm',rise=eventIndex<=2;
+   const entry=(k,name)=>field(name,input('geo.'+k,v[k]||'',name,k==='effortRef'?'text':'number')
+     .replace('min="0"',signed10.includes(k)?'':'min="0"'));
+   const triple=(...a)=>'<div class="three">'+a.join('')+'</div>';
+   const intro=`<h3>${eb(info.title)}</h3><p>${eb(info.basis)} ${link(info.url,info.source)}</p>`;
+   if(id==='M12')return intro+notice('Excluded routing · no force or timing result.',true);
+   return intro+`<details><summary>How to read the bounds · disc example</summary>
+     <p>For a 4.695 mm target at 171.43 ms, assume 10 g wet mass, 0.07 N/mm stiffness, critical damping of 1.6733 N·s/m and an opening drive ceiling of 0.45239 N. Allow motion from time zero. Use the same travel from rest for closure and zero external closing drive.</p>
+     <p>The maximum preload is 0.124 N. First contact within 35 ms needs at least 0.087 N. If 5 ms is reserved, the minimum rises to 0.131 N. The bounds no longer overlap. This fixed example supplies no values to the worksheet.</p></details>
+     <p>Use only for one repeatable coordinate, starting from rest on each limb, with constant wet inertia, damping and stiffness. Enter a measured or justified upper bound on external effort throughout each move. Positive assists that move. Omit the spring and damper terms represented below.</p>
+     ${entry('effortRef','Force and timing reference · include orientation, wet condition, bounds and linkage')}
+     ${triple(entry('mass',rot?'Wet inertia (kg·mm²)':'Wet mass (g)'),entry('drag',rot?'Damping (N·mm·s/rad)':'Damping (N·s/m)'),entry('k',rot?'Stiffness (N·mm/rad)':'Stiffness (N/mm)'))}
+     <p>Enter zero explicitly where justified. Changing geometry requires a fresh reference and any mapped displacement or command delay. Other force inputs remain for sensitivity checks.</p>
+     ${rise?`<h3>Opening from the seat</h3>
+       ${triple(entry('qo','Opening effort ceiling ('+u+')'),entry('release','Earliest motion from start (ms)'),entry('pre','Trial preload ('+u+') · optional'))}
+       ${triple(entry('seat','Seat drive ceiling ('+u+')'),entry('stick','Breakaway resistance ('+u+')'),
+          D10.mapped(id)?entry('linked','Mapped travel to target (mm)'):'')}
+       <p>The optional seat pair checks release separately. A pressure ceiling at one instant cannot establish either drive. Use a new time origin for pre-opening.</p>`:
+       notice('Falling limb · use the measured return start below. Opening bounds are available at the first three instants.')+entry('pre','Trial preload ('+u+') · optional')}
+     <h3>Return from rest to first contact</h3>
+     ${triple(entry('qc','Closing effort ceiling ('+u+')'),entry('travel','Return travel ('+d+')'),entry('close','Time until conflict (ms)'))}
+     ${triple(entry('guard','Isolation guard (ms)'),entry('bounce','Rebound allowance (ms)'),entry('unc','Timing uncertainty (ms)'))}
+     <p>Use a separate return observation. Deduct each allowance once. Verify stable sealing and reverse volume against the installed trace.</p>
+     ${rise&&D10.active(id)?`<details><summary>Optional opening command window</summary>
+       <p>Use times relative to move start. Include the guard in the earliest safe unseating time. Delays are measured from the command, including the full electrical and mechanical response.</p>
+       <div class="twocol">${entry('safe','Earliest safe unseating (ms)')+entry('lag','Minimum unseating delay (ms)')+
+         entry('delay','Maximum time to target (ms)')+entry('jitter','Command jitter ± (ms)')}</div></details>`:''}`;
+ }
+ function result10(row,y){
+   const {m,v,z}=row,id=m.id,u=unit10(id),rise=eventIndex<=2,f=force10(row,y);
+   if(f.excluded)return '';
+   if(!v.effortRef?.trim())return notice('Add the force and timing reference before interpreting any result.');
+   if(f.freeOnly)return notice('A free ball requires zero spring rate and preload. Include gravity in the external effort.',true);
+   const show=(x,s=u)=>Number.isFinite(x)?(x!==0&&(Math.abs(x)<.001||Math.abs(x)>=1e5)?x.toExponential(3):fmt(x,4))+' '+s:'—';
+   let html=`<div class="caseScale"><div>Time to open<b>${show(f.to,'ms')}</b></div>
+     <div>Time to contact<b>${show(f.tc,'ms')}</b></div>
+     <div>Minimum · return<b>${show(f.lo)}</b></div>
+     <div>Maximum · opening<b>${show(f.hi)}</b></div></div>`;
+   if(rise&&!(z.coordinate>0))html+=notice('Opening needs a positive, reachable Study 09 coordinate.');
+   if(rise&&z.coordinate>0&&D10.mapped(id)&&!f.target)html+=notice('Map the opening to physical travel before testing the force.');
+   if(f.to<=0||f.tc<=0)html+=notice('No positive time remains for at least one move.',true);
+   if(D10.angular(id)&&Number(v.travel)>90)html+=notice('Use a return angle up to 90° for this geometry.',true);
+   if(f.minimum!=null)html+=`<p>Reaching ${show(f.target,D10.angular(id)?'°':'mm')} needs at least ${show(f.minimum)} above preload under these assumptions.</p>`;
+   if(f.crack!=null)html+=notice('At release the preload must be strictly below '+show(f.crack)+'.',f.crack<=0);
+   if(f.empty===true)html+=notice(id==='M01'?'Zero preload cannot meet the entered bounds.':'No shared non-negative preload under these assumptions.',true);
+   else if(f.empty===false)html+=notice('The bounds overlap. This cannot confirm opening, final seating or leakage.'+(f.crack==null?' Seat breakaway remains unchecked.':''));
+   else if(f.hi<0||id==='M01'&&f.lo>0)html+=notice('One motion already conflicts with the permitted preload.',true);
+   else html+=notice('Blank bounds remain unresolved. Check the units, ranges and missing inputs.');
+   const margins=[['Opening',f.openMargin],['Return',f.closeMargin],['Release',f.releaseMargin]].filter(a=>Number.isFinite(a[1]));
+   if(margins.length)html+=notice('Trial preload margins · '+margins.map(([a,x])=>a+' '+show(x)).join(' · ')+'. Release must be positive.',
+     f.openMargin<0||f.closeMargin<0||f.releaseMargin<=0);
+   const a=f.command;
+   if(a)html+=notice(a.lo>a.hi?'No opening command can meet both timing bounds.':
+     'Nominal command from '+show(a.lo,'ms')+' to '+show(a.hi,'ms')+' relative to move start. Check closure independently.',a.lo>a.hi);
+   else if(rise&&D10.active(id)&&['safe','delay','lag','jitter'].some(k=>v[k]))html+=notice('Check command inputs, target and delay order.');
+   return html;
+ }
  function common9(){
    const r=trial()||{},port=ports[openingPort],p=port+'p'+eventIndex;
    const key=JSON.stringify([trialKey(),port,eventIndex,...['opRef','rho8',port+'B',p].map(k=>r[k]?.trim()||'')]);
@@ -366,7 +436,7 @@ const ValveWorkspace = (() => {
    const entry=(k,name,typ='number')=>field(name,input('trial.'+k,r[k]||'',name,typ));
    const opts=O8.events.map((e,j)=>e[0]+' · '+fmt(e[1]*d.rows[openingPort].ms,2)+' ms');
    return `<div class="row"><h3>Mechanism opening · Study 09</h3><span class="push"></span>
-     ${btn('open8','← Pressure & opening',false,'link')+btn('export9','Compare 12 · CSV')}</div>
+     ${btn('open8','← Pressure & opening',false,'link')+btn('show10','Force and timing ↓')+btn('export9','Compare 12 · CSV')}</div>
      <div class="row">${ports.map((p,i)=>opActive(i)?btn('port8_'+i,portNames[i],i===openingPort):'').join('')}
      <span class="push"></span>${pill('Exploration only')}</div>
      ${d.tr?notice('Advance only. The return split is unresolved.'):''}
@@ -387,6 +457,8 @@ const ValveWorkspace = (() => {
      <p>Use C for this opening, fluid and installation. F is the smallest other free section including fixed restrictions. Use the seat or port area for F if that is the only fixed section. Leave unknowns blank.</p>
      <div id="geometry9">${recordForm9()}</div>
      <div id="answer9" aria-live="polite"></div>
+     <details id="dynamics10"><summary>Force and timing · Study 10</summary>
+     <div id="form10">${form10()}</div><h3>Installed preload bounds</h3><div id="result10" aria-live="polite"></div></details>
      <details><summary>Read the result and check the limits</summary><p>The reference area is the smaller of the opening model and F. Multiply it by the matched C to estimate effective area. For the required coordinate hold C fixed locally and invert the model. Recheck the new opening and stop against actual pressure and motion. A positive residual cannot approve a valve.</p>
      <p>The one-third checkpoint tests cumulative effective area growth under the Study 08 assumptions. The most demanding lift or angle may occur elsewhere. Verify the full trace on each limb. Keep motion, hydraulic ratio, clearance and uncertainty records under the same reference. Download before changing a trial.</p></details>
      <div class="row"><h3>Same port and instant · all mechanisms</h3><span class="push"></span>${btn('hydRec'+modelIndex,'Hydraulic evidence →',false,'link')}</div>
@@ -394,7 +466,8 @@ const ValveWorkspace = (() => {
  }
  function showMotion(reset=false){
    const {r,point:y}=common9(),rows=records9(),{m,z,message}=rows[modelIndex];
-   if(reset)$('geometry9').innerHTML=recordForm9();
+   if(reset){$('geometry9').innerHTML=recordForm9();$('form10').innerHTML=form10();}
+   $('result10').innerHTML=result10(rows[modelIndex],y);
    const cards=a=>'<div class="caseScale">'+a.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>';
    $('basis9').innerHTML=cards([['Move time',fmt(y.t)+' ms'],['Gap demand',fmt(y.q,3)+' L/min'],
      ['Pressure ceiling',fmt(y.head,4)+' kPa'],['Effective area needed',fmt(y.need)+' mm²']])+
@@ -412,10 +485,20 @@ const ValveWorkspace = (() => {
    csv('Motion_'+slots[slot]+'_'+port+'_'+eventIndex,[
      ['Build','Revision','Mode','Mean L/min','bpm','Advance fraction','Port','Event','Time ms','Gap L/min','Hydraulic basis','Density kg/m3','Upper kPa','Target effective mm2',
        'ID','Mechanism','Geometric model','Scope','Coordinate','Unit','Geometry basis','Parameters','C','F mm2','Input','Stop','Required geometric mm2','Minimum coordinate',
-       'Geometric mm2','Effective mm2','Residual mm2','Condition','Routing','Measurement','Source','URL'],
-     ...records9().map(({v,m,z,message})=>[slots[slot],current().revision,state.mode+1,state.q,state.h,state.s,port,y.name,y.t,y.q,r.opRef,r.rho8,y.head,y.need,
+       'Geometric mm2','Effective mm2','Residual mm2','Condition','Routing','Measurement','Source','URL',
+       'Force reference','Effort unit','Travel unit','Wet g or kg mm2','Damping N s/m or N mm s/rad','Rate N/mm or N mm/rad',
+       'Preload','Release ms','Opening ceiling','Seat drive','Breakaway','Mapped mm','Return travel','Time to conflict ms','Guard ms','Rebound ms',
+       'Uncertainty ms','Closing ceiling','Safe from ms','Min delay ms','Max delay ms','Jitter ms','Opening time ms','Contact budget ms',
+       'Min preload','Max preload','Strict release cap','Joint condition','Command lower ms','Command upper ms','Timing source'],
+     ...records9().map(row=>{
+       const {v,m,z,message}=row,f=force10(row,y);
+       return [slots[slot],current().revision,state.mode+1,state.q,state.h,state.s,port,y.name,y.t,y.q,r.opRef,r.rho8,y.head,y.need,
        m.id,spec(m.id).name,m.eq,m.scope,m.coord,m.unit,v.ref,m.params.map((name,i)=>name+' = '+(v['p'+i]||'unknown')).join(' | '),
-       v.C,v.F,v.x,v.stop,z.goal,z.coordinate,z.geometric,z.effective,z.residual,message,z.excluded?'Excluded':'Open',m.action,m.source,m.url])]);
+       v.C,v.F,v.x,v.stop,z.goal,z.coordinate,z.geometric,z.effective,z.residual,message,z.excluded?'Excluded':'Open',m.action,m.source,m.url,
+       v.effortRef,unit10(m.id),D10.angular(m.id)?'deg':'mm',...inputs10.map(k=>v[k]?.trim()?Number(v[k]):null),
+       f.to,f.tc,f.lo,f.hi,f.crack,f.excluded?'Excluded':f.freeOnly?'Free ball only':f.empty==null?'Unresolved':f.empty?'Conflict':'Overlap only',
+       f.command?.lo,f.command?.hi,data.dynamics[models.indexOf(m)].url];
+     })]);
  }
  function openingResults(d){
    const r=trial()||{};
@@ -625,6 +708,7 @@ const ValveWorkspace = (() => {
     <p>Adapted from the <a href="https://www.designcouncil.org.uk/resources/the-double-diamond/" target="_blank" rel="noopener noreferrer">Design Council Double Diamond</a> (CC BY 4.0) and <a href="https://www.swemorph.com/amg/pdf/amg-4-2-2015.pdf" target="_blank" rel="noopener noreferrer">Ritchey (2015), cross-consistency assessment</a>. The option pair checks here are selective.</p>`;
  }
  function renderPanel(restore=false){
+    const expand=host.querySelector('#dynamics10')?.open;
     const scroll=host.querySelector('.scroll')?.scrollTop||0;
     const a=state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
     const cards=[['Peak demand',fmt(d.peak)+' L/min'],['Travel',d.travel==null?'Set ID':fmt(d.travel)+' mm'],['Common passage',a.db==null?'Set bore':fmt(a.db)+' mm'],[d.tr?'Deficit':d.two?'Each hold':'Fill window',d.tr?fmt(d.deficit)+' mL':fmt(d.two?d.hold:d.rows[0].ms,1)+' ms']];
@@ -634,8 +718,8 @@ const ValveWorkspace = (() => {
       <nav class="row tabs" aria-label="Valve study">${pages.map((n,i)=>btn('page'+i,n,i===page)).join('')}</nav>
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
-      <div class="vfoot">§2.56 · Static demand only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2){if(motionView)showMotion();else if(openingView)showOpening();else showMargins();}
+      <div class="vfoot">§2.56 · Analytical checks only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
+    if(page===2){if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -741,7 +825,8 @@ const ValveWorkspace = (() => {
         seen.add(r.key+'|'+r.id);
         const z={key:r.key,id:r.id};
         for(const k of fields9)if(r[k]!==undefined){
-          check(string(r[k])&&(k==='ref'||r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&+r[k]>=0));
+          check(string(r[k])&&(k==='ref'||k==='effortRef'||r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&
+            (signed10.includes(k)||+r[k]>=0)));
           z[k]=r[k];
         }
         return z;
@@ -763,6 +848,9 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='show10'){
+       $('dynamics10').open=true;$('dynamics10').scrollIntoView({block:'start'});return;
+    }
     if(cmd==='export9')return exportMotion();
     if(cmd==='motion9'||cmd.startsWith('jump9_')){
        if(cmd!=='motion9')modelIndex=n;
@@ -810,7 +898,12 @@ const ValveWorkspace = (() => {
        const id=models[modelIndex].id,scope=common9().key;
        let z=work.motion.find(row=>row.key===scope&&row.id===id);
        if(!z){z={key:scope,id};work.motion.push(z);}
-       z[i]=el.validity.valid?v:'';
+       const next=el.validity.valid?v:'';
+       if(['ref','C','F','stop','p0','p1','p2'].includes(i)&&z[i]!==next&&id!=='M12'){
+         for(const k of ['effortRef','linked','delay'])delete z[k];
+         $('form10').innerHTML=form10();
+       }
+       z[i]=next;
        showMotion();return;
     }
     if(key==='trial'&&trialFields.includes(i)){

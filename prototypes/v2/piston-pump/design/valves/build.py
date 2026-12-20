@@ -12,10 +12,12 @@ def read(name):
 def bundle(html):
     data = {key: json.loads(read(stem+'.json')) for key, stem in [
         ('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns'),
-        ('acceptance','acceptance'), ('motion','motion'), ('catalogue','catalogue'), ('hydraulics','hydraulics'), ('leads','leads')]}
+        ('acceptance','acceptance'), ('motion','motion'), ('dynamics','dynamics'), ('catalogue','catalogue'), ('hydraulics','hydraulics'), ('leads','leads')]}
     ids = ['M%02d' % n for n in range(1,13)]
     assert ids == [m['id'] for m in data['specs']] == list(data['sections'])
     assert ids == [m['id'] for m in data['motion']]
+    assert ids == [m['id'] for m in data['dynamics']]
+    assert all(m['basis'] and m['url'].startswith('https://') for m in data['dynamics'])
     assert all(1<=len(m['params'])<=3 and m['url'].startswith('https://') for m in data['motion'])
     hydraulic = data['hydraulics']
     assert ids == [m['id'] for m in hydraulic['mechanisms']]
@@ -39,7 +41,7 @@ def bundle(html):
         assert [int(g[0].removeprefix(prefix)) for g in data['review'][key]] == list(range(1,n+1))
     # Short lines keep diffs local to a profile and avoid executable data in script tags.
     raw = json.dumps(data,ensure_ascii=False,indent=1).replace('<',r'\u003c')
-    js = '\n'.join(read(name+'.js') for name in ('duty','rules','means','hydraulics','acceptance','limits','opening','motion','panel'))
+    js = '\n'.join(read(name+'.js') for name in ('duty','rules','means','hydraulics','acceptance','limits','opening','motion','dynamics','panel'))
     assert '</script' not in js.lower()
     for start,end,inside in [
         ('/* BEGIN valve CSS */','/* END valve CSS */',read('panel.css')),
