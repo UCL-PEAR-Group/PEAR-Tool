@@ -214,6 +214,9 @@ main{position:relative}#app{width:100%}#gl{position:absolute;left:24.65%;top:22.
  #valveWorkspace .opCard{grid-template-columns:1fr}
  #valveWorkspace .opInputs{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+#valveWorkspace textarea{box-sizing:border-box;width:100%;resize:vertical;background:#f2f7ff;color:#154e87;font:normal 1em/1.4 monospace;border:1px solid #bfd2e1;border-radius:6px;padding:.64em;margin-top:.4em}
+#valveWorkspace .traceChart{display:block;width:100%;background:#f9fbfc;border:1px solid var(--line);border-radius:7px;margin-top:.6em}
 /* END valve CSS */
 </style></head>
 <body>
@@ -4257,7 +4260,7 @@ function header(a){
   if(on)s+=rect(x-6,64,w+10,3.5,C.teal,1.5);
   s+=hit('view'+i,x-12,10,w+24,52,n);
  });
- return s+lab(1415,39,'V2    /    STUDY   10',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
+ return s+lab(1415,39,'V2    /    STUDY   11',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
 }
 function range(a,k,x,y,label,lo,hi,unit,prec,w=249){
  let val=a[k],ratio=(val-lo)/(hi-lo),xx=x+ratio*w;
@@ -6047,6 +6050,409 @@ const ValveDynamics=(()=>{
 })();
 if(typeof module==='object'&&module.exports)module.exports=ValveDynamics;
 
+/* PEAR Study 11. Piecewise-linear trace reduction, F2.441–443, 461–465, 471.
+ * Positive = intended flow at each named port. Time ms, signed flow L/min,
+ * volumes mL. There is no assumed time history between trials or simulation.
+ */
+const ValveReversal=(()=>{
+  const {max,min,abs,PI,sqrt}=Math;
+  const ok=Number.isFinite,positive=x=>ok(x)&&x>0,nn=x=>ok(x)&&x>=0;
+  const channels=['CI','CO','RI','RO','OUT'];
+  const allowed=mode=>mode===0?['CI','CO','OUT']:channels;
+  const check=(q,m)=>{if(!q)throw new RangeError(m);};
+  const close=(a,b)=>abs(a-b)<=1e-9*max(1,abs(a),abs(b));
+  const number=s=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)&&ok(+s);
+  // Paste/export contract. Strictly increasing, no inferred data across blanks.
+  function read(raw,mode,T){
+    check(typeof raw==='string'&&raw.length<=1000000,'Use at most 1,000,000 characters per trace.');
+    check([0,1,2].includes(mode)&&positive(T),'Check mode and period.');
+    const lines=raw.trim().split(/\r\n?|\n/),tab=lines[0].includes('\t');
+    const row=s=>s.split(tab?'\t':',').map(x=>x.trim());
+    const [time,...ids]=row(lines[0]);
+    check(time==='ms'&&ids.length&&new Set(ids).size===ids.length&&ids.every(k=>allowed(mode).includes(k)),
+      'Start with ms and distinct active channel names. Check the operating mode.');
+    check(lines.length>=3&&lines.length<=50001,'Use 2 to 50,000 simultaneous samples.');
+    const samples=Object.fromEntries(ids.map(k=>[k,[]]));
+    let prev=-Infinity,gap=0;
+    for(let i=1;i<lines.length;i++){
+      const r=row(lines[i]);
+      check(r.length===ids.length+1&&r.every(number),'Missing or invalid sample on row '+(i+1)+'.');
+      const t=+r[0];
+      check(t>prev,'Time must increase strictly at row '+(i+1)+'.');
+      if(prev!==-Infinity&&prev<T&&t>0)gap=max(gap,t-prev);
+      ids.forEach((k,j)=>samples[k].push([t,+r[j+1]]));
+      prev=t;
+    }
+    check(samples[ids[0]][0][0]<=0&&prev>=T,'Bracket 0 ms and the entire mechanical period. No extrapolation.');
+    check(positive(gap),'Check the sample times.');
+    return {ids,samples,gap,count:lines.length-1};
+  }
+  function empty(){
+    return {f:0,r:0,net:0,plus:0,minus:0,peak:0,back:0};
+  }
+  // Clip each measured linear segment to [a,b] and split at zero before rectification.
+  // Internal use after read() has established simultaneous time coverage.
+  function integrate(q,a,b,offset=0){
+    check([a,b,offset].every(ok)&&a<=b&&q[0][0]<=a&&q[q.length-1][0]>=b,'Window outside the trace.');
+    const z=empty();
+    if(a===b)return z;
+    for(let i=1;i<q.length;i++){
+      const [t,x]=q[i-1],[u,y]=q[i];
+      if(t>=b)break;
+      if(u<=a)continue;
+      const l=max(t,a),h=min(u,b),dt=h-l;
+      const at=s=>s===t?x:s===u?y:x+(y-x)*((s-t)/(u-t));
+      const v=at(l)+offset,w=at(h)+offset;
+      z.peak=max(z.peak,v,w);z.back=max(z.back,-v,-w);
+      const signed=(v+w)*dt/120;
+      z.net+=signed;
+      if(v>=0&&w>=0){z.f+=signed;if(v>0||w>0)z.plus+=dt;}
+      else if(v<=0&&w<=0){z.r-=signed;z.minus+=dt;}
+      else{
+        const p=max(v,w),n=-min(v,w),up=dt*p/(p+n),down=dt*n/(p+n);
+        z.f+=p*up/120;z.r+=n*down/120;z.plus+=up;z.minus+=down;
+      }
+    }
+    check(Object.values(z).every(ok)&&abs(z.net-z.f+z.r)<=1e-9*max(1,z.f+z.r),'Signed volume did not close. Check scaling.');
+    return z;
+  }
+  function add(a,b){
+    const z=empty();
+    for(const k of Object.keys(z))z[k]=k==='peak'||k==='back'?max(a[k],b[k]):a[k]+b[k];
+    return z;
+  }
+  // end = next intended opening of THIS valve. Opposite opening is a separate event.
+  function split(q,T,{start,hit,seat,end,repeat=false,seatU,epsilon}={}){
+    const out={};
+    if(nn(epsilon)){
+      out.range=[integrate(q,0,T,epsilon).r,integrate(q,0,T,-epsilon).r];
+    }
+    if(![start,hit,seat,end].every(nn)){out.reason='Enter all four motion times to separate the return.';return out;}
+    if(!(start<T&&start<=hit&&hit<=seat&&seat<=end&&end<=start+T)){
+      out.reason='Order the events from closure to next own opening within one period.';return out;
+    }
+    if(end>T&&!repeat){out.reason='Crossing the period boundary needs a verified repeating cycle.';return out;}
+    const piece=(a,b,offset=0)=>{
+      if(b<=T)return integrate(q,a,b,offset);
+      const wrap=x=>min(T,max(0,x-T));
+      return add(a<T?integrate(q,a,T,offset):empty(),integrate(q,wrap(a),wrap(b),offset));
+    };
+    // The complement is integrated directly, including the part before closure.
+    const other=end<=T?add(piece(0,start),piece(end,T)):piece(min(start,end-T),start);
+    out.parts=[piece(start,hit),piece(hit,seat),piece(seat,end),other];
+    const sum=out.parts.reduce(add),total=integrate(q,0,T);
+    check(['f','r','plus','minus'].every(k=>close(sum[k],total[k])),'Window volumes do not reconcile.');
+    out.durations=[hit-start,seat-hit,end-seat,max(0,T-(end-start))];
+    if(end>seat){
+      out.seatedRate=60000*out.parts[2].r/(end-seat);
+      out.seatedForward=60000*out.parts[2].f/(end-seat);
+    }
+    if(nn(seatU)){
+      const early=max(hit,seat-seatU),late=min(end,seat+seatU);
+      out.seatRange=[piece(late,end).r,piece(early,end).r];
+      if(nn(epsilon))out.combined=[piece(late,end,epsilon).r,piece(early,end,-epsilon).r];
+    }
+    return out;
+  }
+  function reduce(raw,mode,T){
+    const data=read(raw,mode,T),totals={},beats={};
+    for(const k of data.ids){
+      const s=data.samples[k];
+      totals[k]=integrate(s,0,T);
+      if(mode===1)beats[k]=[integrate(s,0,T/2),integrate(s,T/2,T)];
+    }
+    const {CI,CO,RI,RO,OUT}=totals;
+    const branches=mode===1?[CO,RO]:[CO];
+    const sum=branches.every(Boolean)?Object.fromEntries(['f','r','net'].map(k=>
+      [k,branches.reduce((s,x)=>s+x[k],0)])):null;
+    const diff=(x,y)=>x&&y?x.net-y.net:null;
+    const residuals={delivery:diff(sum,OUT),cap:diff(CI,CO),rear:diff(RI,RO),
+      line:mode===2?diff(CI,RO):null,transfer:mode===2?diff(CO,RO):null};
+    // The net of a simultaneous sum is additive. Its reverse magnitude generally is not.
+    let junction;
+    if(mode===1&&sum){
+      const q=data.samples.CO.map(([t,x],i)=>[t,x+data.samples.RO[i][1]]);
+      junction=integrate(q,0,T);
+      check(abs(junction.net-sum.net)<=1e-9*max(1,sum.f+sum.r),'Junction balance failed.');
+      junction.hidden=max(0,sum.r-junction.r);
+    }
+    return {...data,totals,beats,sum,residuals,junction};
+  }
+  // Explicit gross path. Ratios and per-period branch reverse volumes frozen.
+  // A measured net ratio is a separate sensitivity, never charged R a second time.
+  function size({mode,D,b},totals,target,S,L){
+    check([0,1,2].includes(mode)&&positive(target),'Check mode and target.');
+    if(!positive(D)||!nn(b)||b>=1||!positive(S))return {reason:'Set cylinder ID, rod ratio and measured one-way travel.'};
+    const rod=D*b,cap=PI*D*D/4,areas=[cap,cap*(1-b*b)];
+    const ids=mode===1?['CO','RO']:['CO'];
+    if(!ids.every(k=>totals[k]))return {reason:'Use all external branch traces. A common meter alone cannot identify face ratios.'};
+    const faces=ids.map((id,i)=>{
+      const q=totals[id],swept=areas[i]*S/1000;
+      return {id,swept,g:q.f/swept,eta:q.net/swept};
+    });
+    const gain=faces.reduce((a,x,i)=>a+x.g*areas[i]/1000,0);
+    const R=ids.reduce((a,k)=>a+totals[k].r,0);
+    const net=ids.reduce((a,k)=>a+totals[k].net,0);
+    if(!positive(gain))return {faces,reason:'No positive gross delivery coefficient.'};
+    const req=(target+R)/gain;
+    const z={faces,gain,R,net,without:target/gain,req,extra:R/gain,change:req-S};
+    faces.forEach(x=>{x.projected=totals[x.id].f*req/S-totals[x.id].r;});
+    if(faces.every(x=>x.eta>0))z.fixedNet=target*S/net;
+    z.faceConflict=faces.some(x=>x.eta<=0||x.projected<=0);
+    if(positive(L)){
+      const c=faces[0].g,r=faces[1]?.g||0,v=4000*(target+R)/(PI*L);
+      z.fixedRod=sqrt((v+r*rod*rod)/(c+r));
+      z.fixedRatio=sqrt(v/(c+(1-b*b)*r));
+      z.reserve=L-req;
+      z.recoverable=gain*L-target;
+      z.rodConflict=z.fixedRod<=rod;
+      const d2=z.fixedRod**2;
+      for(const [i,x] of faces.entries()){
+        x.atRod=PI*(d2-(i?rod**2:0))*L*x.g/4000-totals[x.id].r;
+        if(x.atRod<=0)z.faceConflict=true;
+      }
+    }
+    check(faces.every(x=>[x.swept,x.g,x.eta,x.projected,x.atRod??0].every(ok))&&Object.values(z).every(x=>typeof x!=='number'||ok(x)),
+      'Check geometry and volume scale.');
+    return z;
+  }
+  // F2.466–467. Change of peak magnitude, not a simultaneous speed/torque point.
+  function drive(delta,ms,lead,gear,J){
+    if(!ok(delta)||![ms,lead,gear].every(positive))return null;
+    const T=ms/1000,turns=delta*gear/lead;
+    const rpm=112.5*turns/T,alpha=20*PI*turns/(sqrt(3)*T*T);
+    const torque=positive(J)?J*alpha:null;
+    return [rpm,alpha,torque??0].every(ok)?{rpm,alpha,torque}:null;
+  }
+  return {read,integrate,split,reduce,size,drive,channels,allowed};
+})();
+if(typeof module==='object'&&module.exports)module.exports=ValveReversal;
+
+/* Study 11 • offline worksheet for simultaneous port traces. No writes to
+ * pump settings, observations in the acceptance panel or supplier records. */
+const ValveTraceView=({eb,btn,field,select,input,pill,table,fmt,notice,csv})=>{
+ const V=ValveReversal,A=ValveAcceptance;
+ const pfields=['start','hit','seat','end','seatU','opp','guard','gapU','epsilon','repeat'];
+ const names=['ref','raw','port','basis','S','L','uq','inertia',...V.channels.flatMap(id=>pfields.map(k=>id+k))];
+ const trials={mode:0,q:5,h:70,s:.4,D:60,b:.2,lead:12,gear:1};
+ const example={ref:'Synthetic arithmetic check',port:'CO',basis:'fixed',S:'25.5',L:'25.5',
+   COstart:'320',COhit:'350',COseat:'360',COend:'850',COseatU:'1',COopp:'375',COguard:'5',COgapU:'1',COepsilon:'.01',
+   raw:`ms,CO,OUT
+0,0,0
+160,27,27
+320,0,0
+335,-2.6,-2.6
+350,0,0
+355,-1.8,-1.8
+360,0,0
+560,-0.06,-0.06
+760,0,0
+858,0,0`};
+ const phases=['Before contact','Contact to stable seat','Seated','Other times'];
+ const value=(v,k)=>v[k]?.trim()?Number(v[k]):null;
+ const cards=a=>'<div class="caseScale">'+a.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>';
+ const display=(x,n=3)=>Number.isFinite(x)&&x!==0&&Math.abs(x)<.5*10**(-n)?x.toExponential(2):fmt(x,n);
+ function validate(k,v){
+   if(typeof v!=='string'||!names.includes(k))return false;
+   if(k==='raw')return v.length<=1000000;
+   if(v.length>380)return false;
+   if(k==='ref')return true;
+   if(k==='port')return V.channels.includes(v);
+   if(k==='basis')return ['','fixed'].includes(v);
+   if(k.endsWith('repeat'))return ['','yes'].includes(v);
+   return v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0;
+ }
+ function choose(s,r,demo){
+   const a=demo?trials:s,v=demo?example:r||{},ids=V.allowed(a.mode);
+   return {a,v,ids,id:ids.includes(v.port)?v.port:'CO',scale:A.scales(a)};
+ }
+ function panel(s,r,demo){
+   const {a,v,id,ids,scale}=choose(s,r,demo);
+   const entry=(k,title,typ='number')=>field(title,input('sig.'+k,v[k]||'',title,typ));
+   const local=(k,title)=>entry(id+k,title);
+   const selectOne=(k,title,values,labels)=>field(title,select('sig.'+k,v[k]||'',values,labels,title));
+   const bar=`<div class="row"><h3>Reverse flow · Study 11</h3><span class="push"></span>
+     ${btn('page2','← Port duty',false,'link')+btn('demo11',demo?'Return to my trace':'Worked example',demo)+btn('export11','Results · CSV')}</div>`;
+   const header=demo?notice('Illustration only · Mode I, 5 L/min, 70 beats/min, 60 mm bore, 12 mm rod. The example is independent of your selected build and settings.'):
+     `<p>Use one synchronised mechanical period (${fmt(scale.periodMs,4)} ms, ${scale.beats===2?'two beats':'one beat'}). Use advance start as time zero. Paste elapsed time in ms and signed flows in L/min. Positive follows each intended path. Keep the original files and download this study before replacing the record.</p>
+     ${scale.stress?notice('Separate stress duty · compatibility remains open.',true):''}
+     ${entry('ref','Trace revision · build, fluid, duty, measurement planes and timing evidence','text')}
+     <label>Trace · comma or tab separated<textarea rows="4" maxlength="1000000" spellcheck="false" data-vkey="sig.raw" placeholder="ms,CO,OUT">${eb(v.raw)}</textarea></label>
+     <p class="fine">Use ms first, then any subset of ${ids.join(', ')}. CI and CO are cap inlet and outlet, RI and RO are rear inlet and outlet. OUT is the external delivery meter. Include points at or beyond both ends of the period. Use a decimal point. A replacement trace retains the entries below. Recheck times and inputs before interpreting the result.</p>
+     <div class="twocol">${field('Inspect a channel',select('sig.port',id,ids,ids,'Inspect a channel'))+entry(id+'epsilon','Optional continuous flow error bound ± (L/min)')}</div>`;
+   const markers=demo?'<p>Closure starts at 320 ms, first contact at 350 ms, final seating at 360 ms and next intended reopening at 850 ms. The competing path opens at 375 ms. Guard 5 ms, gap uncertainty 1 ms, seating uncertainty ±1 ms and assumed continuous flow error ±0.01 L/min.</p>':
+     id==='OUT'?notice('This meter checks net delivery. Use local port channels for individual closing and seating events.'):
+     `<p>Mark one closure on the same continuous clock. Identify contact and stable seating independently of flow. First conflicting opening sets the safety margin. Next own opening ends the seated interval.</p>
+     <div class="four">${local('start','Closure starts (ms)')+local('hit','First contact (ms)')+local('seat','Stable seat (ms)')+local('end','Next own opening (ms)')}</div>
+     <div class="four">${local('seatU','Seat time ± (ms)')+local('opp','Conflict opens (ms)')+local('guard','Agreed guard (ms)')+local('gapU','Gap uncertainty (ms)')}</div>
+     ${selectOne(id+'repeat','Events crossing the cycle boundary · use times beyond one period',['','yes'],['No wrap','Verified repeating cycle · wrap by phase'])}`;
+   return bar+header+`<div id="curve11"></div>
+     <h3>${id} · direction and timing</h3>${markers}<div id="events11"></div>
+     <h3>Volume balance across the rig</h3><div id="volume11"></div>
+     ${demo?'':entry('uq','OUT · expanded uncertainty of mean error (L/min), if established')}
+     <div id="mean11"></div>
+     <h3>Stroke and cylinder ID</h3>
+     ${demo?'<p>Measured and available travel are both set to 25.5 mm for this arithmetic check. Assume the same gross delivery ratios and reverse volumes at the revised duty.</p>':
+       `<p>Use actual one-way travel and the measured bore and rod settings for this record. An available travel limit must already account for clearance and drive constraints. The comparison leaves the pump settings unchanged.</p>
+       <div class="twocol">${entry('S','Measured travel (mm)')+entry('L','Available travel (mm)')}</div>
+       ${entry('inertia','Optional total inertia referred to motor (kg·m²)')}
+       ${selectOne('basis','Conditional sizing assumption',['','fixed'],['Report observations only','Freeze branch gross ratios and reverse mL per period'])}`}
+     <div id="sizing11"></div>
+     <details><summary>Assumptions and evidence</summary>
+     <p>Study 11 · F2.441–443, 461–465, 471 and 629. Segment edges and zero crossings are interpolated linearly. Confirm timing, repeatability, reference density, pressure differences and bandwidth. Gross forward divided by swept volume can exceed one. Preserve intended reversal at the phantom separately.</p>
+     <p>Use the loaded stroke, installed routing and matched fluid. Check storage drift, branching and leakage before using external branches for sizing. No correction is applied to any existing net efficiency.</p></details>
+     <div class="row">${btn('accept','Hydraulic acceptance →',false,'link')}<span class="push"></span>${btn('export11','Results · CSV')}</div>`;
+ }
+ // Min/max binning is for display only. Always integrate every raw segment.
+ function plot(q,T,tot,id,marks){
+   const X=t=>66+727*t/T;
+   const bins=[];
+   for(let i=1;i<q.length;i++){
+     const [t,x]=q[i-1],[u,y]=q[i];
+     if(u<=0||t>=T)continue;
+     function take(s){
+       const v=s===t?x:s===u?y:x+(y-x)*((s-t)/(u-t));
+       const j=Math.floor(1000*s/T),a=[s,v],b=bins[j];
+       if(!b)bins[j]=[a,a,a,a];
+       else{if(v<b[1][1])b[1]=a;if(v>b[2][1])b[2]=a;b[3]=a;}
+     }
+     if(t<=0)take(0);
+     take(Math.min(u,T));
+   }
+   const pts=bins.flatMap(b=>[...new Set(b)].sort((x,y)=>x[0]-y[0]));
+   const coord=x=>x.toFixed(2);
+   const scale=Math.max(tot.back,tot.peak)+Math.min(tot.back,tot.peak)||1;
+   const Y=v=>33+97*(tot.peak-v)/scale,zero=Y(0);
+   const low=v=>180+54*Math.max(0,-v)/(tot.back||1);
+   const text=(x,y,t,a='start',col='#42606f')=>`<text x="${x}" y="${y}" fill="${col}" text-anchor="${a}" font-size="12">${t}</text>`;
+   const line=(x,y,s,e,col='#d5e3e8')=>`<path d="M${x} ${y}L${s} ${e}" stroke="${col}" />`;
+   let svg=`<svg class="traceChart" role="img" aria-label="${id} signed and reverse flow versus time" viewBox="0 0 820 270">
+    ${text(12,18,id+'   /   Signed flow (L/min)','start','#006e69')}
+    ${text(12,162,'Reverse magnitude (L/min)   ·   independent scale','start','#994119')}
+    ${text(793,18,'Elapsed time (ms)','end')}
+    ${line(66,zero,793,zero,'#96b0be')+line(66,180,793,180,'#96b0be')}
+    ${text(57,zero+4,'0','end')+text(57,184,'0','end')}
+    ${tot.peak&&zero-33>15?text(57,38,display(tot.peak,2),'end'):''}
+    ${tot.back&&130-zero>15?text(57,134,'−'+display(tot.back,2),'end'):''}
+    ${tot.back?text(57,238,display(tot.back,3),'end'):''}`;
+   for(let j=0;j<=4;j++){
+     const t=T*j/4,x=X(t);svg+=line(x,30,x,135)+line(x,175,x,238)+text(x,257,fmt(t,1),'middle');
+   }
+   if(marks)for(const m of marks){
+     const x=X(m>T?m-T:m);
+     svg+=`<path d="M${x} 29V136 M${x} 175V238" stroke="#a56736" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+   }
+   let main='',rev='';
+   pts.forEach(([t,v],i)=>{
+     main+=(i?'L':'M')+coord(X(t))+' '+coord(Y(v));
+     if(i&&((pts[i-1][1]<0&&v>0)||(pts[i-1][1]>0&&v<0))){
+       const [a,b]=pts[i-1];rev+='L'+coord(X(a+(t-a)*b/(b-v)))+' 180';
+     }
+     rev+=(i?'L':'M')+coord(X(t))+' '+coord(low(v));
+   });
+   return svg+`<path d="${main}" fill="none" stroke="#00716e" stroke-width="2"/>
+     <path d="${rev}L793 180H66Z" fill="#faddc8" stroke="#b34b18" stroke-width="1.7"/></svg>`;
+ }
+ function refresh(s,r,demo,download){
+   const {a,v,id,scale}=choose(s,r,demo),T=scale.periodMs;
+   const write=(k,html)=>{document.getElementById(k+'11').innerHTML=html;};
+   const fail=msg=>{write('curve',notice(msg,!!v.raw?.trim()));for(const k of ['events','volume','mean','sizing'])write(k,'');};
+   if(!v.ref?.trim()||!v.raw?.trim()){
+     fail('Add the source and signed trace, or open the independent worked example.');return;
+   }
+   try{
+     const data=V.reduce(v.raw,a.mode,T),{totals,beats,sum,residuals:e,junction}=data,t=totals[id],q=data.samples[id];
+     const g=V.size(a,totals,scale.target,value(v,'S'),v.basis==='fixed'?value(v,'L'):null);
+     const m=Object.fromEntries(pfields.map(k=>[k,k==='repeat'?v[id+k]==='yes':value(v,id+k)]));
+     const f=t?V.split(q,T,id==='OUT'?{epsilon:m.epsilon}:m):{};
+     const marks=f.parts?[m.start,m.hit,m.seat,m.end]:null;
+     const gap=f.parts?A.closure(m.opp,m.seat,m.guard,m.gapU):{};
+     const mean=totals.OUT?A.netFlow(a,totals.OUT.f,totals.OUT.r,value(v,'uq')):{};
+     if(download){
+       const rows=[['Reference','Build or demo','Bore mm','Rod mm','Measured one-way mm','Available mm','Mode','Rate bpm','Target L/min','Period ms','Plane','Interval','Forward mL','Reverse mL','Net mL',
+         'Reverse ms','Peak reverse L/min','Gross ratio','Net ratio','Target travel mm','ID fixed rod mm','ID fixed ratio mm',
+         'Seat range lower mL','Seat range upper mL','Conditional sensitivity']];
+       const put=(k,when,x,face=null,bounds=[],size=false)=>{
+         const fixed=size&&v.basis==='fixed'&&!g.reason;
+         rows.push([v.ref,download,a.D,a.D==null?null:a.b*a.D,value(v,'S'),value(v,'L'),a.mode+1,a.h,a.q,T,k,when,x.f,x.r,x.net,x.minus,x.back,face?.g,face?.eta,
+           fixed?g.req:null,fixed?g.fixedRod:null,fixed?g.fixedRatio:null,bounds[0],bounds[1],
+           fixed?(g.faceConflict||g.rodConflict?'Check face or rod conflict':'Frozen gross and reverse only'):'']);
+       };
+       for(const k of data.ids){
+         const face=g.faces?.find(x=>x.id===k);
+         put(k,'Period',totals[k],face,[],!!face);
+         beats[k]?.forEach((x,i)=>put(k,'Beat '+(i+1),x));
+         if(k!=='OUT'){
+           const marks=Object.fromEntries(pfields.map(j=>[j,j==='repeat'?v[k+j]==='yes':value(v,k+j)]));
+           const parts=V.split(data.samples[k],T,marks);
+           parts.parts?.forEach((x,i)=>put(k,phases[i],x,null,i===2?parts.combined||parts.seatRange:[]));
+         }
+       }
+       csv('Reversal_'+download,rows);return;
+     }
+     let event='';
+     if(!t)write('curve',notice('No '+id+' channel. Select '+data.ids.join(' or ')+' to inspect its trace.'));
+     else{
+       write('curve',cards([['Forward',display(t.f)+' mL'],['Reverse',display(t.r)+' mL'],['Net',display(t.net)+' mL'],
+         ['Reverse duration',display(t.minus,2)+' ms']])+plot(q,T,t,id,marks)+
+         `<p class="fine">${data.count} input samples · largest interval across the window ${display(data.gap)} ms. ${marks?'Dashed lines mark the four motion events. ':''}The plot retains local extremes. The calculation uses every segment. Check unresolved reversals with higher bandwidth.</p>`);
+       if(f.reason&&id!=='OUT')event+=notice(f.reason);
+       if(f.parts){
+         event+=table(['Window','Time ms','Forward mL','Reverse mL','Reverse ms','Peak reverse L/min'],
+           f.parts.map((x,i)=>[phases[i],display(f.durations[i],2),display(x.f,5),display(x.r,5),display(x.minus,2),display(x.back,4)]));
+         if(f.seatedRate!=null)event+=`<p>During confirmed seating the mean directional rates at this meter are ${display(f.seatedForward)} mL/min forward and ${display(f.seatedRate)} mL/min reverse. Establish pressure, intervening storage and bypass flow before assigning these rates to a seat leak.</p>`;
+         else event+=notice('No seated dwell. A leakage rate cannot be estimated.');
+         event+=gap.margin!=null?notice('Conflict opening minus stable seat and guard · '+display(gap.margin)+' ms. '+gap.state+' for this gap alone.',gap.state==='Outside'):
+           notice('Conflict timing remains open. Enter the first opposing opening, guard and gap uncertainty.');
+       }
+       for(const [title,bounds] of [['Period reverse · flow bound',f.range],['Seated reverse · timing only',f.seatRange],['Seated reverse · timing and flow',f.combined]])
+         if(bounds)event+=`<p>${title} &nbsp; <b>${display(bounds[0],5)} to ${display(bounds[1],5)} mL</b></p>`;
+       if(f.range||f.seatRange)event+='<p class="fine">Only the seat marker varies in the timing interval. A flow bound must cover the entire continuous signal. Never sum upper bounds that share an event.</p>';
+     }
+     write('events',event);
+     let balance=table(['Plane','Forward mL','Reverse mL','Net mL','Peak reverse L/min','Reverse ms',...(a.mode===1?['Beat 1 net mL','Beat 2 net mL']:[])],
+       data.ids.map(k=>{const x=totals[k];return [k,display(x.f),display(x.r),display(x.net),display(x.back),display(x.minus),...(beats[k]||[]).map(b=>display(b.net))];}));
+     if(sum)balance+=`<p>External branches · ${display(sum.f)} mL forward less ${display(sum.r)} mL reverse gives <b>${display(sum.net)} mL net</b>. Target ${display(scale.target)} mL per period.</p>`;
+     if(junction)balance+=notice('The instantaneous branch sum hides '+display(junction.hidden,5)+' mL of reverse volume. Compare OUT separately. Check both pulses, holds and spacing.');
+     if(a.mode===1){
+       const B=T/2,H=scale.advanceMs;
+       const holds=data.ids.flatMap(k=>[0,B].map((start,i)=>{
+         const part=V.integrate(data.samples[k],start+H,start+B);
+         return [k,'Hold '+(i+1),display(part.f,5),display(part.r,5),display(part.net,5)];
+       }));
+       balance+='<details><summary>Both commanded holds · check unintended through-flow</summary>'+
+         table(['Plane','Window','Forward mL','Reverse mL','Net mL'],holds)+
+         '<p>Time zero must coincide with advance start. The commanded zero-speed window includes any settling. Confirm isolation on a separate physical trace.</p></details>';
+     }
+     if(a.mode===2)balance+=notice('Only CO delivers externally. RO feeds CI. For periodic inventory the required net input is '+display(e.line)+' mL for the transfer line and '+display(e.transfer)+' mL for the line plus cap. Negative values require a sink. Check the route and filling independently.',true);
+     const checks=[['Cap in − out',e.cap],['Rear in − out',e.rear],['Branches − OUT',e.delivery]].filter(x=>x[1]!=null);
+     if(checks.length)balance+=`<p>Signed residuals · ${checks.map(([k,x])=>k+' '+display(x,5)+' mL').join(' &nbsp; / &nbsp; ')}. Explain each residual through storage, other paths or measurement uncertainty before sizing.</p>`;
+     write('volume',balance);
+     write('mean',totals.OUT?notice('OUT · '+display(60*totals.OUT.net/T,4)+' L/min. '+(mean.mean==null?'Mean uncertainty unresolved.':mean.state+' for the mean-flow arithmetic alone.')+' A single period cannot demonstrate repeatability or set a valve leakage limit.',mean.state==='Outside'):'');
+     let sizing=g.faces?table(['External port','Swept mL','Gross / swept','Net / swept'],g.faces.map(x=>[x.id,display(x.swept),display(x.g,5),display(x.eta,5)])):'';
+     if(g.reason)sizing+=notice(g.reason);
+     else if(v.basis==='fixed'){
+       sizing+=cards([['Zero reverse reference',display(g.without,4)+' mm'],['Target stroke',display(g.req,4)+' mm'],
+         ['Extra for reversal',display(g.extra,4)+' mm'],['Change from observed',display(g.change,4)+' mm']]);
+       sizing+=`<p>Measured bore ${display(a.D)} mm, rod ${display(a.b*a.D)} mm. The alternative assumption of constant measured net ratios gives ${display(g.fixedNet,4)} mm travel. It already includes reverse loss.</p>`;
+       if(g.reserve!=null)sizing+=notice('Travel remaining '+display(g.reserve,4)+' mm. At the travel ceiling, the volume balance gives ID '+display(g.fixedRod)+' mm with fixed rod OD or '+display(g.fixedRatio)+' mm with fixed diameter ratio. Recoverable branch reversal at the exact target is '+display(g.recoverable)+' mL.'+(g.recoverable<0?' Even zero reversal falls short.':''),g.reserve<0);
+       if(g.faceConflict||g.rodConflict)sizing+=notice('Non-positive face delivery or rod clearance. Aggregate arithmetic cannot establish a viable build.',true);
+       const paths=[['Advance',scale.advanceMs],['Return',scale.returnMs]];
+       const changes=paths.flatMap(([label,ms])=>[['Zero reverse',g.extra],['Observed',g.change]].map(([ref,delta])=>{
+         const r=V.drive(delta,ms,a.lead,a.gear,value(v,'inertia'));
+         return [label,ref,display(delta,4),display(r?.rpm),display(r?.alpha),display(r?.torque,6)];
+       }));
+       sizing+='<h3>Motor demand from the change in stroke</h3>'+
+         table(['Move','Baseline','Δ travel mm','Δ peak rpm','Δ peak rad/s²','Δ inertia N·m'],changes)+
+         '<p>Lead '+display(a.lead,2)+' mm/rev and '+display(a.gear,2)+' motor turns per screw turn. Changes are in peak magnitudes at fixed quintic timing. The two peaks occur at different times. Torque requires equivalent inertia including translating mass once. Pressure, friction and losses remain separate.</p>';
+       sizing+='<p class="fine">Sensitivity only. Recheck actual forward capacity, stroke limits, valve packing, seals, actuator speed, torque, pressure and timing at any revised geometry. No input has been applied to the design.</p>';
+     }
+     write('sizing',sizing);
+   }catch(error){fail(error.message);}
+ }
+ return {names,validate,panel,refresh};
+};
+
 /* Offline PEAR valve workspace. All measurements are keyed to the case and the installed configuration. */
 const ValveWorkspace = (() => {
  const host=$('valveWorkspace'), data=JSON.parse($('valveData').textContent);
@@ -6240,7 +6646,7 @@ const ValveWorkspace = (() => {
        return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
      })]);
  }
- const group=()=>({trials:[],motion:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ const group=()=>({trials:[],motion:[],signals:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
  let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
@@ -6485,7 +6891,7 @@ const ValveWorkspace = (() => {
    const entry=(k,name,typ='number')=>field(name,input('trial.'+k,r[k]||'',name,typ));
    const opts=O8.events.map((e,j)=>e[0]+' · '+fmt(e[1]*d.rows[openingPort].ms,2)+' ms');
    return `<div class="row"><h3>Mechanism opening · Study 09</h3><span class="push"></span>
-     ${btn('open8','← Pressure & opening',false,'link')+btn('show10','Force and timing ↓')+btn('export9','Compare 12 · CSV')}</div>
+     ${btn('open8','← Pressure & opening',false,'link')+btn('show10','Force and timing ↓')+btn('flow11','Reverse flow →',false,'link')+btn('export9','Compare 12 · CSV')}</div>
      <div class="row">${ports.map((p,i)=>opActive(i)?btn('port8_'+i,portNames[i],i===openingPort):'').join('')}
      <span class="push"></span>${pill('Exploration only')}</div>
      ${d.tr?notice('Advance only. The return split is unresolved.'):''}
@@ -6578,11 +6984,15 @@ const ValveWorkspace = (() => {
        results.flatMap((v,i)=>v?[[portNames[i],fmt(v.Q,3),fmt(v.cap,3),v.governing||'—',fmt(v.volumeDelay)]]:[]))+
      (d.two?'<p>Exploratory bounds only. Freeze this rod OD and the four hydraulic bounds for the calculation below. Recheck simultaneous pressures and the force budget before using a candidate ID.</p>'+windowNote(results.map(v=>v?.cap)):'');
  }
+ const trace11=ValveTraceView({eb,btn,field,select,input,pill,table,fmt,notice,csv});
+ let flowView=false,demo11=false;
+ const traceRecord=()=>work.signals.find(x=>x.key===trialKey());
  function dutyPanel(d) {
+    if(flowView)return (demo11?'':slotNav())+trace11.panel(state,traceRecord(),demo11);
     if(motionView)return slotNav()+motionPanel(d);
     if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')}</div>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -6678,7 +7088,7 @@ const ValveWorkspace = (() => {
  function acceptancePanel(){
     const a=A.scales(state),r=trial()||{};
     const control=(k,title,signed=false)=>field(title,input('trial.'+k,r[k]||'',title,'number').replace('min="0"',signed?'':'min="0"'));
-    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('open8','Pressure & opening',false,'link')}${btn('page2','Port duty →',false,'link')}</div>
+    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('open8','Pressure & opening',false,'link')}${btn('flow11','Reverse flow',false,'link')} ${btn('page2','Port duty →',false,'link')}</div>
     <p>Review the installed build at each compatible load. Keep the intended reversal in the phantom trace. Supplier and mechanism averages do not set the limits below.</p>
     <div class="caseScale">${[['Target per mechanical period',fmt(a.target,2)+' mL'],['Total ±2% allowance',fmt(a.volumeTolerance,3)+' mL'],['Period · '+a.beats+(a.beats===1?' beat':' beats'),fmt(a.periodMs,2)+' ms'],['Hold after each move',a.holdMs?fmt(a.holdMs,2)+' ms':'No hold']].map(([name,value])=>'<div>'+name+'<b>'+value+'</b></div>').join('')}</div>
     <p class="fine">At ${state.q} L/min and ${state.h} beats/min the external mean has ±${fmt(a.flowTolerance,3)} L/min for error and uncertainty together. A hold is a command interval. Actual seating must be measured.</p>
@@ -6768,7 +7178,7 @@ const ValveWorkspace = (() => {
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Analytical checks only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2){if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
+    if(page===2){if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -6793,8 +7203,12 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
-      saveBlob(JSON.stringify(file,null,2),'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
+      const saved=JSON.stringify(file,null,2);
+      if(new Blob([saved]).size>8000000){
+        tell('This study exceeds 8 MB. Keep each original trace separately and shorten the pasted buffer around the period before saving.');return;
+      }
+      saveBlob(saved,'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
     }
     if(cmd==='discard'){
        $('vstatus').innerHTML='Remove this offer from the local draft? '+btn('removeOffer','Remove offer')+' '+btn('keepOffer','Keep offer');
@@ -6866,6 +7280,17 @@ const ValveWorkspace = (() => {
          return x;
        });
     }
+    if(latest&&file.work.signals!==undefined){
+      check(Array.isArray(file.work.signals));
+      const keys=new Set();
+      fresh.signals=file.work.signals.map(r=>{
+         check(typeof r.key==='string'&&!keys.has(r.key));keys.add(r.key);
+         const z={key:r.key};
+         for(const k of trace11.names)if(r[k]!==undefined){check(trace11.validate(k,r[k]));z[k]=r[k];}
+         return z;
+      });
+    }
+    check(file.flowView==null||file.flowView===false||latest&&file.flowView===true&&file.page===2&&file.motion==null&&file.openingPort==null);
     if(latest&&file.work.motion!==undefined){
       check(Array.isArray(file.work.motion));
       const seen=new Set();
@@ -6885,6 +7310,7 @@ const ValveWorkspace = (() => {
       file.motion.length===2&&at(file.motion[0],12)&&at(file.motion[1],5));
     demand(pump);
     if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
+    flowView=file.flowView===true;demo11=false;
     motionView=file.motion!=null;
     [modelIndex,eventIndex]=file.motion||[2,1];
     openingView=!motionView&&file.page===2&&file.openingPort!=null;
@@ -6897,11 +7323,18 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='export11'){
+      trace11.refresh(state,traceRecord(),demo11,demo11?'Example':slots[slot]);return;
+    }
     if(cmd==='show10'){
        $('dynamics10').open=true;$('dynamics10').scrollIntoView({block:'start'});return;
     }
     if(cmd==='export9')return exportMotion();
-    if(cmd==='motion9'||cmd.startsWith('jump9_')){
+    if(cmd.startsWith('page')||['motion9','open8','accept','demand8'].includes(cmd)||cmd.startsWith('jump9_')){flowView=false;demo11=false;}
+    if(cmd==='flow11'||cmd==='demo11'){
+       page=2;motionView=false;openingView=false;flowView=true;demo11=cmd==='demo11'&&!demo11;
+    }
+    else if(cmd==='motion9'||cmd.startsWith('jump9_')){
        if(cmd!=='motion9')modelIndex=n;
        page=2;openingView=false;motionView=true;
     }
@@ -6941,6 +7374,14 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='sig'){
+       if(!flowView||demo11||!trace11.names.includes(i))return;
+       const next=el.validity.valid?v:'';
+       if(!trace11.validate(i,next))return;
+       let r=traceRecord();
+       if(!r){r={key:trialKey()};work.signals.push(r);}
+       r[i]=next;trace11.refresh(state,r,false);return;
+    }
     if(key==='model9'){modelIndex=M9.ids.indexOf(v);return;}
     if(key==='event9'){eventIndex=Number(v);return;}
     if(key==='geo'&&fields9.includes(i)){
@@ -6992,7 +7433,7 @@ const ValveWorkspace = (() => {
     s[key]=v;
  }
  host.addEventListener('input',e=>{
-   if(e.target.tagName==='INPUT'&&e.target.dataset.vkey)edit(e.target);
+   if(['INPUT','TEXTAREA'].includes(e.target.tagName)&&e.target.dataset.vkey)edit(e.target);
  });
  host.addEventListener('change',async e=>{
     const el=e.target;

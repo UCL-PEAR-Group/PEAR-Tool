@@ -1,10 +1,81 @@
 # V2 piston pump · visual prototype handler
 
-**Study 10 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 11 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
-**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Reverse flow, seating and stroke recovery · Study 11
+
+**Decision for S03 and S05.** A first-contact deadline from Study 10 leaves the reverse volume unresolved. Recover it from a signed, synchronised trace. Use external outlet branches once when changing the stroke. Keep inlet performance, seating and the waveform at the phantom as separate requirements. A correct mean does not settle S06.
+
+Open **Valves → Port duty → Reverse flow**. The **Worked example** uses an independent set of numbers. Return to the trace to edit your own case. Use **Results · CSV** for a summary and **Download study** for the underlying inputs. There is one trace record per build and pump setting. Save before replacing it. The example never changes that record. The worksheet makes no changes to geometry, net ratios, gate decisions or procurement.
+
+### Measurement and evidence
+
+- Record the build, component orientation, seal and preload, analogue density and temperature, hydraulic load, tap positions, probe direction, timestamps, sampling, bandwidth, delay and zero checks in a trace revision. Keep the original acquisition and processing script. Use a common density basis at every plane. Observe actual travel independently of commanded travel.
+- Paste samples as comma- or tab-separated numbers. The first header is **ms** relative to advance start. Subsequent headers are distinct active channels from **CI, CO, RI, RO, OUT**, in any order, signed in L/min. CI and RI are positive into their respective chambers. CO and RO are positive out. OUT is positive into the external circuit. Exclude vented rear channels in Mode I. Keep the phantom measurement independent.
+- Start at or before 0 ms and bracket the end of one verified mechanical period. The worksheet clips to T = 60,000 n/H ms with H in beats/min. Use n = 2 in Mode II and n = 1 otherwise. Reject mismatched actual periods or process separately on the measured clock. The worksheet cannot establish periodicity. Numeric fields use a decimal point. No blank samples, quoted cells, duplicate times or extrapolation. The limits are 50,000 samples, 1,000,000 characters per trace and an 8 MB saved study. These are software limits only.
+- Identify four times for each local channel on that clock. Use physical closing onset, first contact, stable seating after the last rebound, and next intended opening of the same valve. Record any unintended reopening and re-evaluate the stable marker. If a window crosses T, enter increasing times beyond T and enable wrapping only after confirming a repeating cycle. Otherwise only the complete-period totals survive. Preserve the start-of-closure event within [0,T). If a repeat cannot be justified, re-reference the window or inspect the continuous record separately.
+- The opposing path may open at a different time. Its earliest opening minus stable seat minus agreed guard gives the separation margin (F2.441). Use the expanded uncertainty of that difference once. Guard and time uncertainty serve different purposes. Keep the control command and actual isolation measurements. Test stop transients and holds separately.
+
+**Why separate the observations.** [De Gaetano et al., 2015, p. 603, Eqs. 4–5](https://doi.org/10.5301/ijao.5000452) integrate backward flow and define a volume ratio. [Schröter et al., 2022, Table 1](https://www.mdpi.com/1648-9144/58/11/1695) report closing and leakage volumes separately. Their prototypes C2.1 and C5 change in opposite directions on these measures. [Herbertson et al., 2011, Results and Figs. 4 and 6](https://pmc.ncbi.nlm.nih.gov/articles/PMC5413151/) observe rebound after impact. Local velocity cannot be substituted for port flow. [Retta et al., 2017, abstract](https://pubmed.ncbi.nlm.nih.gov/28544834/) report variation across duplicators and recommend a comparable reference valve. These studies inform the measurement method. Their test fluids, acceptance limits and timings are not PEAR inputs.
+
+### Reduce the signed trace
+
+For each pair of samples (t₁,q₁) and (t₂,q₂), interpolate linearly at any event crossing the segment. Split an opposite-sign pair also at t₀ = t₁ + (t₂ − t₁) |q₁|/(|q₁| + |q₂|). Integrate each resulting segment in mL as **(q₁ + q₂)(t₂ − t₁)/120**. The factor 120 combines trapezoidal averaging and the conversion from L/min × ms. Accumulate positive contributions as F and magnitudes of negative contributions as R. Check that N = F − R equals the integral of the original signed segments (F2.442, F2.497). For each window report reverse duration, peak reverse magnitude and the two directional volumes. Sum disjoint windows including all remaining times. A linear −2 to +2 L/min crossing in 60 ms gives 0.5 mL each way, despite zero net.
+
+Use the full confirmed seated dwell for the mean directional rates, 60,000 F_seat/dwell and 60,000 R_seat/dwell in mL/min. A zero-duration observation gives no rate. Establish differential pressure, the measurement plane, storage, member motion and bypass effects before attributing a transfer to a leak. F2.451 permits adding disc-swept volume to gap reflux only with the specified simultaneous signs and storage assumptions. Never add it to an already measured port total.
+
+**Uncertainty.** With a justified continuous flow envelope ±ε in L/min, the reverse volume lies between the integrals of the negative magnitudes of q + ε and q − ε. With only final seat uncertain, integrate from its latest admissible time for the lower bound and earliest for the upper, clipped to first contact and next own opening. The combined version applies both changes. Other times are held fixed. Shared boundaries only redistribute volume, so adding separate upper bounds misstates the period. These deterministic bounds differ from the expanded uncertainties of the mean and timing margin.
+
+A constant zero offset δ changes signed volume by δT/60 mL. A point-sample error specification alone cannot bound missed reversals. Even two exact zeros h ms apart can hide a triangular reversal of S h²/240 mL if the independently established slope ceiling is S (L/min)/ms. This follows by integrating a triangle of height S h/2. Check bandwidth and zero drift, then recompute on refined acquisition and confirm convergence of timing, signs, peaks and volumes against agreed resolution. Plot binning preserves local extremes for display. All raw intervals enter the integrals.
+
+### Resolve the circuit before changing the bore
+
+For periodic inventories, no unmetered net sources or losses and fixed reference density, compare signed totals, including the cap and rear residuals N_CI − N_CO and N_RI − N_RO. Treat each difference as an observation to explain. Gross and reverse volumes need not match across storage, moving interfaces or junctions.
+
+| Mode | External for sizing | Additional check |
+|---|---|---|
+| I | CO only | CI checks refill separately. Rear is vented. |
+| II | CO and RO over both beats | Check each beat, both holds and both face deliveries. Integrate the instantaneous sum separately. Its reverse magnitude can be smaller than R_CO + R_RO. OUT can differ again if the line stores fluid. |
+| III | CO, which is O₂ | RO feeds CI. Periodic make-up for the transfer line alone is N_CI − N_RO. For line plus cap use N_CO − N_RO (F2.629). Their difference is the cap residual. A negative input requires a sink. Verify the actual route and timing. |
+
+For a target Q in L/min use V* = 1,000 nQ/H mL per period. At OUT check mean delivery as 60 N_OUT/T in L/min. The PDS P01 arithmetic is |mean − Q| + UQ ≤ 0.02 Q, with expanded uncertainty UQ in L/min (F2.461–462). One record is a diagnostic. Verify repeatability separately. The 2% is neither a per-valve budget nor a limit on physiological reversal.
+
+### Conditional geometry and drive calculation
+
+For actual ID D, rod OD d and one-way travel S in mm use cap area A_c = πD²/4, rear area A_r = π(D² − d²)/4 in mm². The measured swept volume W_i = A_i S/1,000 mL. For external branches compute gross ratio g_i = F_i/W_i and measured net efficiency η_i = (F_i − R_i)/W_i (F2.463). A gross ratio above one is possible. Investigate through-flow and fluid storage. Select one of these local sensitivity assumptions.
+
+1. **Freeze gross ratios and reverse mL per period.** Define K = Σ(g_i A_i)/1,000 in mL/mm and R = ΣR_i at the same branches. From V* = K S_req − R obtain S_req = (V* + R)/K. Relative to zero explicit reversal the travel increment is R/K. Relative to the observed case it is S_req − S (F2.464–465). For a loaded travel ceiling L, the largest branch R recoverable at the exact mean is K L − V*. A negative result is a shortfall even with zero reversal. Also check the minimum attainable travel (F2.471). This single constraint cannot assign an event budget.
+2. **Freeze measured net efficiencies.** S_req = 1,000 V*/Σ(η_i A_i). Do not deduct any reverse volume again. Withhold this comparison when any measured face delivery is non-positive.
+
+For fixed rod OD at travel L, rearrange the gross expression to obtain **D² = [4,000(V* + R)/(πL) + g_r d²]/(g_c + g_r)**. For fixed b = d/D instead, **D² = 4,000(V* + R)/{πL[g_c + g_r(1 − b²)]}**. Put g_r = 0 outside Mode II. Enforce D > d and check positive delivery for every face. These are conditional hydraulic dimensions. Recheck valve footprints, rod clearance, seal glands, wall strength, actuator limits and measured g_i and R_i at a new geometry.
+
+At unchanged quintic timing with drive ratio G motor rev per screw rev, lead l mm/rev and move duration t seconds, the change in motor turns is u = ΔS G/l. Changes in peak magnitudes are **112.5 u/t rpm** and **20π u/(√3 t²) rad/s²** (F2.466–467). Multiply the latter by a separately established motor-referred equivalent inertia J in kg·m² for the change in peak inertial torque in N·m. Count translating mass once. Speed and acceleration peaks occur at different times. Re-evaluate friction, pressure load, transmission efficiency, current, hold and braking on the actual cycle.
+
+### Reproducible check
+
+The independent **Worked example** uses synthetic vertices. It is not a measured motion, a predicted trajectory or an assumed valve rating. Set Mode I, 5 L/min, 70 beats/min, 40% ejection, 60 mm ID, rod ratio 0.20, observed travel and ceiling both 25.5 mm, 12 mm/rev lead and direct drive. OUT is deliberately identical to CO.
+
+```csv
+ms,CO,OUT
+0,0,0
+160,27,27
+320,0,0
+335,-2.6,-2.6
+350,0,0
+355,-1.8,-1.8
+360,0,0
+560,-0.06,-0.06
+760,0,0
+858,0,0
+```
+
+Mark 320, 350, 360 and 850 ms. Use conflict 375 ms, guard 5 ms, gap uncertainty 1 ms, seat timing ±1 ms and continuous flow error ±0.01 L/min solely for this check. Reverse volumes are 0.65, 0.15, 0.20 and 0 mL. F = 72 mL, R = 1 mL, N = 71 mL, mean 4.97 L/min. Exact target 71.429 mL. K = 72/25.5 mL/mm. Target travel is 25.652 mm, 0.152 mm beyond the input, or ID 60.178 mm for fixed travel. Holding η fixed gives 25.654 mm. No actual size, inertia or leakage limit is selected.
+
+**Verification and next decision.** [Numerical tests](valves/reversal.test.cjs) exercise exact crossings, time clipping, cyclic splits, signed conservation, constant-offset bounds, paired cancellation, mode mapping, both diameter formulae and drive scaling. [Interface checks](valves/smoke.js) cover save/restore, the independent example, data isolation and export. Next calibrate on a known reference, repeat after remounting at matched working and limiting duties, then reserve independent valve specimens and loads to test the assumed gross ratios and reversal. Keep 7 L/min at 180 beats/min as a separate stress check. No valve has passed a gate on these inputs.
 
 ## Force and timing · Study 10
 
@@ -313,6 +384,7 @@ node valves/limits.test.cjs
 node valves/opening.test.cjs
 node valves/motion.test.cjs
 node valves/dynamics.test.cjs
+node valves/reversal.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

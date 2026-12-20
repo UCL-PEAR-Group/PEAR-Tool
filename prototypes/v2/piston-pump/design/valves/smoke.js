@@ -162,6 +162,28 @@
     check(field('geo.ref').value==='Trial geometry'&&field('model9').value==='M03','Motion study restore');
     await restore({...motionDoc,motion:[12,4]});check(text().includes('Study unchanged'),'Invalid mechanism index');
     await restore(opDoc);press('motion9');check(!field('geo.ref').value,'Old study has no geometry');
+    press('flow11');press('demo11');
+    check(get8('curve11').includes('71.000')&&get8('events11').includes('0.65000')&&
+      get8('sizing11').includes('25.6518')&&panel.querySelector('.traceChart'),'Worked example and plot');
+    press('demo11');check(!field('sig.raw').value,'Demo isolation');
+    const raw11='ms,CO,RO,OUT\n0,5,-1,4\n2000,-1,5,4';
+    set('sig.raw',raw11);
+    check(!panel.querySelector('.traceChart'),'Unreferenced trace');
+    set('sig.ref','Synthetic pair');
+    for(const [k,v] of Object.entries({COstart:1400,COhit:1500,COseat:1600,COend:1750,
+       COseatU:1,COopp:1640,COguard:2,COgapU:1,COepsilon:.02,S:25,L:27,inertia:.001,basis:'fixed'}))set('sig.'+k,v);
+    check(get8('sizing11').includes('Δ inertia')&&get8('volume11').includes('Hold 2')&&get8('volume11').includes('hides')&&get8('volume11').includes('Beat 2'),'Two-beat trace');
+    check(get8('events11').includes('verified repeating cycle'),'No unverified wrap');set('sig.COrepeat','yes');
+    check(get8('events11').includes('38.000 ms')&&get8('events11').includes('timing and flow'),'Gap and uncertainty');
+    set('sig.port','OUT');check(!field('sig.OUTseat')&&get8('events11')==='','No common seat inference');
+    set('sig.port','CO');check(field('sig.COseat').value==='1600','Event recall');
+    press('export11');check(file.includes('Synthetic pair')&&file.includes('Seated')&&file.includes('Beat 2'),'Trace CSV');
+    press('slot1');check(field('sig.ref').value==='','Trace build scope');press('slot0');
+    press('save');const flowDoc=JSON.parse(file);
+    set('sig.raw','ms,CO\n0,1\n0,1');check(get8('curve11').includes('strictly'),'Time order');
+    await restore(flowDoc);check(field('sig.raw').value===raw11&&field('sig.COseat').value==='1600','Trace restore');
+    await restore({...flowDoc,flowView:42});check(text().includes('Study unchanged'),'Reject invalid view');
+    press('page2');press('motion9');
     press('open8');
     act('mode2');check(!panel.querySelector('[data-v="port8_0"]')&&!!panel.querySelector('[data-v="port8_2"]'),'Unresolved transfer');
     act('mode1');press('demand8');
