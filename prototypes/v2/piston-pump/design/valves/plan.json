@@ -9,9 +9,9 @@
     "owner": "",
     "date": "",
     "dependency": "M01–M12",
-    "action": "Check whether a report covers a part, a family or an analogue.",
+    "action": "Keep one technical record per design or cohort. Check the matching conditions for each mean. Log supplier offers separately.",
     "done": "Every record has its own sources, limitations and a test question.",
-    "evidence": "Specifications · M01–M12"
+    "evidence": "Mechanisms · Source sheets · M01–M12"
   },
   {
     "id": "V02",
@@ -162,8 +162,8 @@
     "status": "Blocked",
     "owner": "",
     "date": "",
-    "dependency": "At least two eligible builds and a common decision basis",
-    "action": "Discuss the units, reference levels, direction and overlap of C1–C10 before eliciting priorities.",
+    "dependency": "At least two different eligible mechanisms for the same function, each supported by an eligible build on the common duty pack",
+    "action": "Discuss units, reference levels, direction and overlap of C1–C10. Compare mechanisms first. Compare supplier terms separately for the exact design.",
     "done": "Archive agreed value scales, weight rationale and sensitivity plan. Preserve superseded assumptions and the decision revision.",
     "evidence": ""
   }

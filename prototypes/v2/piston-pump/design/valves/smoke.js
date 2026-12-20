@@ -25,6 +25,36 @@
   }
   try {
     await new Promise(res=>setTimeout(res,300)); act("view5");
+    check(panel.querySelectorAll('tbody tr').length===12,'Mechanism rows');
+    check(text().includes('9 means across 6')&&!text().includes('Genebre')&&!text().includes('All Valves'),'Mechanism unit of comparison');
+    press('means');const initial=file;
+    check(name==='PEAR_Valve_mechanisms.csv'&&initial.includes('3.55')&&initial.includes('4.6')&&!initial.includes('P18'),'Means export');
+    press('basis');check(text().includes('10 criteria'),'Criterion hierarchy');
+    press('page5');check(panel.querySelectorAll('tbody tr').length===3,'Leads');
+    press('parts');check(panel.querySelectorAll('tbody tr').length===17&&!text().includes('Poli-Valve'),'Orderable records');
+    press('enquire03');check(field('offer.3.product').value==='P03','Part link');
+    set('offer.3.qty','5');set('offer.3.pack','4');set('offer.3.price','13.25');set('offer.3.vat','VAT excluded');
+    check(!text().includes('£26.50'),'No assumed free delivery');
+    set('offer.3.delivery','0');
+    check(text().includes('£26.50')&&text().includes('8 units'),'Pack cost');
+    set('offer.3.seller','Test supplier');
+    press('copyOffer');check(field('offer.4.product').value==='P03'&&field('offer.4.price').value==='','Separate offer');
+    set('offer.4.seller','=1+1');press('offers');press('offerCsv');
+    check(file.includes("'=1+1")&&file.includes('80208-04')&&file.includes('26.5'),'Offers CSV');
+    press('save');const quoteDoc=JSON.parse(file);
+    press('addOffer');await restore(quoteDoc);
+    check(text().includes('Test supplier')&&text().includes('£26.50')&&panel.querySelectorAll('tbody tr').length===5,'Quote restore');
+    const invalid=JSON.parse(JSON.stringify(quoteDoc));
+    invalid.work.offers[0].product='P20';await restore(invalid);
+    check(text().includes('Study unchanged'),'Study specimen rejected');
+    press('editOffer4');press('discard');press('keepOffer');check(field('offer.4.seller').value==='=1+1','Keep offer');
+    press('discard');press('removeOffer');check(panel.querySelectorAll('tbody tr').length===4,'Remove offer');
+    press('page0');press('means');check(file===initial,'Offer edits affected means');
+    const legacy={...quoteDoc,page:0,format:'PEAR-valves-1',catalogue:'2026-12-20.1'};
+    delete legacy.work.offers;await restore(legacy);
+    check(text().includes('Study 03 restored'),'Legacy import');
+    press('page5');check(panel.querySelectorAll('tbody tr').length===3,'Legacy default leads');
+    press('page0');
     for(let i=0;i<12;i++){
       press('select'+i);
       check(panel.querySelector('article h2').textContent.includes('M'+String(1+i).padStart(2,'0')),'Wrong mechanism');
@@ -34,7 +64,7 @@
       check(panel.querySelectorAll('article a').length>=4,'Sources');
     }
     press('overview');check(panel.querySelectorAll('tbody tr').length===12,'Overview');
-    press('download');check(file.includes('UM 250.001') && name.endsWith('.csv'),'Facts export');
+    press('atlas');press('download');check(file.includes('UM 250.001') && name.endsWith('.csv'),'Facts export');
     press('page1');press('slot3');press('pattern3');
     check(text().includes('Excluded') && text().includes('GF 562'),'Exclusion demonstrator');
     press('slot0');set('name','Review');set('revision','R1');
@@ -58,7 +88,7 @@
     check(text().includes('-33.11')&&text().includes('-1.00'),'Signed margins and measured zeros');
     state.D=64;refresh();check(field('trace').value===''&&text().includes('retained'),'Modified assembly');
     state.D=60;refresh();check(field('trace').value==='Test only','Restored assembly');
-    press('page3');check(panel.querySelectorAll('details').length===16,'Requirements');
+    press('page3');press('checks');check(panel.querySelectorAll('details').length===16,'Requirements');
     press('criteria');check(panel.querySelectorAll('table')[1].querySelectorAll('tbody tr').length===10,'Criteria');
     press('page4');press('stage1');set('task.2.owner','Reviewer');set('task.2.status','In progress');
     press('save');const doc=JSON.parse(file);

@@ -1,0 +1,23 @@
+[
+  {
+    "product": "P03",
+    "seller": "All Valves",
+    "sku": "80208-04",
+    "url": "https://www.allvalves.co.uk/valve-actuator/1-2-wafer-check-valve-single-disc-ss-ss-",
+    "note": "½ in · 2415 listing. Confirm exact variant, current drawing and order unit."
+  },
+  {
+    "product": "P04",
+    "seller": "All Valves",
+    "sku": "80212-04",
+    "url": "https://www.allvalves.co.uk/actuator-valves/check-valve-genebre-2430-swing-check-valve-bsp",
+    "note": "½ in BSP · 2430 listing. Confirm exact variant, box quantity and price per valve."
+  },
+  {
+    "product": "P02",
+    "seller": "MyTub",
+    "sku": "612654",
+    "url": "https://www.mytub.co.uk/georg-fischer-upvc-ball-check-valve-562-epdm-z-20-161562002-product-612654",
+    "note": "Hold. Retailer describes a ball. Verify the guided cone and manufacturer code 161562002 against a current drawing."
+  }
+]

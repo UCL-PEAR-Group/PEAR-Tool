@@ -1,9 +1,9 @@
 /* Offline PEAR valve workspace. All measurements are keyed to the case and the installed configuration. */
 const ValveWorkspace = (() => {
  const host=$('valveWorkspace'), data=JSON.parse($('valveData').textContent);
- const {specs,sections,review,plan,patterns}=data, {ports,demand}=ValveDuty, R=ValveReview;
+ const {specs,sections,review,plan,patterns,catalogue,leads}=data, {ports,demand}=ValveDuty, R=ValveReview;
  const slots=['A17','A18','A19','A20'], portNames=['Cap inlet','Cap outlet','Rear inlet','Rear outlet'];
- const pages=['Specifications','Morphology','Port duty','Matrix','Project'];
+ const pages=['Mechanisms','Morphology','Port duty','Eligibility','Project','Procurement'];
  const stages=['Discover','Define','Develop','Deliver'];
  const phases=['Survey mechanisms and record counterexamples.','Agree the common requirements and pressure planes.','Combine port functions and check inconsistent choices.','Characterise builds, verify the full pack and compare eligible alternatives.'];
  const fluids=['Unspecified','No solid tracers','Solid tracers'];
@@ -21,8 +21,102 @@ const ValveWorkspace = (() => {
  const pill=(t,fail=false)=>`<span class="pill ${fail?'bad':''}">${eb(t)}</span>`;
  const notice=(s,fail=false)=>`<div class="note ${fail?'bad':''}">${eb(s)}</div>`;
  const spec=id=>specs.find(v=>v.id===id);
- const group=()=>({sets:slots.map(R.blank),tasks:plan.map(t=>({...t}))});
- let pending=null,work=group(), page=0, index=0, slot=0, overview=false, sub=0, stage=1, message='';
+ const summaries=ValveMatrices.summarise(catalogue);
+ const subset=id=>summaries.filter(g=>g.id===id);
+ const decimal=x=>x==null?'—':String(+x.toFixed(6));
+ const basis=g=>g.study?'Study groups':'Catalogue';
+ const rowState=id=>id==='M12'?'Excluded for present routing':'Open';
+ const range=g=>g.conflict?'Conflict':g.n===1?'Single value':decimal(g.lo)+'–'+decimal(g.hi);
+ const product=id=>catalogue.products.find(p=>p.id===id);
+ const link=(url,text)=>`<a href="${eb(url)}" target="_blank" rel="noopener noreferrer">${eb(text)} ↗</a>`;
+ function overviewHTML(){
+   const means=summaries.filter(g=>g.mean!=null);
+   return `<div class="row"><h3>Mechanism design matrix</h3><span class="push"></span>
+    ${pill(means.length+' means across '+new Set(means.map(g=>g.id)).size+' mechanisms')}${btn('basis','C1–C10 →',false,'link')}</div>
+    <p>Compare rows only for the same measure and duty. Each mean counts distinct designs or study groups once. A dash means the sample is too small or disputed. Open a mechanism to inspect its evidence.</p>
+    <div class="mechanisms">${table(['Mechanism','<div class="metricRow"><span>Measure and conditions</span><span>Mean</span><span>Range</span><span>n</span></div>','Screen'],
+      specs.map((m,i)=>{
+        const groups=subset(m.id);
+        return [btn('select'+i,eb(m.id+' · '+m.name),false,'link')+'<br><span class="fine">'+(groups.some(g=>g.study)?'Study groups':'Catalogue')+'</span>',
+           '<div class="metricStack">'+groups.map(g=>`<div class="metricRow"><span><b>${eb(g.metric)}</b><br><span class="fine">${eb(g.group)}</span></span><strong>${decimal(g.mean)}</strong><span>${range(g)}</span><span>${g.n}</span></div>`).join('')+'</div>',
+           pill(rowState(m.id),m.id==='M12')];
+      }))}</div>
+    <p>Use source sheets for single observations and limits. M09 averages two published group means. The study used eight prototypes per group. Check pulse performance, plate fit and eligibility on the exact installation before assigning any score.</p>`;
+ }
+ function evidence(id){
+   return `<h3>Observations behind the matrix</h3>
+    ${table(['Measure','Value','Conditions','Design or cohort','Source'],catalogue.observations.filter(o=>product(o.product).mechanism===id).map(o=>{
+      const p=product(o.product);
+      return [eb(o.metric),decimal(o.value),eb(o.group),eb(p.id+' · '+p.manufacturer+' '+p.part)+'<br><span class="fine">'+eb(p.scope)+'</span>',link(p.url,p.id)+'<br>'+eb(o.source)];
+    }))}
+    <p>Each source retains its own specimen, installation and test conditions. Open Procurement for offers on the commercial designs.</p>`;
+ }
+ const purchasable=catalogue.products.filter(p=>!p.study&&p.mechanism!=='M12');
+ const routes=['Unknown','Pending','Approved','Not approved'], taxes=['','VAT included','VAT excluded'];
+ const newOffer=()=>({product:'',seller:'',sku:'',url:'',note:'',quote:'',route:routes[0],date:'',lead:'',qty:'',pack:'',price:'',delivery:'',vat:''});
+ const money=x=>x===null?'—':'£'+x.toFixed(2);
+ const offerText=p=>p.id+' · '+p.manufacturer+' '+p.part;
+ const numericKeys=['qty','pack','price','delivery','lead'];
+ const reviewOffer=o=>{
+   if(!o.product)return 'Check design';
+   if(!o.quote.trim())return 'Unverified lead';
+   if(!o.seller.trim()||!o.sku.trim()||!o.note.trim()||!o.date||!o.lead.trim()||ValveMatrices.amounts(o).total===null)return 'Incomplete';
+   if(work.offers.filter(t=>t.quote.trim().toLowerCase()===o.quote.trim().toLowerCase()).length>1)return 'Repeated ID';
+   return o.route==='Approved'?'Review terms':o.route==='Not approved'?'Route blocked':'Check approval';
+ };
+ let activeOffer=-1, partsView=false;
+ function procurement(){
+   const top=`<div class="row"><div class="choices">${btn('offers','Supplier matrix',!partsView)}${btn('parts','Exact products',partsView)}</div>
+    <span class="push"></span>${btn('offerCsv','Export offers · CSV')}${btn('addOffer','+ Add offer',false,'primary')}</div>`;
+   if(partsView)return top+`<h3>Commercial designs by mechanism</h3>
+    <p>Check the drawing, material, installation and pulse limits for each exact part. Study specimens and the excluded rotary routing have no purchase row.</p>
+    ${table(['Mechanism','Manufacturer and variant','Check before enquiry','Supplier'],purchasable.map(p=>[
+      btn('select'+specs.indexOf(spec(p.mechanism)),eb(p.mechanism+' · '+spec(p.mechanism).name),false,'link'),link(p.url,p.id)+'<br>'+eb(p.manufacturer)+'<br><b>'+eb(p.part)+'</b>',eb(p.scope),btn('enquire'+p.id.slice(1),'Add offer')]))}`;
+   const o=work.offers[activeOffer], p=o&&product(o.product);
+   if(o){
+     const key='offer.'+activeOffer+'.';
+     const cell=(k,label,kind='text')=>field(label,input(key+k,o[k],label,kind));
+     return top+`<div class="row"><h3>Supplier record ${activeOffer+1}</h3><span class="push"></span>${btn('offers','Return to matrix')}</div>
+      <p>Edits stay in your local study. Use a new row for another seller or revised quotation.</p>
+      ${field('Technical record',select(key+'product',o.product,['',...purchasable.map(t=>t.id)],['Choose an exact product',...purchasable.map(offerText)],'Technical record'))}
+      ${p?'<p>'+link(p.url,p.mechanism+' · Drawing or data')+' &nbsp; '+eb(p.scope)+'</p>':''}
+      <div class="four">${cell('seller','Supplier')+cell('sku','Seller SKU')+cell('quote','Quote ID')+cell('date','Quote date','date')}
+      ${cell('qty','Units needed','number')+cell('pack','Units per pack','number')+cell('price','Pack price (£)','number')+cell('delivery','Delivery (£)','number')}
+      ${field('VAT basis',select(key+'vat',o.vat,taxes,['Unspecified',...taxes.slice(1)],'VAT basis'))+cell('lead','Lead (working days)','number')+field('UCL route',select(key+'route',o.route,routes,routes,'UCL route'))}
+      <div class="quoteOutput" id="quoteResult" aria-live="polite">${offerResult(o)}</div></div>
+      ${cell('note','Variant, terms and approval evidence')+cell('url','Supplier URL or quote reference')}
+      <p>Use whole units. Enter 0 only for confirmed free delivery. Use the same VAT basis for both amounts. Confirm pack size, minimum quantity and validity with the supplier.</p>
+      <div class="row">${btn('offers','Return to matrix',false,'primary')}${btn('copyOffer','Another supplier for this product')}<span class="push"></span>${btn('discard','Remove offer')}</div>`;
+   }
+   return top+`<h3>Supplier enquiries and quotes</h3>
+    <p>One row per supplier offer. Listings are leads only. Confirm the exact part and UCL route. Compare the same quantity, currency and tax basis. Offers never change a mechanism mean.</p>
+    ${table(['Design','Supplier / SKU','Quote','Order','Cost','Lead¹','Review',''],work.offers.map((o,i)=>{
+       const p=product(o.product), a=ValveMatrices.amounts(o);
+       const listing=/^https:\/\//i.test(o.url)?link(o.url,'Listing'):eb(o.url);
+       return [p?eb(p.mechanism+' / '+p.id)+'<br><b>'+eb(p.part)+'</b>':'—',
+         eb(o.seller||'—')+'<br>'+eb(o.sku)+' '+listing,eb(o.quote||'—')+'<br>'+eb(o.date),
+         a.packs===null?'—':a.packs+' packs<br>'+a.units+' units',money(a.total)+'<br>'+eb(o.vat),
+         eb(o.lead||'—'),pill(reviewOffer(o),o.route==='Not approved'||reviewOffer(o)==='Repeated ID')+'<br><span class="fine">UCL · '+eb(o.route)+'</span>',
+         btn('editOffer'+i,'Edit')];
+    }))}
+    <p class="fine">¹ Working days from order. A dash indicates missing data.</p>
+    <h3>Checks and evidence</h3>
+    ${work.offers.map((o,i)=>o.note?'<p>'+btn('editOffer'+i,eb((o.product||'Draft')+' / '+(o.seller||'Supplier')),false,'link')+' &nbsp; '+eb(o.note)+'</p>':'').join('')}
+    <p>Costs cover packs and delivery only. Recheck fittings, carriers, testing, machining and installation separately. Download the study to keep changes.</p>`;
+ }
+ function offerResult(o){
+    const a=ValveMatrices.amounts(o);
+    return '<b>'+money(a.total)+'</b> · '+(a.packs==null?'Set pack size':a.packs+' packs / '+a.units+' units')+'<br>'+eb(reviewOffer(o));
+ }
+ function offerCSV(){
+   csv('Valve_offers',[['Quote ID','Design ID','Mechanism','Supplier','Seller SKU','UCL route','Lead time (working days)','Quote date','Evidence','Units needed','Units per pack','Pack price (GBP)','Delivery (GBP)','VAT basis','Packs','Units bought','Order cost (GBP)','Review','Manufacturer','Variant','Supplier link','Data link'],
+     ...work.offers.map(o=>{
+       const p=product(o.product),a=ValveMatrices.amounts(o);
+       return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
+     })]);
+ }
+ const group=()=>({sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
    const params=exportCase(state).settings;
@@ -34,19 +128,10 @@ const ValveWorkspace = (() => {
  const slotNav=()=>`<div class="row"><div class="choices">${slots.map((id,i)=>btn('slot'+i,id,slot===i)).join('')}</div>
      <strong>${eb(current().name||'Untitled build')}</strong>${pill(setup().label,setup().fail.length)}
      <span class="push"></span>${btn('page1','Edit build') + btn('page3','Review gates')}</div>`;
- function overviewHTML(){
-   return `<h3>Published evidence across the twelve mechanisms</h3>
-   <p>Each column preserves the supplier’s definition. A reverse sealing threshold, forward opening differential and operating limit answer different questions. Select an ID to check conditions and sources. Dashes mean evidence is unavailable for the named example.</p>`+
-   table(['Mechanism','Primary example','Geometry or interface','Opening or sealing','Flow or test point'],
-   specs.map((m,i)=>[btn('select'+i,eb(m.id+' · '+m.name),false,'link'),eb(m.reference),...m.index.map(j=>{
-     if(!j)return '—';let v=m.facts[j-1];
-     return `<b>${eb(v.field)}</b><br>${eb(v.value)} ${source(m,v.source)}`;
-   })]));
- }
  function profiles(){
    const v=specs[index];
-   const top=`<div class="row"><div class="choices">${btn('atlas','Mechanism sheets',!overview)}${btn('overview','All 12',overview)}</div>
-     <span class="push"></span>${btn('download','Export facts · CSV')}</div>`;
+   const top=`<div class="row"><div class="choices">${btn('overview','Design matrix',overview)}${btn('atlas','Source sheets',!overview)}</div>
+     <span class="push"></span>${overview?btn('means','Export means · CSV'):btn('download','Export facts · CSV')}</div>`;
    if(overview)return top+overviewHTML();
    const menu=specs.map((u,i)=> ([0,9,11].includes(i)?'<small>'+u.family+'</small>':'')+
      btn('select'+i,'<span>'+u.id+'</span>'+eb(u.name),i===index)).join('');
@@ -55,6 +140,7 @@ const ValveWorkspace = (() => {
     <div class="detail"><figure><img src="data:image/png;base64,${sections[v.id]}" alt="${eb(v.illustration)}">
       <figcaption>Orange shows the moving part. Teal shows flow. ${index===8?'End view.':index===11?'Two routes.':'Section view.'} Schematic only.</figcaption></figure>
       <div><small>Operating principle</small><p>${eb(v.principle)}</p></div></div>
+    ${evidence(v.id)}
     <h3>${eb(v.example)}</h3><p>${eb(v.context)}</p>
     ${table(['Property','Reported value','Basis and applicability','Ref.'],v.facts.map(k=>[eb(k.field),'<b>'+eb(k.value)+'</b>',eb(k.condition),source(v,k.source)]))}
     <h3>Installation and limits</h3>
@@ -121,12 +207,12 @@ const ValveWorkspace = (() => {
  }
  function matrix(){
     return `<div class="row"><div class="choices">${btn('checks','16 requirements',sub===0)}${btn('criteria','10 criteria',sub===1)}</div><span class="push"></span>${btn('matrixcsv','Export basis · CSV')}</div>
-     <h3>Entry to the selection matrix</h3>
+     <h3>Eligibility of installed configurations</h3>
      ${table(['Row','Build','CI / CO / RI / RO','Screen','Evidence'],work.sets.map((s,i)=>{
        const a=R.assess(s,state,specs);
        return [btn('go'+i,slots[i],false,'link'),eb(s.name||'—'),s.ports.map(p=>p.id||'—').join(' / '),pill(a.label,!!a.fail.length),eb(a.fail[0]||a.open[0]||'Enter the signed record in Evidence.')];
      }))}
-     <p>Use Assembly C:L of PEAR_Valve_Eligibility.xlsx for A17–A20. Each row represents an installed build. Record the limiting port, case, phase, units, uncertainty, source, key and reviewer in Evidence. Recheck the entire duty pack at each revision. The workbook controls eligibility and requires two distinct eligible sets before comparison. This viewer does not set passes.</p>
+     <p>These rows check physical builds. Keep the mechanism comparison under Mechanisms and the commercial comparison under Procurement. Use Assembly C:L of PEAR_Valve_Eligibility.xlsx for A17–A20. Each row represents an installed build. Record the limiting port, case, phase, units, uncertainty, source, key and reviewer in Evidence. Recheck the entire duty pack at each revision. The workbook controls eligibility and requires two distinct eligible sets before scoring. A mechanism comparison also needs distinct eligible mechanisms. This viewer does not set passes.</p>
      ${sub?'<h3>Measure each consequence once</h3><p>Original pump hierarchy from PEAR funding bid, Table B.1. Assign no weights until the team agrees limits, reference levels, trade-offs and overlap. No mechanism has a score.</p>'+
        table(['Criterion','Reason and checks','Proposed measure','Interpretation'],review.criteria.map(([id,name,,checks,why,measure,overlap])=>['<b>'+id+' · '+eb(name)+'</b>',eb(why)+'<br>'+eb(checks),eb(measure),eb(overlap)])):
        '<h3>Mandatory checks across compatible cases</h3>'+review.gates.map(([id,area,title,measure,rule,basis])=>`<details><summary>${id} &nbsp; ${eb(title)} <span>· ${eb(area)}</span></summary><p>${eb(measure)}</p><p><b>Acceptance</b> &nbsp; ${eb(rule)}</p><small>${eb(basis)}</small></details>`).join('')}`;
@@ -154,14 +240,14 @@ const ValveWorkspace = (() => {
  }
  function renderPanel(restore=false){
     const scroll=host.querySelector('.scroll')?.scrollTop||0;
-    const a=state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan'][page];
+    const a=state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
     const cards=[['Peak demand',fmt(d.peak)+' L/min'],['Travel',d.travel==null?'Set ID':fmt(d.travel)+' mm'],['Common passage',a.db==null?'Set bore':fmt(a.db)+' mm'],[d.tr?'Deficit':d.two?'Each hold':'Fill window',d.tr?fmt(d.deficit)+' mL':fmt(d.two?d.hold:d.rows[0].ms,1)+' ms']];
     host.innerHTML=`<div class="bar row"><h2>Valve study</h2><span class="push"></span>
       <span class="fine">Local draft</span>${btn('load','Open study')}${btn('save','Download study',false,'primary')}<input type="file" hidden id="studyFile" accept=".json"></div>
       <div class="band">${cards.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>
       <nav class="row tabs" aria-label="Valve study">${pages.map((n,i)=>btn('page'+i,n,i===page)).join('')}</nav>
       <div role="status" id="vstatus">${eb(message)}</div>
-      <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project][page](d)}</div>
+      <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Static demand only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
     if(page===2)showMargins();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
@@ -186,10 +272,19 @@ const ValveWorkspace = (() => {
     }
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
-      const file={format:'PEAR-valves-1',catalogue:'2026-12-20.1',time:new Date().toISOString(),
+      const file={format:'PEAR-valves-2',catalogue:'2026-12-20.2',time:new Date().toISOString(),
         pump:exportCase(state),slot,index,page,stage,sub,overview,work};
       saveBlob(JSON.stringify(file,null,2),'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
     }
+    if(cmd==='discard'){
+       $('vstatus').innerHTML='Remove this offer from the local draft? '+btn('removeOffer','Remove offer')+' '+btn('keepOffer','Keep offer');
+       return;
+    }
+    if(cmd==='keepOffer')return tell('Offer retained.');
+    if(cmd==='offerCsv')return offerCSV();
+    if(cmd==='means')return csv('Valve_mechanisms',[['ID','Mechanism','Measure and unit','Matched conditions','Distinct n','Minimum','Mean','Maximum','Evidence','Sample','Screen'],
+      ...summaries.map(g=>[g.id,spec(g.id).name,g.metric,g.group,g.n,g.mean==null?'':g.lo,g.mean==null?'':decimal(g.mean),g.mean==null?'':g.hi,
+       g.conflict?'Conflict':g.n<2?'One design':'Comparable',basis(g),rowState(g.id)])]);
     if(cmd==='download')return csv('Valve_facts',[['ID','Mechanism','Examples','Field','Value','Condition','Source','Locator','URL','Applies to','Mounting','Risk','Mitigation','Test','Open questions'],
       ...specs.flatMap(m=>m.facts.map(f=>{const s=m.sources[f.source-1];return [m.id,m.name,m.example,f.field,f.value,f.condition,s.title,s.locator,s.url,m.context,m.mount,m.risk,m.mitigation,m.test,m.gaps.join(' | ')];}))]);
     if(cmd==='row'){
@@ -206,7 +301,8 @@ const ValveWorkspace = (() => {
     const check=ok=>{if(!ok)throw Error('Choose a complete PEAR valve study for this catalogue revision.');};
     const string=v=>typeof v==='string'&&v.length<=380;
     const at=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
-    check(file.format==='PEAR-valves-1'&&file.catalogue==='2026-12-20.1'&&at(file.index,12)&&at(file.slot,4)&&at(file.page,5)&&at(file.stage,4)&&at(file.sub,2)&&typeof file.overview==='boolean');
+    const legacy=file.format==='PEAR-valves-1'&&file.catalogue==='2026-12-20.1';
+    check((legacy||file.format==='PEAR-valves-2'&&file.catalogue==='2026-12-20.2')&&at(file.index,12)&&at(file.slot,4)&&at(file.page,legacy?5:6)&&at(file.stage,4)&&at(file.sub,2)&&typeof file.overview==='boolean');
     const pump=importCase(file.pump), fresh=group();
     check(file.work.sets.length===4 && file.work.tasks.length===plan.length);
     file.work.sets.forEach((s,i)=>{
@@ -219,14 +315,36 @@ const ValveWorkspace = (() => {
       check(t.id===plan[i].id && zones.includes(t.zone)&&statuses.includes(t.status)&&[t.owner,t.date,t.evidence].every(string));
       for (const k of ['zone','status','owner','date','evidence'])fresh.tasks[i][k]=t[k];
     });
+    if(!legacy){
+      check(Array.isArray(file.work.offers));
+      fresh.offers=file.work.offers.map(o=>{
+        const row=newOffer();
+        for(const k of Object.keys(row)){check(string(o[k]));row[k]=o[k];}
+        check((!o.product||purchasable.some(p=>p.id===o.product))&&taxes.includes(o.vat)&&routes.includes(o.route));
+        check(numericKeys.every(k=>o[k]===''||o[k].trim()!=='' && Number.isFinite(+o[k]) && +o[k]>=0));
+        check(!o.date||/^\d{4}-\d{2}-\d{2}$/.test(o.date));
+        return row;
+      });
+    }
     demand(pump);
+    activeOffer=-1;partsView=false;
     state={...pump,view:5};work=fresh;slot=file.slot;index=file.index;page=file.page;stage=file.stage;sub=file.sub;overview=file.overview;
-    message='Study restored. The calculations use the saved pump settings.';refresh();
+    message=legacy?'Study 03 restored with three unverified supplier leads. Download to save in Study 04 format.':'Study restored. The calculations use the saved pump settings.';refresh();
  }
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
-    if(cmd.startsWith('page')) page=n;
+    if(cmd.startsWith('page')) {page=n;if(n===0)overview=true;if(n===5){activeOffer=-1;partsView=false;}}
+    else if(cmd==='basis'){page=3;sub=1;}
+    else if(cmd==='removeOffer'&&activeOffer>=0){work.offers.splice(activeOffer,1);activeOffer=-1;}
+    else if(cmd==='parts'||cmd==='offers'){activeOffer=-1;partsView=cmd==='parts';}
+    else if(cmd.startsWith('editOffer'))activeOffer=n;
+    else if(cmd==='addOffer'||cmd==='copyOffer'||cmd.startsWith('enquire')){
+       const row=newOffer();
+       if(cmd.startsWith('enquire'))row.product='P'+String(n).padStart(2,'0');
+       if(cmd==='copyOffer')row.product=work.offers[activeOffer].product;
+       activeOffer=work.offers.push(row)-1;partsView=false;
+    }
     else if(cmd.startsWith('select')){index=n;page=0;overview=false;}
     else if(cmd.startsWith('pattern')) {
        const set=current(), pattern=patterns[n];
@@ -246,6 +364,16 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='offer'){
+       if(host.querySelector('[data-v=removeOffer]'))tell('');
+       const o=work.offers[i];
+       const whole=['qty','pack'].includes(k);
+       const invalid=numericKeys.includes(k)&&(!el.validity.valid||whole&&v!==''&&(!Number.isSafeInteger(+v)||+v<1));
+       o[k]=invalid?'':v;
+       el.setAttribute('aria-invalid',String(invalid));
+       $('quoteResult').innerHTML=offerResult(o);
+       return;
+    }
     if(key==='task'){work.tasks[i][k]=v;return;}
     if(key==='port'){
        const p=s.ports[i];p[k]=k==='sample'?v==='1':v;
