@@ -71,7 +71,7 @@ const ValveTraceView=({eb,btn,field,select,input,pill,table,fmt,notice,csv})=>{
      <details><summary>Assumptions and evidence</summary>
      <p>Study 11 · F2.441–443, 461–465, 471 and 629. Segment edges and zero crossings are interpolated linearly. Confirm timing, repeatability, reference density, pressure differences and bandwidth. Gross forward divided by swept volume can exceed one. Preserve intended reversal at the phantom separately.</p>
      <p>Use the loaded stroke, installed routing and matched fluid. Check storage drift, branching and leakage before using external branches for sizing. No correction is applied to any existing net efficiency.</p></details>
-     <div class="row">${btn('accept','Hydraulic acceptance →',false,'link')}<span class="push"></span>${btn('export11','Results · CSV')}</div>`;
+     <div class="row">${btn('accept','Hydraulic acceptance →',false,'link')} ${btn('wave12','Waveforms →',false,'link')}<span class="push"></span>${btn('export11','Results · CSV')}</div>`;
  }
  // Min/max binning is for display only. Always integrate every raw segment.
  function plot(q,T,tot,id,marks){

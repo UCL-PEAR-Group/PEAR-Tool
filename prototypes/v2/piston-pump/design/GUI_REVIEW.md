@@ -1,10 +1,89 @@
 # V2 piston pump · visual prototype handler
 
-**Study 11 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 12 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
-**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Waveform fidelity and pressure transients · Study 12
+
+**Decision for S06.** Compare the observed waveform with its reference at the same physical plane and time origin. Separate mean, amplitude, shape, phase, peak excursion and intended reversal. A large pressure difference in a short interval may have little influence on the mean. A valve event limit needs a measured link to the affected output.
+
+Open **Valves → Port duty → Waveforms**. The worked example and ideal timing comparison require no rig data. The example is independent of the live settings. The calculations extend F2.478–494 and preserve the Study 11 port balance. No valve is selected, no scores are assigned and the assembly, main derivation and acceptance records are unchanged.
+
+### Record and timing contract
+
+| Plane | Intended comparison | Scalar tracking available |
+|---|---|---|
+| Pump delivery OUT | External delivery, downstream of the outlet branches | Mean flow within 2% of the selected pump setpoint |
+| Pump inlet IN | Declared inlet gauge tap | Non-zero mean pressure within 2% of its target |
+| Systemic arterial SYS | Adopted systemic tap with local pressure and signed flow | Systolic, diastolic and time-mean pressure each within 3% of its own reference |
+| Pulmonary arterial PUL | Local pressure and signed flow | Local peak and shape criteria remain open |
+| Phantom inlet PH | Actual anatomical plane, including intended reversal | Local criteria remain open |
+| Valve tap LOCAL | Closure, pressure minima, overshoot and reversal at a specified tap | Diagnostic only. Use Study 11 for the valve volume partition |
+
+The pump outlet is not automatically an arterial or phantom tap. Confirm exact tubing, side branches, compliance, resistance and measuring positions. Where a pressure and flow pair is unavailable, retain the single measured channel. Never combine unrelated taps for phase.
+
+1. Use one period T = 60,000 n/H ms where H is beats/min and n = 1 in Modes I and III, 2 in Mode II. Verify the actual period, trigger and coverage before comparison. Use advance start as zero. Correct independently calibrated instrumentation delays once. Preserve the raw acquisition and never shift each peak to fit.
+2. Choose the physical plane. Use a common run ID only for matched records. Specify trace and target revisions, mounting, pressure datum and elevation, fluid, temperature, sensor calibration, timing and load. Retain original data and acquisition scripts. A same-run table displays each local comparison without inferring valve causation or a transfer law.
+3. Paste elapsed ms, signed Q in L/min and gauge P in mmHg with the headers **ms,Q,Qref,P,Pref**, **ms,Q,Qref** or **ms,P,Pref**. Use comma or tab separators, decimal points, increasing common timestamps and coverage through both boundaries. Use the union of sample and reference knots if the sources differ. Preserve their time origins and interpolate only within supported ranges. A sparse record cannot exclude unsampled peaks.
+4. Leave unresolved amplitude floors blank. For each channel supply a justified common upper bound on the smallest resolvable centred RMS and absolute Fourier coefficient for both traces. Explicit zero is for exact arithmetic. Enter a predeclared event window and an independent contact time in ms. Report onset or exit outside that interval as censored. Use separate records for additional closures.
+5. Check validity before adopting targets. Unverified input gives descriptive results. An invalid, saturated or trip-affected trace is withheld from tracking. Keep such traces separately for fault review. Changing the run, reference or trace clears the quality and adoption selections. Recheck other retained inputs. A study keeps one record per plane, configuration and pump setting. Archive before replacing. CSV exports the active plane’s metrics. Download study retains the inputs and other planes. The per-trace limits are 50,000 samples and one million characters. The combined file limit is 8 MB.
+
+### Compute on the original time base
+
+For a measured signal y, target r and signed error e = y − r, denote the time mean by mean(·). On a linear segment of width h the signed area is h(e₀ + e₁)/2. Integrate the square exactly as h(e₀² + e₀e₁ + e₁²)/3. Sum, divide by T and take the square root for total RMS error E. Use each signal’s own mean to centre it. Let b = mean(e), Eac = RMS(e − b), A = RMS(y − mean(y)) and Aref the analogous reference amplitude.
+
+- F2.479–481 give **E² = b² + Eac²**. With resolved reference amplitude, relative pulsatile error **D = Eac/Aref**. Gain g = A/Aref and zero-lag correlation ρ satisfy **D² = (g − 1)² + 2g(1 − ρ)**. Correlation alone can conceal a wrong gain. Report errors in physical units even if a normalised measure is unavailable.
+- For two pulses retain both beat windows. At matching local times split their errors into half-sum and half-difference. The sum of their mean squares equals E² over the pair (F2.482). The half-difference exposes alternation lost by averaging. Peak times are from the common trigger. Tied or flat extrema have no unique time. A different peak can become dominant, so a peak-time change alone cannot establish a transit delay. Verify spacing across the next pair on the continuous record.
+- F2.483 defines Yk as the average of y(t) exp(−2πikt/T). The implementation integrates the linear interpolant exactly, including non-uniform intervals. Pressure relative to flow is the argument of Pk times the complex conjugate of Qk. Use degrees wrapped into [−180, 180). Show k = n for beat rate and k = 1 separately in Mode II. Missing or unresolved coefficients suppress a phase claim. A common delay can leave this phase unchanged.
+- Integrate the magnitude of negative flow, splitting at every zero crossing, using the same window for both traces (F2.484). Report measured minus reference in mL, onset, duration, peak and outside-window volume. Check the sign against uncertainty. Preserve intended reversal at the phantom. Study 11 leakage measurements remain separate.
+- For pressure report local extrema and their times, and the maximum and minimum of P(t) − Pref(t) at matching instants. An observed peak already contains captured overshoot. The residual maximum can differ from the difference of two maxima. Keep the native record, signal bandwidth and maximum sample gap. Check pressure and timing convergence on a higher-bandwidth acquisition. Plotting retains extrema per display bin while calculations use all intervals.
+
+**Scalar tracking and repeatability.** PDS-PUMP-001 pp. 1 and 5 and F2.478 require |error| + U ≤ L, with U the expanded uncertainty of that difference and L the allowed absolute scalar error. The worksheet reports inside when this upper bound fits, outside when |error| − U > L, otherwise inconclusive. For Mode II compare both beat extrema and the full-period mean. Use a common conservative uncertainty for like peaks or review them separately. The SYS reference extrema must actually be the adopted targets. A trace with arbitrary reference values cannot define compliance.
+
+Enter one prespecified systolic and diastolic estimate per independent matched run. Between-run CV = 100 × sample SD / mean, using the n − 1 divisor. P06 sets 3% for each estimate. The 1.5% within-duty temporal objective is separate. Two runs permit an estimate but do not establish an adequate sample size. Choose repeats and stabilisation before testing. Do not pool adjacent beats as independent installations.
+
+**Pressure protection is separate.** PDS p. 3 S04 and p. 5 require the worst normal and assessed fault pressures, including overshoot and uncertainty, to stay strictly below the weakest connected derated working pressure. The worksheet sets no protective values. An absolute-pressure assessment requires the measured atmospheric datum and local loss history. A normal gauge trace cannot establish a suction floor, fault protection or cavitation margin.
+
+### Before acquiring traces
+
+The ideal shift comparison uses the Mode I quintic delivery of F2.485–489. It is a separate single-chamber comparison at the selected beat rate even when another installed mode is selected. Let s be the fraction spent ejecting, Th = 60,000/H ms and d = |delay|/(s Th). Use the shortest shift, at most half a beat. For 0 ≤ d ≤ 1 put C(d) = (10/7)(1 − d)⁵(1 + 5d + 9d² + 5d³ + d⁴), zero beyond. Then **D² = 2[C(0) − C(d) − C(1/s − d)]/[C(0) − s]**. The second overlap accounts for the neighbouring beat. The conservative shift bound for an allocated Dlim expressed as a fraction is Th Dlim/K, K = √[120/(10 − 7s)]/s. Enter the allocation as a percentage in the viewer. No allocation is assumed.
+
+At 70 beats/min a 5 ms rigid shift produces 5.95%, 5.01% and 4.42% relative pulsatile errors for 40%, 50% and 60% ejection. Increasing the ejection share shortens refill. The shift is an analytical perturbation of the complete delivery pulse. It is not a limit on valve closing time.
+
+### Transfer a calibrated feature to the mechanism matrix
+
+At one fixed event shape, compensated duty and load, let R be local valve reverse volume in mL, R₀ its baseline, a the signed baseline error of an output feature and c its signed sensitivity per mL. For allowed feature error L, expanded uncertainty U and a verified remainder bound B, require **|a + c(R − R₀)| ≤ L − U − B**. The optional calculation inverts both signs and intersects with the tested range containing R₀ (F2.493–494). A zero slope leaves either the full range or no range. Use only matched paired calibration, retain both endpoints, and verify on independent data. Intersect surviving intervals with hydraulic, drive, timing and other waveform constraints. Avoid converting phantom reversal into valve leakage or counting a shared margin twice.
+
+### Arithmetic example and evidence
+
+Use the worked example with 60 beats/min and one 1,000 ms period. The reference flow triangle is delayed by 20 ms, retaining the negative lobe. The independent pressure difference is a triangle of height 36 mmHg over 408–412 ms. The synthetic marker at 410 ms is for calculation only. The window is 400–500 ms. Input and reference share this table.
+
+```csv
+ms,Q,Qref,P,Pref
+0,0,0,80,80
+20,0,2.6,84,84
+200,23.4,26,120,120
+220,26,23.4,117.333333333,117.333333333
+400,2.6,0,93.333333333,93.333333333
+408,1.56,-0.64,92.266666667,92.266666667
+410,1.3,-0.8,128,92
+412,1.04,-0.96,91.733333333,91.733333333
+420,0,-1.6,90.666666667,90.666666667
+450,-2.4,-4,86.666666667,86.666666667
+470,-4,-2.4,84,84
+500,-1.6,0,80,80
+520,0,0,80,80
+1000,0,0,80,80
+```
+
+Both means are 5 L/min. Flow D is 20.654%. Both negative lobes contain 3.3333 mL. The window misses 0.2667 mL of the delayed return. Mean pressure error is 36 × 4/(2 × 1,000) = 0.072 mmHg. Total pressure RMS error is 36√[4/(3 × 1,000)] = 1.315 mmHg. Pressure peaks change from 120 to 128 mmHg while the largest same-time difference is 36 mmHg. With an illustrative U = 1 mmHg, the mean is inside the 3% arithmetic and the peak is outside. These synthetic records are neither a patient target nor a predicted response.
+
+- [Alavi et al. (2022), Fig. 9 and discussion](https://doi.org/10.1371/journal.pone.0267765) compare pulse pressure at two aortic locations when the ventricular excitation changes. [Di Micco et al. (2022), §3.1, Fig. 5](https://www.mdpi.com/2306-5354/9/3/94) report delay and amplification at the distal probe of a compliant replica. Use local references and characterise the installed load.
+- [Arjunon et al. (2015), Figs. 5–6](https://pmc.ncbi.nlm.nih.gov/articles/PMC4347304/) illustrate both filtered average pressure and cycle-dependent leaflet motion. [Wu et al. (1995), abstract only](https://pubmed.ncbi.nlm.nih.gov/8581200/) report mounting-dependent closure transients. Keep single-event pressure data and mounting details. No physiological or design thresholds are transferred.
+- [Waveform checks](valves/fidelity.test.cjs), [pressure checks](valves/pressure.test.cjs), [combined checks](valves/waveform.test.cjs) and [interface tests](valves/smoke.js) verify the calculations and data handling. For calibration record pressure, flow, plunger position and independent valve motion on the same clock. Repeat at matched loads after remounting, then reserve unseen loads and specimens to test the proposed response. Numerical agreement does not demonstrate bench or clinical validity.
 
 ## Reverse flow, seating and stroke recovery · Study 11
 
@@ -385,6 +464,9 @@ node valves/opening.test.cjs
 node valves/motion.test.cjs
 node valves/dynamics.test.cjs
 node valves/reversal.test.cjs
+node valves/fidelity.test.cjs
+node valves/pressure.test.cjs
+node valves/waveform.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

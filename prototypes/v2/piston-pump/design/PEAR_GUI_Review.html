@@ -4260,7 +4260,7 @@ function header(a){
   if(on)s+=rect(x-6,64,w+10,3.5,C.teal,1.5);
   s+=hit('view'+i,x-12,10,w+24,52,n);
  });
- return s+lab(1415,39,'V2    /    STUDY   11',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
+ return s+lab(1415,39,'V2    /    STUDY   12',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
 }
 function range(a,k,x,y,label,lo,hi,unit,prec,w=249){
  let val=a[k],ratio=(val-lo)/(hi-lo),xx=x+ratio*w;
@@ -6301,7 +6301,7 @@ const ValveTraceView=({eb,btn,field,select,input,pill,table,fmt,notice,csv})=>{
      <details><summary>Assumptions and evidence</summary>
      <p>Study 11 · F2.441–443, 461–465, 471 and 629. Segment edges and zero crossings are interpolated linearly. Confirm timing, repeatability, reference density, pressure differences and bandwidth. Gross forward divided by swept volume can exceed one. Preserve intended reversal at the phantom separately.</p>
      <p>Use the loaded stroke, installed routing and matched fluid. Check storage drift, branching and leakage before using external branches for sizing. No correction is applied to any existing net efficiency.</p></details>
-     <div class="row">${btn('accept','Hydraulic acceptance →',false,'link')}<span class="push"></span>${btn('export11','Results · CSV')}</div>`;
+     <div class="row">${btn('accept','Hydraulic acceptance →',false,'link')} ${btn('wave12','Waveforms →',false,'link')}<span class="push"></span>${btn('export11','Results · CSV')}</div>`;
  }
  // Min/max binning is for display only. Always integrate every raw segment.
  function plot(q,T,tot,id,marks){
@@ -6451,6 +6451,639 @@ const ValveTraceView=({eb,btn,field,select,input,pill,table,fmt,notice,csv})=>{
    }catch(error){fail(error.message);}
  }
  return {names,validate,panel,refresh};
+};
+
+/* Study 12 • PDS P01/P06 and F2.478, 493–494. These are same-plane feature
+ * comparisons, separate from pressure protection or full waveform acceptance. */
+const ValvePressure=(()=>{
+  const {abs,min,max,sqrt}=Math;
+  const finite=Number.isFinite, nn=x=>finite(x)&&x>=0;
+  // Allow round-off at an inclusive boundary, in the units of the operands.
+  const eps=(...xs)=>16*Number.EPSILON*max(...xs.map(abs));
+
+  // Qmean in L/min. Pressures are gauge mmHg. U is the expanded uncertainty
+  // of this feature difference, including any common reference effects once.
+  function tracking(plane,feature,actual,target,U){
+    let fraction;
+    if((plane==='OUT'&&feature==='Qmean')||(plane==='IN'&&feature==='Pmean'))fraction=.02;
+    else if(plane==='SYS'&&['Pmean','Pmax','Pmin'].includes(feature))fraction=.03;
+    else return null;
+    if(!finite(actual)||!finite(target)||target===0)return null;
+    const error=actual-target,limit=fraction*abs(target),margin=limit-abs(error);
+    if(!finite(error)||limit===0)return null;
+    let state='Inconclusive';
+    if(nn(U)){
+      const e=eps(target,actual,U);
+      if(margin>=U-e)state='Inside';
+      else if(margin< -U-e)state='Outside';
+    }
+    return {error,limit,margin,state};
+  }
+
+  // One [systemic systolic, systemic diastolic] pair per independent run.
+  // Report the sample CV point estimate separately for each feature.
+  function repeat(pairs){
+    if(!Array.isArray(pairs)||pairs.length<2)return null;
+    for(const row of pairs){
+      if(!Array.isArray(row)||row.length!==2||!row.every(finite)||
+         !(row[0]>=row[1]&&row[1]>0))return null;
+    }
+    function summary(j){
+      const scale=pairs.reduce((m,row)=>max(m,row[j]),0);
+      let centre=0,n=0;
+      for(const row of pairs)centre+=(row[j]/scale-centre)/(++n);
+      const ss=pairs.reduce((s,row)=>s+(row[j]/scale-centre)**2,0);
+      const sigma=sqrt(ss/(n-1)),cv=100*sigma/centre;
+      return {mean:centre*scale,sd:sigma*scale,cv,state:cv<=3+eps(3,cv)?'Within 3%':'Above 3%'};
+    }
+    return {sys:summary(0),dia:summary(1)};
+  }
+
+  // Conditional bound on one event R (mL), for a fixed shape and load.
+  // |a + c(R - R0)| + U + B <= L, with signed sensitivity c per mL.
+  // A missing input differs from a demonstrated empty intersection.
+  function interval(a,c,L,U,B,R0,Rmin,Rmax){
+    if(!finite(a)||!finite(c)||![L,U,B,R0,Rmin,Rmax].every(nn)||
+       Rmin>R0||R0>Rmax)return null;
+    const empty={empty:true,lo:null,hi:null};
+    const budget=L-U-B;
+    if(budget< -eps(L,U,B))return empty;
+    const ell=max(0,budget);
+    if(c===0)return abs(a)<=ell+eps(a,L,U,B)?{empty:false,lo:Rmin,hi:Rmax}:empty;
+    const r1=R0+(-ell-a)/c,r2=R0+(ell-a)/c;
+    const lo=max(Rmin,min(r1,r2)),hi=min(Rmax,max(r1,r2));
+    if(lo<=hi)return {empty:false,lo,hi};
+    // A root just outside the measured range can reflect cancellation
+    // during inversion. Check the nearest endpoint in feature units.
+    const edge=lo>Rmax?Rmax:Rmin,change=c*(edge-R0);
+    if(finite(change)&&abs(a+change)<=ell+eps(a,change,L,U,B))
+      return {empty:false,lo:edge,hi:edge};
+    return empty;
+  }
+  return {tracking,repeat,interval};
+})();
+if(typeof module==='object'&&module.exports)module.exports=ValvePressure;
+
+/* Study 12. Same-plane, common-clock comparisons, F2.479–483.
+ * Input rows span [0,T] ms with common knots. Every channel is piecewise
+ * linear on these knots. No peak registration, resampling or choice of limits.
+ */
+const ValveFidelity=(()=>{
+  const {abs,max,min,sqrt,PI,sin,cos,atan2,hypot}=Math;
+  const finite=Number.isFinite;
+  function check(condition,message){if(!condition)throw new RangeError(message);}
+  function validate(rows,width,n,...floors){
+    check(n===1||n===2,'Use one or two beats, or mechanical harmonic 1 or 2.');
+    check(floors.every(f=>f==null||finite(f)&&f>=0),'Amplitude resolution must be non-negative or unknown.');
+    check(Array.isArray(rows)&&rows.length>=2,'At least two trace knots are needed.');
+    let previous=-1;
+    for(const r of rows){
+      check(Array.isArray(r)&&r.length===width,'Use the same trace columns at every knot.');
+      for(const x of r)check(finite(x),'Missing or non-finite trace value.');
+      check(r[0]>previous,'Time must increase strictly.');
+      previous=r[0];
+    }
+    check(rows[0][0]===0&&previous>0,'The clipped trace must start at zero and span a full period.');
+    return previous;
+  }
+  function safe(x){
+    check(finite(x),'Check signal or time scale.');
+    return x;
+  }
+  // Compensated accumulation of signed areas on uneven intervals.
+  function sum(){
+    let s=0,c=0;
+    return {
+      add(x){const t=s+x;c+=abs(s)>=abs(x)?s-t+x:x-t+s;s=t;},
+      value(){return safe(s+c);}
+    };
+  }
+  function scale(v){
+    let m=0;
+    for(const x of v)m=max(m,abs(x));
+    return safe(m);
+  }
+  // Exact mean of a product of two affine functions on each segment.
+  // Endpoint means give the constant term, half-differences the linear one.
+  function inner(t,a,b){
+    const T=t[t.length-1],s=sum();
+    for(let i=1;i<t.length;i++){
+      const h=(t[i]-t[i-1])/T;
+      s.add(h*((a[i]+a[i-1])*(b[i]+b[i-1])/4+
+               (a[i]-a[i-1])*(b[i]-b[i-1])/12));
+    }
+    return s.value();
+  }
+  function rms(t,v){
+    const m=scale(v);
+    if(!m)return 0;
+    const y=v.map(x=>x/m);
+    return safe(m*sqrt(inner(t,y,y)));
+  }
+  // Subtract a constant before integrating so a large steady pressure
+  // does not dominate a small ripple. Never form variance as E[x²]−E[x]².
+  function stats(t,v){
+    const d=v.map(x=>x-v[0]),m=scale(d);
+    if(!m)return {mean:v[0],ac:d,amp:0};
+    const T=t[t.length-1],s=sum();
+    for(let i=1;i<t.length;i++)s.add((t[i]-t[i-1])/T*(d[i]/m+d[i-1]/m)/2);
+    const offset=safe(m*s.value()),ac=d.map(x=>x-offset);
+    return {mean:safe(v[0]+offset),ac,amp:rms(t,ac)};
+  }
+  function interp(x,a,b,y,z){
+    if(x===a)return y;
+    if(x===b)return z;
+    return y*((b-x)/(b-a))+z*((x-a)/(b-a));
+  }
+  // Merge the two sorted beat timelines in local time. Include the shared
+  // boundary even if no sample fell at it, and retain both beat endpoints.
+  function pair(t,e,T){
+    const h=T/2;
+    check(h>0,'The beat duration cannot be resolved.');
+    let j=1;
+    while(t[j]<h)j++;
+    const edge=interp(h,t[j-1],t[j],e[j-1],e[j]);
+    const u=t.slice(0,j),a=e.slice(0,j);
+    u.push(h);a.push(edge);
+    if(t[j]===h)j++;
+    const w=[0],b=[edge];
+    for(;j<t.length;j++){w.push(t[j]-h);b.push(e[j]);}
+    const time=[0],plus=[a[0]/2+b[0]/2],minus=[a[0]/2-b[0]/2];
+    let i=1;
+    j=1;
+    while(i<u.length&&j<w.length){
+      const x=min(u[i],w[j]);
+      const y=interp(x,u[i-1],u[i],a[i-1],a[i]);
+      const z=interp(x,w[j-1],w[j],b[j-1],b[j]);
+      time.push(x);plus.push(y/2+z/2);minus.push(y/2-z/2);
+      if(u[i]===x)i++;
+      if(w[j]===x)j++;
+    }
+    return {common:rms(time,plus),alt:rms(time,minus)};
+  }
+  // Rows [elapsed ms, measured, reference]. A null floor means unverified
+  // resolution. An explicit zero is suitable for exact arithmetic examples.
+  function compare(rows,beats,floor=null){
+    const T=validate(rows,3,beats,floor);
+    const t=rows.map(r=>r[0]),x=rows.map(r=>r[1]),y=rows.map(r=>r[2]);
+    const a=stats(t,x),b=stats(t,y),e=x.map((v,i)=>v-y[i]);
+    const bias=stats(t,e).mean,amplitude=rms(t,a.ac.map((v,i)=>v-b.ac[i]));
+    const result={mean:a.mean,refMean:b.mean,bias,rms:rms(t,e),ac:amplitude,
+      amp:a.amp,refAmp:b.amp,D:null,gain:null,rho:null,common:null,alt:null};
+    if(floor!=null&&b.amp>floor){
+      result.D=safe(amplitude/b.amp);
+      if(a.amp>floor){
+        result.gain=safe(a.amp/b.amp);
+        const corr=inner(t,a.ac.map(v=>v/a.amp),b.ac.map(v=>v/b.amp));
+        result.rho=max(-1,min(1,corr));
+      }else if(floor===0&&a.amp===0)result.gain=0;
+    }
+    if(beats===2)Object.assign(result,pair(t,e,T));
+    return result;
+  }
+  // Exact complex coefficient of the linear interpolant. At segment midpoint m
+  // and half-angle v the kernel is exp(-iωm)[C sinc(v) - i B (sin v-v cos v)/v²].
+  // C is the endpoint mean and B the signed endpoint half-difference.
+  function harmonic(rows,j,T,k){
+    const values=rows.map(r=>r[j]-rows[0][j]),m=scale(values);
+    if(!m)return {amp:0,arg:0};
+    const re=sum(),im=sum();
+    for(let i=1;i<rows.length;i++){
+      const t=rows[i-1][0],h=rows[i][0]-t,f=h/T,v=PI*k*f;
+      const alpha=2*PI*k*(t/T+f/2),c=cos(alpha),s=sin(alpha);
+      const z=v*v;
+      const sinc=v===0?1:sin(v)/v;
+      const slope=v<.05?v*(1/3-z/30+z*z/840-z*z*z/45360):(sin(v)-v*cos(v))/z;
+      const y=values[i-1]/m,w=values[i]/m;
+      const C=(y+w)*sinc/2,B=(w-y)*slope/2;
+      re.add(f*(C*c-B*s));im.add(-f*(C*s+B*c));
+    }
+    const r=re.value(),u=im.value(),size=hypot(r,u);
+    // Reject cancellation residuals even with a zero experimental floor.
+    return {amp:size<=64*Number.EPSILON?0:safe(m*size),arg:atan2(u,r)*180/PI};
+  }
+  const wrap=x=>x-360*Math.floor((x+180)/360);
+  // Rows [elapsed ms, Q, Qref, P, Pref]. Phase in degrees in [−180,180).
+  // Magnitudes are absolute Fourier coefficients, not doubled sinusoid peaks.
+  function phase(rows,k,qFloor=null,pFloor=null){
+    const T=validate(rows,5,k,qFloor,pFloor);
+    const c=[1,2,3,4].map(j=>harmonic(rows,j,T,k));
+    const relative=(q,p)=>qFloor!=null&&pFloor!=null&&q.amp>qFloor&&p.amp>pFloor?
+      wrap(p.arg-q.arg):null;
+    const measured=relative(c[0],c[2]),reference=relative(c[1],c[3]);
+    return {measured,reference,delta:measured==null||reference==null?null:wrap(measured-reference),
+      amps:c.map(x=>x.amp)};
+  }
+  return {compare,phase};
+})();
+if(typeof module==='object'&&module.exports)module.exports=ValveFidelity;
+
+/* Study 12 • reduce synchronised, declared-plane flow and gauge pressure.
+ * Rows already share a trigger. No alignment, smoothing or assumed waveform.
+ * t in ms, Q signed in L/min, P in gauge mmHg. See GUI_REVIEW.md §2.44.
+ */
+const ValveWaveform=(()=>{
+  const node=typeof module==='object'&&module.exports;
+  const V=node?require('./reversal.js'):ValveReversal;
+  const F=node?require('./fidelity.js'):ValveFidelity;
+  const {abs,max,min}=Math;
+  const check=(c,m)=>{if(!c)throw new RangeError(m);};
+  const number=x=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(x)&&Number.isFinite(+x);
+  function read(raw,T){
+    check(typeof raw==='string'&&raw.length<=1000000&&Number.isFinite(T)&&T>0,'Check trace size and period.');
+    const lines=raw.trim().split(/\r\n?|\n/);
+    const delim=lines[0].includes('\t')?'\t':',';
+    const split=s=>s.split(delim).map(x=>x.trim());
+    const header=split(lines[0]).join(',');
+    const Q=header.includes(',Q,'),P=header.includes(',P,');
+    check(['ms,Q,Qref,P,Pref','ms,Q,Qref','ms,P,Pref'].includes(header),'Check the header. Use ms,Q,Qref,P,Pref or just one signal and its reference.');
+    check(lines.length>=3&&lines.length<=50001,'Use 2 to 50,000 simultaneous samples.');
+    let prev=-Infinity,gap=0;
+    const input=[];
+    for(let i=1;i<lines.length;i++){
+      const a=split(lines[i]);
+      check(a.length===(Q&&P?5:3)&&a.every(number),'Missing or invalid number on row '+(i+1)+'.');
+      const r=a.map(Number),t=r[0];
+      check(t>prev,'Times must increase strictly on row '+(i+1)+'.');
+      if(prev!==-Infinity&&t>0&&prev<T)gap=max(gap,t-prev);
+      prev=t;input.push(r);
+    }
+    check(input[0][0]<=0&&prev>=T&&gap>0&&Number.isFinite(gap),'Bracket 0 ms and the full mechanical period. No extrapolation.');
+    return {rows:clip(input,0,T),Q,P,gap,count:input.length};
+  }
+  function clip(rows,a,b){
+    const out=[];
+    for(let i=1;i<rows.length;i++){
+      const u=rows[i-1],v=rows[i];
+      if(v[0]<=a)continue;
+      if(u[0]>=b)break;
+      function point(t){
+        if(t===u[0])return u;
+        if(t===v[0])return v;
+        const w=(t-u[0])/(v[0]-u[0]);
+        return u.map((x,j)=>j?x+w*(v[j]-x):t);
+      }
+      if(!out.length)out.push(point(a));
+      out.push(point(min(v[0],b)));
+    }
+    check(a<b&&out.length>1&&out[0][0]===a&&out[out.length-1][0]===b&&out.every(r=>r.every(Number.isFinite)),
+      'Check the event window and signal scales.');
+    return out;
+  }
+  function extreme(rows,col,sign){
+    let value=-Infinity;
+    for(const r of rows)value=max(value,sign*r[col]);
+    let time=null,hits=0;
+    const tol=32*Number.EPSILON*max(1,abs(value));
+    for(const r of rows)if(abs(value-sign*r[col])<=tol){time=r[0];hits++;}
+    return {value:sign*value,time:hits===1?time:null};
+  }
+  function features(rows,col){
+    const peak=extreme(rows,col,1),low=extreme(rows,col,-1);
+    let rise=-Infinity,fall=Infinity,area=0;
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i],dt=b[0]-a[0],d=(b[col]-a[col])/dt;
+      rise=max(rise,d);fall=min(fall,d);area+=dt*(a[col]+b[col])/2;
+    }
+    const mean=area/(rows[rows.length-1][0]-rows[0][0]);
+    check([mean,rise,fall].every(Number.isFinite),'Check time and signal scaling.');
+    return {peak,low,mean,rise,fall};
+  }
+  function flow(rows,col){
+    const s=rows.map(r=>[r[0],r[col]]);
+    const f=V.integrate(s,s[0][0],s[s.length-1][0]);
+    let onset=null;
+    for(let i=1;i<s.length;i++){
+      const [a,q]=s[i-1],[b,r]=s[i];
+      if(q<0){onset=a;break;}
+      if(r<0){onset=a+q*(b-a)/(q-r);break;}
+    }
+    return {...f,onset,leftCensored:s[0][1]<0};
+  }
+  function stats(rows,kind){
+    const m=features(rows,1),ref=features(rows,2);
+    const e=features(rows.map(([t,x,y])=>[t,x-y]),1);
+    const out={m,ref,e};
+    if(m.peak.time!=null&&ref.peak.time!=null)out.lag=m.peak.time-ref.peak.time;
+    if(kind==='Q'){
+      out.actual=flow(rows,1);out.target=flow(rows,2);
+      out.deltaR=out.actual.r-out.target.r;
+    }
+    return out;
+  }
+  function analyse(raw,T,beats,{start,end,contact,qFloor,pFloor}={}){
+    check(beats===1||beats===2,'Check the selected mode.');
+    const data=read(raw,T),{rows,Q,P}=data;
+    const window=[start,end].every(Number.isFinite)&&start>=0&&end<=T&&end>start;
+    const clock=window&&Number.isFinite(contact)&&contact>=start&&contact<=end;
+    const out={...data,window,clock,phase:[]};
+    for(const k of ['Q','P']){
+      if(!data[k])continue;
+      const j=k==='Q'||!Q?1:3;
+      const a=rows.map(r=>[r[0],r[j],r[j+1]]);
+      const z={rows:a,total:stats(a,k),metrics:F.compare(a,beats,k==='Q'?qFloor:pFloor),beats:[]};
+      for(let b=0;b<beats;b++){
+        z.beats.push(beats===1?z.total:stats(clip(a,b*T/beats,(b+1)*T/beats),k));
+      }
+      if(window){
+        z.local=clip(a,start,end);
+        z.event=stats(z.local,k);
+        if(k==='Q'){
+          z.event.otherMeasured=max(0,z.total.actual.r-z.event.actual.r);
+          z.event.otherReference=max(0,z.total.target.r-z.event.target.r);
+        }else if(clock){
+          for(const key of ['peak','low']){
+            const t=z.event.e[key].time;
+            if(t!=null)z.event.e[key].fromContact=t-contact;
+          }
+        }
+      }
+      out[k]=z;
+    }
+    if(Q&&P)for(let k=1;k<=beats;k++)out.phase.push(F.phase(rows,k,qFloor,pFloor));
+    return out;
+  }
+  // F2.485–489. Ideal Mode I shift alone. Input the shortest periodic
+  // offset, without silently folding a delay across a missed beat.
+  function shift(h,s,delay,limit=null){
+    if(![h,s,delay].every(Number.isFinite)||h<=0||s<=0||s>=1)return null;
+    const T=60000/h;
+    if(abs(delay)>T/2||!Number.isFinite(T))return null;
+    const d=abs(delay)/(s*T),n=(T-abs(delay))/(s*T);
+    const c=x=>x>=1?0:(1-x)**5*(1+5*x+9*x*x+5*x**3+x**4);
+    // Evaluate 1-C(d)/C(0) by expansion near d=0.
+    const loss=d<.1?d*d*(6+d*d*(-21+d*(21+d*d*(-6+d*d)))):1-c(d);
+    const D=Math.sqrt(max(0,20*(loss-c(n))/(10-7*s)));
+    const K=Math.sqrt(120/(10-7*s))/s;
+    const sufficient=Number.isFinite(limit)&&limit>=0?min(T/2,T*limit/K):null;
+    return Number.isFinite(D)&&Number.isFinite(K)?{D,K,sufficient}:null;
+  }
+  return {read,clip,analyse,shift};
+})();
+if(typeof module==='object'&&module.exports)module.exports=ValveWaveform;
+
+/* Study 12. Separate raw records per installed case and plane. */
+const ValveWaveView=({eb,btn,field,select,input,table,fmt,notice,csv})=>{
+ const W=ValveWaveform,P=ValvePressure;
+ const planes=['PH','SYS','PUL','OUT','IN','LOCAL'];
+ const labels=['Phantom inlet','Systemic arterial','Pulmonary arterial','Pump delivery','Pump inlet','Valve tap'];
+ const sample={q:5,h:60,s:.4,mode:0};
+ const example={plane:'SYS',ref:'Synthetic arithmetic check',run:'Example',quality:'clear',adopt:'yes',
+    start:'400',end:'500',contact:'410',qFloor:'0',pFloor:'0',umax:'1',umean:'1',umin:'1',
+    raw:`ms,Q,Qref,P,Pref
+0,0,0,80,80
+20,0,2.6,84,84
+200,23.4,26,120,120
+220,26,23.4,117.333333333,117.333333333
+400,2.6,0,93.333333333,93.333333333
+408,1.56,-0.64,92.266666667,92.266666667
+410,1.3,-0.8,128,92
+412,1.04,-0.96,91.733333333,91.733333333
+420,0,-1.6,90.666666667,90.666666667
+450,-2.4,-4,86.666666667,86.666666667
+470,-4,-2.4,84,84
+500,-1.6,0,80,80
+520,0,0,80,80
+1000,0,0,80,80`};
+ const fields=['ref','run','raw','quality','adopt','qFloor','pFloor','start','end','contact',
+    'uq','umax','umean','umin','pairs','shift','dl','fit','a','c','limit','U','B','R0','Rmin','Rmax'];
+ const num=(v,k)=>v[k]?.trim()?Number(v[k]):null;
+ const show=(x,d=3)=>!Number.isFinite(x)?'—':Math.abs(x)<1e-12?fmt(0,d):
+   Math.abs(x)<.5*10**(-d)||Math.abs(x)>99999?x.toExponential(2):fmt(x,d);
+ const cards=a=>'<div class="caseScale">'+a.map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>';
+ function validate(k,v){
+   if(!fields.includes(k)||typeof v!=='string')return false;
+   if(k==='raw'||k==='pairs')return v.length<=(k==='raw'?1000000:20000);
+   if(v.length>380)return false;
+   if(k==='quality')return ['','clear','invalid'].includes(v);
+   if(k==='adopt')return ['','yes'].includes(v);
+   return ['ref','run','fit'].includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(['a','c'].includes(k)||+v>=0);
+ }
+ function context(s,log,plane,demo){
+   const a=demo?sample:s,v=demo?example:log.find(r=>r.plane===plane)||{plane};
+   return {a,v,id:v.plane,clock:ValveAcceptance.scales(a)};
+ }
+ function panel(s,log,plane,demo){
+   const {a,v,id,clock}=context(s,log,plane,demo);
+   const entry=(k,title,typ='number')=>{
+     let el=input('wave.'+k,v[k]||'',title,typ);
+     if(k==='a'||k==='c')el=el.replace('min="0"','');
+     return field(title,el);
+   };
+   const area=(k,title,hint,n)=>field(title,`<textarea rows="${n}" maxlength="${k==='raw'?1000000:20000}" spellcheck="false" data-vkey="wave.${k}" placeholder="${hint}">${eb(v[k])}</textarea>`);
+   const pick=(k,t,opts,text)=>field(t,select('wave.'+k,v[k]||'',opts,text,t));
+   const rules=id==='SYS'||id==='OUT'||id==='IN';
+   const header=`<div class="row"><h3>Waveform fidelity · Study 12</h3><span class="push"></span>
+     ${btn('page2','← Port duty',false,'link')+btn('demo12',demo?'Return to my data':'Worked example',demo)+btn('export12','Results · CSV')}</div>`;
+   const main=demo?notice('Synthetic systemic example · 60 beats/min, single chamber, 5 L/min. Flow is delayed 20 ms. A separate triangular pressure excursion lasts 4 ms. The 400–500 ms window contains an assumed contact at 410 ms. Live settings are unchanged.'):
+    `<div class="row">${planes.map((x,i)=>btn('plane12_'+i,labels[i],x===plane)).join('')}</div>
+    <details><summary>Before testing · ideal Mode I delay at ${show(a.h,0)} beats/min</summary>
+     <p>For the ideal single-chamber quintic pulse only, shift the entire delivery trace without changing its shape or volume. Compare all three splits at the selected rate. The shift is independent of the measured valve contact time.</p>
+     <div class="twocol">${entry('shift','Shortest absolute shift (ms)')+entry('dl','Optional relative RMS allocation D (%)')}</div>
+     <div id="delay12"></div></details>
+    <p>${labels[planes.indexOf(id)]} · Use the same tap, datum and trigger for each signal and its reference. One period spans ${show(clock.periodMs,4)} ms (${clock.beats===2?'two beats':'one beat'}). Keep the original clock. Do not shift peaks to match.</p>
+    ${clock.stress?notice('Separate stress case. The combined load still requires review.',true):''}
+    <div class="twocol">${entry('run','Run ID · match across planes','text')+entry('ref','Trace and target revisions, taps, fluid and load','text')}</div>
+    ${area('raw','Signed flow Q (L/min) and gauge pressure P (mmHg) · measured and reference','ms,Q,Qref,P,Pref',3)}
+    <p class="fine">Start at advance onset. Paste comma or tab separated rows with header ms,Q,Qref,P,Pref or ms,Q,Qref or ms,P,Pref. Bracket both period ends. Keep raw records. Save before replacing this plane. Recheck retained windows, uncertainties and response inputs when changing a trace.</p>
+    ${pick('quality','Record quality',['','clear','invalid'],['Unverified · descriptive only','Checked · calibration, timing, coverage and no trips','Invalid, saturated or trip-affected · withhold analysis'])}`;
+   const setup=demo?'':`<div class="three">${entry('start','Window start (ms)')+entry('end','Window end (ms)')+entry('contact','First contact (ms)')}</div>
+     <div class="twocol">${entry('qFloor','Flow resolution (L/min)')+entry('pFloor','Pressure resolution (mmHg)')}</div>
+     <p class="fine">Predefine the window and independently observe contact. Use a conservative amplitude resolution for both RMS and absolute Fourier coefficients. Missing resolution withholds normalised and phase results.</p>`;
+   const checks=demo?'<p>For arithmetic only, treat the systemic reference as the target. Use 1 mmHg expanded uncertainty for each difference. This example uses exact amplitude resolution.</p>':
+     rules?`${pick('adopt','Scalar comparison',['','yes'],['Descriptive only',id==='OUT'?'Use the selected pump mean setpoint':'Use the trace features as adopted targets at this plane'])}
+     <div class="three">${id==='OUT'?entry('uq','Mean difference U (L/min)'):entry('umean','Mean difference U (mmHg)')+(id==='SYS'?entry('umax','Systolic difference U (mmHg)')+entry('umin','Diastolic difference U (mmHg)'):'')}</div>`:
+     notice('No project percentage is applied to this plane. Establish its local waveform criteria separately.');
+   const optional=demo?'':`${id==='SYS'?`<details><summary>Between-run repeatability · systemic pressure</summary><p>One independent matched run per line. Use the agreed systolic and diastolic estimates in mmHg, separated by a comma. Exclude the header. Do not treat adjacent beats as separate runs.</p>
+     ${area('pairs','Systolic, diastolic pairs (mmHg)','',3)}<div id="cv12"></div></details>`:''}
+     <details><summary>Valve event volume · conditional feature limit</summary>
+     <p>Use a calibrated response at this plane to a specific local valve event. Record the valve, reference, feature, units, operating range and validation. Keep shape, compensation and load fixed. This is independent of the observed reverse volume at the phantom.</p>
+     ${entry('fit','Response evidence · event, feature, units and model revision','text')}
+     <div class="three">${entry('a','Signed baseline error')+entry('c','Signed sensitivity per mL')+entry('limit','Absolute feature limit')+
+       entry('U','Expanded uncertainty')+entry('B','Bound on fit remainder')+entry('R0','Baseline reversal (mL)')+
+       entry('Rmin','Tested minimum (mL)')+entry('Rmax','Tested maximum (mL)')}</div><div id="fit12"></div></details>`;
+   return header+main+setup+`<div id="fig12"></div><div id="event12"></div><div id="metric12"></div>
+     <h3>Tracking at this plane</h3>${checks}<div id="scalar12"></div>${optional}
+     <div id="compare12"></div>
+     <details><summary>Interpretation and scope</summary>
+     <p>F2.478–484 and F2.493–494. All means and errors use time integrals on linear segments. Phase is pressure relative to flow. A dash denotes missing input or an unresolved feature. A tied peak has no unique time. Inspect each beat, interval and raw signal before attributing a transient to a valve.</p>
+     <p>Tracking checks are distinct from pressure protection. Measure fault peaks separately and verify the weakest derated component, connections and stopping response. No protective settings are generated.</p></details>
+     <div class="row">${btn('flow11','Reverse flow →',false,'link')}<span class="push"></span>${btn('accept','Hydraulic acceptance →',false,'link')}</div>`;
+ }
+ function chart(rows,unit,title,window,point,delta=false){
+   const a=rows[0][0],b=rows[rows.length-1][0];
+   const get=(r,i)=>delta?r[1]-r[2]:r[i];
+   let lo=Infinity,hi=-Infinity;
+   for(const r of rows){lo=Math.min(lo,get(r,1),get(r,2));hi=Math.max(hi,get(r,1),get(r,2));}
+   if(delta||unit==='L/min'){lo=Math.min(lo,0);hi=Math.max(hi,0);}
+   if(hi===lo){lo-=1;hi+=1;}
+   const X=t=>68+715*(t-a)/(b-a),Y=v=>144-103*(v-lo)/(hi-lo);
+   const txt=(x,y,t,anchor='start',k='#365568',w=400)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${k}" font-size="12" font-weight="${w}">${t}</text>`;
+   const line=(x,y,u,v,k='#dbe6eb')=>`<path d="M${x} ${y}L${u} ${v}" stroke="${k}"/>`;
+   const path=(j,col,dash='')=>{
+      const bins=[];
+      for(const r of rows){
+        const k=Math.floor(X(r[0])),v=get(r,j),p=bins[k];
+        if(!p)bins[k]=[r,r,r,r];
+        else{if(v<get(p[1],j))p[1]=r;if(v>get(p[2],j))p[2]=r;p[3]=r;}
+      }
+      const pts=bins.flatMap(bin=>[...new Set(bin)].sort((x,y)=>x[0]-y[0]));
+      return '<polyline fill="none" stroke="'+col+'" stroke-width="2.3" stroke-dasharray="'+dash+'" points="'+pts.map(r=>X(r[0]).toFixed(2)+','+Y(get(r,j)).toFixed(2)).join(' ')+'"/>';
+   };
+   let svg=`<svg class="traceChart" viewBox="0 0 820 180" role="img" aria-label="${title} by time in ms">
+     ${txt(14,20,title+'  /  '+unit,'start','#10374a',700)}
+     ${!delta?txt(460,20,'━  Measured','start','#00716e',700)+txt(566,20,'┄  Reference','start','#a34b1d',700):txt(470,20,'Measured − reference','start','#a34b1d',700)}
+     ${txt(783,20,'Time (ms)','end')}`;
+   if(window&&!delta)svg+=`<rect x="${X(window[0])}" y="32" width="${X(window[1])-X(window[0])}" height="117" fill="#faeadb"/>`;
+   for(let i=0;i<=4;i++){
+     const t=a+(b-a)*i/4;svg+=line(X(t),34,X(t),150)+txt(X(t),168,show(t,2),'middle');
+   }
+   for(const v of [hi,(lo+hi)/2,lo])svg+=line(68,Y(v),783,Y(v))+txt(60,Y(v)+4,show(v,2),'end');
+   if(lo<=0&&hi>=0)svg+=line(68,Y(0),783,Y(0),'#98adba');
+   if(point!=null)svg+=`<path d="M${X(point)} 32V149" stroke="#845b36" stroke-width="1.3" stroke-dasharray="3 4"/>`;
+   return svg+path(1,delta?'#a34b1d':'#00716e')+(delta?'':path(2,'#b75721','6 4'))+'</svg>';
+ }
+ function analyse(v,clock){
+   if(v.quality==='invalid')throw Error('Invalid or trip-affected trace. Keep it for fault review and repeat the waveform test.');
+   if(!v.run?.trim()||!v.ref?.trim()||!v.raw?.trim())throw Error('Add the run ID, trace reference and data, or open the worked example.');
+   return W.analyse(v.raw,clock.periodMs,clock.beats,Object.fromEntries(
+     ['start','end','contact','qFloor','pFloor'].map(k=>[k,num(v,k)])));
+ }
+ function extras(v,id,a){
+   const dt=num(v,'shift'),alloc=num(v,'dl');
+   const vals=[.4,.5,.6].map(s=>W.shift(a.h,s,dt,alloc==null?null:alloc/100));
+   write('delay',vals.every(Boolean)?table(['Ejection / refill','Move time ms','Refill time ms','Pulsatile error %','Sufficient shift ms'],
+     vals.map((x,i)=>{const s=[.4,.5,.6][i];return [[40,50,60][i]+' / '+[60,50,40][i],
+       show(s*60000/a.h,2),show((1-s)*60000/a.h,2),show(100*x.D,4),show(x.sufficient,4)];}))+
+     '<p>A lower relative error at longer ejection leaves less refill time. The last column is sufficient for a rigid shift alone. A larger shift requires the exact comparison.</p>':
+     notice('Enter a shift from zero to half a beat ('+show(30000/a.h,3)+' ms). The optional allocation requires its own justification.'));
+
+   if(id==='SYS'){
+     const pairs=v.pairs?.trim().split(/\r?\n/).map(s=>s.split(/[,\t]/).map(x=>x.trim()?Number(x):null));
+     const result=P.repeat(pairs);
+     write('cv',result?table(['Systemic feature','Runs','Mean mmHg','Sample SD','CV %','Estimate'],['sys','dia'].map(k=>{
+       const x=result[k];return [k==='sys'?'Systolic':'Diastolic',pairs.length,show(x.mean),show(x.sd),show(x.cv),x.state];
+     }))+notice('The 3% comparison is a point estimate. Within-duty variability remains a separate objective.'):
+       notice('Use at least two complete positive pressure pairs, with systolic at least diastolic.'));
+   }
+   const z=v.fit?.trim()?P.interval(...['a','c','limit','U','B','R0','Rmin','Rmax'].map(k=>num(v,k))):null;
+   write('fit',!z?notice('Add the evidence and all eight inputs. Keep the baseline in the tested range.'):
+     z.empty?notice('No event volume meets this feature bound inside the tested range.',true):
+     notice('Conditional absolute event volume · '+show(z.lo,5)+' to '+show(z.hi,5)+' mL. Intersect with all other features, timing, drive and hydraulic limits.'));
+ }
+ function write(k,html){document.getElementById(k+'12').innerHTML=html;}
+ function refresh(s,log,plane,demo,exportId){
+   const {a,v,id,clock}=context(s,log,plane,demo),name=labels[planes.indexOf(id)];
+   if(!demo)extras(v,id,a);
+   let w;
+   try{w=analyse(v,clock);}
+   catch(e){
+     for(const k of ['event','metric','scalar','compare'])write(k,'');
+     write('fig',notice(e.message,v.quality==='invalid'||!!v.raw?.trim()));return;
+   }
+   const keys=['Q','P'].filter(k=>w[k]),unit=k=>k==='Q'?'L/min':'mmHg';
+   const start=num(v,'start'),end=num(v,'end'),window=w.window?[start,end]:null;
+   const contact=w.clock?num(v,'contact'):null;
+   const checked=v.quality==='clear'&&v.adopt==='yes';
+   const checks=[];
+   function track(feature,title,x,y,k){
+     const u=num(v,k),result=P.tracking(id,feature,x,y,u);
+     if(result)checks.push({feature,title,x,y,u,...result});
+   }
+   if(checked){
+     if(id==='OUT'&&w.Q)track('Qmean','Mean flow',w.Q.metrics.mean,a.q,'uq');
+     if(w.P){
+       track('Pmean','Mean pressure',w.P.metrics.mean,w.P.metrics.refMean,'umean');
+       if(id==='SYS')w.P.beats.forEach(({m,ref},i)=>{
+         track('Pmax','Systolic · '+(i+1),m.peak.value,ref.peak.value,'umax');
+         track('Pmin','Diastolic · '+(i+1),m.low.value,ref.low.value,'umin');
+       });
+     }
+   }
+   if(exportId){
+     const head=['Build','Run','Trace revision','Plane','Record status','Mode','Rate bpm','Period ms','Signal','Units','Window','Metric','Value'];
+     const report=[head],put=(k,units,part,key,x)=>report.push([exportId,v.run,v.ref,id,v.quality||'Unverified',a.mode+1,a.h,clock.periodMs,k,units,part,key,x]);
+     for(const k of keys){
+       const z=w[k];
+       for(const [key,x] of Object.entries(z.metrics))put(k,['D','gain','rho'].includes(key)?'ratio':unit(k),'Period',key,x);
+       function emit(title,r){
+         for(const [signal,p] of [['Measured',r.m],['Reference',r.ref],['Error',r.e]]){
+           for(const [key,b] of [['Max',p.peak],['Min',p.low]]){
+             put(k,unit(k),title,signal+' '+key,b.value);put(k,'ms',title,signal+' '+key+' time',b.time);
+           }
+         }
+         if(k==='Q')for(const [signal,f] of [['Measured',r.actual],['Reference',r.target]]){
+           put(k,'mL',title,signal+' net',f.net);put(k,'mL',title,signal+' reverse',f.r);
+           put(k,'ms',title,signal+' reverse duration',f.minus);
+         }
+       }
+       emit('Period',z.total);
+       if(z.event)emit(start+' to '+end+' ms',z.event);
+       if(clock.beats===2)z.beats.forEach((r,i)=>emit('Beat '+(i+1),r));
+     }
+     w.phase.forEach((p,i)=>['measured','reference','delta'].forEach(k=>put('P relative to Q','deg','k='+Number(i+1),k,p[k])));
+     for(const c of checks)for(const key of ['x','y','error','limit','u','state'])
+       put(c.feature,key==='state'?'decision':unit(c.feature[0]),c.title,({x:'Actual',y:'Target',u:'Expanded uncertainty'})[key]||key,c[key]);
+     csv('Waveform_'+exportId+'_'+id,report);return;
+   }
+   const quick=[];
+   if(w.Q)quick.push(['Mean flow',show(w.Q.metrics.mean)+' L/min'],['Flow peak shift',show(w.Q.total.lag,2)+' ms']);
+   if(w.P)quick.push(['Mean pressure error',show(w.P.metrics.bias)+' mmHg'],['Max P error¹',show(w.P.total.e.peak.value)+' mmHg']);
+   write('fig',(v.quality!=='clear'?notice('Unverified trace · diagnostics only. Review acquisition quality before scalar comparisons.',true):'')+
+    (clock.stress?notice('Combined stress duty · compatibility remains open.',true):'')+
+    cards(quick)+keys.map(k=>chart(w[k].rows,unit(k),k==='Q'?'Signed flow':'Gauge pressure',window,contact)).join('')+
+    `<p class="fine">${name} · ${w.count} samples, largest interval ${show(w.gap,3)} ms. ${w.P?'¹ Maximum signed pressure difference at matching times. ':''}${w.window?'Shading marks the selected interval. ':''}${w.clock?'The dashed vertical marks first contact. ':''}All segments enter the calculations.</p>`);
+   let event='';
+   if(!w.window)event=notice('Choose an increasing window within one period to inspect a transient and intended reversal.',!!(v.start||v.end));
+   else{
+     event+='<h3>Event window · '+show(start,2)+' to '+show(end,2)+' ms</h3>';
+     if(v.contact&&!w.clock)event+=notice('First contact lies outside the selected window. Relative timing is withheld.',true);
+     if(w.P){
+       const r=w.P.event;
+       event+=chart(w.P.local,'mmHg','Pressure difference',null,contact,true);
+       event+=table(['Pressure · mmHg','Min','Time ms','Max','Time ms','Mean'],
+         [['Measured',r.m],['Reference',r.ref],['Same-time difference',r.e]].map(([key,z])=>
+           [key,show(z.low.value),show(z.low.time),show(z.peak.value),show(z.peak.time),show(z.mean)]));
+       if(w.clock)event+='<p>Relative to contact · highest signed difference '+show(r.e.peak.fromContact)+' ms, lowest '+show(r.e.low.fromContact)+' ms. Coincidence alone cannot identify a valve as the cause.</p>';
+     }
+     if(w.Q){
+       const z=w.Q.event;
+       event+=table(['Reverse flow','First negative ms','Duration ms','Peak L/min','Inside mL','Outside mL'],
+         [['Measured',z.actual,z.otherMeasured],['Reference',z.target,z.otherReference]].map(([title,r,other])=>
+           [title,(r.leftCensored?'≤ ':'')+show(r.onset),show(r.minus),show(r.back),show(r.r,5),show(other,5)]));
+       event+='<p>Excess reverse volume inside the window · '+show(z.deltaR,5)+' mL. Full period · '+show(w.Q.total.deltaR,5)+' mL. Check flow sign against sensor uncertainty.</p>';
+     }
+   }
+   write('event',event);
+   let metrics='<h3>Full-period agreement</h3>'+table(['Channel','Measured mean','Target mean','Bias','RMS error','Centred RMS','D (%)','Gain','Correlation'],
+     keys.map(k=>{const z=w[k].metrics;return [unit(k),...[z.mean,z.refMean,z.bias,z.rms,z.ac,z.D==null?null:100*z.D,z.gain,z.rho].map(x=>show(x))];}));
+   metrics+='<p>Bias, RMS and centred RMS use the stated units. D is centred error relative to reference pulsation. Gain compares RMS pulsations. Correlation uses zero time shift.</p>';
+   if(clock.beats===2)metrics+=table(['Paired error','Common RMS','Alternating RMS'],keys.map(k=>[unit(k),show(w[k].metrics.common),show(w[k].metrics.alt)]));
+   metrics+=table(['Beat · channel','Peak','Ref peak','Peak time ms','Ref time ms','Net mL','Ref net mL'],
+     keys.flatMap(k=>w[k].beats.map((x,i)=>[(i+1)+' · '+unit(k),show(x.m.peak.value),show(x.ref.peak.value),show(x.m.peak.time),show(x.ref.peak.time),show(x.actual?.net),show(x.target?.net)])));
+   if(w.phase.length){
+     metrics+=table(['Pressure relative to flow','Measured °','Reference °','Wrapped error °'],w.phase.map((x,i)=>
+       [i+1===clock.beats?'Beat · k = '+(i+1):'Alternation · k = 1',show(x.measured),show(x.reference),show(x.delta)]));
+     metrics+='<p class="fine">A common delay cancels from relative phase. Keep trigger-based times. Missing or unresolved coefficients have no phase.</p>';
+   }
+   write('metric',metrics);
+   write('scalar',checks.length?table(['Feature','Measured','Target','Error','Limit ±','U','Tracking only'],checks.map(x=>
+     [x.title,show(x.x),show(x.y),show(x.error),show(x.limit),show(x.u),x.state]))+
+     '<p>Signal units apply. U is expanded uncertainty of the difference. For a pair, use the same verified conservative U for each like peak. No transient safety or waveform verdict follows.</p>':
+     (['IN','OUT','SYS'].includes(id)?notice('Requires a checked record, an adopted target and the matching signal. Scalar percentage checks need a non-zero reference.'):''));
+   const matches=demo?[]:log.filter(y=>y.plane!==id&&y.run?.trim()===v.run.trim());
+   const summary=[];
+   for(const r of [v,...matches]){
+     try{
+       const z=r===v?w:analyse(r,clock);
+       summary.push([labels[planes.indexOf(r.plane)],r.quality==='clear'?'Checked':'Unverified',
+         show(z.Q?.metrics.mean),show(z.Q?.total.lag,2),show(z.P?.metrics.mean),show(z.P?.total.m.peak.value),show(z.P?.total.e.peak.value)]);
+     }catch(err){summary.push([labels[planes.indexOf(r.plane)],'Withheld','—','—','—','—','—']);}
+   }
+   write('compare',matches.length?'<h3>Same run · local targets</h3>'+table(['Plane','Record','Mean L/min','Q peak shift ms','Mean mmHg','Peak mmHg','Max P error mmHg'],summary)+
+     '<p>Confirm common clock, installation and measurement revisions. Values are local comparisons. The table cannot establish a transfer coefficient.</p>':'');
+ }
+ return {fields,planes,validate,panel,refresh};
 };
 
 /* Offline PEAR valve workspace. All measurements are keyed to the case and the installed configuration. */
@@ -6646,7 +7279,7 @@ const ValveWorkspace = (() => {
        return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
      })]);
  }
- const group=()=>({trials:[],motion:[],signals:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ const group=()=>({trials:[],motion:[],signals:[],waves:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
  let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
@@ -6987,12 +7620,16 @@ const ValveWorkspace = (() => {
  const trace11=ValveTraceView({eb,btn,field,select,input,pill,table,fmt,notice,csv});
  let flowView=false,demo11=false;
  const traceRecord=()=>work.signals.find(x=>x.key===trialKey());
+ const wave12=ValveWaveView({eb,btn,field,select,input,table,fmt,notice,csv});
+ let waveView=false,demo12=false,plane12='PH';
+ const waveLog=()=>work.waves.filter(x=>x.key===trialKey());
  function dutyPanel(d) {
+    if(waveView)return (demo12?'':slotNav())+wave12.panel(state,waveLog(),plane12,demo12);
     if(flowView)return (demo11?'':slotNav())+trace11.panel(state,traceRecord(),demo11);
     if(motionView)return slotNav()+motionPanel(d);
     if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')}</div>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -7088,7 +7725,7 @@ const ValveWorkspace = (() => {
  function acceptancePanel(){
     const a=A.scales(state),r=trial()||{};
     const control=(k,title,signed=false)=>field(title,input('trial.'+k,r[k]||'',title,'number').replace('min="0"',signed?'':'min="0"'));
-    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('open8','Pressure & opening',false,'link')}${btn('flow11','Reverse flow',false,'link')} ${btn('page2','Port duty →',false,'link')}</div>
+    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('open8','Pressure & opening',false,'link')}${btn('flow11','Reverse flow',false,'link')} ${btn('wave12','Waveforms',false,'link')} ${btn('page2','Port duty →',false,'link')}</div>
     <p>Review the installed build at each compatible load. Keep the intended reversal in the phantom trace. Supplier and mechanism averages do not set the limits below.</p>
     <div class="caseScale">${[['Target per mechanical period',fmt(a.target,2)+' mL'],['Total ±2% allowance',fmt(a.volumeTolerance,3)+' mL'],['Period · '+a.beats+(a.beats===1?' beat':' beats'),fmt(a.periodMs,2)+' ms'],['Hold after each move',a.holdMs?fmt(a.holdMs,2)+' ms':'No hold']].map(([name,value])=>'<div>'+name+'<b>'+value+'</b></div>').join('')}</div>
     <p class="fine">At ${state.q} L/min and ${state.h} beats/min the external mean has ±${fmt(a.flowTolerance,3)} L/min for error and uncertainty together. A hold is a command interval. Actual seating must be measured.</p>
@@ -7178,7 +7815,7 @@ const ValveWorkspace = (() => {
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Analytical checks only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2){if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
+    if(page===2){if(waveView)wave12.refresh(state,waveLog(),plane12,demo12);else if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -7203,7 +7840,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
       const saved=JSON.stringify(file,null,2);
       if(new Blob([saved]).size>8000000){
         tell('This study exceeds 8 MB. Keep each original trace separately and shorten the pasted buffer around the period before saving.');return;
@@ -7280,6 +7917,18 @@ const ValveWorkspace = (() => {
          return x;
        });
     }
+    if(latest&&file.work.waves!==undefined){
+      check(Array.isArray(file.work.waves));
+      const seen=new Set();
+      fresh.waves=file.work.waves.map(r=>{
+        check(typeof r.key==='string'&&wave12.planes.includes(r.plane)&&!seen.has(r.key+'|'+r.plane));
+        seen.add(r.key+'|'+r.plane);
+        const z={key:r.key,plane:r.plane};
+        for(const k of wave12.fields)if(r[k]!==undefined){check(wave12.validate(k,r[k]));z[k]=r[k];}
+        return z;
+      });
+    }
+    check(file.wavePlane==null||latest&&wave12.planes.includes(file.wavePlane)&&file.page===2&&!file.flowView&&file.motion==null&&file.openingPort==null);
     if(latest&&file.work.signals!==undefined){
       check(Array.isArray(file.work.signals));
       const keys=new Set();
@@ -7310,6 +7959,7 @@ const ValveWorkspace = (() => {
       file.motion.length===2&&at(file.motion[0],12)&&at(file.motion[1],5));
     demand(pump);
     if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
+    waveView=file.wavePlane!=null;plane12=file.wavePlane||'PH';demo12=false;
     flowView=file.flowView===true;demo11=false;
     motionView=file.motion!=null;
     [modelIndex,eventIndex]=file.motion||[2,1];
@@ -7323,6 +7973,9 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='export12'){
+       wave12.refresh(state,waveLog(),plane12,demo12,demo12?'Example':slots[slot]);return;
+    }
     if(cmd==='export11'){
       trace11.refresh(state,traceRecord(),demo11,demo11?'Example':slots[slot]);return;
     }
@@ -7330,8 +7983,14 @@ const ValveWorkspace = (() => {
        $('dynamics10').open=true;$('dynamics10').scrollIntoView({block:'start'});return;
     }
     if(cmd==='export9')return exportMotion();
-    if(cmd.startsWith('page')||['motion9','open8','accept','demand8'].includes(cmd)||cmd.startsWith('jump9_')){flowView=false;demo11=false;}
-    if(cmd==='flow11'||cmd==='demo11'){
+    if(cmd.startsWith('page')||['motion9','open8','accept','demand8'].includes(cmd)||cmd.startsWith('jump9_')){flowView=false;demo11=false;waveView=false;demo12=false;}
+    if(cmd==='wave12'||cmd==='demo12'||cmd.startsWith('plane12_')){
+       page=2;motionView=false;openingView=false;flowView=false;demo11=false;waveView=true;
+       if(cmd.startsWith('plane12_'))plane12=wave12.planes[n];
+       demo12=cmd==='demo12'&&!demo12;
+    }
+    else if(cmd==='flow11'||cmd==='demo11'){
+       waveView=false;demo12=false;
        page=2;motionView=false;openingView=false;flowView=true;demo11=cmd==='demo11'&&!demo11;
     }
     else if(cmd==='motion9'||cmd.startsWith('jump9_')){
@@ -7374,6 +8033,20 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='wave'){
+       if(!waveView||demo12||!wave12.fields.includes(i))return;
+       const next=el.validity.valid?v:'';
+       if(!wave12.validate(i,next))return;
+       let r=waveLog().find(x=>x.plane===plane12);
+       if(!r){r={key:trialKey(),plane:plane12};work.waves.push(r);}
+       if(['ref','run','raw'].includes(i)&&r[i]!==next){
+          r.quality='';r.adopt='';
+          for(const f of ['quality','adopt']){
+            const node=host.querySelector('[data-vkey="wave.'+f+'"]');if(node)node.value='';
+          }
+       }
+       r[i]=next;wave12.refresh(state,waveLog(),plane12,false);return;
+    }
     if(key==='sig'){
        if(!flowView||demo11||!trace11.names.includes(i))return;
        const next=el.validity.valid?v:'';
