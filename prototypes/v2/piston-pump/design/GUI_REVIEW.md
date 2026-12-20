@@ -39,7 +39,7 @@ For a measured signal y, target r and signed error e = y − r, denote the time 
 - For two pulses retain both beat windows. At matching local times split their errors into half-sum and half-difference. The sum of their mean squares equals E² over the pair (F2.482). The half-difference exposes alternation lost by averaging. Peak times are from the common trigger. Tied or flat extrema have no unique time. A different peak can become dominant, so a peak-time change alone cannot establish a transit delay. Verify spacing across the next pair on the continuous record.
 - F2.483 defines Yk as the average of y(t) exp(−2πikt/T). The implementation integrates the linear interpolant exactly, including non-uniform intervals. Pressure relative to flow is the argument of Pk times the complex conjugate of Qk. Use degrees wrapped into [−180, 180). Show k = n for beat rate and k = 1 separately in Mode II. Missing or unresolved coefficients suppress a phase claim. A common delay can leave this phase unchanged.
 - Integrate the magnitude of negative flow, splitting at every zero crossing, using the same window for both traces (F2.484). Report measured minus reference in mL, onset, duration, peak and outside-window volume. Check the sign against uncertainty. Preserve intended reversal at the phantom. Study 11 leakage measurements remain separate.
-- For pressure report local extrema and their times, and the maximum and minimum of P(t) − Pref(t) at matching instants. An observed peak already contains captured overshoot. The residual maximum can differ from the difference of two maxima. Keep the native record, signal bandwidth and maximum sample gap. Check pressure and timing convergence on a higher-bandwidth acquisition. Plotting retains extrema per display bin while calculations use all intervals.
+- For pressure report local extrema and their times, and the maximum and minimum of P(t) − Pref(t) at matching instants. An observed peak already contains captured overshoot. The residual maximum can differ from the difference of two maxima. Keep the native record, signal bandwidth and maximum sample gap. Check pressure and timing convergence on a higher-bandwidth acquisition. The Python-defined Plotly figures use every interval with path simplification disabled.
 
 **Scalar tracking and repeatability.** PDS-PUMP-001 pp. 1 and 5 and F2.478 require |error| + U ≤ L, with U the expanded uncertainty of that difference and L the allowed absolute scalar error. The worksheet reports inside when this upper bound fits, outside when |error| − U > L, otherwise inconclusive. For Mode II compare both beat extrema and the full-period mean. Use a common conservative uncertainty for like peaks or review them separately. The SYS reference extrema must actually be the adopted targets. A trace with arbitrary reference values cannot define compliance.
 
@@ -84,6 +84,24 @@ Both means are 5 L/min. Flow D is 20.654%. Both negative lobes contain 3.3333 mL
 - [Alavi et al. (2022), Fig. 9 and discussion](https://doi.org/10.1371/journal.pone.0267765) compare pulse pressure at two aortic locations when the ventricular excitation changes. [Di Micco et al. (2022), §3.1, Fig. 5](https://www.mdpi.com/2306-5354/9/3/94) report delay and amplification at the distal probe of a compliant replica. Use local references and characterise the installed load.
 - [Arjunon et al. (2015), Figs. 5–6](https://pmc.ncbi.nlm.nih.gov/articles/PMC4347304/) illustrate both filtered average pressure and cycle-dependent leaflet motion. [Wu et al. (1995), abstract only](https://pubmed.ncbi.nlm.nih.gov/8581200/) report mounting-dependent closure transients. Keep single-event pressure data and mounting details. No physiological or design thresholds are transferred.
 - [Waveform checks](valves/fidelity.test.cjs), [pressure checks](valves/pressure.test.cjs), [combined checks](valves/waveform.test.cjs) and [interface tests](valves/smoke.js) verify the calculations and data handling. For calibration record pressure, flow, plunger position and independent valve motion on the same clock. Repeat at matched loads after remounting, then reserve unseen loads and specimens to test the proposed response. Numerical agreement does not demonstrate bench or clinical validity.
+
+### Reproduce the plots
+
+The [report source](valves/wave_report.py) uses Python and Matplotlib for both quantitative figures. The first plots the synthetic pressure and signed-flow samples above on their shared time axis, displaying the first 550 ms of the 1,000 ms record. The second evaluates the closed form at each integer rate from 40 to 180 beats/min for three splits. This is an analytical sensitivity curve.
+
+[Interactive figure definitions](valves/plot_models.py) use Plotly.py for Studies 11 and 12. The standalone HTML includes the licensed Plotly.js basic 2.30.0 runtime and the Python figure specifications. When data change, [the binding](valves/plots.js) supplies the actual times and values to Plotly. Zoom for event detail, double-click to reset and use the toolbar to save a view. No external script, network or Python installation is required for the offline viewer.
+
+For figure regeneration use Python with Matplotlib 3.10.8 and Plotly 5.20.0, the versions used for this review. From this directory run the following.
+
+```sh
+python3 valves/wave_report.py figures
+python3 valves/plot_models.py
+python3 valves/build.py
+python3 valves/plot_models.py --check
+python3 valves/build.py --check
+```
+
+The figure builder reuses the verified runtime already in the viewer. Its digest is pinned in the Python source. For a fresh copy, the distribution is plotly.js-basic-dist-min 2.30.0. Pass the extracted plotly-basic.min.js to --runtime and both its MIT licence and the [dependency notices](https://cdn.plot.ly/plotly-basic-2.30.0.min.js.LICENSE.txt) to --notices. Preserve the Python figures region during merges.
 
 ## Reverse flow, seating and stroke recovery · Study 11
 
@@ -452,7 +470,7 @@ The branch `prototype/2-v2-pump-handler` is retained for repeated integrations f
 - F2.699–700 require the missing rod volume every return. Moving the replenishment junction changes branch duties. Recirculation can change measured delivery. The transfer rows remain geometric until the team documents this junction.
 - The 16 gates and C1–C10 measures are held apart. Catalogue water, air and test-loop evidence does not establish BMF durability, safety, physiological fidelity or clinical validity. No dynamic simulation, hardware test or weighting exercise is part of this revision.
 
-Edit the small sources in [valves/](valves/). Regenerate the marked viewer regions after each merge. The build uses Python's standard library. The arithmetic tests use Node. From this directory run
+Edit the small sources in [valves/](valves/). Regenerate the marked viewer regions after each merge. The ordinary bundle step uses Python's standard library. See Study 12 for figure regeneration. The arithmetic tests use Node. From this directory run
 
 ```sh
 node valves/duty.test.cjs

@@ -73,59 +73,9 @@ const ValveTraceView=({eb,btn,field,select,input,pill,table,fmt,notice,csv})=>{
      <p>Use the loaded stroke, installed routing and matched fluid. Check storage drift, branching and leakage before using external branches for sizing. No correction is applied to any existing net efficiency.</p></details>
      <div class="row">${btn('accept','Hydraulic acceptance →',false,'link')} ${btn('wave12','Waveforms →',false,'link')}<span class="push"></span>${btn('export11','Results · CSV')}</div>`;
  }
- // Min/max binning is for display only. Always integrate every raw segment.
- function plot(q,T,tot,id,marks){
-   const X=t=>66+727*t/T;
-   const bins=[];
-   for(let i=1;i<q.length;i++){
-     const [t,x]=q[i-1],[u,y]=q[i];
-     if(u<=0||t>=T)continue;
-     function take(s){
-       const v=s===t?x:s===u?y:x+(y-x)*((s-t)/(u-t));
-       const j=Math.floor(1000*s/T),a=[s,v],b=bins[j];
-       if(!b)bins[j]=[a,a,a,a];
-       else{if(v<b[1][1])b[1]=a;if(v>b[2][1])b[2]=a;b[3]=a;}
-     }
-     if(t<=0)take(0);
-     take(Math.min(u,T));
-   }
-   const pts=bins.flatMap(b=>[...new Set(b)].sort((x,y)=>x[0]-y[0]));
-   const coord=x=>x.toFixed(2);
-   const scale=Math.max(tot.back,tot.peak)+Math.min(tot.back,tot.peak)||1;
-   const Y=v=>33+97*(tot.peak-v)/scale,zero=Y(0);
-   const low=v=>180+54*Math.max(0,-v)/(tot.back||1);
-   const text=(x,y,t,a='start',col='#42606f')=>`<text x="${x}" y="${y}" fill="${col}" text-anchor="${a}" font-size="12">${t}</text>`;
-   const line=(x,y,s,e,col='#d5e3e8')=>`<path d="M${x} ${y}L${s} ${e}" stroke="${col}" />`;
-   let svg=`<svg class="traceChart" role="img" aria-label="${id} signed and reverse flow versus time" viewBox="0 0 820 270">
-    ${text(12,18,id+'   /   Signed flow (L/min)','start','#006e69')}
-    ${text(12,162,'Reverse magnitude (L/min)   ·   independent scale','start','#994119')}
-    ${text(793,18,'Elapsed time (ms)','end')}
-    ${line(66,zero,793,zero,'#96b0be')+line(66,180,793,180,'#96b0be')}
-    ${text(57,zero+4,'0','end')+text(57,184,'0','end')}
-    ${tot.peak&&zero-33>15?text(57,38,display(tot.peak,2),'end'):''}
-    ${tot.back&&130-zero>15?text(57,134,'−'+display(tot.back,2),'end'):''}
-    ${tot.back?text(57,238,display(tot.back,3),'end'):''}`;
-   for(let j=0;j<=4;j++){
-     const t=T*j/4,x=X(t);svg+=line(x,30,x,135)+line(x,175,x,238)+text(x,257,fmt(t,1),'middle');
-   }
-   if(marks)for(const m of marks){
-     const x=X(m>T?m-T:m);
-     svg+=`<path d="M${x} 29V136 M${x} 175V238" stroke="#a56736" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-   }
-   let main='',rev='';
-   pts.forEach(([t,v],i)=>{
-     main+=(i?'L':'M')+coord(X(t))+' '+coord(Y(v));
-     if(i&&((pts[i-1][1]<0&&v>0)||(pts[i-1][1]>0&&v<0))){
-       const [a,b]=pts[i-1];rev+='L'+coord(X(a+(t-a)*b/(b-v)))+' 180';
-     }
-     rev+=(i?'L':'M')+coord(X(t))+' '+coord(low(v));
-   });
-   return svg+`<path d="${main}" fill="none" stroke="#00716e" stroke-width="2"/>
-     <path d="${rev}L793 180H66Z" fill="#faddc8" stroke="#b34b18" stroke-width="1.7"/></svg>`;
- }
  function refresh(s,r,demo,download){
    const {a,v,id,scale}=choose(s,r,demo),T=scale.periodMs;
-   const write=(k,html)=>{document.getElementById(k+'11').innerHTML=html;};
+   const write=(k,html)=>{const node=document.getElementById(k+'11');ValvePlots.purge(node);node.innerHTML=html;};
    const fail=msg=>{write('curve',notice(msg,!!v.raw?.trim()));for(const k of ['events','volume','mean','sizing'])write(k,'');};
    if(!v.ref?.trim()||!v.raw?.trim()){
      fail('Add the source and signed trace, or open the independent worked example.');return;
@@ -164,8 +114,9 @@ const ValveTraceView=({eb,btn,field,select,input,pill,table,fmt,notice,csv})=>{
      if(!t)write('curve',notice('No '+id+' channel. Select '+data.ids.join(' or ')+' to inspect its trace.'));
      else{
        write('curve',cards([['Forward',display(t.f)+' mL'],['Reverse',display(t.r)+' mL'],['Net',display(t.net)+' mL'],
-         ['Reverse duration',display(t.minus,2)+' ms']])+plot(q,T,t,id,marks)+
-         `<p class="fine">${data.count} input samples · largest interval across the window ${display(data.gap)} ms. ${marks?'Dashed lines mark the four motion events. ':''}The plot retains local extremes. The calculation uses every segment. Check unresolved reversals with higher bandwidth.</p>`);
+         ['Reverse duration',display(t.minus,2)+' ms']])+ValvePlots.host('port')+ValvePlots.host('return')+
+         `<p class="fine">${data.count} input samples · largest interval across the window ${display(data.gap)} ms. ${marks?'Dashed lines mark the four motion events. ':''}Zoom to inspect individual samples. The calculation uses every segment. Check unresolved reversals with higher bandwidth.</p>`);
+       ValvePlots.port(q,T,id,marks);
        if(f.reason&&id!=='OUT')event+=notice(f.reason);
        if(f.parts){
          event+=table(['Window','Time ms','Forward mL','Reverse mL','Reverse ms','Peak reverse L/min'],

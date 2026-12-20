@@ -163,8 +163,9 @@
     await restore({...motionDoc,motion:[12,4]});check(text().includes('Study unchanged'),'Invalid mechanism index');
     await restore(opDoc);press('motion9');check(!field('geo.ref').value,'Old study has no geometry');
     press('flow11');press('demo11');
+    await document.getElementById('plot-return').plotTask;
     check(get8('curve11').includes('71.000')&&get8('events11').includes('0.65000')&&
-      get8('sizing11').includes('25.6518')&&panel.querySelector('.traceChart'),'Worked example and plot');
+      get8('sizing11').includes('25.6518')&&document.getElementById('plot-return').data[0].y.includes(2.6),'Worked example and plot');
     press('demo11');check(!field('sig.raw').value,'Demo isolation');
     const raw11='ms,CO,RO,OUT\n0,5,-1,4\n2000,-1,5,4';
     set('sig.raw',raw11);
@@ -184,7 +185,10 @@
     await restore(flowDoc);check(field('sig.raw').value===raw11&&field('sig.COseat').value==='1600','Trace restore');
     await restore({...flowDoc,flowView:42});check(text().includes('Study unchanged'),'Reject invalid view');
     press('wave12');press('demo12');
-    check(panel.querySelectorAll('#fig12 polyline').length===4&&[...panel.querySelectorAll('.traceChart polyline')].every(el=>el.points.numberOfItems>2&&el.getTotalLength()>500),'Actual waveform paths');
+    const plotted=k=>document.getElementById('plot-'+k);
+    await Promise.all(['Q','P','difference'].map(k=>plotted(k).plotTask));
+    check(['Q','P','difference'].every(k=>plotted(k)?.querySelector('path.js-line')?.getTotalLength()>500),'Plotly waveform rendering');
+    check(plotted('Q').data[0].y[3]===26&&plotted('P').data[0].y[6]===128&&Math.max(...plotted('difference').data[0].y)===36,'Plotly ordinates');
     check(get8('fig12').includes('0.072')&&get8('event12').includes('36.000')&&get8('metric12').includes('20.654'),'Waveform example');
     check(get8('scalar12').includes('Outside')&&get8('scalar12').includes('Inside'),'Systemic features');
     press('demo12');check(!field('wave.ref').value,'Wave demo isolation');

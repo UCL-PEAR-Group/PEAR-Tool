@@ -86,39 +86,6 @@ const ValveWaveView=({eb,btn,field,select,input,table,fmt,notice,csv})=>{
      <p>Tracking checks are distinct from pressure protection. Measure fault peaks separately and verify the weakest derated component, connections and stopping response. No protective settings are generated.</p></details>
      <div class="row">${btn('flow11','Reverse flow →',false,'link')}<span class="push"></span>${btn('accept','Hydraulic acceptance →',false,'link')}</div>`;
  }
- function chart(rows,unit,title,window,point,delta=false){
-   const a=rows[0][0],b=rows[rows.length-1][0];
-   const get=(r,i)=>delta?r[1]-r[2]:r[i];
-   let lo=Infinity,hi=-Infinity;
-   for(const r of rows){lo=Math.min(lo,get(r,1),get(r,2));hi=Math.max(hi,get(r,1),get(r,2));}
-   if(delta||unit==='L/min'){lo=Math.min(lo,0);hi=Math.max(hi,0);}
-   if(hi===lo){lo-=1;hi+=1;}
-   const X=t=>68+715*(t-a)/(b-a),Y=v=>144-103*(v-lo)/(hi-lo);
-   const txt=(x,y,t,anchor='start',k='#365568',w=400)=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${k}" font-size="12" font-weight="${w}">${t}</text>`;
-   const line=(x,y,u,v,k='#dbe6eb')=>`<path d="M${x} ${y}L${u} ${v}" stroke="${k}"/>`;
-   const path=(j,col,dash='')=>{
-      const bins=[];
-      for(const r of rows){
-        const k=Math.floor(X(r[0])),v=get(r,j),p=bins[k];
-        if(!p)bins[k]=[r,r,r,r];
-        else{if(v<get(p[1],j))p[1]=r;if(v>get(p[2],j))p[2]=r;p[3]=r;}
-      }
-      const pts=bins.flatMap(bin=>[...new Set(bin)].sort((x,y)=>x[0]-y[0]));
-      return '<polyline fill="none" stroke="'+col+'" stroke-width="2.3" stroke-dasharray="'+dash+'" points="'+pts.map(r=>X(r[0]).toFixed(2)+','+Y(get(r,j)).toFixed(2)).join(' ')+'"/>';
-   };
-   let svg=`<svg class="traceChart" viewBox="0 0 820 180" role="img" aria-label="${title} by time in ms">
-     ${txt(14,20,title+'  /  '+unit,'start','#10374a',700)}
-     ${!delta?txt(460,20,'━  Measured','start','#00716e',700)+txt(566,20,'┄  Reference','start','#a34b1d',700):txt(470,20,'Measured − reference','start','#a34b1d',700)}
-     ${txt(783,20,'Time (ms)','end')}`;
-   if(window&&!delta)svg+=`<rect x="${X(window[0])}" y="32" width="${X(window[1])-X(window[0])}" height="117" fill="#faeadb"/>`;
-   for(let i=0;i<=4;i++){
-     const t=a+(b-a)*i/4;svg+=line(X(t),34,X(t),150)+txt(X(t),168,show(t,2),'middle');
-   }
-   for(const v of [hi,(lo+hi)/2,lo])svg+=line(68,Y(v),783,Y(v))+txt(60,Y(v)+4,show(v,2),'end');
-   if(lo<=0&&hi>=0)svg+=line(68,Y(0),783,Y(0),'#98adba');
-   if(point!=null)svg+=`<path d="M${X(point)} 32V149" stroke="#845b36" stroke-width="1.3" stroke-dasharray="3 4"/>`;
-   return svg+path(1,delta?'#a34b1d':'#00716e')+(delta?'':path(2,'#b75721','6 4'))+'</svg>';
- }
  function analyse(v,clock){
    if(v.quality==='invalid')throw Error('Invalid or trip-affected trace. Keep it for fault review and repeat the waveform test.');
    if(!v.run?.trim()||!v.ref?.trim()||!v.raw?.trim())throw Error('Add the run ID, trace reference and data, or open the worked example.');
@@ -147,7 +114,7 @@ const ValveWaveView=({eb,btn,field,select,input,table,fmt,notice,csv})=>{
      z.empty?notice('No event volume meets this feature bound inside the tested range.',true):
      notice('Conditional absolute event volume · '+show(z.lo,5)+' to '+show(z.hi,5)+' mL. Intersect with all other features, timing, drive and hydraulic limits.'));
  }
- function write(k,html){document.getElementById(k+'12').innerHTML=html;}
+ function write(k,html){const node=document.getElementById(k+'12');ValvePlots.purge(node);node.innerHTML=html;}
  function refresh(s,log,plane,demo,exportId){
    const {a,v,id,clock}=context(s,log,plane,demo),name=labels[planes.indexOf(id)];
    if(!demo)extras(v,id,a);
@@ -207,8 +174,9 @@ const ValveWaveView=({eb,btn,field,select,input,table,fmt,notice,csv})=>{
    if(w.P)quick.push(['Mean pressure error',show(w.P.metrics.bias)+' mmHg'],['Max P error¹',show(w.P.total.e.peak.value)+' mmHg']);
    write('fig',(v.quality!=='clear'?notice('Unverified trace · diagnostics only. Review acquisition quality before scalar comparisons.',true):'')+
     (clock.stress?notice('Combined stress duty · compatibility remains open.',true):'')+
-    cards(quick)+keys.map(k=>chart(w[k].rows,unit(k),k==='Q'?'Signed flow':'Gauge pressure',window,contact)).join('')+
+    cards(quick)+keys.map(ValvePlots.host).join('')+
     `<p class="fine">${name} · ${w.count} samples, largest interval ${show(w.gap,3)} ms. ${w.P?'¹ Maximum signed pressure difference at matching times. ':''}${w.window?'Shading marks the selected interval. ':''}${w.clock?'The dashed vertical marks first contact. ':''}All segments enter the calculations.</p>`);
+   for(const k of keys)ValvePlots.draw(k,w[k].rows,[contact],window);
    let event='';
    if(!w.window)event=notice('Choose an increasing window within one period to inspect a transient and intended reversal.',!!(v.start||v.end));
    else{
@@ -216,7 +184,7 @@ const ValveWaveView=({eb,btn,field,select,input,table,fmt,notice,csv})=>{
      if(v.contact&&!w.clock)event+=notice('First contact lies outside the selected window. Relative timing is withheld.',true);
      if(w.P){
        const r=w.P.event;
-       event+=chart(w.P.local,'mmHg','Pressure difference',null,contact,true);
+       event+=ValvePlots.host('difference');
        event+=table(['Pressure · mmHg','Min','Time ms','Max','Time ms','Mean'],
          [['Measured',r.m],['Reference',r.ref],['Same-time difference',r.e]].map(([key,z])=>
            [key,show(z.low.value),show(z.low.time),show(z.peak.value),show(z.peak.time),show(z.mean)]));
@@ -231,6 +199,7 @@ const ValveWaveView=({eb,btn,field,select,input,table,fmt,notice,csv})=>{
      }
    }
    write('event',event);
+   if(w.P&&w.window)ValvePlots.draw('difference',w.P.local.map(([t,x,r])=>[t,x-r]),[contact]);
    let metrics='<h3>Full-period agreement</h3>'+table(['Channel','Measured mean','Target mean','Bias','RMS error','Centred RMS','D (%)','Gain','Correlation'],
      keys.map(k=>{const z=w[k].metrics;return [unit(k),...[z.mean,z.refMean,z.bias,z.rms,z.ac,z.D==null?null:100*z.D,z.gain,z.rho].map(x=>show(x))];}));
    metrics+='<p>Bias, RMS and centred RMS use the stated units. D is centred error relative to reference pulsation. Gain compares RMS pulsations. Correlation uses zero time shift.</p>';

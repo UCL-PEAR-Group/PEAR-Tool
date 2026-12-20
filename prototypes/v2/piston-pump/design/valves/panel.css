@@ -145,3 +145,8 @@
 
 #valveWorkspace textarea{box-sizing:border-box;width:100%;resize:vertical;background:#f2f7ff;color:#154e87;font:normal 1em/1.4 monospace;border:1px solid #bfd2e1;border-radius:6px;padding:.64em;margin-top:.4em}
 #valveWorkspace .traceChart{display:block;width:100%;background:#f9fbfc;border:1px solid var(--line);border-radius:7px;margin-top:.6em}
+
+#valveWorkspace .traceChart{min-height:228px;overflow:hidden}
+#valveWorkspace .traceChart svg{height:100%}
+#valveWorkspace .traceChart .modebar svg{height:1em;width:1em}
+#valveWorkspace .traceChart .modebar-btn{padding:3px}

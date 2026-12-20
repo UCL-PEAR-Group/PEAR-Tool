@@ -716,6 +716,7 @@ const ValveWorkspace = (() => {
     <p>Adapted from the <a href="https://www.designcouncil.org.uk/resources/the-double-diamond/" target="_blank" rel="noopener noreferrer">Design Council Double Diamond</a> (CC BY 4.0) and <a href="https://www.swemorph.com/amg/pdf/amg-4-2-2015.pdf" target="_blank" rel="noopener noreferrer">Ritchey (2015), cross-consistency assessment</a>. The option pair checks here are selective.</p>`;
  }
  function renderPanel(restore=false){
+    ValvePlots.purge(host);
     const expand=host.querySelector('#dynamics10')?.open;
     const scroll=host.querySelector('.scroll')?.scrollTop||0;
     const a=state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
