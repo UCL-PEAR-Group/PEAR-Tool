@@ -49,4 +49,16 @@ assert.equal(pair.Q.total.ref.peak.time,null);
 for(const bad of ['ms,P,Q\n0,1,1\n10,1,1','ms,Q,Qref\n0,1,1\n9,2,2','ms,P,Pref\n1,1,1\n10,1,1',
  'ms,Q,Qref\n0,2,2\n0,1,1\n10,0,0','ms,Q,Qref\n0,1,\n10,1,1','ms,Q,Qref\n0,2,3\n10,2,NaN'])
   assert.throws(()=>X.analyse(bad,10,1));
+// Figure 48, printed percentage errors at a one per cent beat offset.
+[10.20,8.59,7.58].forEach((d,i)=>{
+  const s=[.4,.5,.6][i],z=X.shift(60,s,10,.1);
+  near(Math.round(z.D*1e4)/100,d);near(X.shift(60,s,-10).D,z.D);
+  near(X.shift(60,s,1e-6).D*1e9,z.K);
+  assert.ok(X.shift(60,s,z.sufficient).D<=.1);
+});
+near(X.shift(60,.4,0).D,0);
+near(X.shift(60,.4,500).D,Math.sqrt(20/7.2));
+near(X.shift(60,.6,500).D,1.85341749630509);
+assert.equal(X.shift(60,.4,501),null);
+assert.equal(X.shift(60,.4,5).sufficient,null);
 console.log('Study 12 · '+n+' numerical comparisons plus channel, coverage, event and scope guards passed.');

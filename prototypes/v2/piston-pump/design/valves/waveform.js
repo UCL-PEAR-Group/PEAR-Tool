@@ -123,6 +123,21 @@ const ValveWaveform=(()=>{
     if(Q&&P)for(let k=1;k<=beats;k++)out.phase.push(F.phase(rows,k,qFloor,pFloor));
     return out;
   }
-  return {read,clip,analyse};
+  // F2.485–489. Ideal Mode I shift alone. Input the shortest periodic
+  // offset, without silently folding a delay across a missed beat.
+  function shift(h,s,delay,limit=null){
+    if(![h,s,delay].every(Number.isFinite)||h<=0||s<=0||s>=1)return null;
+    const T=60000/h;
+    if(abs(delay)>T/2||!Number.isFinite(T))return null;
+    const d=abs(delay)/(s*T),n=(T-abs(delay))/(s*T);
+    const c=x=>x>=1?0:(1-x)**5*(1+5*x+9*x*x+5*x**3+x**4);
+    // Evaluate 1-C(d)/C(0) by expansion near d=0.
+    const loss=d<.1?d*d*(6+d*d*(-21+d*(21+d*d*(-6+d*d)))):1-c(d);
+    const D=Math.sqrt(max(0,20*(loss-c(n))/(10-7*s)));
+    const K=Math.sqrt(120/(10-7*s))/s;
+    const sufficient=Number.isFinite(limit)&&limit>=0?min(T/2,T*limit/K):null;
+    return Number.isFinite(D)&&Number.isFinite(K)?{D,K,sufficient}:null;
+  }
+  return {read,clip,analyse,shift};
 })();
 if(typeof module==='object'&&module.exports)module.exports=ValveWaveform;
