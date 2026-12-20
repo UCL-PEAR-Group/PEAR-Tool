@@ -45,7 +45,7 @@ const ValveWorkspace = (() => {
     <p>Select a mechanism for sources and its next test. The columns cover different experimental conditions. A missing measurement stays open. Two-position selection cannot isolate both routes during dwell.</p>
     <div class="hydCompare">${table(['Mechanism','Opening','Forward loss','Closure','Reverse flow'],hydro.mechanisms.map(m=>[
        detailButton(m)+'<br>'+qualifier(m),...['opening','loss','closure','reverse'].map(k=>eb(m[k]))]))}</div>
-    <h3>What to measure on the pump</h3>
+    <div class="row"><h3>What to measure on the pump</h3><span class="push"></span>${btn('accept','Hydraulic acceptance →',false,'link')}</div>
     <p>Synchronise actuator position, signed flow, independent lift or seat contact, and pressure on both sides of the installed valve. Record the carrier, port, orientation, fluid, temperature, viscosity and density. Include each adaptor once.</p>
     ${table(['Quantity','Measurement and interpretation'],[
        ['Opening','For a passive element record first motion and first useful flow separately. Define the flow threshold and noise floor before measuring. A powered valve needs command-to-flow timing.'],
@@ -191,7 +191,7 @@ const ValveWorkspace = (() => {
        return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
      })]);
  }
- const group=()=>({sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ const group=()=>({trials:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
  let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
@@ -263,7 +263,7 @@ const ValveWorkspace = (() => {
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
       ${d.tr?notice('The cap needs '+fmt(d.deficit,3)+' mL more than the rear displaces per return. The transfer rows describe chamber demand. Actual branch flows depend on make-up location and phasing. Direct transfer alone cannot replace a positive deficit.',d.deficit>0):d.two?notice('Each move is followed by a '+fmt(d.hold,1)+' ms hold. Check through-flow even when the plunger is stationary.'):notice('The rear is vented. Verify filling over the return interval, including any assistance.')}
-      <h3>Installed pulse and pressure checks</h3>
+      <div class="row"><h3>Installed pulse and pressure checks</h3><span class="push"></span>${btn('accept','Hydraulic acceptance →',false,'link')}</div>
       <p>Enter capacity for the full prescribed pulse from F2.688. At peak plunger speed enter the coincident forward loss and available upper differential at the same taps. Use non-negative magnitudes. A catalogue flow range or Kv cannot supply the pulse bound.</p>
       ${saved&&!rec?notice(saved+' other case record(s) retained. This duty or build has changed. Re-enter the data or restore the earlier settings.',true):''}
       ${field('Case, installed drawing, fluid, planes and trace revision',input('trace',rec?.trace||'','Source and duty ID'))}
@@ -287,8 +287,59 @@ const ValveWorkspace = (() => {
     $('boreWindow').innerHTML=windowNote(bounds);
     $('forces').innerHTML=linked?notice('Valve resistance at the common speed peak · advance '+fmt(ValveDuty.resistance(state,losses,true))+' N · return '+fmt(ValveDuty.resistance(state,losses,false))+' N. A negative margin flags a shortfall. A positive value cannot certify a build.') : notice('Add the trace reference to display margins. Blank entries remain unknown. A force also needs the cylinder ID and all simultaneous wet-face losses.');
  }
+ // Planning aids only. Do not populate or clear the controlled eligibility workbook.
+ const A=ValveAcceptance;
+ const trialFields=['trace','forward','reverse','uq','seated','next','guard','ut','dpMargin','up','kind'];
+ const trialKey=()=>JSON.stringify([slot,stamp()]);
+ const trial=()=>work.trials.find(r=>r.key===trialKey());
+ function acceptancePanel(){
+    const a=A.scales(state),r=trial()||{};
+    const control=(k,title,signed=false)=>field(title,input('trial.'+k,r[k]||'',title,'number').replace('min="0"',signed?'':'min="0"'));
+    return `<div class="row"><h3>Hydraulic acceptance</h3><span class="push"></span>${pill('For review')}${btn('page2','Port duty →',false,'link')}</div>
+    <p>Review the installed build at each compatible load. Keep the intended reversal in the phantom trace. Supplier and mechanism averages do not set the limits below.</p>
+    <div class="caseScale">${[['Target per mechanical period',fmt(a.target,2)+' mL'],['Total ±2% allowance',fmt(a.volumeTolerance,3)+' mL'],['Period · '+a.beats+(a.beats===1?' beat':' beats'),fmt(a.periodMs,2)+' ms'],['Hold after each move',a.holdMs?fmt(a.holdMs,2)+' ms':'No hold']].map(([name,value])=>'<div>'+name+'<b>'+value+'</b></div>').join('')}</div>
+    <p class="fine">At ${state.q} L/min and ${state.h} beats/min the external mean has ±${fmt(a.flowTolerance,3)} L/min for error and uncertainty together. A hold is a command interval. Actual seating must be measured.</p>
+    ${a.stress?notice('Separate stress case. The combined rate and flow still require compatibility review.',true):''}
+    <div class="reviews">${data.acceptance.map((c,i)=>`<details><summary><span>${c.gate}</span> &nbsp; ${eb(c.title)} <span class="checkType">${eb(c.type)}</span></summary>
+       <p><b>Measurement</b> &nbsp; ${eb(c.measurement)}</p><p><b>Review rule</b> &nbsp; ${eb(c.decision)}</p><p><b>Evidence needed</b> &nbsp; ${eb(c.open)}</p><small>${eb(c.basis)}</small></details>`).join('')}</div>
+    <h3>Check a recorded case · ${slots[slot]}</h3>
+    <p>Use one arrangement, load and event reference at a time. Record the limiting port and phase. Entries follow the build and pump settings in Download study. Archive the study before replacing an event.</p>
+    <div class="row">${slots.map((s,i)=>btn('slot'+i,s,i===slot)).join('')} <b>${eb(current().name||'Unnamed build')} · ${eb(current().revision||'No revision')}</b></div>
+    ${field('Trace reference, port, phase, load and method revision',input('trial.trace',r.trace||'','Recorded case'))}
+    <section class="task"><h3>S04 · Limiting pressure margin</h3>
+    <p>Enter the smallest applicable signed residual with its own expanded uncertainty. Positive means available margin. Repeat for each bound over the pulse.</p>
+    <div class="three">${field('Bound',select('trial.kind',r.kind||'',['','Lower','Upper','Strict'],['Choose a bound','Measured minus lower','Upper minus measured','Measured minus strict floor'],'Pressure bound'))}
+    ${control('dpMargin','Signed margin (kPa)',true)+control('up','Margin uncertainty (kPa)')}</div><p id="pressureReview" aria-live="polite"></p></section>
+    <section class="task"><h3>S05 · Separation after rebound</h3>
+    <p>Use unwrapped times from the same clock. Check seat stability and unintended conduction separately. Leave any unagreed guard blank.</p>
+    <div class="four">${control('seated','Final seat (ms)',true)+control('next','Conflict opens (ms)',true)+control('guard','Agreed guard (ms)')+control('ut','Margin uncertainty (ms)')}</div>
+    <p id="timeReview" aria-live="polite"></p></section>
+    <section class="task"><h3>S03 · External volume balance</h3>
+    <p>Use gross volumes in mL per mechanical period at the same external plane. Verify the selected rate and period first. This compares net delivery only. Do not enter a single valve’s return here.</p>
+    <div class="three">${control('forward','Forward (mL)')+control('reverse','Reverse magnitude (mL)')+control('uq','Mean uncertainty (L/min)')}</div><p id="flowReview" aria-live="polite"></p></section>
+    <p>Inside and outside refer only to the one boundary entered. An uncertainty interval straddling a boundary is inconclusive. Missing measurements, limits or coverage remain open. Report P04 separately as an objective. Only the controlled evidence record can establish eligibility.</p>
+    <p class="fine">PEAR PDS-PUMP-001 · P01–P08, OI-06 and Table 15.1. Proposed uncertainty rule informed by ${link('https://www.bipm.org/documents/20126/2071204/JCGM_106_2012_E.pdf/fe9537d2-e7d7-e146-5abb-2649c3450b25#page=30','JCGM 106 §8.3')}.</p>`;
+ }
+ function preview(){
+   const r=trial()||{};
+   const n=k=>r.trace?.trim() && r[k]?.trim()?Number(r[k]):null;
+   const p=r.kind?A.interval(n('dpMargin'),n('up'),r.kind==='Strict'):'Inconclusive';
+   const t=A.closure(n('next'),n('seated'),n('guard'),n('ut'));
+   const v=A.netFlow(state,n('forward'),n('reverse'),n('uq'));
+   const show=(id,status,info)=>{$(id).innerHTML=pill(status,status==='Outside')+' &nbsp; '+eb(info);};
+   show('pressureReview',p,r.kind==='Strict'?'The lower end of the uncertainty interval must be strictly positive.':'Inclusive limits permit equality.');
+   show('timeReview',t.state,'Separation margin after guard · '+fmt(t.margin,3)+' ms');
+   show('flowReview',v.state,'Net mean · '+fmt(v.mean,4)+' L/min'+(v.remaining<0?' · Uncertainty alone exceeds the allowance.':''));
+ }
+ function acceptanceCSV(){
+   const a=A.scales(state);
+   csv('Hydraulic_acceptance',[['Check','Subject','Basis','Measurement','Decision rule','Still required','References','Build slot','Revision','Mode','L/min','bpm','Advance fraction','Target mL per period','Total tolerance mL per period','Evidence reference','Reviewer','Disposition'],
+    ...data.acceptance.map(c=>[c.gate,c.title,c.type,c.measurement,c.decision,c.open,c.basis,slots[slot],current().revision,state.mode+1,state.q,state.h,state.s,a.target,a.volumeTolerance,'','',''])]);
+ }
  function matrix(){
-    return `<div class="row"><div class="choices">${btn('checks','16 requirements',sub===0)}${btn('criteria','10 criteria',sub===1)}</div><span class="push"></span>${btn('matrixcsv','Export basis · CSV')}</div>
+    const top=`<div class="row"><div class="choices">${btn('checks','16 requirements',sub===0)}${btn('accept','Hydraulic acceptance',sub===2)}${btn('criteria','10 criteria',sub===1)}</div><span class="push"></span>${btn('matrixcsv','Export basis · CSV')}</div>`;
+    if(sub===2)return top+acceptancePanel();
+    return top+`
      <h3>Eligibility of installed configurations</h3>
      ${table(['Row','Build','CI / CO / RI / RO','Screen','Evidence'],work.sets.map((s,i)=>{
        const a=R.assess(s,state,specs);
@@ -332,6 +383,7 @@ const ValveWorkspace = (() => {
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Static demand only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
     if(page===2)showMargins();
+    if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
  function sync(){
@@ -354,7 +406,7 @@ const ValveWorkspace = (() => {
     }
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
-      const file={format:'PEAR-valves-2',catalogue:'2026-12-20.2',time:new Date().toISOString(),
+      const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
         pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,work};
       saveBlob(JSON.stringify(file,null,2),'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
     }
@@ -378,6 +430,7 @@ const ValveWorkspace = (() => {
        return tell('Paste the ten cells as values into Assembly C'+(24+slot)+':L'+(24+slot)+'. Keep the matching study JSON with the drawing. No gates have passed.');
     }
     if(cmd==='tasks')return csv('Valve_tasks',[['ID','Stage','Title','Category','Zone','Status','Owner','Due or review','Dependency','Action','Done when','Output'],...work.tasks.map(t=>[t.id,stages[t.stage],t.title,t.category,t.zone,t.status,t.owner,t.date,t.dependency,t.action,t.done,t.evidence])]);
+    if(cmd==='matrixcsv'&&sub===2)return acceptanceCSV();
     if(cmd==='matrixcsv')return csv(sub?'Valve_criteria':'Valve_requirements',sub?[['ID','Criterion','Group','Checks','Rationale','Measure','Direction and overlap'],...review.criteria]:[['ID','Category','Required outcome','Measure','Acceptance','Basis'],...review.gates]);
  }
  function loadStudy(file){
@@ -385,7 +438,8 @@ const ValveWorkspace = (() => {
     const string=v=>typeof v==='string'&&v.length<=380;
     const at=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
     const legacy=file.format==='PEAR-valves-1'&&file.catalogue==='2026-12-20.1';
-    check((legacy||file.format==='PEAR-valves-2'&&file.catalogue==='2026-12-20.2')&&at(file.index,12)&&at(file.slot,4)&&at(file.page,legacy?5:6)&&at(file.stage,4)&&at(file.sub,2)&&typeof file.overview==='boolean');
+    const latest=file.format==='PEAR-valves-3'&&file.catalogue==='2026-12-20.3';
+    check((legacy||latest||file.format==='PEAR-valves-2'&&file.catalogue==='2026-12-20.2')&&at(file.index,12)&&at(file.slot,4)&&at(file.page,legacy?5:6)&&at(file.stage,4)&&at(file.sub,latest?3:2)&&typeof file.overview==='boolean');
     const pump=importCase(file.pump), fresh=group();
     check(file.work.sets.length===4 && file.work.tasks.length===plan.length);
     file.work.sets.forEach((s,i)=>{
@@ -408,6 +462,23 @@ const ValveWorkspace = (() => {
         check(!o.date||/^\d{4}-\d{2}-\d{2}$/.test(o.date));
         return row;
       });
+    }
+    if(latest){
+       check(Array.isArray(file.work.trials));
+       const known=new Set();
+       fresh.trials=file.work.trials.map(r=>{
+         check(typeof r.key==='string'&&!known.has(r.key));known.add(r.key);
+         const x={key:r.key};
+         for(const k of trialFields){
+           if(r[k]===undefined)continue;
+           check(string(r[k]));
+           if(k==='kind')check(['','Lower','Upper','Strict'].includes(r[k]));
+           else if(k!=='trace')check(r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&
+             (['seated','next','dpMargin'].includes(k)||+r[k]>=0));
+           x[k]=r[k];
+         }
+         return x;
+       });
     }
     demand(pump);
     activeOffer=-1;partsView=false;
@@ -442,6 +513,7 @@ const ValveWorkspace = (() => {
     else if(cmd.startsWith('slot'))slot=n;
     else if(cmd.startsWith('stage'))stage=n;
     else if(cmd==='overview'||cmd==='atlas'){overview=cmd==='overview';hydroView='';}
+    else if(cmd==='accept'){page=3;sub=2;}
     else if(cmd==='checks'||cmd==='criteria')sub=Number(cmd==='criteria');
     else return share(cmd);
     renderPanel();
@@ -450,6 +522,12 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='trial'&&trialFields.includes(i)){
+       let r=trial();
+       if(!r){r={key:trialKey()};work.trials.push(r);}
+       r[i]=el.validity.valid?v:'';
+       preview();return;
+    }
     if(key==='offer'){
        if(host.querySelector('[data-v=removeOffer]'))tell('');
        const o=work.offers[i];

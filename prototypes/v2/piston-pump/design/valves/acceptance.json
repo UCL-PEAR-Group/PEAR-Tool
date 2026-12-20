@@ -1,0 +1,65 @@
+[
+  {
+    "gate": "S04",
+    "title": "Forward pressure",
+    "type": "Derived envelope",
+    "measurement": "Measure upstream minus downstream pressure in kPa at the installed taps. Include carrier and adaptors once. Record local absolute pressure independently.",
+    "decision": "Check the lower and upper pressure bounds across the entire required pulse. For a positive quasi-steady passive branch after the opposite valve seats, also require Δp > max(0, separation threshold).",
+    "open": "Establish the absolute pressure floor, local recovery and simultaneous chamber and drive limits. A pressure tracking percentage cannot set a valve loss allowance.",
+    "basis": "P05 / P08 · §§2.33–34 · F2.413, 2.688, 2.692"
+  },
+  {
+    "gate": "S05",
+    "title": "Reverse volume",
+    "type": "Objective P04",
+    "measurement": "Integrate negative flow in magnitude over one full mechanical period. Separate initial closing, rebound, seated and other return. Report mL, peak unintended return in L/min and duration in ms.",
+    "decision": "Report the measured value, minimise unintended return and check its effects on net delivery and the signed output waveforms. Preserve intended reversal at the phantom.",
+    "open": "Fix the plane, windows, phase origin, zero-flow resolution and circuit response. A local percentage requires its own evidence. Do not count seated return twice.",
+    "basis": "P01 / P04 / P07 · F2.442–443, 2.461–464"
+  },
+  {
+    "gate": "S05",
+    "title": "Closure delay",
+    "type": "Event constraint",
+    "measurement": "On one continuous clock identify final seating after rebound and the earliest actual opening of the conflicting path. For powered valves also retain command time.",
+    "decision": "The available margin in ms is next opening minus final seating minus agreed separation. Require a non-negative margin after uncertainty and continuous isolation until intended reopening.",
+    "open": "Agree separation and the validated seat marker. A known forbidden overlap fails. An absent opening or unresolved contact leaves timing inconclusive.",
+    "basis": "Decision 26 · §2.42.1 · F2.441"
+  },
+  {
+    "gate": "S04",
+    "title": "Opening and filling",
+    "type": "Proposed test",
+    "measurement": "Separate pressure crossing or command, first motion, first detectable flow and first sustained useful flow. Report time in ms from a common phase origin.",
+    "decision": "Compare sustained flow onset with the first crossing of the approved lower flow envelope at the same useful-flow threshold. Check filling and the whole intervening pulse separately.",
+    "open": "Agree threshold above the measurement floor, confirmation duration, lower waveform and earliest permitted opening. Keep the test common across designs.",
+    "basis": "P02 / P07 · §§2.28, 2.41 · F2.438, 2.684–688"
+  },
+  {
+    "gate": "S05",
+    "title": "Seated leakage and isolation",
+    "type": "Proposed test",
+    "measurement": "During confirmed seating measure each flow direction in mL/min under known head. Separately measure unintended mL through each path during the full hold and after stopping.",
+    "decision": "Check both directions independently. Positive flow under inlet assist can bypass a stationary piston. Test isolation under differential pressure and retain stop transients.",
+    "open": "Set directional limits by head, dwell and stop state. Split at reopening. Zero visible external leakage is a separate S11 containment requirement.",
+    "basis": "P04 · Decision 26 · F2.342–343, 2.442"
+  },
+  {
+    "gate": "S06",
+    "title": "Waveform and pressure",
+    "type": "Mixed scope",
+    "measurement": "Use synchronised pressure and signed flow at both arterial outlets and the phantom inlet. Retain both Mode II beats and the spacing between consecutive pairs.",
+    "decision": "Absolute error plus expanded uncertainty must fit ±2% of non-zero mean inlet pressure and ±3% of each systemic systolic, diastolic and mean target. Between-run systolic and diastolic CV must each be ≤3%.",
+    "open": "Agree amplitude, waveform error, phase, peak timing and reversal limits at each plane under OI-06. Keep original timing. Within-duty CV ≤1.5% is an objective.",
+    "basis": "P02 / P06–08 · OI-06 · F2.478–484"
+  },
+  {
+    "gate": "S03",
+    "title": "Net pump delivery",
+    "type": "PDS requirement",
+    "measurement": "Average gross forward and reverse volumes over complete mechanical periods at the same external delivery plane. Use one beat in I and III and two in II.",
+    "decision": "Net mean is 60 × (forward mL − reverse mL) / period in ms. Absolute error plus expanded uncertainty must be ≤2% of the selected mean flow in L/min.",
+    "open": "Confirm the operating pair, stable window, measurement capability and reference density. Resolve storage and make-up before interpreting Mode III. Test 7 L/min at 180 bpm separately.",
+    "basis": "P01 / P03 · F2.461–462, 2.682, 2.699–700"
+  }
+]

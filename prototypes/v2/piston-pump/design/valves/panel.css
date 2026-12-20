@@ -119,3 +119,14 @@
 #valveWorkspace .hydRecord td:nth-child(2){width:24%}
 #valveWorkspace .hydRecord td:nth-child(3){width:17%}
 #valveWorkspace .hydRecord .row:last-child{margin-top:1em}
+
+#valveWorkspace .caseScale{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em;margin:.7em 0}
+#valveWorkspace .caseScale div{background:var(--light);color:var(--muted);padding:.8em;border-radius:5px;font-size:.92em}
+#valveWorkspace .caseScale b{display:block;color:var(--teal);font-size:1.32em;margin-top:.33em}
+#valveWorkspace .reviews{margin-top:1.05em;border-top:1px solid var(--line)}
+#valveWorkspace .reviews summary{padding:.85em .45em}
+#valveWorkspace .reviews details[open] summary{background:var(--wash)}
+#valveWorkspace .reviews .checkType{float:right;font-size:.9em}
+#valveWorkspace .reviews details p{padding:.35em .5em 0}
+#valveWorkspace .reviews small{display:block;margin:.75em}
+#valveWorkspace .task p[aria-live]{margin:.85em 0 0}

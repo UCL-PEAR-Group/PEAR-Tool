@@ -12,7 +12,7 @@ def read(name):
 def bundle(html):
     data = {key: json.loads(read(stem+'.json')) for key, stem in [
         ('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns'),
-        ('catalogue','catalogue'), ('hydraulics','hydraulics'), ('leads','leads')]}
+        ('acceptance','acceptance'), ('catalogue','catalogue'), ('hydraulics','hydraulics'), ('leads','leads')]}
     ids = ['M%02d' % n for n in range(1,13)]
     assert ids == [m['id'] for m in data['specs']] == list(data['sections'])
     hydraulic = data['hydraulics']
@@ -22,6 +22,7 @@ def bundle(html):
         assert all(b[key] for key in ('opening','loss','closure','reverse','next'))
         for r in b['records']:
             assert r['url'].startswith('https://') and r['source'] and r['conditions']
+    assert [c['gate'] for c in data['acceptance']] == ['S04','S05','S05','S04','S05','S06','S03']
     products = data['catalogue']['products']
     observations = data['catalogue']['observations']
     assert all(p['mechanism'] in ids and p['url'].startswith('https://') for p in products)
@@ -36,7 +37,7 @@ def bundle(html):
         assert [int(g[0].removeprefix(prefix)) for g in data['review'][key]] == list(range(1,n+1))
     # Short lines keep diffs local to a profile and avoid executable data in script tags.
     raw = json.dumps(data,ensure_ascii=False,indent=1).replace('<',r'\u003c')
-    js = '\n'.join(read(name+'.js') for name in ('duty','rules','means','hydraulics','panel'))
+    js = '\n'.join(read(name+'.js') for name in ('duty','rules','means','hydraulics','acceptance','panel'))
     assert '</script' not in js.lower()
     for start,end,inside in [
         ('/* BEGIN valve CSS */','/* END valve CSS */',read('panel.css')),
