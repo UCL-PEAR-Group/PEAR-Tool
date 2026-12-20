@@ -1,10 +1,53 @@
 # V2 piston pump · visual prototype handler
 
-**Study 06 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 07 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Five open limits · Study 07
+
+Use **Valves → Eligibility → Hydraulic acceptance → Five open limits**. Each worksheet addresses one unresolved quantity in Study 06. These are proposed analytical extensions. The PDS still leaves the instantaneous inlet minimum and OI-06 waveform limits open. No limit, gate, mechanism score or supplier decision is set by these calculations.
+
+Choose a build and enter a reference identifying the method, case, fluid, load, unit, direction, plane and revision. Use separate study files for hypothetical calculations and recorded cases. Save a copy before replacing a reference, which does not clear existing fields. New inputs are optional within `PEAR-valves-3`. Study 06 files open without them. Use this viewer for subsequent saves because older viewers omit the new fields. Preserve signed raw traces with their own timebase separately. The acceptance CSV is a blank decision form. Input checks and calculations are in [limits.js](valves/limits.js) and [limits.test.cjs](valves/limits.test.cjs).
+
+### S04 · Pressure at operating flow
+
+At one instant, use kPa for all pressures. Inlet entrance pressure I and the other chamber floor L are gauge. The minimum required local pressure Pmin and atmosphere Patm are absolute. Bound chamber pressure above the moving local minimum by R ≥ 0. From the signed drop x = I − chamber pressure, x ≤ I − max(L, Pmin − Patm + R). A negative result cannot support a positive passive drop. Include upstream line losses once. Evaluate the entire required pulse, including falling flow. Check upper chamber limits, opposite-seat isolation, drive and pressure recovery separately (F2.339–341, F2.413). For air-equilibrated liquid at matching temperature and atmosphere, the proposed gas criterion leaves the 4 mmHg inlet mean equivalent to only 0.533 kPa before ripple, branch drop, margin and recovery. A mean cannot bound an instantaneous minimum.
+
+In Mode II and Mode III advance, let y be the outlet differential and use areas AF (filling) and AE (ejecting) in mm². For bounds RL and RH in N on residual drive after base load (F2.326–328), require 1000 RL ≤ AF x + AE y ≤ 1000 RH. If the plunger differential permits a sum x + y between SL and SH in kPa after subtracting the outlet-to-inlet external pressure difference, the outlet window is
+
+- Lower end = max(physical lower bound, SL − x, (1000 RL − AF x)/AE).
+- Upper end = min(physical upper bound, SH − x, (1000 RH − AF x)/AE).
+
+The handler shows advance sensitivity at fixed motion with rear filling, cap ejecting. On Mode II return swap the areas. For Mode III return use the transfer line and make-up balance in F2.329–330. Simultaneous measurements must refer to one state. Record the smallest uncertainty-adjusted margin, time and governing constraint. [Iannetti et al., Fig. 2 and Table 1](https://strathprints.strath.ac.uk/54597/19/Iannetti_etal_EACFM_2015_a_CFD_and_experimental_study_cavitation_positive_displacement_pump_benefits.pdf#page=5) used separate seat and chamber pressure channels. Bound the local minimum relative to each tap on PEAR.
+
+### S04 · Useful opening
+
+Let u be elapsed time divided by move duration T in ms. For move-average A in L/min the ideal unsplit Mode I quintic gives q = 30 A u²(1 − u)² (F2.419). Its steepest rising point satisfies 1 − 6u + 6u² = 0, so u = (3 − √3)/6, q = 4/9 of reference peak and the swept fraction 10u³ − 15u⁴ + 6u⁵ is 6.70%. Under constant absolute standard flow uncertainty, the first-order timing contribution is smallest there because it scales as 1/|dq/dt|. See [NIST TN 1297, Appendix A](https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-appendix-law-propagation-uncertainty). This reference requires 100% cap delivery, rigid liquid volume, complete filling and no bypass. Never normalise by a candidate's own peak.
+
+With a validated confirmation time h, find the largest minimum of the approved lower branch envelope over permitted windows of length h starting on its rise. Set one timing marker strictly below this ceiling and above the worst validated quantification floor across builds. If no interval exists, revise the measurement method. Compare the first sustained crossing with the lower envelope using time-difference uncertainty. For a gross target V mL credit actual pre-marker forward volume Vpre. With t ms elapsed and t < T, remaining mean demand is 60(V − Vpre)/(T − t) L/min. Include reverse flow, storage and bypass once. A marker by itself cannot establish sufficient filling or timing.
+
+### S05 · Opposing events
+
+Use the first physical loss of isolation of the conflicting path and the last stable seat of its partner after rebound on one unwrapped clock. Check both directions, cycle boundaries and connected paths (F2.441). For gap G in ms, subtract expanded uncertainty U of that difference. The smallest G − U across required transitions is the demonstrated lower bound on separation at the stated coverage. A negative result cannot establish isolation. Confirmed forbidden overlap remains a separate breach. For active valves G equals measured command spacing plus opening delay minus closing delay. Include command jitter once. [Wang et al., Fig. 15](https://doi.org/10.1371/journal.pone.0140396.g015) found that in a different pump increasing spring stiffness reduced closing lag while increasing opening resistance.
+
+A positive required gap needs its own settling evidence. The lower bound is the time from seating until all physical prerequisites are met and remain satisfied during the transition. Preserve disjoint safe intervals. With W ms from final seating to window end, V mL left to pass after unseating and installed ceiling B L/min, G ≤ W − 60V/B. This assumes immediate full flow. Intersect with pressure, partial-lift and useful-flow deadlines. For V = 71.43 mL and W = 342.86 ms (5 L/min, 70 bpm, 40% ejection, Mode I, no losses and seating at move start), the exact break-even B is 12.5 L/min. This has no allowance for a gap or ramp-up.
+
+### S05 · Internal transfer
+
+For each prohibited direction at a declared head, let A be assigned transfer and Vtr the transient already used, both in mL. Over the remaining T ms the mean seated ceiling is 60000(A − Vtr)/T mL/min before uncertainty. A negative remainder is already exhausted. Use T only to verified isolation in a stop. Separate valve leakage, plunger bypass, intended make-up and external containment. Never deduct leakage twice from a measured delivery ratio or assign the full net tolerance to every valve.
+
+For maintained head collect mass over time with a blank and measured density. See the [NIST gravimetric measurement example](https://www.nist.gov/laboratories/tools-instruments/gravimetric-standard-liquid-micro-flow). For isolated volumes with constant calibrated compliances C1 and C2 (mL/kPa), transfer V lowers the differential by V/C1 + V/C2. Thus V = C1 C2/(C1 + C2) times the corrected pressure decay in kPa. This requires fixed position, one path, one direction and control of temperature, trapped gas, drift and fixture leakage. With two regulated pressures use collection. Validate the detection limit.
+
+### S06 · Signed waveform and phase
+
+Use an agreed trigger and plane. A relative lag magnitude t ms at H bpm introduces an unwrapped beat phase magnitude 0.006 H t degrees. Equal delays hide in relative phase so check trigger-to-peak timing too. Use mechanical harmonic 2 for the Mode II beat and retain harmonic 1 and both individual pulses to detect alternation. In a common W ms window, the difference in reverse volumes is bounded in magnitude by W × flow RMSE / 60 mL, using signed flow in L/min. Clipping the negative part cannot enlarge a pointwise error and mean absolute error cannot exceed root-mean-square error. Check onset, sign, duration and extra reversals separately (F2.478–484).
+
+[Les et al., Fig. 4](https://pmc.ncbi.nlm.nih.gov/articles/PMC3855240/) show different reversal behaviour at supraceliac and infrarenal planes using peak-aligned averages. Their traces cannot define the trigger delay. [Chong et al., abstract](https://pubmed.ncbi.nlm.nih.gov/12932151/) link sac pulse pressure to both inlet and outlet conditions under net type II endoleak flow in a separate model. Preserve physical propagation delays. Characterise both load boundaries.
+
+**Joint allocation for review.** For each chosen EVAR output with agreed limit L, signed baseline error a, signed measured sensitivities cᵢ per unit change Δxᵢ, expanded uncertainty U and bounded interaction residual B, require |a + Σ cᵢ Δxᵢ| + U + B ≤ L over the supported range (extension to F2.493–494). Include waveform changes and directional transfers together. Vary controlled disturbances on calibration loads, then check combined changes on independent loads and remounts. No sensitivity is assumed. For a resolved harmonic the relative complex error squared is (g − 1)² + 4g sin²(δ/2), where g is amplitude ratio and δ is wrapped phase error in radians. Gain and phase consume one harmonic allowance. An unresolved harmonic supplies no reliable phase.
 
 ## Hydraulic acceptance · Study 06
 
@@ -96,6 +139,7 @@ node valves/duty.test.cjs
 node valves/means.test.cjs
 node valves/hydraulics.test.cjs
 node valves/acceptance.test.cjs
+node valves/limits.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

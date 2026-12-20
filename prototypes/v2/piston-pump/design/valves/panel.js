@@ -289,7 +289,66 @@ const ValveWorkspace = (() => {
  }
  // Planning aids only. Do not populate or clear the controlled eligibility workbook.
  const A=ValveAcceptance;
- const trialFields=['trace','forward','reverse','uq','seated','next','guard','ut','dpMargin','up','kind'];
+ const L7=ValveLimits;
+ const boundsFields=['pin','low','pmin','atm','recover','floorQ','sustained','available','needed','capacity','budget','spent','duration','lag','windowMs','rmse'];
+ function limitPanel(control){
+   const m=L7.marker(state),pair=L7.pair(state),a=A.scales(state);
+   const ideal=m?table(['Ideal Mode I','Marker (L/min)','From start (ms)','Above marker (ms)','Before marker (mL)','Mean still needed (L/min)'],
+     [['Cap outlet',m.outlet],['Cap inlet',m.inlet]].map(([port,x])=>[port,...[x.flow,x.time,x.duration,x.pre,x.remaining].map(y=>fmt(y))]))
+     :notice('The timing example needs Mode I with 100% cap delivery. Use a measured or approved branch reference for this case.');
+   return `<div class="task" id="limits7"><h3>Five open limits · Study 07</h3>
+     <p>Explore one case at a time. The reference calculations use the settings at left. Enter the trace or calculation reference above to use the fields. A dash means a missing or invalid input. No result here changes eligibility.</p>
+     <details><summary>01 &nbsp; S04 · How much inlet pressure is available?</summary>
+       <p>At one instant, correct the inlet entrance pressure for the upstream line. L is the lowest allowed chamber gauge pressure before the local restriction. R bounds the chamber pressure above the local minimum. Use kPa throughout.</p>
+       <div class="three">${control('pin','Inlet gauge',true)+control('low','Chamber floor L · gauge',true)+control('recover','Recovery R')}</div>
+       <div class="twoCol">${control('pmin','Required local floor · absolute')+control('atm','Atmosphere · absolute')}</div>
+       <p aria-live="polite" id="inlet7"></p>
+       <p>Repeat through filling at the required flow. Intersect with the other bounds, including isolation, plunger differential and available drive.</p>
+       ${pair?notice('On advance with the selected geometry, an extra 1 kPa at the rear inlet uses '+fmt(pair.rearN,3)+' N. If the drive governs, the cap outlet allowance falls by '+fmt(pair.exchange,4)+' kPa. Each extra newton permits '+fmt(pair.equalKPaPerN,4)+' kPa per valve if both drops rise equally.') : ''}
+     </details>
+     <details><summary>02 &nbsp; S04 · When is opening measurable?</summary>
+       <p>A possible timing marker is 4/9 of the prescribed peak on a single ideal quintic. The rise is steepest there. It is useful when absolute flow uncertainty is nearly constant. Always keep the earlier volume.</p>
+       ${ideal}
+       <p>For the same confirmation duration, find the largest flow sustained by the approved lower envelope over an allowed rising start. Use one marker strictly between the validated floor and that ceiling for all comparable builds.</p>
+       <div class="twoCol">${control('floorQ','Quantification floor (L/min)')+control('sustained','Sustained ceiling (L/min)')}</div>
+       <p aria-live="polite" id="band7"></p>
+     </details>
+     <details><summary>03 &nbsp; S05 · How much time can both paths stay shut?</summary>
+       <p>Use the final seat, first opposing unseat and uncertainty of their difference in the separation check below. The lower gap estimate excludes any agreed guard. For a separate volume bound, enter the time from final seat to window end and the forward volume still needed after unseating.</p>
+       <div class="three">${control('available','Time available (ms)')+control('needed','Still needed (mL)')+control('capacity','Installed ceiling (L/min)')}</div>
+       <p aria-live="polite" id="gap7"></p>
+       <p>Capacity must be a justified upper bound at this load. Instantaneous full opening is optimistic. Check settling, pressure and waveform deadlines separately. Take the smallest supported gap across paired events.</p>
+     </details>
+     <details><summary>04 &nbsp; S05 · What seated leakage could the allocation support?</summary>
+       <p>Use one direction and one path under a declared head. Deduct transient transfer once. Enter zero explicitly if excluded. For a stop, specify the time left to isolation. Never grant each valve the entire delivery allowance.</p>
+       <div class="three">${control('budget','Assigned volume (mL)')+control('spent','Transient used (mL)')+control('duration','Remaining interval (ms)')}</div>
+       <p aria-live="polite" id="leak7"></p>
+       ${a.holdMs?notice('At 1 mL/min combined over both scheduled holds, transfer would be '+fmt(a.holdMs/30,3)+' µL per mechanical period. Use measured seated times for the real leakage check.') : ''}
+     </details>
+     <details><summary>05 &nbsp; S06 · How does timing affect the waveform?</summary>
+       <p>At ${state.h} bpm, each millisecond of relative pressure–flow delay contributes ${fmt(L7.phase(state.h,1),3)}° at beat frequency. Check absolute trigger timing too. Keep both beats in Mode II.</p>
+       <div class="three">${control('lag','Relative lag magnitude (ms)')+control('windowMs','Common window (ms)')+control('rmse','Signed flow RMSE (L/min)')}</div>
+       <p aria-live="polite" id="wave7"></p>
+       <p>Use the root-mean-square error against the unshifted reference at one plane over that same window. The bound on the difference in reverse volumes cannot verify onset, duration or clinical relevance.</p>
+     </details>
+   </div>`;
+ }
+ function boundsPreview(n){
+   const out=(id,s)=>{$(id+'7').textContent=s;};
+   const x=L7.inlet(n('pin'),n('low'),n('pmin'),n('atm'),n('recover'));
+   out('inlet','Local and chamber upper bound · '+fmt(x,4)+' kPa'+(x<0?' · No non-negative drop fits this bound.':''));
+   const w=L7.band(n('floorQ'),n('sustained'));
+   out('band',w===null?'Marker interval · —':w<=0?'No open interval. Revisit the instrument or reference.':
+     'Marker must exceed '+n('floorQ')+' and stay below '+n('sustained')+' L/min. Compare timing separately.');
+   const gap=L7.gap(n('next'),n('seated'),n('ut')),last=L7.latest(n('available'),n('needed'),n('capacity'));
+   out('gap','Observed gap less uncertainty · '+fmt(gap,3)+' ms. Volume ceiling on gap · '+fmt(last,3)+' ms.'+
+     (gap<0?' Separation is unresolved or reversed.':'')+(last<0?' Volume is infeasible even at zero gap.':''));
+   const rate=L7.leak(n('budget'),n('spent'),n('duration'));
+   out('leak',rate<0?'Transient transfer alone exceeds the allocation.':'Conditional mean ceiling · '+fmt(rate,5)+' mL/min before uncertainty.');
+   out('wave','Unwrapped phase magnitude · '+fmt(L7.phase(state.h,n('lag')),3)+'°. Reverse-volume error bound · '+
+     fmt(L7.reversal(n('windowMs'),n('rmse')),5)+' mL.');
+ }
+ const trialFields=[...boundsFields,'trace','forward','reverse','uq','seated','next','guard','ut','dpMargin','up','kind'];
  const trialKey=()=>JSON.stringify([slot,stamp()]);
  const trial=()=>work.trials.find(r=>r.key===trialKey());
  function acceptancePanel(){
@@ -303,16 +362,17 @@ const ValveWorkspace = (() => {
     <div class="reviews">${data.acceptance.map((c,i)=>`<details><summary><span>${c.gate}</span> &nbsp; ${eb(c.title)} <span class="checkType">${eb(c.type)}</span></summary>
        <p><b>Measurement</b> &nbsp; ${eb(c.measurement)}</p><p><b>Review rule</b> &nbsp; ${eb(c.decision)}</p><p><b>Evidence needed</b> &nbsp; ${eb(c.open)}</p><small>${eb(c.basis)}</small></details>`).join('')}</div>
     <h3>Check a recorded case · ${slots[slot]}</h3>
-    <p>Use one arrangement, load and event reference at a time. Record the limiting port and phase. Entries follow the build and pump settings in Download study. Archive the study before replacing an event.</p>
+    <p>Use one arrangement, load and event reference at a time. Only recorded measurements belong in the three checks below the worksheet. Record the limiting port and phase. Entries follow the build and pump settings in Download study. Archive the study before replacing an event.</p>
     <div class="row">${slots.map((s,i)=>btn('slot'+i,s,i===slot)).join('')} <b>${eb(current().name||'Unnamed build')} · ${eb(current().revision||'No revision')}</b></div>
-    ${field('Trace reference, port, phase, load and method revision',input('trial.trace',r.trace||'','Recorded case'))}
+    ${field('Trace or calculation reference, port, phase, load and method revision',input('trial.trace',r.trace||'','Recorded case'))}
+    ${limitPanel(control)}
     <section class="task"><h3>S04 · Limiting pressure margin</h3>
     <p>Enter the smallest applicable signed residual with its own expanded uncertainty. Positive means available margin. Repeat for each bound over the pulse.</p>
     <div class="three">${field('Bound',select('trial.kind',r.kind||'',['','Lower','Upper','Strict'],['Choose a bound','Measured minus lower','Upper minus measured','Measured minus strict floor'],'Pressure bound'))}
     ${control('dpMargin','Signed margin (kPa)',true)+control('up','Margin uncertainty (kPa)')}</div><p id="pressureReview" aria-live="polite"></p></section>
     <section class="task"><h3>S05 · Separation after rebound</h3>
     <p>Use unwrapped times from the same clock. Check seat stability and unintended conduction separately. Leave any unagreed guard blank.</p>
-    <div class="four">${control('seated','Final seat (ms)',true)+control('next','Conflict opens (ms)',true)+control('guard','Agreed guard (ms)')+control('ut','Margin uncertainty (ms)')}</div>
+    <div class="four">${control('seated','Final seat (ms)',true)+control('next','Conflict opens (ms)',true)+control('guard','Agreed guard (ms)')+control('ut','Gap uncertainty (ms)')}</div>
     <p id="timeReview" aria-live="polite"></p></section>
     <section class="task"><h3>S03 · External volume balance</h3>
     <p>Use gross volumes in mL per mechanical period at the same external plane. Verify the selected rate and period first. This compares net delivery only. Do not enter a single valve’s return here.</p>
@@ -323,6 +383,7 @@ const ValveWorkspace = (() => {
  function preview(){
    const r=trial()||{};
    const n=k=>r.trace?.trim() && r[k]?.trim()?Number(r[k]):null;
+   boundsPreview(n);
    const p=r.kind?A.interval(n('dpMargin'),n('up'),r.kind==='Strict'):'Inconclusive';
    const t=A.closure(n('next'),n('seated'),n('guard'),n('ut'));
    const v=A.netFlow(state,n('forward'),n('reverse'),n('uq'));
@@ -474,7 +535,7 @@ const ValveWorkspace = (() => {
            check(string(r[k]));
            if(k==='kind')check(['','Lower','Upper','Strict'].includes(r[k]));
            else if(k!=='trace')check(r[k]===''||r[k].trim()!==''&&Number.isFinite(+r[k])&&
-             (['seated','next','dpMargin'].includes(k)||+r[k]>=0));
+             (['seated','next','dpMargin','pin','low'].includes(k)||+r[k]>=0));
            x[k]=r[k];
          }
          return x;

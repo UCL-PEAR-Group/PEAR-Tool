@@ -116,12 +116,28 @@
     set('trial.kind','Upper');check(result('pressureReview').includes('Inside'),'Inclusive bound');
     set('trial.seated',-2);set('trial.next',3);set('trial.ut',1);
     check(result('timeReview').includes('Inconclusive'),'Missing guard');
+    check(panel.querySelectorAll('#limits7 details').length===5,'Five limit worksheets');
+    for(const [k,v] of Object.entries({pin:-.2,low:-1,pmin:99,atm:100,recover:.1,
+     floorQ:1,sustained:1,available:200,needed:10,capacity:5,budget:.02,spent:0,duration:400,
+     lag:1,windowMs:100,rmse:.1}))set('trial.'+k,v);
+    check(result('inlet7').includes('0.7000'),'Gauge and local pressure floors');
+    check(result('band7').includes('No open interval'),'Empty marker range');
+    check(result('gap7').includes('4.000')&&result('gap7').includes('80.000'),'Separate gap bounds');
+    check(result('leak7').includes('3.00000'),'Seated rate');
+    check(result('wave7').includes('0.16667'),'Reverse volume bound');
+    set('trial.trace','');check(!result('wave7').includes('0.16667'),'No trace');
+    set('trial.trace','Bench check only');
     set('trial.guard',4);check(result('timeReview').includes('Inside'),'Signed event timing');
     set('trial.uq',0);set('trial.forward',200);set('trial.reverse',0);
     check(result('flowReview').includes('Inside'),'Two-beat target');
     press('slot1');check(!field('trial.trace').value,'Build separation');press('slot0');
     press('save');const study6=JSON.parse(file);set('trial.guard',6);await restore(study6);
     check(field('trial.guard').value==='4'&&result('timeReview').includes('Inside'),'Trial restore');
+    check(field('trial.pin').value==='-0.2'&&result('leak7').includes('3.00000'),'Bounds restored');
+    const earlier=JSON.parse(file);
+    for(const r of earlier.work.trials){delete r.pin;delete r.duration;}
+    await restore(earlier);
+    check(!field('trial.pin').value&&!result('leak7').includes('3.00000')&&field('trial.guard').value==='4','Optional Study 07 fields');
     const oldDoc={...study6,format:'PEAR-valves-2',catalogue:'2026-12-20.2',sub:0};
     delete oldDoc.work.trials;await restore(oldDoc);press('accept');
     check(!field('trial.trace').value,'Study 05 import');
