@@ -1,10 +1,35 @@
 # V2 piston pump · visual prototype handler
 
-**Study 04 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 05 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Hydraulic review · Study 05
+
+Use **Valves → Mechanisms → Hydraulics** for the four questions. Select a mechanism to see the observations, source location, test conditions, limitations and next liquid measurement. **Hydraulic means** opens the matched groups. Clicking the record IDs opens the supporting mechanism. The CSV exports preserve the identifiers in [hydraulics.json](valves/hydraulics.json) and the three new sheets of PEAR_Valve_Matrices_05.xlsx. The study file stores editable work locally. The workbook is a separate snapshot.
+
+**Evidence boundary.** The 93 records include operating restrictions, timings, observations and catalogue values. Only 29 records contribute to 14 means across ten mechanisms. For each explicitly reviewed group, [hydraulics.js](valves/hydraulics.js) checks the mechanism, measurement, unit and distinct design keys. A published cohort mean counts once. Each group gets an arithmetic mean and observed range. Groups G04, G05, G11 and G12 repeat existing evidence in the general matrix. Never sum the counts from the two views. Keep analogue data at their original scale. An unknown test condition limits interpretation. Source ranges and pressure limits do not supply representative point values.
+
+| Design question | Evidence | Consequence |
+| --- | --- | --- |
+| Does initial motion establish capacity? | H09–H11 give the two vertical lift settings and a separate full-stroke point. H12–H14 disagree over the catalogue coefficient. | Record both the return element and the opening state. Resolve the catalogue revision before estimating a pressure curve. |
+| Can the valve sit on a plate? | H24–H25 apply the installation limits to both ½ in spring-disc records. H30 and H37 cover the hinged and twin-disc examples. | Keep incompatible layouts outside selection. A different carrier or line needs its own installation review and loss curve. |
+| What does seat geometry change? | H42–H48 concern microscale reeds. H59–H60 give disjoint nominal 16 mm umbrella opening ranges. | Keep the ranges separate. Vary one carrier feature at a time and compare pressure, movement and return in the actual fluid. |
+| Is faster closing enough? | H70–H73 report closing durations and leakage volumes for separate central-support designs. The faster closing one leaked more. | Measure timing, reverse volume during closing and leakage after seating independently. Do not treat these as timings for the 21 mm pair. |
+| What remains open for powered valves? | H74–H81 distinguish the water rating from family response and conflicting screen units. H86–H87 report flow drift on small tubes. H90–H93 cover a two-position selector. | Confirm the inlet screen before introducing tracers. Check command-to-flow and loss after conditioning. Keep the selector excluded where both routes must close. |
+
+**Proposed next comparison.** Fix one port, interface revision and upstream/downstream pressure planes. Record head, fluid batch, temperature, density, viscosity, tracer use, orientation and reversal rate. Calibrate and synchronise inlet and outlet pressure, signed flow, lift or position and command. Check timing error and resolution against the shortest event. Use a steady ramp, then repeat the intended rising and falling pulses. Record the full pressure–flow loop and the pressure at a predeclared, measurable flow onset. Repeat after remounting and on independent specimens. Reserve separate specimens or duties for independent validation.
+
+Use the last seating event confirmed by motion or an independently established marker. With positive flow defined in the intended direction, integrate the magnitude of negative flow before and after that event separately. For L/min integrated over ms divide the numerical area by 60 for mL. Report total reverse volume and flag the split as unresolved if the seat marker cannot be supported. Check offset drift and flow uncertainty before labelling a small integral as leakage. Compare with signed net volume per cycle. The distinction follows the [ViVitro PD-002 manual, closing and leakage volume](https://vivitrolabs.com/wp-content/uploads/2014/03/Pulse-Duplicator-Manual.pdf#page=101). The proposed PEAR event markers require their own validation.
+
+**Conditional bore interval.** Open **Port duty** in parallel Mode II at unit delivery. Set the current ID and rod ratio. The calculation fixes the rod OD from that case. Supply the trace and four independent whole-pulse bounds from F2.688 at the selected installation. Changing the case invalidates that link. The preview never substitutes group means or labelled valve sizes. Use only the matched measurement revision.
+
+- The equal-volume reference peak in L/min is 15/8 times mean flow in L/min divided by the advance fraction. Each face is limited by the smaller of its inlet and outlet pulse bounds.
+- For a positive rod OD the allowable imbalance lies between one minus rear capacity divided by the reference peak and cap capacity divided by the reference peak minus one. Intersect with the open interval from zero to one. Invert the limits using F2.691. A rear constraint may impose a maximum ID, while the cap may impose a minimum.
+- The §2.56.12 arithmetic check uses hypothetical capacities of 33.00 and 32.70 L/min with an 8 mm rod, 7 L/min mean and 40% advance. It reproduces approximately 75.05–96.77 mm. These inputs are absent from the production viewer and are not PEAR design limits.
+- The interval holds capacities fixed and omits an as-yet unagreed pulse imbalance tolerance. Recheck the pressure histories, absolute inlet floor, annular clearance, mechanical travel, faceplate seats, seal lands, fastener clearance and drive loads at every real candidate. Remain at the evidence stage until all applicable requirements have a reviewed basis.
 
 ## From mechanism to installed assembly
 
@@ -24,7 +49,7 @@ One mechanism can have multiple physical designs. Each design can have multiple 
 - **Statistics** use the sum of distinct design values divided by the number of designs, with the observed minimum and maximum. Nine groups have two designs each. The remaining eight have one observation each and no mean. M09 uses the two reported group means for each test, with equal weight per group. These are small descriptive samples. Ranges cannot substitute for manufacturing tolerances or uncertainty. Compare spring disc and hinged flap catalogue Kv only at their stated nominal size and water reference. Packages differ. Keep each umbrella size and retention method separate.
 - **Design decisions** use the S01–S16 evidence for the intended configuration. Require at least two distinct eligible mechanisms for the same function before a mechanism scoring discussion. Two sellers of one product do not create competing mechanisms. For the bore and plate layout, carry forward a verified physical passage, full seat envelope and tolerance limits on a real implementation. Keep the measured pulse loss and reverse volume tied to its installation.
 - **Procurement** starts with three [supplier listings](valves/leads.json) checked on 20 December 2026. Confirm both ½ in matches and resolve the ball versus guided-cone wording before relying on the third listing. Prices, stock, pack sizes and purchasing approval are unconfirmed. Divide units needed by units per pack and round up. Multiply packs by pack price and add delivery once per independent quotation, using the same VAT basis. Enter zero only for confirmed free delivery. Reconcile shared delivery when combining lines. Record fittings and fabrication separately.
-- **Saving** uses Study 04 files with format `PEAR-valves-2`. Study 03 imports preserve previous pump settings, configurations, evidence and tasks, and start with the three unverified supplier leads. Save as a new study. Use **Export means** for the design data and **Export offers** for procurement. The separate PEAR_Valve_Matrices.xlsx workbook is a companion snapshot with editable offer lines. When transferring quotes use its input columns only. The workbook and viewer do not synchronise automatically.
+- **Saving** retains the Study 04 file contract with format `PEAR-valves-2`. Study 03 imports preserve previous pump settings, configurations, evidence and tasks, and start with the three unverified supplier leads. Save as a new study. Use **Export means** for the design data and **Export offers** for procurement. The separate PEAR_Valve_Matrices_05.xlsx workbook is a companion snapshot with editable offer lines. When transferring quotes use its input columns only. The workbook and viewer do not synchronise automatically.
 
 ## Morphological study
 
@@ -53,11 +78,12 @@ Edit the small sources in [valves/](valves/). Regenerate the marked viewer regio
 ```sh
 node valves/duty.test.cjs
 node valves/means.test.cjs
+node valves/hydraulics.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```
 
-Open the temporary smoke-test HTML printed by the last command. It uses artificial records, intercepts downloads and reports pass or failure. It checks separation of offers from means, pack costs, legacy imports, profile navigation, images, case changes, assembly exclusions, the workbook row, signed margins, task data and JSON round trips. Keep it outside Git. For a release also review the live HTML visually and check the notebook on the target machine. If the catalogue or data contract changes, increment the study revision and plan how to migrate prior evidence.
+Open the temporary smoke-test HTML printed by the last command. It uses artificial records, intercepts downloads and reports pass or failure. It checks the hydraulic records, conditional ID and missing inputs, separation of offers from means, pack costs, legacy imports, profile navigation, images, case changes, assembly exclusions, the workbook row, signed margins, task data and JSON round trips. Keep it outside Git. For a release also review the live HTML visually and check the notebook on the target machine. If the catalogue or data contract changes, increment the study revision and plan how to migrate prior evidence.
 
 ---
 

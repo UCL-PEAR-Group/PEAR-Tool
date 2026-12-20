@@ -29,7 +29,20 @@
     check(text().includes('9 means across 6')&&!text().includes('Genebre')&&!text().includes('All Valves'),'Mechanism unit of comparison');
     press('means');const initial=file;
     check(name==='PEAR_Valve_mechanisms.csv'&&initial.includes('3.55')&&initial.includes('4.6')&&!initial.includes('P18'),'Means export');
-    press('basis');check(text().includes('10 criteria'),'Criterion hierarchy');
+    press('hyd');check(panel.querySelectorAll('.hydCompare tbody tr').length===12,'Hydraulic mechanisms');
+    check(!text().includes('All Valves')&&!text().includes('Bürkert'),'No merchants or brands in hydraulic overview');
+    press('hRawCsv');check(file.split('\r\n').length===95&&file.includes('H93')&&file.includes('https://'),'93 evidence records');
+    for(let i=0;i<12;i++){
+       press('hydRec'+i);check(panel.querySelectorAll('.hydRecord a').length>=4,'Expected links');
+       check(text().includes('Next liquid test'),'Mechanism test');
+       press('hyd');
+    }
+    press('hMeans');check(panel.querySelectorAll('.hydMeans tbody tr').length===14,'Matched groups');
+    press('hAvgCsv');check(file.includes('6.716667')&&file.includes('G14')&&!file.includes('M12'),'Means CSV');
+    press('hydRec1');check(text().includes('Cone lift differential'),'Group to record');
+    press('save');const hydDoc=JSON.parse(file);press('page5');await restore(hydDoc);
+    check(text().includes('Cone lift differential'),'Evidence selection saved');
+    press('overview');press('basis');check(text().includes('10 criteria'),'Criterion hierarchy');
     press('page5');check(panel.querySelectorAll('tbody tr').length===3,'Leads');
     press('parts');check(panel.querySelectorAll('tbody tr').length===17&&!text().includes('Poli-Valve'),'Orderable records');
     press('enquire03');check(field('offer.3.product').value==='P03','Part link');
@@ -86,6 +99,12 @@
     press('page2');check(text().includes('33.11'),'Mode II cap demand');
     set('trace','Test only');set('datum.0.0',0);set('datum.0.1',2);set('datum.0.2',1);
     check(text().includes('-33.11')&&text().includes('-1.00'),'Signed margins and measured zeros');
+    check(text().includes('four whole-pulse bounds'),'Missing bounds');
+    [33,35,34,32.7].forEach((z,i)=>set('datum.'+i+'.0',z));
+    check(text().includes('75.05') && text().includes('96.77'),'Mode II bound');
+    set('trace','');check(!text().includes('75.05'),'No inference without trace');
+    set('trace','Test only');set('datum.0.0',0);
+    check(text().includes('no shared ID'),'Incompatible capacities');
     state.D=64;refresh();check(field('trace').value===''&&text().includes('retained'),'Modified assembly');
     state.D=60;refresh();check(field('trace').value==='Test only','Restored assembly');
     press('page3');press('checks');check(panel.querySelectorAll('details').length===16,'Requirements');

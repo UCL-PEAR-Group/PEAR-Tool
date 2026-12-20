@@ -29,11 +29,83 @@ const ValveWorkspace = (() => {
  const range=g=>g.conflict?'Conflict':g.n===1?'Single value':decimal(g.lo)+'–'+decimal(g.hi);
  const product=id=>catalogue.products.find(p=>p.id===id);
  const link=(url,text)=>`<a href="${eb(url)}" target="_blank" rel="noopener noreferrer">${eb(text)} ↗</a>`;
+ // The original design matrix and the hydraulic evidence share mechanism IDs.
+ // Neither view reads supplier offers or writes into the measured pulse fields.
+ const hydro=data.hydraulics, matched=ValveHydraulics.summaries(hydro);
+ const byMechanism=id=>hydro.mechanisms.find(m=>m.id===id);
+ const detailButton=(m,title)=>btn('hydRec'+specs.indexOf(spec(m.id)),eb(title||m.id+' · '+m.name),false,'link');
+ const groupKey=g=>'G'+String(matched.indexOf(g)+1).padStart(2,'0');
+ const studyRows=hydro.mechanisms.flatMap(m=>m.records.map(r=>({...r,id:m.id})));
+ const sourceDesign=r=>{const v=product(r.part);return v?r.part+' · '+v.manufacturer+' '+v.part:r.part;};
+ const qualifier=m=>m.id==='M12'?pill('Excluded here',true):'';
+ let hydroView='';
+ function hydroMatrix(){
+   return `<div class="row"><h3>Hydraulic comparison</h3><span class="push"></span>
+      ${pill(studyRows.length+' records')}${btn('hMeans',matched.length+' matched groups →',false,'link')}</div>
+    <p>Select a mechanism for sources and its next test. The columns cover different experimental conditions. A missing measurement stays open. Two-position selection cannot isolate both routes during dwell.</p>
+    <div class="hydCompare">${table(['Mechanism','Opening','Forward loss','Closure','Reverse flow'],hydro.mechanisms.map(m=>[
+       detailButton(m)+'<br>'+qualifier(m),...['opening','loss','closure','reverse'].map(k=>eb(m[k]))]))}</div>
+    <h3>What to measure on the pump</h3>
+    <p>Synchronise actuator position, signed flow, independent lift or seat contact, and pressure on both sides of the installed valve. Record the carrier, port, orientation, fluid, temperature, viscosity and density. Include each adaptor once.</p>
+    ${table(['Quantity','Measurement and interpretation'],[
+       ['Opening','For a passive element record first motion and first useful flow separately. Define the flow threshold and noise floor before measuring. A powered valve needs command-to-flow timing.'],
+       ['Forward loss','Plot upstream minus downstream pressure against flow on both rising and falling strokes. Compare at equal flow and note local acceleration. Keep catalogue coefficients separate.'],
+       ['Closure','Use synchronised flow and contact traces. Retain the signed offset between zero flow and final seating, and record any rebound. State the timing resolution.'],
+       ['Reverse flow','Integrate only the negative part of signed flow in magnitude. Separate return during closure from leakage after seating. With flow in L/min and time in ms, divide the area by 60 for mL. Report total return only if seating cannot be located.']
+     ])}
+    <p>Measurement basis adapted from ${link('https://vivitrolabs.com/wp-content/uploads/2014/03/Pulse-Duplicator-Manual.pdf#page=101','ViVitro PD-002 manual')} for the distinction between closing and leakage volumes. Document the event definition and repeatability for PEAR. Reserve independent conditions for validation.</p>
+    ${btn('page2','Check installed port duty →',false,'primary')}`;
+ }
+ function hydroMeans(){
+    return `<h3>Matched hydraulic means</h3>
+    <p>Each design or cohort contributes once to the stated measure. The range spans the observed values. Select a reference to see its source and limitations. Keep repeated Study 04 data out of the count of new observations.</p>
+    <div class="hydMeans">${table(['Group','Measure','Shared basis and limits','Mean','Range','n','Records'],matched.map(g=>[
+      '<b>'+groupKey(g)+'</b><br>'+eb(g.id),eb(g.measure)+'<br><span class="fine">'+eb(g.unit)+'</span>',eb(g.basis),
+      '<strong>'+decimal(+g.mean.toFixed(3))+'</strong>',decimal(g.lo)+'–'+decimal(g.hi),String(g.n),detailButton(g,g.refs.join(' · '))]))}</div>
+    ${notice('M08 opening ranges remain separate. Their endpoints do not describe a distribution. M12 is excluded for this routing. Catalogue ratings and laboratory analogues do not establish PEAR pulse capacity.')}
+    ${btn('hyd','All 12 mechanisms')}`;
+ }
+ function hydroRecord(m){
+    const ms=matched.filter(g=>g.id===m.id);
+    return `<article class="hydRecord"><div class="row"><h3>${eb(m.id+' · '+m.name)}</h3>${qualifier(m)}
+     <span class="push"></span>${btn('hyd','All 12')+btn('select'+index,'View section →',false,'link')}</div>
+     ${notice('Next liquid test · '+m.next)}
+     ${ms.length?table(['Group','Measure','Mean','n','Evidence and limits'],ms.map(g=>[
+       groupKey(g),eb(g.measure),'<b>'+decimal(+g.mean.toFixed(3))+' '+eb(g.unit)+'</b>',String(g.n),g.refs.join(' · ')+'<br>'+eb(g.basis)])):
+       '<p>No matched point estimate retained. Inspect each operating condition below.</p>'}
+     <h3>Source measurements and limits</h3>
+     ${table(['Reference','Quantity','Reported value','Conditions and applicability'],m.records.map(r=>[
+       '<b>'+eb(r.ref)+'</b><br>'+eb(r.metric),'<b>'+eb(r.quantity)+'</b><br>'+eb(sourceDesign(r)),
+       '<strong>'+eb(r.value)+(r.unit==='—'?'':' '+eb(r.unit))+'</strong>',
+       eb(r.conditions)+'<br>'+eb(r.caution)+'<br>'+link(r.url,r.source)]))}
+     <div class="row">${btn('hyd','All 12 mechanisms')}${btn('hMeans','All matched means')}<span class="push"></span>${btn('page2','Check port duty →',false,'primary')}</div>
+     </article>`;
+ }
+ function hydroCsv(means){
+    if(means)return csv('Hydraulic_means',[['Group','ID','Mechanism','Measure','Unit','Conditions','Distinct n','Minimum','Mean','Maximum','Refs'],
+     ...matched.map(g=>[groupKey(g),g.id,spec(g.id).name,g.measure,g.unit,g.basis,g.n,g.lo,decimal(g.mean),g.hi,g.refs.join(' | ')])]);
+    return csv('Hydraulic_evidence',[['Ref','ID','Mechanism','Aspect','Design or cohort','Quantity','Value','Unit','Conditions','Limit','Source','URL','Mean group'],
+      ...studyRows.map(r=>[r.ref,r.id,spec(r.id).name,r.metric,sourceDesign(r),r.quantity,r.value,r.unit,r.conditions,r.caution,r.source,r.url,
+       matched.filter(g=>g.refs.includes(r.ref)).map(groupKey).join(' | ')])]);
+ }
+ function windowNote(bounds){
+   if(state.mode!==1)return '';
+   const x=ValveHydraulics.boreWindow(state,bounds);
+   let note='';
+   if(x.state==='outside')note='This inverse check requires both delivery ratios at 100%.';
+   if(x.state==='unknown')note='Enter the current cylinder ID, trace reference and all four whole-pulse bounds to calculate a conditional interval. Use the rod ratio for this case.';
+   if(x.state==='empty')note='The two face limits have no shared ID under the stated assumptions.';
+   if(x.state==='rodless')note='At zero rod diameter each face requires the same flow. No further ID limit follows in this analytical case.';
+   if(x.state==='window')note='Fixed rod OD '+fmt(x.rod,3)+' mm. Cap limit '+fmt(x.cap,3)+' L/min. Rear limit '+fmt(x.rear,3)+' L/min. Approximate interval in mm · '+
+      fmt(x.lower,2)+(x.lowerOpen?' < ID':' ≤ ID')+(x.upper===null?' (no hydraulic upper bound)':' ≤ '+fmt(x.upper,2))+'.';
+   return '<h3>Mode II · conditional cylinder ID</h3>'+notice(note,x.state==='empty')+
+     '<p>F2.689–691 hold the four capacities and current rod OD fixed. At unit delivery a larger ID eases cap demand and increases rear demand. Recalculate pressures and fit for every candidate. Displayed limits are rounded. No pulse imbalance tolerance is assumed.</p>';
+ }
  function overviewHTML(){
    const means=summaries.filter(g=>g.mean!=null);
    return `<div class="row"><h3>Mechanism design matrix</h3><span class="push"></span>
     ${pill(means.length+' means across '+new Set(means.map(g=>g.id)).size+' mechanisms')}${btn('basis','C1–C10 →',false,'link')}</div>
-    <p>Compare rows only for the same measure and duty. Each mean counts distinct designs or study groups once. A dash means the sample is too small or disputed. Open a mechanism to inspect its evidence.</p>
+    <p>Compare rows only for the same measure and duty. The Study 04 measures below count distinct designs or groups once. Open Hydraulics for updated evidence. A dash means the sample is too small or disputed. Open a mechanism to inspect its evidence.</p>
     <div class="mechanisms">${table(['Mechanism','<div class="metricRow"><span>Measure and conditions</span><span>Mean</span><span>Range</span><span>n</span></div>','Screen'],
       specs.map((m,i)=>{
         const groups=subset(m.id);
@@ -65,13 +137,17 @@ const ValveWorkspace = (() => {
    return o.route==='Approved'?'Review terms':o.route==='Not approved'?'Route blocked':'Check approval';
  };
  let activeOffer=-1, partsView=false;
+ function partLimits(p){
+    const flags={P14:'Manual prohibits adjacent pump mounting.',P10:'Resolve the inlet filter unit discrepancy.',P02:'Resolve the catalogue flow discrepancy.',P13:'Resolve the catalogue flow discrepancy.'};
+    return eb(p.scope)+(flags[p.id]?'<br>'+btn('hydRec'+specs.indexOf(spec(p.mechanism)),flags[p.id],false,'link'):'');
+ }
  function procurement(){
    const top=`<div class="row"><div class="choices">${btn('offers','Supplier matrix',!partsView)}${btn('parts','Exact products',partsView)}</div>
     <span class="push"></span>${btn('offerCsv','Export offers · CSV')}${btn('addOffer','+ Add offer',false,'primary')}</div>`;
    if(partsView)return top+`<h3>Commercial designs by mechanism</h3>
     <p>Check the drawing, material, installation and pulse limits for each exact part. Study specimens and the excluded rotary routing have no purchase row.</p>
     ${table(['Mechanism','Manufacturer and variant','Check before enquiry','Supplier'],purchasable.map(p=>[
-      btn('select'+specs.indexOf(spec(p.mechanism)),eb(p.mechanism+' · '+spec(p.mechanism).name),false,'link'),link(p.url,p.id)+'<br>'+eb(p.manufacturer)+'<br><b>'+eb(p.part)+'</b>',eb(p.scope),btn('enquire'+p.id.slice(1),'Add offer')]))}`;
+      btn('select'+specs.indexOf(spec(p.mechanism)),eb(p.mechanism+' · '+spec(p.mechanism).name),false,'link'),link(p.url,p.id)+'<br>'+eb(p.manufacturer)+'<br><b>'+eb(p.part)+'</b>',partLimits(p),btn('enquire'+p.id.slice(1),'Add offer')]))}`;
    const o=work.offers[activeOffer], p=o&&product(o.product);
    if(o){
      const key='offer.'+activeOffer+'.';
@@ -79,7 +155,7 @@ const ValveWorkspace = (() => {
      return top+`<div class="row"><h3>Supplier record ${activeOffer+1}</h3><span class="push"></span>${btn('offers','Return to matrix')}</div>
       <p>Edits stay in your local study. Use a new row for another seller or revised quotation.</p>
       ${field('Technical record',select(key+'product',o.product,['',...purchasable.map(t=>t.id)],['Choose an exact product',...purchasable.map(offerText)],'Technical record'))}
-      ${p?'<p>'+link(p.url,p.mechanism+' · Drawing or data')+' &nbsp; '+eb(p.scope)+'</p>':''}
+      ${p?'<p>'+link(p.url,p.mechanism+' · Drawing or data')+' &nbsp; '+partLimits(p)+'</p>':''}
       <div class="four">${cell('seller','Supplier')+cell('sku','Seller SKU')+cell('quote','Quote ID')+cell('date','Quote date','date')}
       ${cell('qty','Units needed','number')+cell('pack','Units per pack','number')+cell('price','Pack price (£)','number')+cell('delivery','Delivery (£)','number')}
       ${field('VAT basis',select(key+'vat',o.vat,taxes,['Unspecified',...taxes.slice(1)],'VAT basis'))+cell('lead','Lead (working days)','number')+field('UCL route',select(key+'route',o.route,routes,routes,'UCL route'))}
@@ -130,8 +206,12 @@ const ValveWorkspace = (() => {
      <span class="push"></span>${btn('page1','Edit build') + btn('page3','Review gates')}</div>`;
  function profiles(){
    const v=specs[index];
-   const top=`<div class="row"><div class="choices">${btn('overview','Design matrix',overview)}${btn('atlas','Source sheets',!overview)}</div>
-     <span class="push"></span>${overview?btn('means','Export means · CSV'):btn('download','Export facts · CSV')}</div>`;
+   const top=`<div class="row"><div class="choices">
+      ${btn('overview','Design matrix',overview&&!hydroView)}${btn('hyd','Hydraulics',['hyd','detail'].includes(hydroView))}${btn('hMeans','Hydraulic means',hydroView==='hMeans')}${btn('atlas','Source sheets',!overview)}</div>
+     <span class="push"></span>${hydroView?btn(hydroView==='hMeans'?'hAvgCsv':'hRawCsv',hydroView==='hMeans'?'Means · CSV':'Evidence · CSV'):overview?btn('means','Export means · CSV'):btn('download','Export facts · CSV')}</div>`;
+   if(hydroView==='hyd')return top+hydroMatrix();
+   if(hydroView==='hMeans')return top+hydroMeans();
+   if(hydroView==='detail')return top+hydroRecord(byMechanism(v.id));
    if(overview)return top+overviewHTML();
    const menu=specs.map((u,i)=> ([0,9,11].includes(i)?'<small>'+u.family+'</small>':'')+
      btn('select'+i,'<span>'+u.id+'</span>'+eb(u.name),i===index)).join('');
@@ -140,6 +220,7 @@ const ValveWorkspace = (() => {
     <div class="detail"><figure><img src="data:image/png;base64,${sections[v.id]}" alt="${eb(v.illustration)}">
       <figcaption>Orange shows the moving part. Teal shows flow. ${index===8?'End view.':index===11?'Two routes.':'Section view.'} Schematic only.</figcaption></figure>
       <div><small>Operating principle</small><p>${eb(v.principle)}</p></div></div>
+    ${btn('hydRec'+index,'Hydraulic evidence and next test →',false,'primary')}
     ${evidence(v.id)}
     <h3>${eb(v.example)}</h3><p>${eb(v.context)}</p>
     ${table(['Property','Reported value','Basis and applicability','Ref.'],v.facts.map(k=>[eb(k.field),'<b>'+eb(k.value)+'</b>',eb(k.condition),source(v,k.source)]))}
@@ -187,22 +268,23 @@ const ValveWorkspace = (() => {
       ${saved&&!rec?notice(saved+' other case record(s) retained. This duty or build has changed. Re-enter the data or restore the earlier settings.',true):''}
       ${field('Case, installed drawing, fluid, planes and trace revision',input('trace',rec?.trace||'','Source and duty ID'))}
       ${table(['Port','Pulse bound L/min','Loss kPa','Available kPa','Flow left L/min','Head left kPa'],d.rows.flatMap((v,i)=>!v?[]:[[ports[i], ...['Bound','Loss','Available'].map((name,j)=>input('datum.'+i+'.'+j,rec?.values[i][j]??'',ports[i]+' '+name,'number')),'<strong id="flow'+i+'"></strong>','<strong id="head'+i+'"></strong>']]))}
-      <div id="forces"></div>
+      <div id="forces"></div><div id="boreWindow"></div>
       <details><summary>Equation basis and limitations</summary>
-      <p>PEAR §2.56 for review, F2.682–686, 688, 692, 699–700. One beat is 60,000 / rate in ms. Parallel travel accounts for two beats. Each peak equals 15/8 times its move mean. Demand in L/min equals 60 × mL / ms for the mean. The whole-pulse capacity is the smallest permitted forward flow divided by the simultaneous positive fraction of the target peak over the pulse.</p>
+      <p>PEAR §2.56 for review, F2.682–686, 688–692, 699–700. One beat is 60,000 / rate in ms. Parallel travel accounts for two beats. Each peak equals 15/8 times its move mean. Demand in L/min equals 60 × mL / ms for the mean. The whole-pulse capacity is the smallest permitted forward flow divided by the simultaneous positive fraction of the target peak over the pulse.</p>
       <p>For each sweep, sum face area in mm² times the matching loss in kPa and divide by 1,000 for N. Use the annular rear area on a wet rear. The resistance here is a diagnostic. Adding it again to a drive load based on measured chamber pressures would double-count the losses. Recheck the entire trace, suction floor, other modes and uncertainty separately.</p></details>`;
  }
  function showMargins(){
-    const rec=record(),d=demand(state),linked=!!rec?.trace.trim(),losses=[];
+    const rec=record(),d=demand(state),linked=!!rec?.trace.trim(),losses=[],bounds=[];
     d.rows.forEach((v,i)=>{
       const a=linked?rec.values[i].map(k=>k===''?null:Number(k)):[null,null,null];
-      losses.push(a[1]);
+      losses.push(a[1]);bounds.push(a[0]);
       if(!v)return;
       const m=ValveDuty.margins(v,...a);
       for(const [k,x] of [['flow',m.flow],['head',m.pressure]]) {
         const el=$(k+i);el.textContent=fmt(x);el.className=x<0?'negative':'';
       }
     });
+    $('boreWindow').innerHTML=windowNote(bounds);
     $('forces').innerHTML=linked?notice('Valve resistance at the common speed peak · advance '+fmt(ValveDuty.resistance(state,losses,true))+' N · return '+fmt(ValveDuty.resistance(state,losses,false))+' N. A negative margin flags a shortfall. A positive value cannot certify a build.') : notice('Add the trace reference to display margins. Blank entries remain unknown. A force also needs the cylinder ID and all simultaneous wet-face losses.');
  }
  function matrix(){
@@ -273,7 +355,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-2',catalogue:'2026-12-20.2',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,work};
       saveBlob(JSON.stringify(file,null,2),'PEAR_Valves_'+slots[slot]+'.json','application/json');return;
     }
     if(cmd==='discard'){
@@ -281,6 +363,7 @@ const ValveWorkspace = (() => {
        return;
     }
     if(cmd==='keepOffer')return tell('Offer retained.');
+    if(cmd==='hAvgCsv'||cmd==='hRawCsv')return hydroCsv(cmd==='hAvgCsv');
     if(cmd==='offerCsv')return offerCSV();
     if(cmd==='means')return csv('Valve_mechanisms',[['ID','Mechanism','Measure and unit','Matched conditions','Distinct n','Minimum','Mean','Maximum','Evidence','Sample','Screen'],
       ...summaries.map(g=>[g.id,spec(g.id).name,g.metric,g.group,g.n,g.mean==null?'':g.lo,g.mean==null?'':decimal(g.mean),g.mean==null?'':g.hi,
@@ -329,12 +412,13 @@ const ValveWorkspace = (() => {
     demand(pump);
     activeOffer=-1;partsView=false;
     state={...pump,view:5};work=fresh;slot=file.slot;index=file.index;page=file.page;stage=file.stage;sub=file.sub;overview=file.overview;
-    message=legacy?'Study 03 restored with three unverified supplier leads. Download to save in Study 04 format.':'Study restored. The calculations use the saved pump settings.';refresh();
+    hydroView=overview&&['hyd','hMeans','detail'].includes(file.hydroView)?file.hydroView:'';
+    message=legacy?'Study 03 restored with three unverified supplier leads. Download to save this revision.':'Study restored. The calculations use the saved pump settings.';refresh();
  }
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
-    if(cmd.startsWith('page')) {page=n;if(n===0)overview=true;if(n===5){activeOffer=-1;partsView=false;}}
+    if(cmd.startsWith('page')) {page=n;if(n===0){overview=true;hydroView='';}if(n===5){activeOffer=-1;partsView=false;}}
     else if(cmd==='basis'){page=3;sub=1;}
     else if(cmd==='removeOffer'&&activeOffer>=0){work.offers.splice(activeOffer,1);activeOffer=-1;}
     else if(cmd==='parts'||cmd==='offers'){activeOffer=-1;partsView=cmd==='parts';}
@@ -345,7 +429,9 @@ const ValveWorkspace = (() => {
        if(cmd==='copyOffer')row.product=work.offers[activeOffer].product;
        activeOffer=work.offers.push(row)-1;partsView=false;
     }
-    else if(cmd.startsWith('select')){index=n;page=0;overview=false;}
+    else if(cmd==='hyd'||cmd==='hMeans'){page=0;overview=true;hydroView=cmd;}
+    else if(cmd.startsWith('hydRec')){index=n;page=0;overview=true;hydroView='detail';}
+    else if(cmd.startsWith('select')){index=n;page=0;overview=false;hydroView='';}
     else if(cmd.startsWith('pattern')) {
        const set=current(), pattern=patterns[n];
        set.name=pattern.title;set.control=pattern.control;
@@ -355,7 +441,7 @@ const ValveWorkspace = (() => {
     else if(cmd.startsWith('go')){slot=n;page=1;}
     else if(cmd.startsWith('slot'))slot=n;
     else if(cmd.startsWith('stage'))stage=n;
-    else if(cmd==='overview'||cmd==='atlas')overview=cmd==='overview';
+    else if(cmd==='overview'||cmd==='atlas'){overview=cmd==='overview';hydroView='';}
     else if(cmd==='checks'||cmd==='criteria')sub=Number(cmd==='criteria');
     else return share(cmd);
     renderPanel();

@@ -104,3 +104,18 @@
 #valveWorkspace .quoteOutput b{font-size:1.18em}
 #valveWorkspace button.link{overflow-wrap:anywhere}
 #valveWorkspace input[aria-invalid="true"]{border-color:#ad5019;background:#fff1e8}
+
+#valveWorkspace .hydCompare table{table-layout:fixed}
+#valveWorkspace .hydCompare th:first-child{width:16%}
+#valveWorkspace .hydCompare td:first-child{background:#f3f8fa}
+#valveWorkspace .hydCompare td{line-height:1.44}
+#valveWorkspace .hydMeans td:first-child{width:7%}
+#valveWorkspace .hydMeans td:nth-child(2){width:18%}
+#valveWorkspace .hydMeans td:nth-child(3){width:34%}
+#valveWorkspace .hydMeans td:nth-child(5){white-space:nowrap}
+#valveWorkspace .hydMeans strong,#valveWorkspace .hydRecord strong{color:var(--teal);font-variant-numeric:tabular-nums}
+#valveWorkspace .hydRecord td a{display:inline-block;white-space:normal;margin-top:.34em;line-height:1.5}
+#valveWorkspace article.hydRecord .tableBox:last-of-type td:first-child{width:12%}
+#valveWorkspace .hydRecord td:nth-child(2){width:24%}
+#valveWorkspace .hydRecord td:nth-child(3){width:17%}
+#valveWorkspace .hydRecord .row:last-child{margin-top:1em}
