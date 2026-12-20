@@ -1,0 +1,238 @@
+{
+  "source": "PEAR_Valve_Eligibility.xlsx",
+  "sha256": "c50ba50da287a6218b5a6cc34e313e7b50789d0ca12cd292161ab11c59142e26",
+  "gates": [
+    [
+      "S01",
+      "Configuration",
+      "Identify the actual installation",
+      "Four physical ports, common measured passage, known direction, mechanism, part, revision, plate, cylinder, rod, fitting, tubing and mounting instructions. Record the worst fitted envelope.",
+      "A prohibited mounting or missing required path fails. Keep unknown dimensions open.",
+      "V2 D01, D23. §2.56.16–18. G03"
+    ],
+    [
+      "S02",
+      "Configuration",
+      "Close all three mode balances",
+      "I vented rear. II one advance and return over two beats with a hold after each move. III identify a replenishment path and test inventory recovery (mL/cycle).",
+      "For III a direct hose alone fails for positive rod OD and travel. Unknown route holds full eligibility.",
+      "D02–04, D14, D20. F2.699–700"
+    ],
+    [
+      "S03",
+      "Hydraulics",
+      "Deliver net flow and rate",
+      "Cover compatible 2–7 L/min and 40–180 beats/min per mode. Include 2, 5 and 7 L/min and the agreed rate/load pairs. Use net external volume over whole cycles.",
+      "Absolute error plus expanded uncertainty ≤2% of each flow setpoint. Keep 7 at 180 as a separate stress check.",
+      "P01, P03, P09–10. D10, D18"
+    ],
+    [
+      "S04",
+      "Hydraulics",
+      "Pass the full pulse and fill",
+      "At each active port align signed flow, differential and absolute local pressure. Include cracking, onset, both pulse limbs and installed losses with the adaptors.",
+      "All instantaneous upper and lower bounds and strict separation pass. Agree absolute floor and gas margin first.",
+      "D21–24, D26. F2.413, 687–688"
+    ],
+    [
+      "S05",
+      "Hydraulics",
+      "Seat and prevent unintended flow",
+      "Measure reseat time, pre-seat reverse volume (mL), seated leakage (mL/min), bounce, dwell and pump-off flow. Test assisted inlet and isolation.",
+      "Meet agreed reverse, leakage and timing budgets. Pump backflow objective P04 alone gives no numeric limit.",
+      "P04, S06–08. §2.42–44. H"
+    ],
+    [
+      "S06",
+      "Output",
+      "Protect pressure and waveform",
+      "At the agreed planes check mean inlet, systemic systolic, diastolic and mean, between-run scatter, full signed trace, phase and both II pulses.",
+      "Error plus uncertainty ≤2% for non-zero mean inlet and ≤3% for systemic targets. Between-run systolic and diastolic CV ≤3%. Set waveform limits first.",
+      "P02, P05–08. PDS pp.1,5. §2.44"
+    ],
+    [
+      "S07",
+      "Drive",
+      "Satisfy coupled loads",
+      "Combine simultaneous losses, external pressures, seal drag, inertia and two-face reactions. Check travel and screw limits, speed, torque, braking, hold, restart and active valve loads.",
+      "Stay within signed force and motor envelopes. Check combined draw on one 0–30 V, 5 A output at actual voltage. No lithium.",
+      "D16–18. E02–04. F2.692–694"
+    ],
+    [
+      "S08",
+      "Geometry",
+      "Fit all features and moving parts",
+      "Use actual tolerance limits, same centres through all depths, gland, thread runout, seal and bolt lands, full valve travel, piston clearance, tools, connectors and bends.",
+      "All required gaps remain available. Verify off-axis collisions separately. Drained external bounding volume ≤64 L including supports and retained fittings.",
+      "G01–05, LC01. F2.695–698"
+    ],
+    [
+      "S09",
+      "Integrity",
+      "Retain plate, tube and fasteners",
+      "Specify purchased fastener and mating hardware, preload scatter, local opening, seal squeeze, proof/fatigue, pull-out, barrel stress, thermal drift and alignment under load.",
+      "Remain within evidence-based joint, material and seal limits after soak and cycling. Six bolts are provisional.",
+      "F01–03, S01, S04. §2.56.23"
+    ],
+    [
+      "S10",
+      "Materials",
+      "Qualify wet interfaces",
+      "Identify every wetted material, BMF recipe, viscosity, density, temperature, gas condition, cleanser and contact duration. Check swelling, wear, corrosion and fluid changes.",
+      "Compatible after the declared cleaning, duty and exposure. Unknown grade or batch condition holds release.",
+      "E01, M01–03, T04, T06. D24"
+    ],
+    [
+      "S11",
+      "Service",
+      "Contain and maintain fluid",
+      "Check liquid leakage and inward air separately under normal duty and suction. Test draining, bleed points, cleaning, reassembly, wear-part access and repeat sealing.",
+      "Zero visible leakage during required duty. Agree air ingress allowance and verify safe spill collection, isolation and reusable connectors.",
+      "G03, M01–03, S01, S05, S13"
+    ],
+    [
+      "S12",
+      "Measurement",
+      "Keep the installation measurable",
+      "Check bleedable pressure ports, signed flow access, sensor range, sampling, synchronisation, calibration, temperature and any required optical access.",
+      "Measure at declared planes and demonstrate uncertainty and bandwidth for the claim. A mean-only meter cannot verify valve peaks.",
+      "T01–03, T06. PDS pp.2,5"
+    ],
+    [
+      "S13",
+      "Protection",
+      "Remain within ratings under faults",
+      "Use assessed transient pressure and vacuum including uncertainty, blocked ports, actuator conflict, loss of inlet, sensor fault and power failure. Verify stop, guards and safe isolation.",
+      "Stay below the weakest derated working limit. Require deliberate restart. No inferred proof or trip pressure from a working target.",
+      "S02–04, S06–09, S13. PDS pp.3–5"
+    ],
+    [
+      "S14",
+      "Installation",
+      "Check supports and disturbance",
+      "Measure rail and support movement under filled mass, reversal and hose loads. Measure pump LAeq,T and LAFmax at 1 m. Check alarms and electrical interference.",
+      "Both acoustic measures <60 dB(A). Support limits and sensor disturbance must meet agreed alignment and measurement budgets.",
+      "E05–07, G04, G06, S10"
+    ],
+    [
+      "S15",
+      "Reliability",
+      "Demonstrate repeat duty",
+      "Specify cycle count, run length, switching, reassembly, inspection and failures. Record drift and repeatability after representative duty on independent assemblies.",
+      "Complete agreed duty within limits. The 12 h DAQ provision does not set pump endurance.",
+      "L02–04. PDS pp.2,5"
+    ],
+    [
+      "S16",
+      "Delivery",
+      "Confirm fabrication and supply",
+      "Obtain current drawings, inspection route, manufacture dates, lead times, quotation and permitted route for all purchased components. Record the full build revision.",
+      "Confirm availability and build capability. The £1,000 prototype objective is not a valve spending cap.",
+      "C01, F01–03. PDS pp.2–3"
+    ]
+  ],
+  "criteria": [
+    [
+      "C1",
+      "Hydraulic operating capability",
+      "Hydraulic performance",
+      "S03, S04, S07",
+      "Deliver the required volume under the worst compatible load.",
+      "Smallest remaining pressure allowance at the actual port and phase (kPa).",
+      "More headroom. Capacity and opening head explain the margin."
+    ],
+    [
+      "C2",
+      "Waveform accuracy",
+      "Hydraulic performance",
+      "S05, S06",
+      "Protect the pressure and flow trace at the phantom, including intended reversal.",
+      "Largest agreed waveform error at the phantom after synchronisation (%).",
+      "Lower error. Report timing and valve reverse volume as diagnostics."
+    ],
+    [
+      "C3",
+      "Consistency and calibration",
+      "Hydraulic performance",
+      "S06, S15",
+      "Separate changes in the experiment from changes in the pump.",
+      "Larger between-run CV of systemic systolic and diastolic pressure (%).",
+      "Lower variation with the same calibration and load."
+    ],
+    [
+      "C4",
+      "Prototype cost",
+      "Build and ownership",
+      "S16",
+      "Buy comparable installed capability within the available budget.",
+      "Installed set cost (£) including four ports, adaptors, machining and actuation.",
+      "Lower cost. Define currency, VAT, quote date and what is supplied separately."
+    ],
+    [
+      "C5",
+      "Manufacturability",
+      "Build and ownership",
+      "S08, S09, S16",
+      "Produce and inspect interchangeable components with accessible processes.",
+      "Total workshop and inspection hours per set (h).",
+      "Fewer hours after all tolerance checks. Avoid scoring hours again as cost."
+    ],
+    [
+      "C6",
+      "Blood-mimicking fluid compatibility",
+      "Fluid and service",
+      "S10",
+      "Keep fluid properties and wetted dimensions stable.",
+      "Largest fractional dimensional drift of a critical wetted feature after soak (%).",
+      "Less drift within limits. Reject incompatible materials first."
+    ],
+    [
+      "C7",
+      "Cleaning and serviceability",
+      "Fluid and service",
+      "S11",
+      "Restore repeated experiments without changing alignment or leaving contamination.",
+      "Drain, change wear parts, refit, purge and verify leak-free operation (min).",
+      "Less time with the complete pump installed."
+    ],
+    [
+      "C8",
+      "System integration and modularity",
+      "System interfaces",
+      "S01, S02, S08, S12",
+      "Change systemic and pulmonary routes while preserving the duty and access.",
+      "Time to change modes and restore calibrated flow (min).",
+      "Less time. Exclude wear-part maintenance already under C7."
+    ],
+    [
+      "C9",
+      "Durability",
+      "Fluid and service",
+      "S09, S15",
+      "Hold calibration and seal function throughout repeated use.",
+      "Demonstrated cycles to a defined drift or leakage threshold (cycles).",
+      "Longer. Mark tests stopped before failure as lower bounds."
+    ],
+    [
+      "C10",
+      "Measurement interference",
+      "System interfaces",
+      "S12, S14",
+      "Limit valve impacts, actuator noise and disturbance of measurement planes.",
+      "Additional sensor noise in the agreed bandwidth relative to control (Pa RMS).",
+      "Lower disturbance at matched operating conditions. Acoustic limits remain mandatory."
+    ]
+  ],
+  "units": [
+    "kPa",
+    "%",
+    "%",
+    "GBP",
+    "h",
+    "%",
+    "min",
+    "min",
+    "cycles",
+    "Pa RMS"
+  ]
+}

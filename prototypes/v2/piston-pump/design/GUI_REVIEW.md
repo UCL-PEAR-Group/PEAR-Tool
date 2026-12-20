@@ -1,4 +1,55 @@
-# Piston pump dashboard · Assembly and calculation sheet
+# V2 piston pump · visual prototype handler
+
+**Study 03 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+
+Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
+
+**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## From mechanism to installed assembly
+
+1. **Specifications** shows 12 element types and 102 observations. Read the reported conditions and numbered references. Sources were reviewed on 20 December 2026. Catalogue values are indicative until the purchased variant, current drawing and conditions are confirmed. The drawings in the viewer are original schematics. The rotary selector is a two-position counterexample. A closed command in the assembly drawing does not prove physical seating.
+2. **Morphology** covers the fixed cap inlet, cap outlet, rear inlet and rear outlet. Choose any of A17–A20. Try a pattern on a blank row or assign each element, interface and location independently. The “named example” applies only to the primary reference shown under the port. Alternate products in the data tables have separate records. Select “own design” to investigate a different part. Give each change of plumbing, carrier, variant, orientation, tolerances or control a fresh build revision.
+3. **Port duty** uses the operating point at left and the delivery ratios in Spreadsheet. Capacity means the complete pulse bound in §2.56 for review. Observations are associated with one build and duty. Return to the same settings to see the earlier record. The cursor is exempt. Download each revision before changing the reference, fluid or trial. Blank evidence never establishes a margin.
+4. **Matrix** mirrors the 16 gates and 10 decision criteria in the team's PEAR_Valve_Eligibility.xlsx. See [review.json](valves/review.json) for the workbook fingerprint. For a complete build without a known contradiction, export a ten-cell CSV from Morphology and paste as values into Assembly C:L, rows 24–27 respectively. Keep the JSON for locations, forms, controls and evidence. Confirm the common passage by drawing and establish the case pack revision before entering Evidence. Eligibility is adjudicated in the workbook. A successful row export is only a transfer of inputs. Never infer a pass from the catalogue or a score from a missing reading.
+5. **Project** provides an editable local work plan with separate zone, status, owner, date and evidence fields. Use the CSV for review. No remote task service is updated. Owners and review dates await assignment. The four phases adapt the [Design Council Double Diamond](https://www.designcouncil.org.uk/resources/the-double-diamond/) (CC BY 4.0). Return to requirements when a build reveals a missing limit.
+
+## Morphological study
+
+The four examples are hypotheses for comparison. All leave dimensions and the source of transfer make-up open. They supply no team choice. For specific restrictions consult the linked M-records in the viewer.
+
+| Pattern | Inlet / outlet on each face | Question and decisive evidence |
+|---|---|---|
+| Flexible inserts | M07 / M08 | Does the duckbill supply the complete refill pulse after soak? Compare inlet pressure, lip recovery and reverse volume at matched installation and temperature. |
+| Interchanged inserts | M08 / M07 | Keep the external case fixed. Measure the change in inlet margin and closure at both faces. Record the new mounting geometry and seal tolerance. |
+| Commanded outlets | M07 / M10 | Keep inlet duty fixed. Evaluate whether independent outlet timing warrants its power, wiring, adaptors, delay and fault exposure. Check the common passage before testing. |
+| Direct mounting conflict | M02 / M03 | The named GF 562 requires straight sections and Genebre 2415 excludes pump adjacency. Reject this installation. A separate line needs renewed inertance, bleed, load and service checks. |
+
+The analysis follows [Ritchey, 2015](https://www.swemorph.com/amg/pdf/amg-4-2-2015.pdf), especially the pairwise exclusions. The implemented checks cover selected incompatibilities only. Additional examples are the Genebre 2430 and 2401 installation restrictions, passive-only control of a powered shut-off, the terminal positions of M12 and a direct hose at positive rod diameter. A change from a named example to an unspecified mechanism never confers eligibility.
+
+## Calculation scope and merge routine
+
+The branch `prototype/2-v2-pump-handler` is retained for repeated integrations from `research/2-v2-piston-pump`. Keep both after merges. Commit reviewed calculation changes with their checks first. Update the viewer in a following commit. No changes to the formal derivation, hardware dimensions, approved catalogue, weights or team decisions are implied here. The equations reference the separate review extract PEAR_Valve_Duty_and_Bore.pdf, pp. 255–262. The checked-in research note still ends at §2.55 on this base.
+
+- F2.682–686 use the fixed stroke and the no-cruise quintic. Peak equals 15/8 times the move mean. The two deliveries in parallel share one sweep length over two beats. The calculated windows refer to commanded motion.
+- F2.688 requires pressure and opening over the entire pulse. Use synchronous losses at the common speed peak for F2.692. Forces here are additional resistance magnitudes. The actual maximum may occur elsewhere. Do not add those losses again to measured chamber loads.
+- F2.699–700 require the missing rod volume every return. Moving the replenishment junction changes branch duties. Recirculation can change measured delivery. The transfer rows remain geometric until the team documents this junction.
+- The 16 gates and C1–C10 measures are held apart. Catalogue water, air and test-loop evidence does not establish BMF durability, safety, physiological fidelity or clinical validity. No dynamic simulation, hardware test or weighting exercise is part of this revision.
+
+Edit the small sources in [valves/](valves/). Regenerate the marked viewer regions after each merge. The build uses Python's standard library. The arithmetic tests use Node. From this directory run
+
+```sh
+node valves/duty.test.cjs
+python3 valves/build.py
+python3 valves/build.py --check --smoke
+```
+
+Open the temporary smoke-test HTML printed by the last command. It uses artificial records, intercepts downloads and reports pass or failure. It checks profile navigation, images, case changes, assembly exclusions, the workbook row, signed margins, task data and JSON round trips. Keep it outside Git. For a release also review the live HTML visually and check the notebook on the target machine. If the catalogue or data contract changes, increment the study revision and plan how to migrate prior evidence.
+
+---
+
+## Study 02 · original viewer and calculation sheet
+
 
 **19 December 2026 · Study 02**  
 [Design docket](../DOCKET.md) · [Calculation note](../derivation/pump.pdf) · [Research notebook](../review.ipynb) · [Interactive HTML](PEAR_GUI_Review.html) · [Jupyter viewer](PEAR_GUI_Review.ipynb)

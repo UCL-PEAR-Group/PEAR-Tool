@@ -1,0 +1,49 @@
+"""Rebuild only the three generated regions in the offline design viewer. No dependencies."""
+from pathlib import Path
+import json
+import sys
+
+HERE = Path(__file__).resolve().parent
+TARGET = HERE.parent / 'PEAR_GUI_Review.html'
+
+def read(name):
+    return (HERE / name).read_text(encoding='utf-8')
+
+def bundle(html):
+    data = {key: json.loads(read(stem+'.json')) for key, stem in [
+        ('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns')]}
+    ids = ['M%02d' % n for n in range(1,13)]
+    assert ids == [m['id'] for m in data['specs']] == list(data['sections'])
+    for m in data['specs']:
+        assert all(1 <= t['source'] <= len(m['sources']) for t in m['facts'])
+        assert all(s['url'].startswith('https://') for s in m['sources'])
+        assert all(i is None or 1 <= i <= len(m['facts']) for i in m['index'])
+    for key, n, prefix in [('gates',16,'S'),('criteria',10,'C')]:
+        assert [int(g[0].removeprefix(prefix)) for g in data['review'][key]] == list(range(1,n+1))
+    # Short lines keep diffs local to a profile and avoid executable data in script tags.
+    raw = json.dumps(data,ensure_ascii=False,indent=1).replace('<',r'\u003c')
+    js = '\n'.join(read(name+'.js') for name in ('duty','rules','panel'))
+    assert '</script' not in js.lower()
+    for start,end,inside in [
+        ('/* BEGIN valve CSS */','/* END valve CSS */',read('panel.css')),
+        ('<!-- BEGIN valve data -->','<!-- END valve data -->','<script type="application/json" id="valveData">'+raw+'</script>'),
+        ('/* BEGIN valve code */','/* END valve code */',js)]:
+        if html.count(start)!=1 or html.count(end)!=1:
+            raise ValueError('Check the marker for '+start)
+        html = html.split(start)[0]+start+'\n'+inside.rstrip()+'\n'+end+html.split(end)[1]
+    return html
+
+if __name__ == '__main__':
+    old = TARGET.read_text(encoding='utf-8')
+    result = bundle(old)
+    if '--check' in sys.argv:
+        if result != old:
+            raise SystemExit('Viewer out of date. Run python valves/build.py')
+        print('Viewer matches the valve sources.')
+    else:
+        TARGET.write_text(result,encoding='utf-8',newline='\n')
+    if '--smoke' in sys.argv:
+        import tempfile
+        temp = Path(tempfile.mkdtemp(prefix='pear-viewer-')) / 'smoke.html'
+        temp.write_text(result.replace('</body>', '<script>'+read('smoke.js')+'</script></body>'), encoding='utf-8')
+        print(temp)

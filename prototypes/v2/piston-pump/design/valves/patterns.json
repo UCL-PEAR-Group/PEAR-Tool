@@ -1,0 +1,46 @@
+[
+  {
+    "title": "Flexible inserts",
+    "ids": [
+      "M07",
+      "M08",
+      "M07",
+      "M08"
+    ],
+    "description": "Use duckbills at both inlets and umbrellas at both outlets. Check the carrier thickness and common passage before interpreting opening data.",
+    "control": "Passive only"
+  },
+  {
+    "title": "Interchanged inserts",
+    "ids": [
+      "M08",
+      "M07",
+      "M08",
+      "M07"
+    ],
+    "description": "Reverse those roles while holding the plate location constant. Check the inlet pressure margin and the volume returned at each outlet.",
+    "control": "Passive only"
+  },
+  {
+    "title": "Commanded outlets",
+    "ids": [
+      "M07",
+      "M10",
+      "M07",
+      "M10"
+    ],
+    "description": "Retain the duckbill inlets. Replace both outlet functions with independently commanded plungers. Include any required adaptors, time delays and power.",
+    "control": "Independent commands"
+  },
+  {
+    "title": "Direct mounting conflict",
+    "ids": [
+      "M02",
+      "M03",
+      "M02",
+      "M03"
+    ],
+    "description": "Deliberately place the GF 562 and Genebre 2415 beside the pump to expose the mounting conflicts. Change their location to investigate the separate-line option.",
+    "control": "Passive only"
+  }
+]

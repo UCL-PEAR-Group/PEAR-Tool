@@ -1,0 +1,1270 @@
+[
+  {
+    "id": "M01",
+    "example": "Aliaxis Durapipe Easyfit SXE, DN15 · H0 SXE 306",
+    "context": "The Harvard Series 1400 pulsatile piston pump uses caged silicone balls. The separate SXE liquid-line valve below provides published installation data. The two designs have different cages and seats.",
+    "principle": "Forward pressure moves the free ball away from the annular seat. Liquid travels around the ball. Reverse pressure returns it and gravity can assist in upward flow. During dwell, inlet head can keep a forward path open through both checks.",
+    "variables": [
+      "Ball diameter, seat throat and cage clearance (mm)",
+      "Travel to the stop (mm) and moving mass (g)",
+      "Liquid and ball density (kg/m³)",
+      "Inlet angle and orientation to gravity (°)",
+      "Reversal to seating (ms) and reverse volume (mL)"
+    ],
+    "facts": [
+      {
+        "field": "Connection",
+        "value": "DN15 · d 20 mm",
+        "condition": "Metric female solvent sockets, PVC-U and EPDM. The 20 mm dimension refers to the pipe OD.",
+        "source": 1
+      },
+      {
+        "field": "Body length",
+        "value": "82 mm",
+        "condition": "Overall length H in the valves guide. The PVC guide labels the same length C.",
+        "source": 1
+      },
+      {
+        "field": "Envelope, guide A",
+        "value": "E 54 mm · L 16 mm · Z 50 mm · 133 g",
+        "condition": "Valve specification guide, metric PVC-U entry. E covers the body width. L and Z are drawing dimensions.",
+        "source": 1
+      },
+      {
+        "field": "Envelope, guide B",
+        "value": "E 50 mm · L 17 mm · Z 48 mm · 96 g",
+        "condition": "Durapipe PVC guide, same product code. Resolve the discrepancy before machining or assigning supported mass.",
+        "source": 2
+      },
+      {
+        "field": "Full-open coefficient",
+        "value": "Kv100 200 L/min",
+        "condition": "Calculated water flow at 20 °C and 1 bar differential with the valve fully open. Partial-lift pulse performance is unknown.",
+        "source": 1
+      },
+      {
+        "field": "Minimum sealing head",
+        "value": "0.20 bar (20 kPa)",
+        "condition": "Published minimum back pressure for leak-tight horizontal service. This is a reverse sealing condition. The forward opening threshold remains unknown.",
+        "source": 1
+      },
+      {
+        "field": "Working pressure",
+        "value": "PN16",
+        "condition": "Maximum 16 bar for water at 20 °C. Check derating, material compatibility and repeated loading at rig temperature.",
+        "source": 1
+      }
+    ],
+    "mount": "Fit the double union outside the plate via compatible pipe stubs. Reserve clearance for both unions, radial removal and support. Keep the drilled bore, socket and external width separate. Check horizontal and upward orientations. Verify the current drawing against a purchased sample.",
+    "risk": "The low reverse head during a hold may fall outside the published sealing condition. Ball travel and rebound may increase reverse volume. A close elbow can change the approach flow. An upstream pump may cause unwanted flow through both passive checks even with the plunger stopped.",
+    "mitigation": "Compare a straight approach and an upward seat against the horizontal installation. A shortened cage or light spring may assist closure in a custom variant but can restrict the flow area or increase opening pressure. Requalify each variant.",
+    "test": "Compare horizontal and vertical upward mounting in the intended liquid. Repeat with the proposed elbow. Record differential pressure, signed port flow and ball position where visible. Measure opening lag, reverse volume before seating, subsequent leakage and pump-off flow with and without inlet assistance.",
+    "gaps": [
+      "Current controlled drawing, ball mass, travel and minimum internal area",
+      "Rising and falling loss curves, cracking differential and near-zero-head leakage",
+      "Dwell flow, wear, compatibility and endurance under the PEAR pulses"
+    ],
+    "sources": [
+      {
+        "title": "Aliaxis UK · Valves specification guide",
+        "url": "https://www.aliaxis.co.uk/website/aliaxis-uk/Downloads/Specification%20guides/Valves_%20Specification%20guide.pdf#page=77",
+        "locator": "SXE Easyfit DN10–50, pp. 77–80. Technical data, minimum back pressure, flow coefficient and metric female ends d20, PVC-U EPDM code."
+      },
+      {
+        "title": "Aliaxis UK · Durapipe PVC specification guide",
+        "url": "https://www.aliaxis.co.uk/website/aliaxis-uk/Downloads/Specification%20guides/Durapipe%20PVC_Specification%20guide.pdf#page=75",
+        "locator": "p. 75. SXE Easyfit ball check valves, metric plain ends, EPDM seals, 20 mm row. Alternative dimensions and mass for H0 SXE 306."
+      },
+      {
+        "title": "Harvard Apparatus · Series 1400 Pulsatile Blood Pumps, 5413-001 Rev C",
+        "url": "https://support.harvardapparatus.com/hc/en-us/article_attachments/1500011181681",
+        "locator": "Printed pp. 3, 5 and 14. Piston pump, flow under static head and typical pump head cutaway with silicone balls."
+      },
+      {
+        "title": "Kajiwara · Fluids 6, 191 (2021)",
+        "url": "https://doi.org/10.3390/fluids6050191",
+        "locator": "Figs. 3–5 and §5. Hydraulic L-shaped check-ball study motivates testing approach geometry. No quantitative transfer to the SXE."
+      }
+    ],
+    "name": "Caged ball",
+    "family": "Passive checks",
+    "reference": "Aliaxis SXE DN15",
+    "motion": "Free or sprung ball",
+    "mountForm": "Inline body",
+    "index": [
+      2,
+      6,
+      5
+    ],
+    "illustration": "A pressure difference lifts the ball. Reverse pressure, gravity or a spring returns it to the seat."
+  },
+  {
+    "id": "M02",
+    "example": "GF Piping Systems Type 562, DN15 · 161 562 002",
+    "context": "Spring-loaded, double-guided cone for liquid pipework. Compare its action with reciprocating plunger pump checks. The manufacturer specifies straight runs near pumps, which directly affects a close-mounted design.",
+    "principle": "Differential pressure lifts the cone against preload, weight and guide resistance. Flow passes through the annulus. As pressure falls the spring returns the cone. First lift, useful flow, seat contact and effective reverse sealing can occur at different times.",
+    "variables": [
+      "Cone diameter, angle and lift stop (mm, °, mm)",
+      "Spring preload (N) and stiffness (N/mm)",
+      "Guide clearance (mm) and breakaway force (N)",
+      "Cone and liquid density (kg/m³)",
+      "Upstream and downstream straight lengths (mm)"
+    ],
+    "facts": [
+      {
+        "field": "Connection and materials",
+        "value": "DN15 · d 20 mm · PN16",
+        "condition": "161 562 002, PVC-U metric solvent cement sockets, EPDM seals, 1.4310 stainless steel spring. Size d refers to pipe OD.",
+        "source": 1
+      },
+      {
+        "field": "Envelope and mass",
+        "value": "D 50 mm · L 95 mm · 130 g",
+        "condition": "Metric socket variant. Further drawing dimensions L2 56 mm and z 64 mm. Allow union access in addition.",
+        "source": 1
+      },
+      {
+        "field": "Cone lift differential",
+        "value": "0.04 bar (4 kPa)",
+        "condition": "Type 562 table, DN15, vertical upward installation, water-like liquid near 1 g/cm³. GF reports lower opening pressure horizontally without a specific value.",
+        "source": 2
+      },
+      {
+        "field": "Sealing condition",
+        "value": "0.10 bar (10 kPa)",
+        "condition": "Type 562 closing table, vertical and horizontal. The part sheet quotes 1 m water column. Verify leakage near zero despite the general idle-sealing claim on p. 1.",
+        "source": 2
+      },
+      {
+        "field": "Part-specific flow reference",
+        "value": "Kv 180 L/min",
+        "condition": "Metric PVC-U sheet dated 23 November 2022, d20 at 1 bar differential. Confirm the current value with GF.",
+        "source": 1
+      },
+      {
+        "field": "Family flow reference",
+        "value": "Kv100 190 L/min",
+        "condition": "August 2025 Type 561/562 DN15 family table. Resolve the difference before adopting a coefficient. Neither entry defines a pulsatile loss curve.",
+        "source": 2
+      },
+      {
+        "field": "Cone density",
+        "value": "1.38 g/cm³",
+        "condition": "PVC-U cone. GF requires a cone denser than the liquid and excludes media containing solids. Review any suspended tracer particles.",
+        "source": 2
+      },
+      {
+        "field": "Undisturbed pipe runs",
+        "value": "10 × DN upstream · 5 × DN downstream",
+        "condition": "GF installation near pumps, other valves and changes of direction. For DN15 the corresponding straight lengths are 150 mm and 75 mm.",
+        "source": 2
+      }
+    ],
+    "mount": "Use horizontal or vertical upward flow. Provide the specified straight runs along each direction of flow. A flush valve without these runs falls outside the installation instructions. Use compatible PVC-U stub connections with a separate sealed interface to a metal faceplate. Support the body and allow union removal.",
+    "risk": "The guide may stick or wear. Preload can consume filling pressure, while delayed closure can return volume. Added line length changes liquid inertia and trapped volume. The gross line pressure rating cannot establish dynamic suitability.",
+    "mitigation": "Compare an externally supported straight run with a purpose-designed, guided pump cartridge. The external run costs space and changes the pressure history. The cartridge needs fresh measurements of the guide, spring, lift and sealing. Retain both as separate installations.",
+    "test": "With the specified runs, record lift, differential pressure and signed flow through opening, fall and dwell. Repeat horizontally and vertically, first in water and then in the compatible unseeded analogue. Compare the available inlet pressure with first useful flow and integrate reverse volume to seating. Verify static leakage separately.",
+    "gaps": [
+      "Confirmation of the applicable flow coefficient, idle leakage and current part revision",
+      "Horizontal opening differential, pressure loss at partial lift and actual closure time",
+      "Evidence for short runs, exposure to any suspended tracers, pressure cycling and wet spring life"
+    ],
+    "sources": [
+      {
+        "title": "GF Piping Systems · Type 562 PVC-U metric, 23 November 2022",
+        "url": "https://www.gfps.com/content/dam/gfps/com/datasheets/pim/2/9/4/8/5/8/0/2Z380v9w5.pdf?filename=gfps-datasheet-Check+valve+type+562+PVC-U-161562001",
+        "locator": "p. 1. Model description and both d20 tables. EPDM code 161 562 002, mass, pressure, sockets, dimensions and flow reference."
+      },
+      {
+        "title": "GF Piping Systems · Cone check valve Type 561/562, August 2025",
+        "url": "https://www.gfps.com/content/dam/gfps/com/datasheets/en/gfps-datasheet-561-562-check-valve-en.pdf",
+        "locator": "pp. 1–2, 4 and 6. Idle claim, Kv100, Type 562 lift and sealing tables, cone densities, direction, straight runs and solids restriction."
+      },
+      {
+        "title": "Wang et al. · PLOS ONE 10, e0140396 (2015)",
+        "url": "https://doi.org/10.1371/journal.pone.0140396",
+        "locator": "Figs. 1–3, 5 and 15. Conical reciprocating pump valve, opening resistance and closure lag. High-pressure application. No spring constants transferred."
+      }
+    ],
+    "name": "Guided poppet",
+    "family": "Passive checks",
+    "reference": "GF 562 DN15",
+    "motion": "Guided cone",
+    "mountForm": "Inline body",
+    "index": [
+      2,
+      3,
+      5
+    ],
+    "illustration": "Pressure lifts a guided plug from a tapered seat against a spring. The guide aligns it as it returns."
+  },
+  {
+    "id": "M03",
+    "example": "Genebre 2415 04 DN15 wafer disc and Spirax Sarco DCV10 DN25 guided disc",
+    "context": "Pipeline exemplars. Exclude the 2415 04 directly on the PEAR faceplate under its installation manual. Retain the spring-disc principle for a separately evidenced pump insert. The DCV10 demonstrates how orientation changes opening pressure.",
+    "principle": "Forward differential acting on the disc overcomes spring preload, gravity and guide resistance. Lift opens an annular gap. The spring pushes the disc back as flow decays. A plunger dwell can still have residual flow, delayed contact or rebound.",
+    "variables": [
+      "Effective seat diameter and maximum lift (mm)",
+      "Spring preload (N) and stiffness (N/mm)",
+      "Moving mass (g) and guide clearance (mm)",
+      "Cage free area and curtain area (mm²)",
+      "Forward differential at first lift and at useful flow (kPa)",
+      "Reseating delay (ms) and reverse volume per closure (mL)"
+    ],
+    "facts": [
+      {
+        "field": "Valve and mounting",
+        "value": "2415 04 · ½ in · DN15 · PN40",
+        "condition": "Wafer body for compatible flanges. The nominal size does not define the flow area.",
+        "source": 1
+      },
+      {
+        "field": "Drawing dimensions",
+        "value": "D 39, A 34, B 15, C 33, L 16 mm",
+        "condition": "2415 04 drawing symbols. L is face-to-face distance. Allow additional space for the mating flanges and gaskets.",
+        "source": 1
+      },
+      {
+        "field": "Opening differential",
+        "value": "24–30 mbar (2.4–3.0 kPa)",
+        "condition": "Genebre range covering DN15–65. The table groups flow directions and gives no PEAR transient threshold.",
+        "source": 1
+      },
+      {
+        "field": "Water flow coefficient",
+        "value": "Kv 4.9 m³/h",
+        "condition": "2415 04 at 1 bar valve loss. This single water rating cannot establish filling at low differential.",
+        "source": 1
+      },
+      {
+        "field": "Materials",
+        "value": "1.4408 stainless body and disc, AISI 316 spring and spring support",
+        "condition": "Genebre 2415 parts list. Verify the separate gasket and fluid combination.",
+        "source": 1
+      },
+      {
+        "field": "Installation restriction",
+        "value": "No adjacency to a pump, elbow, reducer or valve",
+        "condition": "Genebre recommends separation of 10 pipe diameters upstream and 3 downstream. This excludes a direct faceplate installation.",
+        "source": 2
+      },
+      {
+        "field": "Orientation",
+        "value": "Spring fitted in any orientation, springless only vertically upwards",
+        "condition": "Genebre 2415. Follow the body arrow in either case. The springless configuration is a different mechanism variant.",
+        "source": 2
+      },
+      {
+        "field": "Alternative guided disc",
+        "value": "DCV10 DN25 · 25 / 22.5 / 20 mbar",
+        "condition": "Spirax Sarco zero-flow opening differentials for upward, horizontal and downward flow respectively. Separate condensate service example.",
+        "source": 3
+      },
+      {
+        "field": "Spring trade-off",
+        "value": "Higher stiffness increased opening resistance and reduced closure lag angle",
+        "condition": "Wang et al. studied a different reciprocating fracturing pump discharge assembly. Transfer the test question only.",
+        "source": 4
+      }
+    ],
+    "mount": "The 2415 requires aligned parallel flanges, flat gaskets and removal space. For an independent faceplate cartridge, retain the guide and spring positively, check the lift stop in both port directions and verify cage openings at full travel. Apply §2.56.16–18 at each depth.",
+    "risk": "The disc can reach its stop before the gap or cage passes the required pulse. Guide friction or repeated impact may delay reseating. A spring that closes quickly may consume the inlet pressure allowance during refill.",
+    "mitigation": "Specify a pump-compatible guided insert or a separately supported line valve with compliant spacing. Shortening travel helps return time but restricts flow area. A longer line adds fluid inertia and possible gas pockets. Do not remove the spring to rescue a horizontal 2415.",
+    "test": "For an admissible installation measure differential pressure, lift and signed branch flow synchronously. Compare rising and falling flow at the same differential and integrate reversal through the dwell. Separate disc impact from sustained leakage. Check that useful opening precedes the limiting pressure instant on both strokes.",
+    "gaps": [
+      "Opening and reseating traces in the blood analogue at the specified temperature and orientation",
+      "Effective area versus lift, travel stop and guide tolerances",
+      "Pulse life, leakage after cycling and pump-adjacent approval for any substitute"
+    ],
+    "sources": [
+      {
+        "title": "Genebre · 2415 technical sheet, revision 10",
+        "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2415.pdf",
+        "locator": "pp. 1–3, parts drawing, 2415 04 row, Kv and opening pressure tables."
+      },
+      {
+        "title": "Genebre · 2415 installation manual, revision 3",
+        "url": "https://pim.genebre.es/genebre/documents/manuales/GB_2415.pdf",
+        "locator": "pp. 4–5, §§3.1–3.2, flange alignment, orientation and proximity restrictions."
+      },
+      {
+        "title": "Spirax Sarco · DCV10 and DCV10C, TI-P601-32, issue 11",
+        "url": "https://content.spiraxsarco.com/-/media/spiraxsarco/international/documents/en/ti/dcv10-ti-p601-32-en.ashx?rev=70d0f1609bb64f7a8a7405b39defc51c",
+        "locator": "p. 6, DN25 opening pressure table and open/closed diagrams."
+      },
+      {
+        "title": "Wang et al. · Dynamic behavior of reciprocating plunger pump discharge valve, PLOS ONE 10 (2015)",
+        "url": "https://doi.org/10.1371/journal.pone.0140396",
+        "locator": "Fig. 15 and accompanying discussion, stiffness, opening resistance and shut-off lag angle."
+      }
+    ],
+    "name": "Spring disc",
+    "family": "Passive checks",
+    "reference": "Genebre 2415 04",
+    "motion": "Axial disc",
+    "mountForm": "Wafer",
+    "index": [
+      2,
+      3,
+      4
+    ],
+    "illustration": "A flat disc lifts parallel to the seat. Liquid passes around its edge until the spring reseats it."
+  },
+  {
+    "id": "M04",
+    "example": "Genebre 2430 04 threaded swing check and ITAP 1300012M metal-seat swing check",
+    "context": "Single rigid hinged flaps for pipework. The Genebre manual excludes an immediately adjacent pump connection. The ITAP reference illustrates a different package. Its suitability for mounting on a reciprocating chamber is unresolved.",
+    "principle": "Flow exerts a moment about an offset hinge. The plate rotates out of the passage as this moment exceeds the closing moment and hinge resistance. During deceleration, gravity or an optional return spring can start the return. Residual angular momentum can leave the passage open after the flow reverses.",
+    "variables": [
+      "Flap diameter, hinge offset and axial sweep (mm)",
+      "Opening angle and stop angle (degrees)",
+      "Rotational inertia (kg·m²) and hinge friction torque (N·m)",
+      "Hydraulic torque versus angle, speed and flow direction (N·m)",
+      "Reverse volume per closure (mL), peak pressure (kPa) and angular speed at seating (rad/s)"
+    ],
+    "facts": [
+      {
+        "field": "Connection",
+        "value": "2430 04 · ½ in · ISO 7-1 · PN16",
+        "condition": "Standard Genebre 2430 with threaded ends. The 2430N is a different thread variant.",
+        "source": 1
+      },
+      {
+        "field": "Drawing dimensions",
+        "value": "H 44 mm, L 65 mm",
+        "condition": "2430 04. Add mating adaptors, cap access and independent support to the installed envelope.",
+        "source": 1
+      },
+      {
+        "field": "Materials",
+        "value": "1.4408 stainless body, cap and disc, AISI 316 stem, PTFE gasket",
+        "condition": "2430 parts table. The gasket material alone does not identify the moving sealing interface.",
+        "source": 1
+      },
+      {
+        "field": "Water flow coefficient",
+        "value": "Kv 2.2 m³/h",
+        "condition": "2430 04 at 1 bar valve loss. The separate head-loss graph uses horizontal water flow at 20 °C.",
+        "source": 1
+      },
+      {
+        "field": "Permitted orientation",
+        "value": "Horizontal or vertically upwards",
+        "condition": "Genebre 2430. Downward vertical mounting is excluded.",
+        "source": 2
+      },
+      {
+        "field": "Installation restriction",
+        "value": "No adjacency to a pump, elbow, reducer or valve",
+        "condition": "Genebre recommends 10 pipe diameters upstream and 3 downstream. Exclude the close-mounted 2430 arrangement.",
+        "source": 2
+      },
+      {
+        "field": "Alternative threaded model",
+        "value": "ITAP 1300012M · ½ in · DN15 · ISO 228",
+        "condition": "130M metal seat with brass body and plate. Keep the sealing interface distinct from ISO 7-1.",
+        "source": 3
+      },
+      {
+        "field": "Alternative drawing and flow data",
+        "value": "A 43, B 50, C 35 mm · Kv 3.6 m³/h",
+        "condition": "ITAP 130M ½ in drawing labels and water loss table. No pulsatile timing follows from these data.",
+        "source": 3
+      },
+      {
+        "field": "Transient evidence",
+        "value": "Stationary and rotational hydraulic torque measured separately",
+        "condition": "Li and Liou studied a separate swing valve and compared disc angle and pressure traces during slam. No coefficients transferred.",
+        "source": 4
+      }
+    ],
+    "mount": "For the 2430 use compatible ISO 7-1 fittings, a supported line and the specified spacing. For a purpose-built cassette, check the hinge axis relative to gravity, the entire swept arc at both dead centres, axial tool access and pin retention. Keep the inlet swing clear of the plunger.",
+    "risk": "A flap still open at flow reversal can return fluid before its seat arrests it, producing a pressure peak and changing delivered volume. Hinge friction and orientation can make two nominally identical ports behave differently during low-flow holds.",
+    "mitigation": "Compare a lighter flap, a reduced stop angle or spring-assisted return as separate variants. Reduced travel may restrict flow. Spring bias raises the opening moment. Avoid trapped gas near the bonnet and allow pin inspection or cartridge replacement.",
+    "test": "For each approved orientation, synchronise disc angle, signed branch flow and differential pressure at matched initial flows but different decelerations. Record zero-flow to seat-contact time, angular rebound, peak pressure and reverse volume. Repeat at low flow and through the two Mode II dwells.",
+    "gaps": [
+      "Quantified first-lift differential and angle-dependent water and blood-analogue curves",
+      "Hinge friction, moment of inertia, stop angle, closure time and seat leakage under PEAR conditions",
+      "Pump-adjacent approval for an alternative design, cycle life and compatible cleaning method"
+    ],
+    "sources": [
+      {
+        "title": "Genebre · 2430 technical sheet, revision 6",
+        "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2430.pdf",
+        "locator": "pp. 1–3, assembly, 2430 04 dimensions, water coefficient and horizontal loss curve."
+      },
+      {
+        "title": "Genebre · 2430 and 2430N installation manual",
+        "url": "https://pim.genebre.es/genebre/documents/manuales/GB-2430.pdf",
+        "locator": "p. 5, §4.2 permitted orientations and spacing. p. 7, §8 gives no numerical opening pressure."
+      },
+      {
+        "title": "ITAP · Swing check valve technical catalogue, revision 20260318",
+        "url": "https://www.itap.it/cat_files/pdf/SWING_CHECK_VALVE_en.pdf",
+        "locator": "130M metal-seat sizes, technical specifications, overall dimensions and water loss table, ½ in column."
+      },
+      {
+        "title": "Li and Liou · Swing check valve characterization and modeling during transients, Journal of Fluids Engineering 125, 1043–1050",
+        "url": "https://doi.org/10.1115/1.1625689",
+        "locator": "Abstract and hydraulic torque discussion, comparison to measured angular motion and pressure during valve slam."
+      }
+    ],
+    "name": "Hinged flap",
+    "family": "Passive checks",
+    "reference": "Genebre 2430 04",
+    "motion": "Single hinge",
+    "mountForm": "Inline body",
+    "index": [
+      2,
+      null,
+      4
+    ],
+    "illustration": "A rigid plate pivots from one edge. Reverse flow or a return spring swings it back onto the seat."
+  },
+  {
+    "id": "M05",
+    "example": "Genebre 2401 09 · DN50 spring-return twin-disc wafer",
+    "context": "Pipeline reference. Its own installation instructions rule out direct mounting on the pump. A purpose-designed twin-leaf cassette would be a separate candidate requiring its own evidence.",
+    "principle": "Forward pressure creates an opening moment on each half-disc about a common hinge. The leaves fold downstream against springs. As flow decelerates, spring torque and any reverse differential return the leaves to their own seat arcs. A stopped plunger does not establish that both leaves have seated.",
+    "variables": [
+      "Leaf angles and relative delay (°, ms)",
+      "Spring preload and angular stiffness (N·mm, N·mm/rad)",
+      "Hinge offset and stop clearance (mm)",
+      "Central rib width and net passage area (mm, mm²)",
+      "Swept axial envelope and housing OD (mm)",
+      "Reverse volume per closure (mL)"
+    ],
+    "facts": [
+      {
+        "field": "Installation",
+        "value": "DN50 / 2 in, PN16",
+        "condition": "2401 09, smallest size listed. The sheet specifies wafer installation between EN 1092 PN10/16 or ANSI 150 flanges. Confirm the actual mating standard.",
+        "source": 1
+      },
+      {
+        "field": "Body envelope",
+        "value": "A 101 mm, B 54 mm",
+        "condition": "Outside diameter and face-to-face length from the sectional drawing. Additional clearance is needed for flanges, gaskets and access.",
+        "source": 1
+      },
+      {
+        "field": "Internal envelope",
+        "value": "C 48 mm, D 66 mm, K 5 mm",
+        "condition": "Section drawing labels. K marks downstream protrusion of the open leaves. C and D do not define an unobstructed circular flow area.",
+        "source": 1
+      },
+      {
+        "field": "Supported mass",
+        "value": "1.500 kg",
+        "condition": "One bare DN50 unit, before fittings or fluid. Include independent support if mounted away from the faceplate.",
+        "source": 1
+      },
+      {
+        "field": "Start of opening",
+        "value": "40 mbar = 4.0 kPa",
+        "condition": "Springs fitted, upward air flow. This is neither liquid cracking pressure nor the loss when fully open.",
+        "source": 1
+      },
+      {
+        "field": "Water flow coefficient",
+        "value": "Kv 68 m³/h",
+        "condition": "Manufacturer definition at a 1 bar water pressure drop. The separate loss chart is for horizontal water flow at 20 °C. Neither establishes loss at PEAR partial lift.",
+        "source": 1
+      },
+      {
+        "field": "Separation from disturbances",
+        "value": "10 pipe diameters upstream, 3 downstream",
+        "condition": "Recommended minima. The manual prohibits adjacent installation at a pump, elbow, reducer or valve. These distances apply to this product.",
+        "source": 2
+      },
+      {
+        "field": "Orientation",
+        "value": "Upflow only if springs removed",
+        "condition": "With springs, diagrams include horizontal, vertical and inclined layouts. Centring, body arrow and flange parallelism remain essential.",
+        "source": 2
+      }
+    ],
+    "mount": "Epoxy-coated cast-iron body, 1.4408 stainless leaves, AISI 316 axle and spring, NBR seat and PTFE washers. Install the example only with the specified pipe separation and flat gaskets. For a bespoke cassette, check both swept leaf volumes against the gland, plunger end gap and adjacent fittings at every depth.",
+    "risk": "A central rib and partially open leaves can constrict the passage. Asynchronous closure can leave one path open after the other seats. Chang and Jiang’s pipeline study reports staggered closure in its transient analysis [3]. The timing cannot be transferred to PEAR.",
+    "mitigation": "For a new cassette, use separately inspectable springs, defined stops and matched seat lands. A shorter stop travel reduces available area. Remote mounting of the example introduces additional liquid volume, line inertia and support loads.",
+    "test": "On a permitted installation, record both leaf angles, signed flow and differential pressure on the same clock. Compare first lift, last seating, reverse volume, pressure spike and dwell leakage under symmetric and disturbed approach flow. Separate line losses from the valve loss before assessing the paired drive force.",
+    "gaps": [
+      "Liquid opening and reseating differentials in the installed direction",
+      "Per-leaf response, partial-lift loss and low reverse-head leakage in blood analogue",
+      "Evidence for a compact pump-mounted version, including cycle life and materials compatibility"
+    ],
+    "sources": [
+      {
+        "title": "Genebre · Article 2401 double-disc wafer check valve, revision 10 (8 May 2024)",
+        "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2401.pdf",
+        "locator": "pp. 1–3. Section drawing and wetted materials, 2401 09 dimensions, opening test in air, Kv and water loss chart."
+      },
+      {
+        "title": "Genebre · 2401/2402 installation and maintenance manual, revision 2 (1 April 2020)",
+        "url": "https://pim.genebre.es/genebre/documents/manuales/GB_2401.pdf",
+        "locator": "Sections 3.1–3.2, pp. 4–5. Gaskets, positioning and prohibition on adjacent installation. Read the 2401 instructions."
+      },
+      {
+        "title": "Chang and Jiang · Processes 10 (2022), 1892",
+        "url": "https://doi.org/10.3390/pr10091892",
+        "locator": "Section 3 and Figs 13–15. Water pipeline experiment and numerical transient analysis. The leaf-angle comparison is from their model, not a Genebre test."
+      }
+    ],
+    "name": "Twin plates",
+    "family": "Passive checks",
+    "reference": "Genebre 2401 09",
+    "motion": "Twin hinges",
+    "mountForm": "Wafer",
+    "index": [
+      2,
+      5,
+      6
+    ],
+    "illustration": "Two leaves fold downstream about a central hinge. Springs return them towards a common seat."
+  },
+  {
+    "id": "M06",
+    "example": "Woo, Sohn and Ko · PET cantilever, Models 1–3 in a reciprocating liquid micropump",
+    "context": "Direct liquid-pump precedent for a flexible reed. The published pump is much smaller and faster than PEAR. Its measured pump output cannot qualify a PEAR-sized reed or establish a single-valve flow curve.",
+    "principle": "Pressure lifts a free tongue from the port while the clamped root bends. Stored elastic energy returns the tongue as the differential falls. Reverse pressure presses it against the seat. During a hold, residual forward pressure or incomplete elastic recovery can leave a gap.",
+    "variables": [
+      "Active length, root width and thickness (mm)",
+      "Seat overlap, initial curvature and stop gap (mm)",
+      "Flexural modulus in conditioned liquid (GPa)",
+      "Tip lift and root strain (mm, %)",
+      "Lift-to-flow delay and seating delay (ms)",
+      "Reverse volume and closed leakage (mL, mL/min)"
+    ],
+    "facts": [
+      {
+        "field": "Valve material",
+        "value": "0.20 mm PET",
+        "condition": "The separate 0.10 mm PET membrane seals the piezo-driven chamber. It is a different component.",
+        "source": 1
+      },
+      {
+        "field": "Tongue geometry",
+        "value": "4 mm head diameter, 0.5 mm surrounding gap",
+        "condition": "Fig. 3a–d, dimensions in the plane of the sheet. The gap is the cut-out around the tongue, not the available axial lift or port ID.",
+        "source": 1
+      },
+      {
+        "field": "Neck variants",
+        "value": "2 mm on Model 2, 1 mm on Model 3",
+        "condition": "Narrowed neck dimension in Fig. 3c–d. Model 1 uses the plain tongue. The study treats stiffness as an estimate.",
+        "source": 1
+      },
+      {
+        "field": "Test chamber",
+        "value": "Ø30 mm × 1.5 mm high",
+        "condition": "Transparent polycarbonate, piston acting via a membrane. These dimensions describe the chamber, not the valve housing.",
+        "source": 1
+      },
+      {
+        "field": "Working liquid",
+        "value": "70% aqueous glycerin, 22.5 mPa·s",
+        "condition": "Reported test viscosity of 22.5 cP. Recharacterise the actual PEAR liquid and temperature.",
+        "source": 1
+      },
+      {
+        "field": "Measured pump flow",
+        "value": "29.25 mL/min at 130 Hz",
+        "condition": "Model 3, maximum reported mean pump output in the sinusoidal 10–150 Hz sweep. Neither instantaneous valve capacity nor a rated operating point.",
+        "source": 1
+      },
+      {
+        "field": "Pump backpressure",
+        "value": "13.68 kPa at 60 Hz",
+        "condition": "Model 3 maximum in Fig. 8. A separate test from the 130 Hz flow result. This is not valve cracking pressure.",
+        "source": 1
+      },
+      {
+        "field": "Timing measurement",
+        "value": "20,000 frames/s, 5% lift threshold",
+        "condition": "Inlet and outlet images were recorded separately and aligned by piston motion. Opening was defined from normalised displacement, not measured forward flow.",
+        "source": 1
+      },
+      {
+        "field": "Separate piston precedent",
+        "value": "32 ms to open and close",
+        "condition": "Augousti et al. report this combined event in a different single-piston development. Their initial pump tests used water, but they do not identify the fluid for this timing statement. Do not use as a PEAR closure delay.",
+        "source": 2
+      }
+    ],
+    "mount": "Clamp one root to a smooth seat insert with repeatable exposed length. Provide a downstream relief pocket, a travel stop if needed and a separate perimeter seal. Mirror the pocket for inlet and outlet. Check wet sag and orientation, clearance to the plunger at dead centre and removal of a damaged tongue.",
+    "risk": "Reducing stiffness can change inlet and outlet timing in opposite directions [1]. A wet film can delay detachment. Root fatigue, permanent set or stop rebound could cause reverse flow, debris or dwell leakage.",
+    "mitigation": "Exchange the inlet and outlet reeds independently while keeping the physical passage fixed. Radius the clamp edge and control clamping length. A closer stop limits bending but may restrict flow or introduce repeated impacts. Verify conditioned stiffness and inspect the root after cycling.",
+    "test": "Using a transparent cover, synchronise tip motion, signed flow, chamber position and differential pressure through both sweeps and holds. At fixed seat and fluid, vary one of root width, thickness or stop clearance. Compare delay to first useful flow, simultaneous inlet/outlet conduction, reverse volume and post-cycle leak rate.",
+    "gaps": [
+      "PEAR-scale passage, seat footprint and elastic preload at the actual temperature",
+      "Liquid pressure–flow hysteresis, cracking, delay and leakage for each port",
+      "Stop impact, root endurance, cleaning compatibility and retained stiffness after soaking"
+    ],
+    "sources": [
+      {
+        "title": "Woo, Sohn and Ko · Micromachines 11 (2020), 894",
+        "url": "https://doi.org/10.3390/mi11100894",
+        "locator": "Figs 2–3 and pp. 4–5 for PET geometry and fluid. Section 3.2 and Figs 6, 8–11 for optical method, whole-pump flow, pressure and valve timing."
+      },
+      {
+        "title": "Augousti et al. · Journal of Physics: Conference Series 1065 (2018), 262003",
+        "url": "https://eprints.kingston.ac.uk/42401/1/Augousti-A-42401-VoR.pdf",
+        "locator": "Section 2, printed p. 2, two- and three-slot designs and combined opening/closing time. Section 3, p. 3, water testing of the prototype."
+      },
+      {
+        "title": "Knutson and Van de Ven · Journal of Dynamic Systems, Measurement, and Control 142 (2020), 111001",
+        "url": "https://doi.org/10.1115/1.4047450",
+        "locator": "Abstract only. Hydraulic piston test bed with measured reed motion and pump delivery. No performance or material values transferred."
+      },
+      {
+        "title": "KNF and Graz University of Technology · Exploring valve mechanics in diaphragm pumps",
+        "url": "https://knf.com/en/global/stories-events/news-stories/article/reed-valves",
+        "locator": "Laser Doppler vibrometer test setup and optical window. A gas-pump measurement analogy for observing the tongue and stop, separate from the liquid evidence."
+      }
+    ],
+    "name": "Flexible reed",
+    "family": "Passive checks",
+    "reference": "Woo et al. PET reed",
+    "motion": "Bending tongue",
+    "mountForm": "Seat insert",
+    "index": [
+      2,
+      null,
+      6
+    ],
+    "illustration": "A thin cantilever bends off a port. Elastic recovery presses the free end back onto the land."
+  },
+  {
+    "id": "M07",
+    "example": "Minivalve DU 160.004 flanged duckbill",
+    "context": "A dimensioned check insert. Vernay V451310300 is a separate reciprocating-pump example. Neither public record establishes installed blood-analogue performance.",
+    "principle": "Forward differential separates the lips. The slit area evolves with pressure. As the piston stops the lips relax, but a small reverse flow can persist until reverse pressure brings the lips into firm contact. A hold does not prove sealing.",
+    "variables": [
+      "Free slit length and lip thickness (mm)",
+      "Installed flange compression (%)",
+      "Barrel clearance and available opening travel (mm)",
+      "Opening differential at a defined flow (kPa at mL/min)",
+      "Reverse volume per closure (mL) and dwell leakage (mL/min)"
+    ],
+    "facts": [
+      {
+        "field": "Effective diameter",
+        "value": "16.0 mm",
+        "condition": "DU 160.004 catalogue term. Does not specify the drilled passage, flange OD or open slit area.",
+        "source": 1
+      },
+      {
+        "field": "Total height",
+        "value": "20 mm",
+        "condition": "DU 160.004 insert. Retainer, chamber projection and housing allowances still required.",
+        "source": 1
+      },
+      {
+        "field": "Opening differential",
+        "value": "0.630 kPa",
+        "condition": "DU 160.004 catalogue value. Fluid, threshold flow, temperature and conditioning unspecified on the public page.",
+        "source": 1
+      },
+      {
+        "field": "Back pressure",
+        "value": "640 kPa",
+        "condition": "DU 160.004 catalogue entry. Test duration and allowable leakage unspecified. Do not assign this to cyclic service or to the assembly.",
+        "source": 1
+      },
+      {
+        "field": "Interface",
+        "value": "Integrated flange",
+        "condition": "DU 160.004. Obtain the manufacturer's seating drawing before dimensioning the counterbore.",
+        "source": 1
+      },
+      {
+        "field": "Separate pump example",
+        "value": "Vernay V451310300",
+        "condition": "Vernay describes pump inlet and outlet use where leakage at low reverse pressure is tolerable. PEAR's tolerance remains open.",
+        "source": 2
+      },
+      {
+        "field": "Example compound",
+        "value": "VL1001M12 silicone",
+        "condition": "V451310300 only. Vernay lists water resistance and flags oil incompatibility. Check actual fluid, cleaner and lubricant.",
+        "source": 2
+      },
+      {
+        "field": "Flange compression",
+        "value": "10–15% axial",
+        "condition": "V451310300 only. Provide radial clearance at flange and body. Do not apply this compression to DU 160.004.",
+        "source": 2
+      },
+      {
+        "field": "Opening test convention",
+        "value": "1 mL/min",
+        "condition": "V451310300 laboratory flow threshold, not a pressure or delivery capacity. Water data available by request.",
+        "source": 2
+      }
+    ],
+    "mount": "Point the slit downstream, into the chamber at the inlet and away from it at the outlet. Clamp only the flange and allow the lips to expand. Check slit orientation against the gland, valve neighbour and dead-centre clearance. Retain the physical bore as a separate measurement.",
+    "risk": "Flange distortion or lip adhesion after rest can delay filling. Weak reverse differential during a Mode II dwell can lose pulse volume before sealing. An apparently satisfactory high-backpressure test could miss this.",
+    "mitigation": "Use a replaceable insert with a positive clamp stop and verified lateral clearance. Compare low-preload and preloaded lips. Reducing initial leakage can increase opening loss. Recheck suction pressure for each variant.",
+    "test": "Measure local pressure difference and signed port flow through rising, falling and near-zero differential after soaking in the intended fluid. Repeat after dwell at both clamp tolerance limits. Report first flow at a declared detection threshold, integrated reverse volume before seating and steady leakage separately. Repeat with the final inlet and outlet orientation.",
+    "gaps": [
+      "DU 160.004 compound, seat drawing, lip envelope and installed tolerance limits",
+      "Liquid pressure–flow loops, closure delay and reverse leakage near zero differential",
+      "Cyclic endurance, inversion resistance and recovery after cleaning"
+    ],
+    "sources": [
+      {
+        "title": "Minivalve • DU 160.004",
+        "url": "https://minivalve.com/products/catalog-valves/du-160-004/",
+        "locator": "Product details. Dimensions and pressure entries. Detailed flow and seat data require access."
+      },
+      {
+        "title": "Vernay • V451310300",
+        "url": "https://vernay.com/product/v451310300/",
+        "locator": "Materials of Construction, Function, Working Principle, Mounting Instructions and Performance Characteristics. Separate reciprocating-pump example."
+      },
+      {
+        "title": "Minivalve • The flow curve",
+        "url": "https://minivalve.com/valve-school/the-flow-curve/",
+        "locator": "Opening Pressure, backflow leakage and Maximum Backpressure. Generic initial reverse leakage and collapse risks."
+      },
+      {
+        "title": "Lee, Wilkinson and Wood • On the head-discharge relation of a duckbill elastomer check valve",
+        "url": "https://www.iahr.org/library/infor?pid=5658",
+        "locator": "IAHR abstract only. Variable opening area in outfall valves. No scale-dependent flow law or coefficients transferred."
+      }
+    ],
+    "name": "Duckbill",
+    "family": "Passive checks",
+    "reference": "Minivalve DU 160.004",
+    "motion": "Flexible lips",
+    "mountForm": "Seat insert",
+    "index": [
+      2,
+      3,
+      null
+    ],
+    "illustration": "Forward pressure parts two flexible lips. Reverse pressure presses the lips together."
+  },
+  {
+    "id": "M08",
+    "example": "Minivalve UM 250.001 pull-in umbrella",
+    "context": "A dimensioned check and vent insert with a separate carrier. The supplier lists piston pump use for the family. The public part listing leaves liquid duty and the exact seat unresolved.",
+    "principle": "A central stem flattens a convex skirt against a seat. Pressure through the surrounding holes lifts the rim. Elastic preload draws the skirt back as flow decays and reverse pressure loads it onto the support. Dwell sealing depends on seat contact around the rim.",
+    "variables": [
+      "Stem bore and local seat thickness (mm)",
+      "Feed-hole count, diameter and combined area (mm²)",
+      "Unsupported span and continuous sealing land (mm)",
+      "Skirt lift and envelope (mm)",
+      "First-flow pressure (kPa), reseating delay (ms) and reverse volume (mL)"
+    ],
+    "facts": [
+      {
+        "field": "Effective diameter",
+        "value": "25.0 mm",
+        "condition": "UM 250.001 catalogue term. Retain the drilled passage, flow-hole area, rim clearance and installation OD separately.",
+        "source": 1
+      },
+      {
+        "field": "Total height",
+        "value": "12 mm",
+        "condition": "UM 250.001 insert. The part drawing is needed to establish projection on either side of the carrier.",
+        "source": 1
+      },
+      {
+        "field": "Opening differential",
+        "value": "0.03 kPa",
+        "condition": "UM 250.001 catalogue value. No public medium, onset definition, temperature or seat tolerances. Liquid duty unverified.",
+        "source": 1
+      },
+      {
+        "field": "Retention",
+        "value": "Pull-in centre stem",
+        "condition": "UM 250.001 listed for integration, checking and venting. The stem requires access from the far side of the carrier.",
+        "source": 1
+      },
+      {
+        "field": "Seat dependence",
+        "value": "Opening varies with seat thickness",
+        "condition": "Minivalve family guidance. The plate and the insert must be evaluated as a pair.",
+        "source": 2
+      },
+      {
+        "field": "Separate pull-in example",
+        "value": "Vernay V013020800",
+        "condition": "Thin-section skirt for low opening pressure and high flow. These are design aims. Water test data require a request.",
+        "source": 3
+      },
+      {
+        "field": "Example compound",
+        "value": "VL1001M12 silicone",
+        "condition": "V013020800 only. Manufacturer lists water resistance and flags poor oil resistance. No grade is inferred for UM 250.001.",
+        "source": 3
+      },
+      {
+        "field": "Orientation",
+        "value": "Any mounting position",
+        "condition": "V013020800 only, with radial clearance around the skirt. Verify final orientation, bubble trapping and drainability on the rig.",
+        "source": 3
+      }
+    ],
+    "mount": "Place the skirt downstream of the holes. Provide a central pull-through hole and an uninterrupted flat rim land. Keep the hole edges clear of the sealing track. Check the inward-facing inlet skirt at full lift against the piston at its closest approach.",
+    "risk": "If the local seat thickness changes with plate machining or clamp distortion, the preload and opening pressure can change. Narrow openings restrict refill. Large unsupported openings may let the skirt deflect into the carrier under reverse pressure.",
+    "mitigation": "Use a replaceable carrier to control preload independently of structural plate thickness. Compare round holes with curved slots at the same rim land. Extra flow area reduces support and a separate carrier introduces a secondary seal.",
+    "test": "Compare carriers at the measured thickness extremes with the same conditioned insert, fluid and clamp state. Record pressure on both sides, signed flow, rim motion and reverse leakage through the two Mode II holds. Compare rising and falling loss at equal flow, then inspect the skirt for edge marks. Verify that the inlet can fill before the chamber reaches its pressure floor.",
+    "gaps": [
+      "UM 250.001 seat drawing, compound, preload tolerance, stem access and skirt clearance",
+      "Installed liquid pressure–flow loops and leakage at both small and peak reverse differentials",
+      "Closure timing, retained stem strength and fatigue under the planned duty"
+    ],
+    "sources": [
+      {
+        "title": "Minivalve • UM 250.001",
+        "url": "https://minivalve.com/products/catalog-valves/um-250-001/",
+        "locator": "Product details. Effective diameter, height, opening pressure and pull-in mounting. Flow and seat details require access."
+      },
+      {
+        "title": "Minivalve • Umbrella valves, how they work",
+        "url": "https://minivalve.com/valve-school/umbrella-valves-how-they-work/",
+        "locator": "Pump applications, seat-thickness dependence, supported diaphragm, slot layout and pull-in assembly."
+      },
+      {
+        "title": "Vernay • V013020800",
+        "url": "https://vernay.com/product/v013020800/",
+        "locator": "Materials of Construction, Function, Mounting Instructions and Performance Characteristics. Separate pull-in example."
+      },
+      {
+        "title": "Water • Investigation of Fluid Load Redistribution and Diaphragm Mechanical Response Mechanisms in an Opposed Balance Pump",
+        "url": "https://www.mdpi.com/2073-4441/18/20/2543",
+        "locator": "Section 5 and Figures 14–16. Flow visualisation near an umbrella rim in a diaphragm pump. Neither valve lift nor PEAR performance follows from the velocity field alone."
+      }
+    ],
+    "name": "Umbrella",
+    "family": "Passive checks",
+    "reference": "Minivalve UM 250.001",
+    "motion": "Flexible skirt",
+    "mountForm": "Seat insert",
+    "index": [
+      2,
+      3,
+      null
+    ],
+    "illustration": "A fixed stem holds a flexible skirt over feed holes. Forward pressure lifts its rim. Reverse pressure seals the rim."
+  },
+  {
+    "id": "M09",
+    "example": "Poli-Valve, 21 mm trileaflet prototype, Group A (De Gaetano et al.)",
+    "context": "Published bench prototype tested in a piston-driven pulse duplicator. Lu et al. separately demonstrate silicone trileaflets at both ports of a mock ventricle. Their valves differ from the polymer prototypes characterised here. No supplier stock or PEAR qualification is implied.",
+    "principle": "Forward pressure bends three flexible cusps away from the centre. Deceleration, elasticity and reverse pressure bring their free edges together. Flow during closure displaces liquid before the seams seal. A hold can still show leakage or late closure.",
+    "variables": [
+      "Internal and external carrier diameters, installed height and recess depth (mm)",
+      "Leaflet thickness, free height and contact overlap (mm)",
+      "Material stiffness at test temperature (MPa) and ring ovality (mm)",
+      "Measured effective orifice area (cm²), pressure loss (Pa), closing and leakage volumes (mL/beat)"
+    ],
+    "facts": [
+      {
+        "field": "Mechanical envelope",
+        "value": "21 mm ID, 28 mm OD, 21 mm high",
+        "condition": "Poli-Valve prototype dimensions. A separate retainer, seal and working clearance add to the envelope.",
+        "source": 1
+      },
+      {
+        "field": "Leaflet geometry",
+        "value": "10.7–10.9 mm high, 0.36–0.42 mm thick",
+        "condition": "Published prototype geometry in Fig. 1. The ranges are not machining tolerances.",
+        "source": 1
+      },
+      {
+        "field": "Material and sample",
+        "value": "19% polystyrene by mass, 8 valves",
+        "condition": "Group A, styrene–isoprene/butadiene–styrene block copolymer, compression moulded. Group B used a different formulation.",
+        "source": 1
+      },
+      {
+        "field": "Steady pressure loss",
+        "value": "8.36 ± 1.33 mmHg at 10 L/min",
+        "condition": "Group A in distilled water at 25 °C, maximum steady test point. No extrapolation to the peak of the PEAR pulse.",
+        "source": 1
+      },
+      {
+        "field": "Pulsatile flow series",
+        "value": "2, 3.5, 5 and 7 L/min at 70 beats/min",
+        "condition": "Mean pump outputs for pressure-drop tests in distilled water at 25 °C. These are not individual valve peaks.",
+        "source": 1
+      },
+      {
+        "field": "Effective orifice area",
+        "value": "1.45 ± 0.21 cm²",
+        "condition": "Group A at 5 L/min, 70 beats/min, 35% systole and 100 mmHg mean aortic pressure in distilled water at 25 °C. Keep distinct from physical ID.",
+        "source": 1
+      },
+      {
+        "field": "Regurgitant fraction",
+        "value": "7.13 ± 1.33% of stroke volume",
+        "condition": "Group A, same 5 L/min pulsatile reference in Fig. 5. This includes reverse flow during closure. It is not the leak rate of the closed seat.",
+        "source": 1
+      },
+      {
+        "field": "Mock ventricle precedent",
+        "value": "Two trileaflet valves per ventricle",
+        "condition": "Different construction. Lu et al. fitted injection-moulded silicone valves at inlet and outlet around a pneumatic sac.",
+        "source": 2
+      }
+    ],
+    "mount": "Propose a removable round carrier with a rigid shoulder, anti-rotation feature and static O-ring outside the moving cusps. Use the actual carrier and tooling diameters at each plate depth. Keep the upstream port and downstream cage clear of the full opening, and vent the high point. The published housing used O-rings.",
+    "risk": "An ovalised ring or uneven retention can hold one seam open or delay one cusp. A narrow flow passage may form a preferential jet. Static leaks and the volume needed to close the cusps both reduce net delivery but need different remedies.",
+    "mitigation": "Limit compression with a hard stop and place fasteners around the carrier. Provide straight optical and flow access where practicable. Extra housing depth adds trapped volume and length. Verify clearance to the plunger and rod gland separately.",
+    "test": "At each intended orientation, compare a round reference carrier with the actual clamped plate. Film all three cusps while recording signed flow, local pressures and plunger motion in the prepared analogue. Integrate reverse flow to visible closure and then over the remaining dwell separately. Repeat after remounting to isolate clamp sensitivity.",
+    "gaps": [
+      "Opening and reseating thresholds and delay for a reproducible PEAR-sized valve",
+      "Installed loss and leakage across supported splits, loads, orientation and gas preparation",
+      "Actual part availability, carrier tolerances, ageing, cleaning compatibility and cyclic life"
+    ],
+    "sources": [
+      {
+        "title": "De Gaetano et al. (2015) · Poli-Valve hydrodynamic characterisation",
+        "url": "https://doi.org/10.5301/ijao.5000452",
+        "locator": "Int J Artif Organs 38, pp. 601–605. Methods and Fig. 1 define material and dimensions. Figs. 2, 4 and 5 and Results give rigs, water conditions, pressure loss, effective orifice and regurgitation."
+      },
+      {
+        "title": "Lu et al. (2025) · Anatomy-mimicking mock circulation loop",
+        "url": "https://doi.org/10.1007/s13239-025-00785-y",
+        "locator": "Fig. 3 and adjacent text on the two injection-moulded silicone valves in each pneumatic mock ventricle."
+      },
+      {
+        "title": "University of Cambridge · Open full text of De Gaetano et al.",
+        "url": "https://api.repository.cam.ac.uk/server/api/core/bitstreams/9d20aab6-f4c4-4f23-a41b-2d9ca81078f9/content",
+        "locator": "Repository copy of source 1, same dataset. Fig. 1 on p. 602 and Fig. 5 on p. 604."
+      }
+    ],
+    "name": "Flexible trileaflet",
+    "family": "Passive checks",
+    "reference": "Poli-Valve group A",
+    "motion": "Three cusps",
+    "mountForm": "Seat insert",
+    "index": [
+      1,
+      null,
+      4
+    ],
+    "illustration": "Three flexible cusps open around a central passage and meet along three seams under reversal."
+  },
+  {
+    "id": "M10",
+    "example": "Bürkert Type 6027, article 245067, 2/2 direct plunger, normally closed",
+    "context": "A direct, electrically commanded liquid shut-off with a documented water rating. The catalogue distinguishes 24 V DC and AC options. Only the DC article is considered. It does not provide passive one-way control while energised.",
+    "principle": "A coil lifts the plunger from the seat. De-energising permits spring return. Sequence opening against the pressure difference and piston position. Reversal before reseating can move liquid backwards, even with a correct command. A pressure rating beginning at zero is not a cracking-pressure measurement.",
+    "variables": [
+      "Physical orifice and installed adaptor bore (mm), body reach and coil clearance (mm)",
+      "Supply and coil terminal voltage (V), current (A), electrical power (W), temperature (°C)",
+      "Pressure across the seat (bar), installed flow (L/min), differential during reversal (Pa)",
+      "Command lead, command-to-flow delay, shut-off delay and jitter (ms), switching cycles/min"
+    ],
+    "facts": [
+      {
+        "field": "Connection and orifice",
+        "value": "G ½ female ports, 12.0 mm orifice",
+        "condition": "245067, stainless steel body and FKM seals. Thread size and passage diameter are separate.",
+        "source": 1
+      },
+      {
+        "field": "Function and supply",
+        "value": "2/2 NC, 24 V DC",
+        "condition": "Circuit A. Article 245067 appears in the 024/DC column of the standard elastomer-seal chart.",
+        "source": 1
+      },
+      {
+        "field": "Water pressure range",
+        "value": "0–0.8 bar",
+        "condition": "Manufacturer’s water DC column for this article. No reverse-pressure sealing claim. Do not substitute the 1.2 bar AC figure.",
+        "source": 1
+      },
+      {
+        "field": "Water flow coefficient",
+        "value": "Kv = 2.0 m³/h",
+        "condition": "Catalogue water coefficient for the G ½, 12 mm variant. The installed loss and supply pressure determine actual flow.",
+        "source": 1
+      },
+      {
+        "field": "Body and mounting",
+        "value": "55 mm long, 29.5 mm wide, M4 holes on 18 mm centres",
+        "condition": "Standard G ½ threaded drawing. Height F is 110 mm before checking the plug, cable and service path. Confirm article drawing for CAD.",
+        "source": 1
+      },
+      {
+        "field": "Medium temperature",
+        "value": "−10 to +140 °C",
+        "condition": "Manufacturer’s article entry with FKM. Verify actual analogue and cleaning chemistry at the working temperature.",
+        "source": 2
+      },
+      {
+        "field": "Published DC response",
+        "value": "20–30 ms to open, 50–80 ms to close",
+        "condition": "Type-level pressure response at 20 °C and 6 bar, outlet pressure rising from 0 to 90% or falling from 100 to 10%. This differs from the 0–0.8 bar water DC variant. No part-specific delay is established.",
+        "source": 1
+      },
+      {
+        "field": "Standard K coil power",
+        "value": "21 W cold, 16 W warm",
+        "condition": "Type-level 42 mm standard DC coil in §6.1. Confirm delivered coil identification. Continuous duty does not certify the required switching frequency.",
+        "source": 1
+      },
+      {
+        "field": "Flow direction",
+        "value": "1 (P) to 2 (A)",
+        "condition": "Function A installation. Any mounting position, preferably actuator uppermost. Support the body without pipe strain.",
+        "source": 3
+      }
+    ],
+    "mount": "Connect G ½ ports through measured adaptors and support the body on an independent bracket if necessary. Reserve spanner, cable, coil removal and heat clearance. Check the inward and outward directions on each plate. Avoid transmitting connection torque or coil mass through the plate thread alone.",
+    "risk": "A command during adverse pressure can create reverse flow. Delayed opening can trap piston displacement against a shut outlet. Both sides closing during power loss may also trap liquid. Coil heating, driver suppression and supply sag can alter timing when two valves operate together.",
+    "mitigation": "Coordinate the valve and drive fault response, with independent pressure protection and an interlock against motion into blocked chambers. Establish safe timing from observed opening, closing and pressure traces. A separate support or adapter increases external space and fluid volume.",
+    "test": "Under controlled pressure protection, record coil voltage, current, chamber pressure and signed flow synchronously from cold and warm starts. Use actual forward and reverse differentials. Measure first useful flow, flow cessation, leakage and peak pressure separately. Repeat with both Mode II commands and verify coordinated loss-of-power behaviour.",
+    "gaps": [
+      "Supplier confirmation of allowable reverse differential, leakage, liquid switching rate and cycle life",
+      "Low-pressure command-to-flow and seating delays with the intended driver and fluid",
+      "Exact article drawing including connector, peak current, heat transfer and installed flow curve"
+    ],
+    "sources": [
+      {
+        "title": "Bürkert · Type 6027 EU data sheet, 17 February 2026, issue 38",
+        "url": "https://www.burkert.com/en/Media/plm/DTS/DS/ds6027-standard-eu-en.pdf",
+        "locator": "pp. 4–5 general data and switching footnote 1, p. 12 threaded dimensions, p. 18 §6.1 coil table, p. 20 §8.4 stainless steel FKM, CF A, G ½, DN 12, 024/DC article 245067."
+      },
+      {
+        "title": "Bürkert · Type 6027 article listing",
+        "url": "https://www.burkert.com.my/en/type/6027",
+        "locator": "Article 245067. Stainless steel, FKM, threaded G ½, 24 V, 0–0.80 bar. Regional catalogue, no UK availability inferred."
+      },
+      {
+        "title": "Bürkert · Type 6027 operating instructions",
+        "url": "https://www.burkert.com/en/Media/plm/MAN/MA/man_a_ma_6027_en-gb.pdf",
+        "locator": "pp. 11–12, mounting position and §4.3 body installation, prescribed flow direction and body support."
+      }
+    ],
+    "name": "Direct solenoid",
+    "family": "Commanded",
+    "reference": "Bürkert 245067",
+    "motion": "Energised plunger",
+    "mountForm": "Inline body",
+    "index": [
+      5,
+      null,
+      4
+    ],
+    "illustration": "A coil retracts the plunger from its seat. A spring closes this normally closed example when power is removed."
+  },
+  {
+    "id": "M11",
+    "example": "Takasago EPK-1502-NC solenoid pinch valve, with Sartorius BioPAT BPR1004 as a driven alternative",
+    "context": "An independent clamp on each flexible liquid branch could retain four-port control. The EPK has a restricted inlet pressure and intermittent operation. The BioPAT uses a different tube and drive. Keep their specifications separate.",
+    "principle": "A spring or actuator flattens the tube against a stop. The normally closed EPK must energise to release the tube. An open tube permits either flow direction. Tube recovery and pressure determine when useful flow starts. Closing all four clamps can create a hold only if each lumen seals.",
+    "variables": [
+      "Tube ID, OD, wall and jaw travel (mm)",
+      "Tube hardness (Shore A) and temperature (°C)",
+      "Clamp force (N) and coil duty (%)",
+      "Opening, occlusion and reopening delay (ms)",
+      "Reversal volume (mL) and closed leakage (mL/min)"
+    ],
+    "facts": [
+      {
+        "field": "Tube and configuration",
+        "value": "15 mm ID × 19 mm OD, silicone",
+        "condition": "EPK-1502-NC, two-way normally closed. Nominal wall is 2 mm from the listed diameters.",
+        "source": 1
+      },
+      {
+        "field": "Installed space",
+        "value": "64 mm × 124 mm high",
+        "condition": "EPK outer dimensions as listed. Allow extra room for tube withdrawal and the electrical connection.",
+        "source": 1
+      },
+      {
+        "field": "Inlet pressure",
+        "value": "0–20 kPa",
+        "condition": "EPK inlet rating only. Confirm datum and reverse loading with the manufacturer before comparing it with branch pressure. This is not a loss budget.",
+        "source": 1
+      },
+      {
+        "field": "Power and duty",
+        "value": "60 W, intermittent",
+        "condition": "EPK offers 12, 24, 90 or 180 V DC variants. The page gives no permissible repetition rate for the PEAR waveform.",
+        "source": 1
+      },
+      {
+        "field": "Alternative head",
+        "value": "67.7 × 65 × 94 mm, 1.014 kg",
+        "condition": "BPR1004 size B body, width × depth × height. Tube ID ½ in, OD ¾ in. Provide separate drive clearance.",
+        "source": 2
+      },
+      {
+        "field": "Alternative drive",
+        "value": "BPR1101, 24 V DC ±20%",
+        "condition": "BioPAT A/B stepper drive with BPR1004 and BPR1013 installation set. The gripper assists tube reopening.",
+        "source": 3
+      },
+      {
+        "field": "Tube-specific position",
+        "value": "51.4% opening, 5.1% secure closure",
+        "condition": "BioPAT size B with ½ × ¾ in TuFlux SIL. Positions refer to calibrated travel. Neither value is a flow fraction or cracking pressure.",
+        "source": 3
+      },
+      {
+        "field": "Fixed tube location",
+        "value": "300 pinches",
+        "condition": "Sartorius qualification at one location before repositioning. This evidence does not establish the failure cycle or EPK tube life.",
+        "source": 3
+      },
+      {
+        "field": "Cyclic drift evidence",
+        "value": "3,000 cycles across 40–70 Shore A",
+        "condition": "Calò et al. measured changing flow at fixed travel in a different small pinch valve with 1/16 in ID tubing. Use the protocol only.",
+        "source": 4
+      }
+    ],
+    "mount": "Put the flexible section immediately beyond a retained faceplate fitting. Support the actuator independently, preserve straight tube engagement and provide access to replace it. Record the actual fitting throat, pinch-to-plate dead volume and tube orientation.",
+    "risk": "Delayed recovery increases refill loss. Pinching displaces fluid and can create a reverse pulse. Permanent deformation can alter the command-to-flow relationship. A closed branch on power loss can trap pressure while the carriage decelerates.",
+    "mitigation": "Compare a normally closed clamp with an assisted reopening head. Interlock the piston with confirmed valve states, provide pressure protection and set replacement intervals from drift data. Extra hardware adds mass and control delay.",
+    "test": "First resolve the pressure datum and allowable on-time. At matched fluid temperature and suction head, synchronise coil current, jaw motion, signed branch flow and local pressures. Compare new and cycled tube at the same command after short and long holds. Separate displaced volume during closure from steady hold leakage.",
+    "gaps": [
+      "EPK inlet pressure datum, permissible reverse pressure, on/off times and thermal duty",
+      "Loss versus flow in both directions, tube recovery at suction and timing under load",
+      "BioPAT loaded stroke time. Its datasheet mentions at least 5 mm/s for qualified tubing and 3 mm/s at maximum force. Confirm the applicable force range.",
+      "Tube life and allowable flow drift in the selected blood analogue"
+    ],
+    "sources": [
+      {
+        "title": "Takasago Fluidic Systems, EPK-1502-NC",
+        "url": "https://www.takasago-fluidics.com/products/epk-2-4",
+        "locator": "Specifications table for the 15 mm ID normally closed valve. Inlet pressure, size, duty and power."
+      },
+      {
+        "title": "Sartorius, BioPAT BPR1004",
+        "url": "https://shop.sartorius.com/ww/p/biopat-pinch-valve-12-x-34/BPR1004",
+        "locator": "Specifications, components, dimensions, tube types and weight of the size B head."
+      },
+      {
+        "title": "Sartorius, BioPAT Pinch Valve product datasheet",
+        "url": "https://api.sartorius.com/document-hub/dam/download/116176/BioPAT-Pinch-Valve-Datasheet-en-B-Sartorius.pdf",
+        "locator": "Figure 2 and pp. 4–8. Tube-specific opening and closure points, actuator speed, qualified lifetimes, electrical drive and ordering data."
+      },
+      {
+        "title": "Calò et al., A Compression Valve for Sanitary Control of Fluid-Driven Actuators",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7192551/",
+        "locator": "Tubing Deformation, Figures 6–8 and Tables II–III. The small-tube comparator exhibited cyclic deformation and flow drift."
+      }
+    ],
+    "name": "Tube pinch",
+    "family": "Commanded",
+    "reference": "Takasago EPK-1502-NC",
+    "motion": "External jaw",
+    "mountForm": "Tube clamp",
+    "index": [
+      2,
+      null,
+      null
+    ],
+    "illustration": "An actuator compresses a flexible tube against an anvil. Releasing it lets the lumen recover."
+  },
+  {
+    "id": "M12",
+    "example": "Valworx 565746F, Series 5657 QC, 24 V DC three-way L-port selector",
+    "context": "Excluded from the current architecture. The two commanded positions each leave one branch connected. A selector per chamber also replaces the independent inlet and outlet pair. A different rotor with a proven shut state would require a new routing decision.",
+    "principle": "A geared motor turns the L-shaped passage through 90° between two end stops. A common chamber connection selects a supply or delivery path. Pressure can drive flow in either direction through the selected path. Neither end stop isolates the chamber during a hold.",
+    "variables": [
+      "Port map and crossover angle (°)",
+      "Open throat and port spacing (mm)",
+      "Changeover time, overlap and isolated dwell (ms)",
+      "Running and breakaway torque (N·m)",
+      "Branch crossover volume (mL) and hold leakage (mL/min)"
+    ],
+    "facts": [
+      {
+        "field": "Commanded states",
+        "value": "2 positions, 90° apart",
+        "condition": "Each illustrated end position connects the common port to one branch. The motor stops on limit switches and retains its position on power loss.",
+        "source": 1
+      },
+      {
+        "field": "Interface and orifice",
+        "value": "½ in NPT, 16 mm orifice",
+        "condition": "565746F metric specification. Nominal pipe thread and the stated ball aperture describe different features.",
+        "source": 1
+      },
+      {
+        "field": "Flow coefficient",
+        "value": "Kv 7.7",
+        "condition": "565746F manufacturer flow factor. A steady coefficient alone does not establish branch transfer or transient loss during rotation.",
+        "source": 1
+      },
+      {
+        "field": "Changeover",
+        "value": "4 s per 90°",
+        "condition": "24 V DC 565746F only. This exceeds even one 1.5 s beat at 40 beats/min. The two-position topology fails separately.",
+        "source": 1
+      },
+      {
+        "field": "Supply and duty",
+        "value": "24 V DC, 6 A, 70% duty",
+        "condition": "Electrical drawing G, stock code 565746F. Use the specific DC row rather than the faster AC version.",
+        "source": 1
+      },
+      {
+        "field": "Assembly dimensions",
+        "value": "A 196.5 mm, C 126 mm, J 248.9 mm",
+        "condition": "½ in drawing dimensions across the actuator and overall height. Reserve cable and manual override clearance in addition.",
+        "source": 1
+      },
+      {
+        "field": "Body and mass",
+        "value": "D 85 mm, 5.5 kg",
+        "condition": "½ in assembly. D is the lower body span on the supplier drawing, unrelated to PEAR cylinder ID.",
+        "source": 1
+      },
+      {
+        "field": "Seat and seal materials",
+        "value": "316 stainless steel, RTFE seats, PTFE/FKM stem seals",
+        "condition": "5657 QC construction table. Check the complete wetted path and seal compatibility against the proposed liquid.",
+        "source": 1
+      },
+      {
+        "field": "Hydraulic lag evidence",
+        "value": "4–10% of total manoeuvre time",
+        "condition": "Effective closure duration in a separate pressurised pipe ball-valve study by Ferreira et al. This ratio cannot be applied to the Valworx selector.",
+        "source": 2
+      }
+    ],
+    "mount": "A common chamber line would replace the two plate connections in the studied routing. The heavy actuator needs frame support, adaptor space and cable clearance. Map the actual common port and installation orientation before laying out a new manifold.",
+    "risk": "A connected branch permits pressure-driven exchange during a hold. An intermediate rotor angle may briefly connect both lines or isolate a moving piston. The actual crossover sequence needs evidence. A limit switch gives shaft position only.",
+    "mitigation": "Retain this design as an excluded routing reference. A separate proposal could use a closed-centre selector or independent isolation valves with feedback. These add trapped volume, transitions and possible pressure transients.",
+    "test": "No trial is required to establish the missing shut state. For a revised selector, first prove the port map throughout rotation, including power loss. Then synchronise shaft angle, both signed branch flows and chamber pressure to distinguish crossover flow, blocked intervals and leakage.",
+    "gaps": [
+      "No commanded all-closed state on the documented configuration",
+      "Pressure-dependent switching torque, intermediate port overlap and leakage under reversed head",
+      "A redesigned architecture would need separate hold, timing and fault-state evidence"
+    ],
+    "sources": [
+      {
+        "title": "Valworx, Series 5657 QC electric three-way L-port ball valves, document 5657QC.0924",
+        "url": "https://s3.amazonaws.com/cdn.valworx.com/downloads/datasheets/valworx/5657QC.pdf",
+        "locator": "p. 1 flow pattern, operation and construction. pp. 3–4 specification row 565746F. p. 5 wiring G. p. 6 ½ in drawing and mass."
+      },
+      {
+        "title": "Ferreira, Martins and Covas, Ball valve behavior under steady and unsteady conditions, Journal of Hydraulic Engineering 144 (2018)",
+        "url": "https://researchportal.ulisboa.pt/en/publications/ball-valve-behavior-under-steady-and-unsteady-conditions/",
+        "locator": "Published abstract only. Effective closure and total travel differ in their tested pipeline. DOI 10.1061/(ASCE)HY.1943-7900.0001434."
+      }
+    ],
+    "name": "Rotary selector",
+    "family": "Alternative routing",
+    "reference": "Valworx 565746F",
+    "motion": "Quarter turn",
+    "mountForm": "Inline body",
+    "index": [
+      6,
+      null,
+      3
+    ],
+    "illustration": "The left view fills and the right view delivers. Neither terminal position isolates both paths."
+  }
+]
