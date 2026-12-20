@@ -32,7 +32,7 @@ const ValveMatrices = (() => {
     });
   }
 
-  // Explicit GBP per piece and all other costs for this line, exclusive of VAT.
+  // Both monetary inputs use one declared GBP tax basis.
   // Missing costs must not be silently replaced by zero.
   function quoteTotal({qty,unit,other}) {
     const values = [qty,unit,other];
@@ -41,6 +41,14 @@ const ValveMatrices = (() => {
     const total = +qty * +unit + +other;
     return Number.isFinite(total) ? total : null;
   }
-  return {summarise,quoteTotal};
+  function amounts({qty,pack,price,delivery,vat}) {
+    const valid=[qty,pack].every(n=>Number.isSafeInteger(+n)&&+n>0);
+    const packs=valid?Math.ceil(+qty / +pack):null;
+    const units=valid?packs * +pack:null;
+    const total=valid && ['VAT included','VAT excluded'].includes(vat)
+      ? quoteTotal({qty:packs,unit:price,other:delivery}) : null;
+    return {packs,units,total};
+  }
+  return {summarise,quoteTotal,amounts};
 })();
 if(typeof module!=='undefined' && module.exports) module.exports=ValveMatrices;
