@@ -164,6 +164,14 @@ const ValveReversal=(()=>{
       'Check geometry and volume scale.');
     return z;
   }
-  return {read,integrate,split,reduce,size,channels,allowed};
+  // F2.466–467. Change of peak magnitude, not a simultaneous speed/torque point.
+  function drive(delta,ms,lead,gear,J){
+    if(!ok(delta)||![ms,lead,gear].every(positive))return null;
+    const T=ms/1000,turns=delta*gear/lead;
+    const rpm=112.5*turns/T,alpha=20*PI*turns/(sqrt(3)*T*T);
+    const torque=positive(J)?J*alpha:null;
+    return [rpm,alpha,torque??0].every(ok)?{rpm,alpha,torque}:null;
+  }
+  return {read,integrate,split,reduce,size,drive,channels,allowed};
 })();
 if(typeof module==='object'&&module.exports)module.exports=ValveReversal;
