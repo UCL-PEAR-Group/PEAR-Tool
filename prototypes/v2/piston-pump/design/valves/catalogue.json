@@ -1,0 +1,377 @@
+{
+  "products": [
+    {
+      "id": "P01",
+      "mechanism": "M01",
+      "manufacturer": "Aliaxis",
+      "part": "SXE DN15 · H0 SXE 306",
+      "scope": "Metric d20. Resolve contradictory envelope drawings. Verify near-zero reseating.",
+      "url": "https://www.aliaxis.co.uk/website/aliaxis-uk/Downloads/Specification%20guides/Valves_%20Specification%20guide.pdf#page=77",
+      "study": false
+    },
+    {
+      "id": "P02",
+      "mechanism": "M02",
+      "manufacturer": "GF Piping Systems",
+      "part": "161 562 002",
+      "scope": "Type 562. Requires clear pipe runs. Solid tracers and direct mounting conflict with instructions.",
+      "url": "https://www.gfps.com/content/dam/gfps/com/datasheets/pim/2/9/4/8/5/8/0/2Z380v9w5.pdf?filename=gfps-datasheet-Check+valve+type+562+PVC-U-161562001",
+      "study": false
+    },
+    {
+      "id": "P03",
+      "mechanism": "M03",
+      "manufacturer": "Genebre",
+      "part": "2415 04",
+      "scope": "DN15 wafer. Exclude immediate pump mounting under §3.2.",
+      "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2415.pdf",
+      "study": false
+    },
+    {
+      "id": "P04",
+      "mechanism": "M04",
+      "manufacturer": "Genebre",
+      "part": "2430 04",
+      "scope": "Half-inch threaded. Exclude pump adjacency under §4.2.",
+      "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2430.pdf",
+      "study": false
+    },
+    {
+      "id": "P05",
+      "mechanism": "M05",
+      "manufacturer": "Genebre",
+      "part": "2401 09",
+      "scope": "DN50 wafer. Avoid immediate pump mounting. Assess a separate line.",
+      "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2401.pdf",
+      "study": false
+    },
+    {
+      "id": "P06",
+      "mechanism": "M06",
+      "manufacturer": "Woo et al.",
+      "part": "PET reed · Model 3",
+      "scope": "Research only. Liquid micropump. Whole-pump measurements cannot rate an individual reed.",
+      "url": "https://doi.org/10.3390/mi11100894",
+      "study": true
+    },
+    {
+      "id": "P07",
+      "mechanism": "M07",
+      "manufacturer": "Minivalve",
+      "part": "DU 160.004",
+      "scope": "Flanged insert. Confirm compound, support, medium and reverse sealing.",
+      "url": "https://minivalve.com/products/catalog-valves/du-160-004/",
+      "study": false
+    },
+    {
+      "id": "P08",
+      "mechanism": "M08",
+      "manufacturer": "Minivalve",
+      "part": "UM 250.001",
+      "scope": "Pull-in insert. Seat and actual annular flow area unresolved.",
+      "url": "https://minivalve.com/products/catalog-valves/um-250-001/",
+      "study": false
+    },
+    {
+      "id": "P09",
+      "mechanism": "M09",
+      "manufacturer": "De Gaetano et al.",
+      "part": "Poli-Valve 21 mm · A",
+      "scope": "Research only. Eight prototypes. Group A formulation.",
+      "url": "https://api.repository.cam.ac.uk/server/api/core/bitstreams/9d20aab6-f4c4-4f23-a41b-2d9ca81078f9/content",
+      "study": true
+    },
+    {
+      "id": "P10",
+      "mechanism": "M10",
+      "manufacturer": "Bürkert",
+      "part": "245067",
+      "scope": "6027 NC 24 V DC. Verify switching conditions and reverse duty.",
+      "url": "https://www.burkert.com/en/Media/plm/DTS/DS/ds6027-standard-eu-en.pdf",
+      "study": false
+    },
+    {
+      "id": "P11",
+      "mechanism": "M11",
+      "manufacturer": "Takasago",
+      "part": "EPK-1502-NC",
+      "scope": "15 × 19 mm tube. Intermittent coil duty. Confirm pressure datum.",
+      "url": "https://www.takasago-fluidics.com/products/epk-2-4",
+      "study": false
+    },
+    {
+      "id": "P12",
+      "mechanism": "M12",
+      "manufacturer": "Valworx",
+      "part": "565746F",
+      "scope": "Two positions. Excluded for this routing. No all-closed dwell.",
+      "url": "https://s3.amazonaws.com/cdn.valworx.com/downloads/datasheets/valworx/5657QC.pdf",
+      "study": false
+    },
+    {
+      "id": "P13",
+      "mechanism": "M02",
+      "manufacturer": "GF Piping Systems",
+      "part": "161 561 002",
+      "scope": "Type 561. Vertical upward flow. Same run and solids restrictions as 562.",
+      "url": "https://www.gfps.com/content/dam/gfps/com/datasheets/pim/2/9/4/8/5/3/9/9Ab4jBxZY.pdf",
+      "study": false
+    },
+    {
+      "id": "P14",
+      "mechanism": "M03",
+      "manufacturer": "Genebre",
+      "part": "2416 04",
+      "scope": "DN15 threaded spring disc. Installation and pulse duty require review.",
+      "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/2416.pdf",
+      "study": false
+    },
+    {
+      "id": "P15",
+      "mechanism": "M04",
+      "manufacturer": "Genebre",
+      "part": "3180 04",
+      "scope": "Half-inch brass swing valve. Horizontal use. Installation requires review.",
+      "url": "https://pim.genebre.es/genebre/documents/fichas_tecnicas/3180.pdf",
+      "study": false
+    },
+    {
+      "id": "P16",
+      "mechanism": "M08",
+      "manufacturer": "Minivalve",
+      "part": "UM 160.001",
+      "scope": "Push-in insert. Request the exact carrier section and conditioned liquid curve.",
+      "url": "https://minivalve.com/products/catalog-valves/um-160-001/",
+      "study": false
+    },
+    {
+      "id": "P17",
+      "mechanism": "M08",
+      "manufacturer": "Minivalve",
+      "part": "UM 160.003",
+      "scope": "Push-in insert. Request the exact carrier section and conditioned liquid curve.",
+      "url": "https://minivalve.com/products/catalog-valves/um-160-003/",
+      "study": false
+    },
+    {
+      "id": "P18",
+      "mechanism": "M08",
+      "manufacturer": "Minivalve",
+      "part": "UM 100.020",
+      "scope": "Push-in insert. Request the exact carrier section and conditioned liquid curve.",
+      "url": "https://minivalve.com/products/catalog-valves/um-100-020/",
+      "study": false
+    },
+    {
+      "id": "P19",
+      "mechanism": "M08",
+      "manufacturer": "Minivalve",
+      "part": "UM 100.025",
+      "scope": "Push-in insert. Request the exact carrier section and conditioned liquid curve.",
+      "url": "https://minivalve.com/products/catalog-valves/um-100-025/",
+      "study": false
+    },
+    {
+      "id": "P20",
+      "mechanism": "M09",
+      "manufacturer": "De Gaetano et al.",
+      "part": "Poli-Valve 21 mm · B",
+      "scope": "Research only. Eight prototypes. Group B formulation.",
+      "url": "https://api.repository.cam.ac.uk/server/api/core/bitstreams/9d20aab6-f4c4-4f23-a41b-2d9ca81078f9/content",
+      "study": true
+    },
+    {
+      "id": "P21",
+      "mechanism": "M01",
+      "manufacturer": "Cepex",
+      "part": "UP-B.67.SF1 · 22078",
+      "scope": "DN15 d20 solvent sockets. Verify application and mounting instructions.",
+      "url": "https://www.cepex.com/wp-content/uploads/2017/07/3-Cepex-check-valves-Ball.pdf",
+      "study": false
+    }
+  ],
+  "observations": [
+    {
+      "product": "P01",
+      "metric": "Overall length (mm)",
+      "group": "DN15 d20 · PVC-U / EPDM solvent sockets",
+      "value": 82,
+      "source": "SXE guide pp. 77–80 · H"
+    },
+    {
+      "product": "P21",
+      "metric": "Overall length (mm)",
+      "group": "DN15 d20 · PVC-U / EPDM solvent sockets",
+      "value": 84,
+      "source": "Ball checks p. 207 · H"
+    },
+    {
+      "product": "P01",
+      "metric": "Sealing head (kPa)",
+      "group": "DN15 metric ball · horizontal reverse seal",
+      "value": 20,
+      "source": "Valves guide pp. 77–80 · 0.20 bar"
+    },
+    {
+      "product": "P02",
+      "metric": "Body mass (g)",
+      "group": "DN15 d20 · PVC-U / EPDM socket assembly, complete",
+      "value": 130,
+      "source": "Type 562 p. 1 · 0.130 kg"
+    },
+    {
+      "product": "P13",
+      "metric": "Body mass (g)",
+      "group": "DN15 d20 · PVC-U / EPDM socket assembly, complete",
+      "value": 117,
+      "source": "Type 561 p. 1 · 0.117 kg"
+    },
+    {
+      "product": "P03",
+      "metric": "Catalogue Kv (m³/h)",
+      "group": "Nominal ½ in · water, 1 bar drop · packages differ",
+      "value": 4.9,
+      "source": "2415 p. 3 · wafer"
+    },
+    {
+      "product": "P14",
+      "metric": "Catalogue Kv (m³/h)",
+      "group": "Nominal ½ in · water, 1 bar drop · packages differ",
+      "value": 3.3,
+      "source": "2416 p. 3 · threaded"
+    },
+    {
+      "product": "P04",
+      "metric": "Catalogue Kv (m³/h)",
+      "group": "Nominal ½ in · water, 1 bar drop · packages differ",
+      "value": 2.2,
+      "source": "2430 p. 3 · stainless"
+    },
+    {
+      "product": "P15",
+      "metric": "Catalogue Kv (m³/h)",
+      "group": "Nominal ½ in · water, 1 bar drop · packages differ",
+      "value": 6.7,
+      "source": "3180 p. 2 · brass"
+    },
+    {
+      "product": "P05",
+      "metric": "Catalogue Kv (m³/h)",
+      "group": "DN50 · water at 1 bar drop · wafer",
+      "value": 68,
+      "source": "2401 · Kv table"
+    },
+    {
+      "product": "P06",
+      "metric": "Reed thickness (mm)",
+      "group": "PET · laboratory micropump",
+      "value": 0.2,
+      "source": "Woo et al. Fig. 3"
+    },
+    {
+      "product": "P07",
+      "metric": "Total height (mm)",
+      "group": "16 mm effective diameter · flanged",
+      "value": 20,
+      "source": "Product details"
+    },
+    {
+      "product": "P08",
+      "metric": "Total height (mm)",
+      "group": "25 mm effective diameter · pull-in",
+      "value": 12,
+      "source": "Product details"
+    },
+    {
+      "product": "P16",
+      "metric": "Total height (mm)",
+      "group": "16 mm effective diameter · push-in",
+      "value": 5.3,
+      "source": "Product details"
+    },
+    {
+      "product": "P17",
+      "metric": "Total height (mm)",
+      "group": "16 mm effective diameter · push-in",
+      "value": 3.9,
+      "source": "Product details"
+    },
+    {
+      "product": "P18",
+      "metric": "Total height (mm)",
+      "group": "10 mm effective diameter · push-in",
+      "value": 3.8,
+      "source": "Product details"
+    },
+    {
+      "product": "P19",
+      "metric": "Total height (mm)",
+      "group": "10 mm effective diameter · push-in",
+      "value": 3.3,
+      "source": "Product details"
+    },
+    {
+      "product": "P09",
+      "metric": "Effective area (cm²)",
+      "group": "21 mm · water 25 °C · 5 L/min, 70 bpm, 35%, 100 mmHg",
+      "value": 1.45,
+      "source": "Fig. 5 · A, SD 0.21"
+    },
+    {
+      "product": "P20",
+      "metric": "Effective area (cm²)",
+      "group": "21 mm · water 25 °C · 5 L/min, 70 bpm, 35%, 100 mmHg",
+      "value": 1.21,
+      "source": "Fig. 5 · B, SD 0.12"
+    },
+    {
+      "product": "P09",
+      "metric": "Regurgitation (% stroke)",
+      "group": "21 mm · water 25 °C · 5 L/min, 70 bpm, 35%, 100 mmHg",
+      "value": 7.13,
+      "source": "Fig. 5 · A, SD 1.33"
+    },
+    {
+      "product": "P20",
+      "metric": "Regurgitation (% stroke)",
+      "group": "21 mm · water 25 °C · 5 L/min, 70 bpm, 35%, 100 mmHg",
+      "value": 6.6,
+      "source": "Fig. 5 · B, SD 0.94"
+    },
+    {
+      "product": "P09",
+      "metric": "Pressure drop (mmHg)",
+      "group": "21 mm · water 25 °C · steady 10 L/min",
+      "value": 8.36,
+      "source": "Fig. 4A · A, SD 1.33"
+    },
+    {
+      "product": "P20",
+      "metric": "Pressure drop (mmHg)",
+      "group": "21 mm · water 25 °C · steady 10 L/min",
+      "value": 15.26,
+      "source": "Fig. 4A · B, SD 1.87"
+    },
+    {
+      "product": "P10",
+      "metric": "Catalogue Kv (m³/h)",
+      "group": "G ½ · 12 mm orifice · DC, water",
+      "value": 2,
+      "source": "6027 p. 20 · §8.4"
+    },
+    {
+      "product": "P11",
+      "metric": "Listed power (W)",
+      "group": "15 × 19 mm silicone · intermittent",
+      "value": 60,
+      "source": "EPK dimensions and ratings"
+    },
+    {
+      "product": "P12",
+      "metric": "Changeover (s)",
+      "group": "90° · L-port · DC 24 V",
+      "value": 4,
+      "source": "5657 QC p. 4"
+    }
+  ]
+}
