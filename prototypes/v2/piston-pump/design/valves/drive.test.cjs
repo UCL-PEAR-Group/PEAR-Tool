@@ -1,0 +1,72 @@
+const assert=require('node:assert/strict');
+const D=require('./drive.js'),duty=require('./duty.js');
+const a=D.sample,c=D.example,x=D.trial(0),k=.012/(2*Math.PI);
+let checks=0;
+function near(y,t,eps=2e-9){
+  checks++;
+  assert.ok(Number.isFinite(y)&&Math.abs(y-t)<eps*Math.max(1,Math.abs(t)),y+' vs '+t);
+}
+const calc=(n,fields={},params={},settings={})=>D.solve({...a,...settings},{...c,...params},{...D.trial(n),...fields},n);
+const m=calc(1),e=calc(0),l=calc(2),r=calc(4);
+near(m.travel,200000/(Math.PI*(900+884)));near(m.rpm,975.76076,1e-7);
+near(e.rpm,l.rpm);near(e.acc,-l.acc);near(m.acc,0);near(r.rpm,-m.rpm);
+near(e.rpm,m.rpm*4/9);near(m.jerk,-30*m.travel/1000/m.T**3);
+near(e.hyd,33.979466,1e-6);near(r.hyd,-33.27575,1e-6);
+near(m.pressureTorque,.064896);near(r.pressureTorque,-.063552);
+near(m.Fv,11.25947,1e-6);near(r.Fv,11.15894,1e-6);
+near(m.base+m.Fv,m.hyd);near(r.base+r.Fv,-r.hyd);
+near(m.Fv,duty.resistance(a,[1,3,1,3],true));near(r.Fv,duty.resistance(a,[1,3,1,3],false));
+near(m.torque,k*(m.hyd+8)+.003);near(m.thrust,m.hyd+8);
+near(m.torque,calc(1,{dc:0,dr:0}).torque);
+near(e.thrust,m.thrust+.5*e.acc);near(e.torque-l.torque,2*e.acc*(.5*k+25e-6/k));
+near(e.upper-l.upper,-2*e.acc*(.5+25e-6/k**2));
+near(m.upper,(m.dcMax*m.Ac+x.dr*m.Ar)/1000);near(r.upper,(r.drMax*r.Ar+r.Ac)/1000);
+near(m.voltage,c.Ke*m.w+c.R*m.current+.001*m.di);
+near(m.di,m.Jeq*m.jerk/(k*c.Kt));near(calc(1,{rate:.09}).di,m.di+1);
+near(calc(1,{pc:10,pr:10}).hyd,Math.PI*16/100);
+near(calc(1,{pc:10,pr:10},{},{b:0}).hyd,0);
+near(calc(4,{pr:undefined,dr:undefined},{},{mode:0}).hyd,Math.PI*.9);
+near(calc(4,{pr:undefined,dr:undefined},{},{mode:0}).Fv,Math.PI*.9);
+near(calc(1,{},{},{mode:2}).Fv,m.Fv);
+let tr=calc(4,{line:2},{},{mode:2});
+near(tr.series,10);assert.equal(tr.Fv,undefined);
+near(tr.seriesLo,((tr.Ac-tr.Ar)-1000*tr.hydHi)/tr.Ar-2);
+near(tr.seriesHi,((tr.Ac-tr.Ar)-1000*tr.hydLo)/tr.Ar-2);
+near(calc(4,{},{},{mode:0}).ms,(.4+.6*.5)*60000/a.h);
+near(r.ms,1.2*60000/a.h);near(calc(8,{pct:50}).rpm,m.rpm);
+near(calc(4,{},{},{length:60,thick:10,gB:3,gT:4}).room,42-r.travel);
+for(const z of [e,m,l,r,calc(3),calc(5)]){
+  near(z.power,z.thrust*z.v+.003*Math.abs(z.w)+25e-6*z.acc*z.w/k);
+  near(z.inert+z.pressureTorque+z.loss,z.torque);
+}
+let brake=calc(2,{pc:0,pr:0,dc:0,dr:0,wet:0,guide:0,gland:0,rot:0});
+assert.ok(brake.power<0&&brake.electric<0);
+assert.ok(calc(2,{pc:0,pr:0,wet:0,guide:0,gland:0,rot:0},{R:50}).electric>0);
+assert.ok(calc(1,{hi:.1}).budget<0&&calc(1,{hi:.1}).iMargin<0);
+assert.equal(calc(1,{lo:2}).upper,undefined);
+assert.equal(calc(1,{rate:null}).voltage,undefined);
+near(calc(1,{rate:null},{L:0}).voltage,m.current*c.R+c.Ke*m.w);
+for(const k of ['wet','gland','guide','rot','pc','pr'])assert.equal(calc(1,{[k]:null}).torque,undefined);
+assert.equal(calc(1,{},{J:null}).torque,undefined);
+assert.equal(calc(1,{},{},{mass:null}).torque,undefined);
+assert.equal(calc(1,{dr:null}).Fv,undefined);
+assert.equal(calc(1,{},{},{D:null}),null);assert.equal(calc(1,{},{},{gear:2}),null);
+assert.equal(calc(9,{pct:0}),null);assert.equal(calc(8,{pct:100}),null);
+let h=calc(6);near(h.minI,(h.hyd-6)*k/c.Kt);
+near(h.maxI,(h.hyd+8)*k/c.Kt);assert.equal(h.torque,undefined);
+assert.equal(calc(7,{hold:h.minI}).rest,'Static balance possible');
+assert.equal(calc(7,{hold:h.maxI}).rest,'Static balance possible');
+assert.ok(calc(6,{hold:h.maxI+.001}).rest.startsWith('Advance'));
+assert.ok(calc(6,{hold:h.minI-.001}).rest.startsWith('Return'));
+near(D.supply(x).watts,52.8);near(D.supply(x).maxWatts,120);
+assert.ok(D.supply({...x,bridge:4}).outside);
+assert.ok(D.supply({...x,bridge:-2}).reverse);
+assert.equal(D.supply({...x,bridge:null}),null);
+assert.ok(!D.supply({...x,rail:30,bridge:5,valve:0,other:0}).outside);
+assert.equal(D.compare(a,8),null);assert.equal(D.compare({...a,mode:0},80),null);
+near(D.compare(a,80).ratio,1.784457964618533);
+for(let i=0;i<=400;i++){
+ const b=50+i/10,j=D.compare(a,b),asym=t=>64/(2*t*t-64),f=t=>1/asym(t)+3*asym(t);
+ near(j.ratio,f(b)/f(60));near(j.cap,32.8125*(1+asym(b)));near(j.rear,32.8125*(1-asym(b)));
+}
+console.log('Study 13 · '+checks+' analytical comparisons plus signed limits, missing data, isolation and rest checks passed.');
