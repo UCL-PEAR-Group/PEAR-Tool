@@ -28,7 +28,12 @@ const ValvePlots=(()=>{
       if(!Number.isFinite(at))return false;
       m.x0=m.x1=at;return true;
     });
-    div.plotTask=new Promise(done=>requestAnimationFrame(()=>done())).then(()=>{
+    // An occluded notebook or an offscreen viewer can suspend animation frames.
+    // Start exactly one render when layout is ready, even without a frame signal.
+    div.plotTask=new Promise(done=>{
+      const timer=setTimeout(done,100);
+      requestAnimationFrame(()=>{clearTimeout(timer);done();});
+    }).then(()=>{
       if(div.isConnected)return Plotly.newPlot(div,data,layout,config);
     }).catch(error=>{
       console.error(error);

@@ -191,7 +191,7 @@ const ValveWorkspace = (() => {
        return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
      })]);
  }
- const group=()=>({trials:[],motion:[],signals:[],waves:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ const group=()=>({trials:[],motion:[],signals:[],waves:[],drives:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
  let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
@@ -535,13 +535,17 @@ const ValveWorkspace = (() => {
  const wave12=ValveWaveView({eb,btn,field,select,input,table,fmt,notice,csv});
  let waveView=false,demo12=false,plane12='PH';
  const waveLog=()=>work.waves.filter(x=>x.key===trialKey());
+ const drive13=ValveDriveView({eb,btn,field,select,input,table,fmt,notice,csv});
+ let driveView=false,demo13=false,event13=0;
+ const driveLog=()=>work.drives.filter(x=>x.key===trialKey());
  function dutyPanel(d) {
+    if(driveView)return (demo13?'':slotNav())+drive13.panel(state,driveLog(),event13,demo13);
     if(waveView)return (demo12?'':slotNav())+wave12.panel(state,waveLog(),plane12,demo12);
     if(flowView)return (demo11?'':slotNav())+trace11.panel(state,traceRecord(),demo11);
     if(motionView)return slotNav()+motionPanel(d);
     if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')}</div>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')} ${btn('drive13','Drive load →')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -719,8 +723,8 @@ const ValveWorkspace = (() => {
     ValvePlots.purge(host);
     const expand=host.querySelector('#dynamics10')?.open;
     const scroll=host.querySelector('.scroll')?.scrollTop||0;
-    const a=state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
-    const cards=[['Peak demand',fmt(d.peak)+' L/min'],['Travel',d.travel==null?'Set ID':fmt(d.travel)+' mm'],['Common passage',a.db==null?'Set bore':fmt(a.db)+' mm'],[d.tr?'Deficit':d.two?'Each hold':'Fill window',d.tr?fmt(d.deficit)+' mL':fmt(d.two?d.hold:d.rows[0].ms,1)+' ms']];
+    const a=page===2&&driveView&&demo13?ValveDrive.sample:state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
+    const cards=[[a===ValveDrive.sample?'Example peak':'Peak demand',fmt(d.peak)+' L/min'],['Travel',d.travel==null?'Set ID':fmt(d.travel)+' mm'],['Common passage',a.db==null?'Set bore':fmt(a.db)+' mm'],[d.tr?'Deficit':d.two?'Each hold':'Fill window',d.tr?fmt(d.deficit)+' mL':fmt(d.two?d.hold:d.rows[0].ms,1)+' ms']];
     host.innerHTML=`<div class="bar row"><h2>Valve study</h2><span class="push"></span>
       <span class="fine">Local draft</span>${btn('load','Open study')}${btn('save','Download study',false,'primary')}<input type="file" hidden id="studyFile" accept=".json"></div>
       <div class="band">${cards.map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join('')}</div>
@@ -728,7 +732,7 @@ const ValveWorkspace = (() => {
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Analytical checks only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2){if(waveView)wave12.refresh(state,waveLog(),plane12,demo12);else if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
+    if(page===2){if(driveView){drive13.refresh(state,driveLog(),event13,demo13);drive13.draw(state,demo13);}else if(waveView)wave12.refresh(state,waveLog(),plane12,demo12);else if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -753,7 +757,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,driveEvent:page===2&&driveView?event13:null,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
       const saved=JSON.stringify(file,null,2);
       if(new Blob([saved]).size>8000000){
         tell('This study exceeds 8 MB. Keep each original trace separately and shorten the pasted buffer around the period before saving.');return;
@@ -830,6 +834,20 @@ const ValveWorkspace = (() => {
          return x;
        });
     }
+    if(latest&&file.work.drives!==undefined){
+      check(Array.isArray(file.work.drives));
+      const seen=new Set();
+      fresh.drives=file.work.drives.map(r=>{
+        check(typeof r.key==='string'&&(r.n===-1||at(r.n,10))&&!seen.has(r.key+'|'+r.n));
+        seen.add(r.key+'|'+r.n);
+        const z={key:r.key,n:r.n};
+        for(const [k,v] of Object.entries(r))if(k!=='key'&&k!=='n'){
+          check(drive13.validate(k,v,r.n));z[k]=v;
+        }
+        return z;
+      });
+    }
+    check(file.driveEvent==null||latest&&at(file.driveEvent,10)&&file.page===2&&file.wavePlane==null&&!file.flowView&&file.motion==null&&file.openingPort==null);
     if(latest&&file.work.waves!==undefined){
       check(Array.isArray(file.work.waves));
       const seen=new Set();
@@ -872,6 +890,7 @@ const ValveWorkspace = (() => {
       file.motion.length===2&&at(file.motion[0],12)&&at(file.motion[1],5));
     demand(pump);
     if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
+    driveView=file.driveEvent!=null;event13=file.driveEvent??0;demo13=false;
     waveView=file.wavePlane!=null;plane12=file.wavePlane||'PH';demo12=false;
     flowView=file.flowView===true;demo11=false;
     motionView=file.motion!=null;
@@ -886,6 +905,9 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='export13'){
+       drive13.refresh(state,driveLog(),event13,demo13,demo13?'Example':slots[slot]);return;
+    }
     if(cmd==='export12'){
        wave12.refresh(state,waveLog(),plane12,demo12,demo12?'Example':slots[slot]);return;
     }
@@ -897,7 +919,14 @@ const ValveWorkspace = (() => {
     }
     if(cmd==='export9')return exportMotion();
     if(cmd.startsWith('page')||['motion9','open8','accept','demand8'].includes(cmd)||cmd.startsWith('jump9_')){flowView=false;demo11=false;waveView=false;demo12=false;}
-    if(cmd==='wave12'||cmd==='demo12'||cmd.startsWith('plane12_')){
+    if(cmd.startsWith('page')||['motion9','open8','accept','demand8','wave12','flow11'].includes(cmd)||cmd.startsWith('jump9_')){
+       driveView=false;demo13=false;
+    }
+    if(cmd==='drive13'||cmd==='demo13'){
+       page=2;motionView=false;openingView=false;flowView=false;waveView=false;demo11=false;demo12=false;
+       driveView=true;demo13=cmd==='demo13'&&!demo13;
+    }
+    else if(cmd==='wave12'||cmd==='demo12'||cmd.startsWith('plane12_')){
        page=2;motionView=false;openingView=false;flowView=false;demo11=false;waveView=true;
        if(cmd.startsWith('plane12_'))plane12=wave12.planes[n];
        demo12=cmd==='demo12'&&!demo12;
@@ -946,6 +975,15 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='event13'){event13=Number(v);return;}
+    if(key==='drv'){
+       if(!driveView||demo13)return;
+       const n=drive13.keyFor(i,event13),next=el.validity.valid?v:'';
+       if(!drive13.validate(i,next,n))return;
+       let r=driveLog().find(x=>x.n===n);
+       if(!r){r={key:trialKey(),n};work.drives.push(r);}
+       r[i]=next;drive13.refresh(state,driveLog(),event13,false);return;
+    }
     if(key==='wave'){
        if(!waveView||demo12||!wave12.fields.includes(i))return;
        const next=el.validity.valid?v:'';

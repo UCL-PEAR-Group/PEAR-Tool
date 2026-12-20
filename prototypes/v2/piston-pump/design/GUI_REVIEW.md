@@ -1,10 +1,79 @@
 # V2 piston pump · visual prototype handler
 
-**Study 12 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 13 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
-**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Shared valve load and drive torque · Study 13
+
+**S07 stays open.** Check whether the same installed drive can support each candidate bore across all agreed duties. A larger bore can improve screw speed and increase valve force at the same time. Calculate the complete signed load before narrowing the valve or cylinder choices. Keep tightening torque with the joint verification in S09.
+
+Open **Valves → Port duty → Drive load**. Choose **Worked example** for the independent Mode II benchmark. The left controls continue to show your own case. Return to your data before entering results. The example is never copied to the gate records.
+
+### Two different comparisons
+
+1. **Change bore with rod OD fixed.** With two wet faces, freeze d = bD, fluid density, effective areas, delivery ratios and the command. At the selected duty the study computes peak cap and rear flows from the common stroke. For equal constant effective areas the peak force ratio is the ratio of Ac Qc² + Ar Qr² between trial and reference. This follows from the quasi-steady quadratic loss, with both flows evaluated at the same time. Values outside the plotted ID range remain tabulated. Neither procurement sizes nor seal clearances are implied.
+2. **Change the phase at one bore.** Select paired pressure measurements at each instant. Real pressure, lift, drag and electrical limits usually vary over the pulse. The independent example instead holds illustrative phase loads constant to isolate the role of acceleration. The two comparisons are separate experiments. Never scale the entire torque by the force ratio.
+
+For Mode II at 7 L/min, 70 beats/min and 40% ejection on each beat, assume unit delivery ratios, d = 8 mm and a 12 mm/rev screw. Each ejection lasts 342.86 ms. Each hold lasts 514.29 ms. Two moves and two holds complete the mechanical period.
+
+| Cylinder ID (mm) | Peak cap / rear flow (L/min) | Travel (mm) | Peak screw speed (rev/min) | Valve force ratio |
+|---|---|---|---|---|
+| 60 | 33.107 / 32.518 | 35.685 | 975.8 | 1.000 |
+| 80 | 32.977 / 32.648 | 19.994 | 546.7 | 1.784 |
+
+From F2.685–686, e = d²/(2D² − d²) for the unit case and Qc,r = (15/8)(Q/s)(1 ± e). The common factor in F2.694 cancels, leaving 1/e + 3e for each positive rod size. The implementation uses the force sum so that d = 0 is also well defined. The graph is a magnified view of small changes in peak flow. Regenerate the **Matplotlib** figure and the 401-row numeric table with **python3 valves/drive_report.py figures**. The [Python figure definitions](valves/plot_models.py) also create the offline Plotly charts. See Study 12 below for the build steps.
+
+### Use one clock and one pressure reference
+
+Set ID, rod ratio, lead, translating mass and optional end clearances under **Spreadsheet → Inputs**. The optional second ID changes the ratio internally to preserve the rod. Changing the main ID alone keeps the main ratio, so check the displayed rod OD. The direct-drive model assumes a level axis and rigid 1:1 conversion. It leaves other ratios open. Study 13 takes its own simultaneous pressures in kPa and drag components in N. It does not reuse the older constant mmHg pressures or sliding loss.
+
+For travel S in m, direction σ = +1 on advance or −1 on return, duration T in s and moving fraction u, the original quintic gives
+
+- v = σ S 30u²(1 − u)²/T in m/s.
+- a = σ S 60u(1 − u)(1 − 2u)/T² in m/s².
+- j = σ S 60(1 − 6u + 6u²)/T³ in m/s³.
+
+Check u = (3 ± √3)/6, 1/2 and the actual limiting events. Use custom fractions strictly within a move. Time zero is advance onset. Return starts one beat later in II and immediately after the advance in I and III. F2.212–214 gives identical speed and opposite acceleration at the paired extrema. Pressure extrema can occur elsewhere. The centred travel residual equals inside length minus plunger thickness, twice the larger minimum gap and S, all in mm. Account separately for tolerance and load deflection.
+
+Let Ac = πD²/4 and Ar = π(D² − d²)/4 in mm². The exposed rod sets the gauge datum. Fh = (Ac pc − Ar pr)/1000 N for kPa. Equal pressure p leaves p πd²/4000 N. Mode I sets pr = 0 under the verified vent assumption. Use the measured rear pressure in a separate model if the rear is sealed or restricted. See F2.228–232 and [Jaiswal et al., §2.2.2 Eq. 20](https://doi.org/10.1007/s11071-021-06526-9) for the pressure-area and friction balance.
+
+| State | Hydraulic partition |
+|---|---|
+| I advance / return | CO / CI. Use the cap term alone. |
+| II advance or III advance | CO and RI. Multiply the cap outlet drop by Ac and the rear inlet drop by Ar. |
+| II return | CI and RO. Multiply the cap inlet drop by Ac and the rear outlet drop by Ar. |
+| III return | The sum of RO and CI differentials is pr − pc − line contribution. Keep the cap pressure fixed for F2.330. Periodic inventory requires a defined make-up path. |
+| Genuine rest | No moving-port reconstruction. Check actual isolation and pressure retention. |
+
+The external port partition assumes confirmed forward flow. At the same instant use Fv = (Ac Δpc + Ar Δpr)/1000 N and Fbase = σ Fh − Fv. Measured chamber pressures already include port losses. Fv is reported separately and never added again. For a hydraulic force interval [Flo,Fhi], sort σFlo and σFhi, subtract Fbase and intersect with non-negative resistance. This is the shared allowance from F2.326–328 and F2.692. Each ceiling holds the other loss fixed. For transfer substitute pr = pc + line contribution + sum of drops into Fh, then invert both bounds. Recompute if pressure, acceleration or losses change. A forbidden overlap, unverified flow direction or missing transfer balance precludes a design verdict.
+
+### From the carriage to the motor
+
+Let k = lead/(2π) in m/rad. Moving drag inputs are magnitudes. Use measured plunger, gland and guide drag at matched speed, load, fluid, temperature and conditioning. If wet drag is available as line load λ in N/mm, use πDλ for the complete plunger contribution, with D in mm. Resolve individual rings and inter-ring pressure separately if needed. Count a measured residual or its components once. Distinguish screw, support and motor drag from sliding resistance. The instantaneous calculations follow F2.225–227, F2.510–511, F2.526–527 and F2.552–554.
+
+- Sliding resistance Fs = σ(Fwet + Fgland + Fguide). Screw thrust F = Fh + Fs + ma in N for complete translating mass m in kg.
+- Combine Jrot in kg m² with reflected inertia mk². Convert kg mm² by multiplying by 10⁻⁶. Electromagnetic torque M = kF + σMrot + Jrot a/k in N m. The carriage carries translating inertia only. Compare catalogue shaft torque only after removing motor-internal drag and rotor acceleration from electromagnetic torque.
+- For positive torque constant Kt, i = M/Kt. Solve both current limits for Fh with other terms frozen. For a smooth interval, let r be the signed derivative of pressure plus mechanical loss torque in N m/s. Then di/dt = [r + (Jrot + mk²) j/k]/Kt. With angular speed ω = v/k, terminal U = Ke ω + R i + L di/dt. Enter L in mH. Omit r only if L is explicitly zero or leave voltage open. Do not differentiate a discontinuity. Preserve winding current through transitions. [Lin et al., Methods, Eqs. 15–18](https://pmc.ncbi.nlm.nih.gov/articles/PMC11532360/) support the motor equations.
+- A displayed instantaneous margin is the smaller distance to either signed bound at the stated effort. A negative margin indicates a nominal conflict. Include expanded uncertainty and dynamic limits in the final envelope. Mω < 0 denotes mechanical braking. Ui < 0 denotes net electrical return at the motor terminals.
+- During a **true dwell**, use breakaway magnitudes B+ and B− referred to the rod including all static losses. Static balance is possible if −B− ≤ Kt i/k − Fh ≤ B+. Strict excess in the intended direction is required to establish breakaway under this model. A brief velocity zero at reversal needs its own measurement.
+
+### Reproducible electrical example
+
+F2.532 gives a reference 26.68 kg mm² for the rotor, coupling body and screw. Use no extra rotating parts for this illustration. Do not add the screw as a second equivalent translating mass. The M66CE-24 data conflict. [RS 263-5995 V10751 p. 2](https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf#page=2) gives Kt = 0.090 N m/A. [McLennan M66 p. 3](https://www.mclennan.co.uk/datasheet/1455#page=3) gives 0.098 N m/A. Both give 7.8 Ω, 5 mH and 10.3 V per 1,000 rev/min. These are two hypotheses, with no inferred tolerance. Verify the actual winding and current measurement.
+
+For the 60 mm bore, use 0.50 kg translating mass, 5 / 2 / 1 N for plunger, gland and guide drag, 0.003 N m total rotary loss and r = 0. On advance use pc / pr = 13 / 1 kPa with port drops 3 / 1 kPa. On return swap the pressures and drops. Equal external conditions give Fh = +33.979 / −33.276 N. At the early advance extremum M = 0.10933 N m. The two cases require 1.215 / 1.116 A. The main demonstration uses the RS case, illustrative ±1.5 A and ±22 V terminal bounds and 30% custom instants. The rest example takes 10 / 2 kPa, B+ = 8 N, B− = 6 N and 0.45 A. The rail example independently totals 1.1 + 0.6 + 0.5 A at 24 V for bridge, powered valves and other loads. These inputs are constructed arithmetic tests. None are ratings, a control command or evidence of performance.
+
+PDS-PUMP-001 pp. 3, 5 E02–04/F02 and [RS PRO 175-7367](https://uk.rs-online.com/web/p/bench-power-supplies/1757367) specify one 0–30 V, 0–5 A rail, at most 150 W. At 24 V the nominal source ceiling is 120 W. Exclude lithium. Vary pulsation independently. Check the concurrent source-side currents, including valve pickup, start, hold, reversal and faults. [Maxon on PWM conversion](https://support.maxongroup.com/hc/en-us/articles/360016161594-Motor-controllers-Input-current-versus-Motor-current-Power-Conversion) explains why the bridge input can differ from motor current. Log source voltage, limiting and the [braking energy path](https://support.maxongroup.com/hc/en-us/article_attachments/360008418420). No supply absorption capability is assumed.
+
+### Records and next measurements
+
+**Download study** retains one set per build, pump settings and event, with common motor fields and one custom occurrence in each direction. **Events · CSV** exports descriptive outputs and their inputs. The main settings continue to determine the study key. Save before replacing a source, change of conditions or replacing a custom point. Earlier files open without a drive record. Store original traces separately. The [numerical tests](valves/drive.test.cjs) exercise load signs, pressure partition, speed, braking, zero rod, stationary balance, transmission scope and incomplete inputs. The browser tests include chart rendering, record separation and export.
+
+Acquire matched carriage-only, gland and complete wet runs. Reweigh and update inertia between stages. Record pressure on both faces and both sides of each active port, plunger position, current, terminal voltage and rail draw on one clock. Compare first movement, first flow and steady sliding separately. Check start, both strokes, dwell, re-start and stopping, calibrated uncertainty and frequency response. Reserve independent load cases and assemblies for validation. Final S07 evidence still requires complete histories, screw speed, buckling and support limits, available torque by speed and duration, thermal duty, braking and the coupled supply checks. S08 must next intersect valve envelopes, usable seal sizes, rod clearance and tool access before fixing the bore.
+
 
 ## Waveform fidelity and pressure transients · Study 12
 
@@ -470,7 +539,7 @@ The branch `prototype/2-v2-pump-handler` is retained for repeated integrations f
 - F2.699–700 require the missing rod volume every return. Moving the replenishment junction changes branch duties. Recirculation can change measured delivery. The transfer rows remain geometric until the team documents this junction.
 - The 16 gates and C1–C10 measures are held apart. Catalogue water, air and test-loop evidence does not establish BMF durability, safety, physiological fidelity or clinical validity. No dynamic simulation, hardware test or weighting exercise is part of this revision.
 
-Edit the small sources in [valves/](valves/). Regenerate the marked viewer regions after each merge. The ordinary bundle step uses Python's standard library. See Study 12 for figure regeneration. The arithmetic tests use Node. From this directory run
+Edit the small sources in [valves/](valves/). Regenerate the marked viewer regions after each merge. The ordinary bundle step uses Python's standard library. See Studies 12 and 13 for figure regeneration. The arithmetic tests use Node. From this directory run
 
 ```sh
 node valves/duty.test.cjs
@@ -485,6 +554,7 @@ node valves/reversal.test.cjs
 node valves/fidelity.test.cjs
 node valves/pressure.test.cjs
 node valves/waveform.test.cjs
+node valves/drive.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

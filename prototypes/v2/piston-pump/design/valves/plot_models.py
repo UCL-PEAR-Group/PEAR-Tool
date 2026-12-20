@@ -73,6 +73,17 @@ def models():
         "return": figure("Reverse magnitude","L/min",[0,1],[("Reverse",[0,0],COPPER)],
                          marks=4,band=False,nonnegative=True),
     }
+    for key, title, unit, labels in [
+        ("duty13", "Peak demand", "L/min", ["Cap", "Rear"]),
+        ("force13", "Valve force ratio", "×", ["Valve force ratio"]),
+    ]:
+        series = [(label, [0, 0], colour) for label, colour in zip(labels, (TEAL, COPPER))]
+        chart = figure(title, unit, [0, 1], series, band=False)
+        chart.update_xaxes(title_text="Cylinder ID (mm)")
+        chart.update_yaxes(rangemode="normal")
+        chart.update_layout(height=253, margin=dict(t=69))
+        chart.update_layout(legend=dict(y=1.19, x=.5))
+        figs[key] = chart
     return {key: json.loads(fig.to_json()) for key,fig in figs.items()}
 
 

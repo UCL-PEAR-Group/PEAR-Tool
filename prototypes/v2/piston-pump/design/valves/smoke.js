@@ -4,9 +4,13 @@
 (async () => {
   const panel=document.getElementById('valveWorkspace');
   const check=(truth,label)=>{if(!truth)throw Error(label);};
-  const press=cmd=>panel.querySelector('[data-v="'+cmd+'"]').click();
+  const press=cmd=>{
+    document.title='Testing button · '+cmd;
+    panel.querySelector('[data-v="'+cmd+'"]').click();
+  };
   const field=k=>panel.querySelector('[data-vkey="'+k+'"]');
   function set(k,value) {
+    document.title='Testing field · '+k;
     const el=field(k);
     el.value=value;
     check(el.value===String(value),'Invalid choice '+k);
@@ -210,6 +214,21 @@
     press('slot1');check(!field('wave.run').value,'Wave case separation');press('slot0');
     set('wave.raw',q12+'\n2001,0,0,80,80');check(!field('wave.quality').value&&!field('wave.adopt').value,'Reset trace confirmation');
     await restore({...waveDoc,wavePlane:'OTHER'});check(text().includes('Study unchanged'),'Wave plane guard');
+    press('page2');press('drive13');press('demo13');
+    await Promise.all(['duty13','force13'].map(k=>plotted(k).plotTask));
+    check(plotted('duty13').data[0].x.length===401&&plotted('force13').querySelector('path.js-line').getTotalLength()>200,'Drive plots');
+    check(get8('compare13').includes('1.784')&&get8('result13').includes('0.10933'),'Bore and signed load example');
+    set('event13',6);check(get8('result13').includes('Static balance possible'),'Rest interval');
+    press('export13');check(file.includes('Synthetic arithmetic')&&file.includes('thrust'),'Drive CSV');
+    press('demo13');check(field('drv.pc').value===''&&!field('drv.wet'),'Independent rest');
+    set('event13',0);set('drv.ref','Trial paired pressure');set('drv.pc',13);set('drv.pr',1);set('drv.Kt',.09);
+    check(get8('result13').includes('33.979'),'Face pressure');
+    set('event13',3);check(field('drv.Kt').value==='0.09'&&field('drv.pc').value==='','Event isolation');
+    set('drv.pc',-2);set('drv.pr',4);check(get8('result13').includes('-16.'),'Signed return');
+    press('slot1');check(!field('drv.ref').value,'Separate drive record');press('slot0');
+    press('save');const drDoc=JSON.parse(file);
+    await restore(drDoc);check(field('drv.pc').value==='-2'&&field('drv.ref').value==='Trial paired pressure','Drive restore');
+    await restore({...drDoc,driveEvent:12});check(text().includes('Study unchanged'),'Drive guard');
     await restore(flowDoc);check(field('sig.raw').value===raw11,'Open old trace study');
     press('page2');press('motion9');
     press('open8');
