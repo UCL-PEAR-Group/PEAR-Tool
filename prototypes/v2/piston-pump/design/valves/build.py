@@ -45,7 +45,7 @@ def bundle(html):
     # Short lines keep diffs local to a profile and avoid executable data in script tags.
     raw = json.dumps(data,ensure_ascii=False,indent=1).replace('<',r'\u003c')
     js = '\n'.join(read(name+'.js') for name in ('duty','rules','means','hydraulics','acceptance','limits','opening','motion','dynamics','reversal','plots','reversal-panel',
-        'pressure','fidelity','waveform','wave-panel','drive','drive-panel','radial','obstacles','fit','fit-panel','plate','pattern','clamp','joint','joint-panel','panel'))
+        'pressure','fidelity','waveform','wave-panel','drive','drive-panel','radial','obstacles','fit','fit-panel','plate','pattern','clamp','joint','clock','contact','sealmap','joint-panel','seat-panel','panel'))
     assert '</script' not in js.lower()
     for start,end,inside in [
         ('/* BEGIN valve CSS */','/* END valve CSS */',read('panel.css')),

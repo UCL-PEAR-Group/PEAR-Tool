@@ -90,6 +90,15 @@ def models():
     joint.update_xaxes(title_text="Peak separating demand per bolt (N)")
     joint.update_layout(height=275, margin=dict(t=78), legend=dict(y=1.17))
     figs["joint15"] = joint
+    for key,labels in [("demo16",["Equal","Shift 25 N","Shift 50 N"]),
+                       ("contact16",["Entered","Lower bound","Upper bound"])]:
+        series = [(label,[0,0],colour) for label,colour in zip(labels,(TEAL,"#546B95",COPPER))]
+        chart = figure("Outer land · full-contact reference", "MPa", [0,360], series, marks=0, band=False)
+        chart.data[2].line.dash = "dot"
+        chart.update_layout(height=295, margin=dict(t=78), legend=dict(y=1.17))
+        chart.update_xaxes(title_text="Local angle (degrees)", dtick=45, hoverformat=".0f")
+        chart.update_yaxes(zeroline=True,zerolinewidth=1.5,zerolinecolor=INK)
+        figs[key]=chart
     # Grouped floating bars encode actual radial bounds on a shared numeric axis.
     for key, title in [("cap14", "Cap plate"), ("rear14", "Rod plate")]:
         chart = go.Figure()

@@ -1,10 +1,61 @@
 # V2 piston pump · visual prototype handler
 
-**Study 15 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 16 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Seal uniformity · Study 16
+
+**S09 remains open.** Carry six shared through-bolts and an eight-bolt alternative through the valve-led geometry study. No hole pattern, assembly torque, test pressure or product is released. This extends §2.53.7 F2.640–642 and the S08/S09 interface of §2.56.23–24. The trial geometry follows PEAR_Faceplate_Joint_15.pdf pp. 2–4. Keep the rolling equation numbers unchanged.
+
+Open **Valves → Port duty → Seal uniformity → Worked example**. The example runs independently of the inputs at left. Cap and rod examples are separate illustrations. For a real comparison use **Joint** to define the two faces with the same pitch circle diameter (PCD), ports, service clearances and load cases. On **Seal uniformity** choose one loading event for each face and enter measured or explicitly assumed bolt forces and seal movement. Enter the run, stack revision, reference plane and uncertainty basis. Save the study before changing events. **Results · CSV** exports the current end. Preserve original measurements separately.
+
+### The two reaction paths
+
+* Shared external ties use six purchased fasteners through six holes in each face. An annular axial seal at each end sits between two continuous seating lands. Each face encloses its wet passages. Separate seals serve the fittings and removable rod gland. Keep bolt holes dry. Both joints must reach their stops. In a series stack the travel includes both compressions while the common axial force is transmitted through the stack. Do not add opposing thrusts or double the required seating force. Check equilibrium of both plates, barrel, ties and mounts together at each event. Include hose forces, fitting offsets and any parallel reaction paths.
+* Releasing the common ties releases clamp at both ends. If independent rod-head removal must leave the cap clamped, study two independently retained flanges with six local screws per end. Demonstrate axial capture, thread strength, bearing, flange flexibility and seal access. For an acrylic option prefer metal load spreaders with a positive retention path. Check barrel end stress, creep and bore distortion. Keep highly loaded threads out of the tube in this concept.
+
+### Shared screw locations
+
+With x right and y up in each exterior view, a physical hole at cap angle θ reappears at 180° − θ measured from rear +x. Number anticlockwise from +x. For the six-hole trial, cap stations 1 to 6 correspond to rear 4, 3, 2, 1, 6, 5. Remap the same tie forces if continuity applies. Transform the moments independently for each face. The viewer checks common geometry and individual load snapshots. It cannot enforce equilibrium of a complete supported stack.
+
+For n stations with pitch 360°/n, vary the start angle over one pitch. [The layout calculation](valves/clock.js) finds the largest minimum centre distance minus service radii and required gap across both exterior views. It splits each envelope at alignment and half-pitch, then checks endpoints and crossings of rising and falling minima. The larger tool diameter is applied on both ends. Recheck any other occupied depth, neighbouring hardware, hole webs and extraction path. Re-enter candidate geometry under **Joint** to check loads. The comparison table leaves the active drawing unchanged.
+
+| Holes per face | Step | Cap and rear starts | Arc at groove centre (mm) | Minimum tool reserve (mm) |
+| --- | --- | --- | --- | --- |
+| 4 | 90° | 0° | 66.96 | 14.99 |
+| 6 | 60° | 0° | 44.64 | 14.99 |
+| 8 | 45° | 0° | 33.48 | 10.63 |
+
+Illustrative Ø110 mm PCD, two local valve envelopes Ø22 mm at r = 26 mm and 30°, 210° on each end, Ø16 mm tool and 1 mm required gap. The tool covers radii 47–63 mm at its extremes. It needs 1 mm free overhang on either side of the 48–62 mm annulus at tool depth. The six-hole layout puts a valve at each of two midspans. Target both recesses during local measurements. Four offers the same clearance with a longer arc. Eight reduces the arc by 25% relative to six. Arc is a spacing measure, not the unsupported span of a beam.
+
+### One face at one event
+
+Use N, mm, MPa and external moments in N m. The positive z axis is outward. Assume plane seating on concentric, unbroken annuli of equal normal stiffness per unit area. A uniform axial ring reaction acts at the centre in resultant. Let λ be its additional force per unit length, with hydraulic thrust already counted excluded. Determine λ for the actual section, compound, squeeze, temperature, fluid and dwell. The example transfers the Study 15 placeholder 2,400 N to this role solely for sensitivity. Pressure penetration and non-uniform ring reactions may require a different free body.
+
+For inner and outer radii a, b summed over both bands, area A = π Σ(b² − a²) and diametral second moment I = π Σ(b⁴ − a⁴)/4. Here the bands are 38–40.25 and 45–48 mm. Set R = 48 mm. Approximate ring length by πDₘ for mean groove diameter Dₘ = 90 − 4.75 = 85.25 mm. Use measured loaded tensions Bᵢ and locations xᵢ, yᵢ from this face, outward force F (pressure plus external axial) and right-handed moments Mₓ, Mᵧ.
+
+* Remaining land force N = ΣBᵢ − F − λπDₘ.
+* First moments X = ΣxᵢBᵢ + 1000Mᵧ and Y = ΣyᵢBᵢ − 1000Mₓ, both in N mm.
+* Integrating a plane pressure over concentric bands gives constant term N/A and gradients X/I and Y/I. At the outer radius p(θ) = N/A + R(X cos θ + Y sin θ)/I. The lowest value across both lands is N/A − R√(X² + Y²)/I.
+* Equal tension gives a zero-reserve sum F + λπDₘ + 1000AR√(Mₓ² + Mᵧ²)/I. This is an in-service boundary. Initial preload needs the separate loss and load-sharing assessment in Study 15. Avoid applying those changes twice.
+
+At 300 mmHg local differential, Ø90 mm effective diameter, Mₓ = 1.2 N m and Mᵧ = 0 with no additional axial load, the cap just reaches zero reserve at 2,714.45 N. An extra 1 N/mm in ring demand raises the threshold by 267.82 N. With six bolts at 500 N each, reduce bolts 2 and 3 by d and raise bolts 5 and 6 by d. The minimum reaches zero at 90° when d ≈ 30 N. The rigid reference breaks down below zero. Actual contact then redistributes. Even positive results miss local distortion from bolt spacing, recesses, prying and alternating loads whose first moments cancel.
+
+[The contact model](valves/contact.js) also accepts an independent absolute tension error U per bolt. At each angle subtract U Σ|1/A + R(xᵢ cos θ + yᵢ sin θ)/I| from p(θ). Between coefficient zeros this lower limit is a constant plus one sinusoid. Test arc endpoints and its stationary minimum. At d = 25 N, ±5 N per bolt changes the lower reference from +0.0331 to −0.0072 MPa. This is a worst-case box over tension alone. Vary pressure, line force, dimensions and moments separately. A blank error leaves that bound open.
+
+### Seal motion and validation
+
+Record the signed relative change w in local gland height at the seal radius in µm from the Study 15 seated datum. Positive opens. Use one angle in degrees and w per line. Begin at all bolts and all midpoints, then add readings near valve recesses, bosses and any transition in support. Repeat independently at each end. A strain or displacement proxy needs a calibrated transfer to gland height. Reconstruct local squeeze as 1 − (h + w/1000)/c with reference height h and conditioned section c in mm. Check actual free volume too.
+
+[The motion calculation](valves/sealmap.js) compares sampled bounds with the two signed movement limits. With simultaneous error bound Uₘ in µm, independently justified maximum slope L in µm/degree and largest angular gap g including wraparound, inflate both ends of the observed range by Uₘ + Lg/2. Every point is within g/2 of a station. The separate peak-to-peak limit is a design input. Without L, the spaces between samples stay unresolved. The synthetic readings in the viewer are independent of the tension example.
+
+Verify staged tightening on a representative unpressurised stack, then measure retained loads, bore form, rod alignment, gland movement and leakage at approved conditions. Compare after fluid conditioning, hot dwell, cycling, valve and hose loads and reassembly. Identify each path independently. Preserve detection thresholds, durations, raw traces and uncertainty. The pump PDS p. 3 calls for zero visible leakage. Use independent assemblies for validation. A rigid calculation alone cannot establish leakage, physiological performance or clinical validity.
+
+[Static seal guidance, p. 14-33](https://ntrs.nasa.gov/api/citations/20110016427/downloads/20110016427.pdf#page=226) links groove depth and bolt spacing to sealing. [Trelleborg, Fig. 21](https://www.trelleborg.com/seals/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/o_ring_gb_en.pdf?rev=a9721f8d62694e7ab15dfdf6e9e80304#page=54) gives compression force per length. [Jaszak et al.](https://doi.org/10.3390/ma15124354) examine bending on a gasketed pipe flange. [Grzejda and Parus](https://doi.org/10.1109/ACCESS.2021.3067956) compare tightening sequences and passes on an asymmetric joint. Their test values and tightening orders do not qualify PEAR hardware.
+
 
 ## Joint integrity · Study 15
 
@@ -664,6 +715,11 @@ node valves/pattern.test.cjs
 node valves/plate.test.cjs
 node valves/clamp.test.cjs
 node valves/joint.test.cjs
+node valves/clock.test.cjs
+node valves/contact.test.cjs
+node valves/sealmap.test.cjs
+python3 valves/clock_report.py /tmp/pear-seat
+python3 valves/contact_report.py /tmp/pear-seat
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

@@ -45,7 +45,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
      return `<details ${!demo&&!i?'open':''}><summary>${i+1} · ${eb(title)}</summary><p>${eb(hint)}</p>${body}${i<2&&!demo?'<p>One row per item. Separate values with commas. Include each zero explicitly.</p>':''}</details>`;
    }).join('');
    const fromFit=fit?.ref||fit?.bores||fit?.[face];
-   return `<div class="row"><h3>Faceplate joint · S09</h3><span class="push"></span>${btn('page2','← Port duty',false,'link')+btn('fit14','Faceplates')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
+   return `<div class="row"><h3>Faceplate joint · S09</h3><span class="push"></span>${btn('page2','← Port duty',false,'link')+btn('fit14','Faceplates')+btn('seat16','Seal uniformity')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
    <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Separate records · local loads on one end</span></div>
    ${demo?notice('Constructed six-bolt example, independent of the left controls. The three PDS pressure cases are provisional. Geometry, moment, material, seat force and torque scatter are illustrative. No hardware is selected.'):
      notice('This worksheet never releases a joint or sets a tightening torque. Each face is saved by build and pump settings. Use the installed stack and simultaneous load cases.')}
@@ -53,12 +53,9 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
    ${demo?'<details><summary>All worked inputs and assumptions</summary>'+controls+'</details>':controls}
    <div id="jointResults15"></div>`;
  }
- function refresh(v,demo,face,save,fit){
-   const x=vars(v,demo,face),el=document.getElementById('jointResults15');
-   const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).map(([k,n])=>['Input',n,x[k]])];
+ function resolve(v,demo,face,fit,out=[],x=vars(v,demo,face)){
    let r;
    let linked=null;
-   try{
      if(!demo&&(x.layer.trim()||x.gap!=null||x.actual!=null)){
        if(!x.layer.trim()||!(x.actual>0)||x.gap==null)throw Error('Complete the S08 depth, gap and minimum ID, or leave all three blank.');
        const f=ValveFit.parseFace(fit?.[face],fit?.[face+'Obs'],fit?.[face+'Axis']);
@@ -78,7 +75,14 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
        if(!linked.declared)r.missing.push('S08 exclusions');
        if(x.bore!=null&&x.actual>x.bore)r.missing.push('Confirm the ID reference and tolerances');
      }
-   }catch(e){
+   return {x,r,linked};
+ }
+ function refresh(v,demo,face,save,fit){
+   const x=vars(v,demo,face),el=document.getElementById('jointResults15');
+   const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).map(([k,n])=>['Input',n,x[k]])];
+   let r,linked;
+   try{({r,linked}=resolve(v,demo,face,fit,out,x));}
+   catch(e){
      if(save)return csv('Joint_15_'+face,[...out,['Input error',e.message]]);
      ValvePlots.purge(el);el.innerHTML=notice(e.message,true);return;
    }
@@ -138,5 +142,5 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
    <p>S09 remains open. Verify proof, shear, threads, fatigue, clamp retention, barrel strain and leakage on the actual assembly. The example gives no test pressure or tightening instruction.</p>`;
    if(plot)ValvePlots.draw('joint15',z.curve,[z.q]);
  }
- return {valid,panel,refresh};
+ return {valid,panel,refresh,resolve};
 }
