@@ -1,0 +1,142 @@
+/* Study 15 • Independent cap and rod records. Never import example values into a build. */
+function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
+ const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports'];
+ const groups=[
+  ['Pressure boundary and simultaneous loads',
+   'Use signed inside minus outside pressure at this face. Include all load factors, uncertainties and dynamic allowances once. Take +z outwards, +x right and +y up looking at the exterior. Exclude the rod only where its pressure reaction bypasses this joint. Keep both free bodies separate.',
+   {ref:'Source, case, stack revision and temperature',bore:'Bore ID (mm)',od:'Barrel OD (mm)',seal:'Pressure diameter (mm)',rod:'Excluded OD (mm)',cases:'Label, kPa, axial N, Mx N m, My N m'}],
+  ['Six-bolt baseline and valve access',
+   'Use worst occupied diameters with allowances counted once. Include location errors once. The protected circle includes the barrel and seal. Use one line per coexisting circular obstruction at tool depth, including valve service space. To link a fixed S08 layout, enter the exact depth name, extra clearance and smallest actual ID. The handler then rechecks both port centres. Leave all three blank for manual coordinates alone.',
+   {n:'Bolt count',pcd:'Pitch circle Ø (mm)',phi:'First bolt angle (°)',hole:'Through-hole Ø (mm)',web:'Required web (mm)',inner:'Protected Ø (mm)',plate:'Plate OD (mm)',tool:'Tool envelope Ø (mm)',washer:'Bearing OD (mm)',layer:'S08 depth name (optional)',gap:'S08 extra gap (mm)',actual:'S08 minimum ID (mm)',ports:'Manual or additional ports · x, y, occupied Ø, extra gap (mm)'}],
+  ['Retained preload and torque scatter',
+   'Use per-bolt design bounds for the full duty. The load share C includes load introduction. Try a lower share of zero for a loss-of-contact check. Effective torque excludes prevailing torque. Enter fractions for C and tool error, for example 0.05 for 5%. Leave unsupported evidence blank.',
+   {seat:'Residual clamp (N)',capacity:'Axial ceiling (N)',loss:'Preload loss (N)',gain:'Preload gain (N)',Clo:'Lower C',Chi:'Upper C',d:'Thread Ø (mm)',kLo:'Minimum K',kHi:'Maximum K',err:'Torque error ± fraction',tSet:'Trial effective torque (N m)'}],
+  ['Pressure-only disc and tube',
+   'Use net thickness and the assumed continuous support radius. Neither solid-disc result is a bound on a drilled plate. Both models omit clamp bending, creep and local contact. The long-tube hoop stress omits end effects and instability under suction.',
+   {a:'Unsupported radius (mm)',t:'Net thickness (mm)',E:'Modulus (MPa)',nu:'Poisson ratio',wLimit:'Centre limit (mm)',sLimit:'Bending limit (MPa)'}],
+  ['Static face ring and local movement',
+   'Use conditioned section and closed gland extremes. Enter positive opening and closure magnitudes at the seal, including uncertainty. Check free volume, fillets, swell and ring stretch separately. Land widths assume the stated groove OD. Repeat at both OD extremes.',
+   {cLo:'Min section (mm)',cHi:'Max section (mm)',hLo:'Min depth (mm)',hHi:'Max depth (mm)',sMin:'Min squeeze (%)',sMax:'Max squeeze (%)',gOD:'Groove OD (mm)',width:'Max width (mm)',minWidth:'Min width (mm)',fill:'Max fill (%)',opening:'Local opening (mm)',closure:'Local closure (mm)'}],
+  ['Purchased fastener and mating stack',
+   'Use supplier drawings and ratings. Lengths apply to a headed through-bolt from its bearing face to nut entry, with threaded reach net of run-out. Include washers and full stack tolerances. Check grip extremes, projection, thread stripping, bearing, shear, bending, tightening torsion, cycling and tool removal separately.',
+   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',pitch:'Pitch (mm)',length:'Under-head length (mm)',thread:'Usable thread (mm)',grip:'Clamped length (mm)',engage:'Required engagement (mm)',As:'Tensile area (mm²)',Sp:'Proof stress (MPa)'}]
+ ];
+ const names=Object.assign({},...groups.map(g=>g[2]));
+ function valid(k,v){
+   if(!Object.hasOwn(names,k)||typeof v!=='string'||v.length>(['ports','cases'].includes(k)?12000:380))return false;
+   return free.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(+v>=0||['nu','phi'].includes(k));
+ }
+ const show=(v,n=3)=>Number.isFinite(v)?fmt(v,n):'—';
+ const um=v=>Number.isFinite(v)?show(1000*v,2):'—';
+ const width=z=>z?.tMin!=null&&z.tMax!=null?1000*(z.tMax-z.tMin):null;
+ const vars=(v,demo,face)=>demo?J.demo(face):Object.fromEntries(Object.keys(names).map(k=>[k,free.includes(k)?v[k]||'':v[k]?.trim()?Number(v[k]):null]));
+ function panel(v,demo,face,fit){
+   const x=vars(v,demo,face);
+   const entry=(k,name)=>{
+     if(['ports','cases'].includes(k))return field(name,`<textarea maxlength="12000" rows="3" data-vkey="joint.${k}" spellcheck="false">${eb(v[k])}</textarea>`);
+     let box=input('joint.'+k,v[k]||'',name,free.includes(k)?'text':'number');
+     if(['nu','phi'].includes(k))box=box.replace('min="0"','');
+     return field(name,box);
+   };
+   const controls=groups.map(([title,hint,fields],i)=>{
+     const rows=Object.entries(fields);
+     const body=demo?table(['Parameter','Constructed value'],rows.map(([k,n])=>[n,eb(x[k]??'Open').replaceAll('\n','<br>')])):
+       '<div class="three">'+rows.filter(([k])=>!free.includes(k)).map(a=>entry(...a)).join('')+'</div>'+rows.filter(([k])=>free.includes(k)).map(a=>entry(...a)).join('');
+     return `<details ${!demo&&!i?'open':''}><summary>${i+1} · ${eb(title)}</summary><p>${eb(hint)}</p>${body}${i<2&&!demo?'<p>One row per item. Separate values with commas. Include each zero explicitly.</p>':''}</details>`;
+   }).join('');
+   const fromFit=fit?.ref||fit?.bores||fit?.[face];
+   return `<div class="row"><h3>Faceplate joint · S09</h3><span class="push"></span>${btn('page2','← Port duty',false,'link')+btn('fit14','Faceplates')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
+   <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Separate records · local loads on one end</span></div>
+   ${demo?notice('Constructed six-bolt example, independent of the left controls. The three PDS pressure cases are provisional. Geometry, moment, material, seat force and torque scatter are illustrative. No hardware is selected.'):
+     notice('This worksheet never releases a joint or sets a tightening torque. Each face is saved by build and pump settings. Use the installed stack and simultaneous load cases.')}
+   ${!demo&&fromFit?`<details><summary>S08 drawing reference · ${eb(fit.ref)}</summary><p>Trial IDs (mm) · ${eb(fit.bores)}. Rod OD (mm) · ${eb(fit.rod)}. Port axes · ${eb(fit[face+'Axis'])}.</p><p>${eb(fit[face]).replaceAll('\n','<br>')}</p><p>Link a confirmed depth in section 2 or enter the service envelopes manually.</p></details>`:''}
+   ${demo?'<details><summary>All worked inputs and assumptions</summary>'+controls+'</details>':controls}
+   <div id="jointResults15"></div>`;
+ }
+ function refresh(v,demo,face,save,fit){
+   const x=vars(v,demo,face),el=document.getElementById('jointResults15');
+   const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).map(([k,n])=>['Input',n,x[k]])];
+   let r;
+   let linked=null;
+   try{
+     if(!demo&&(x.layer.trim()||x.gap!=null||x.actual!=null)){
+       if(!x.layer.trim()||!(x.actual>0)||x.gap==null)throw Error('Complete the S08 depth, gap and minimum ID, or leave all three blank.');
+       const f=ValveFit.parseFace(fit?.[face],fit?.[face+'Obs'],fit?.[face+'Axis']);
+       if(!f?.fixed)throw Error('Supply fixed S08 axes on this face with angle, two radii and included angle.');
+       const layer=f.rows.find(a=>a.name===x.layer.trim());
+       if(!layer)throw Error('Depth name does not match the S08 face.');
+       const {ri,ro,theta,phi}=f.fixed,at=ValveFit.at(f,x.actual);
+       const row=(radius,angle,d)=>[radius*Math.cos(angle*Math.PI/180),radius*Math.sin(angle*Math.PI/180),d,x.gap].join(',');
+       const added=[row(ri,phi,layer.bi),row(ro,phi+theta,layer.bo)].join('\n');
+       x.ports=[added,x.ports].filter(Boolean).join('\n');
+       linked={at,declared:f.declared};
+       out.push(['Linked S08',fit.ref,fit[face+'Axis'],fit[face],fit[face+'Obs']],['Derived service circles mm',added]);
+     }
+     r=J.solve(x);
+     if(linked){
+       if(!linked.at.fit)r.conflicts.push('S08 port axes do not fit at the minimum ID');
+       if(!linked.declared)r.missing.push('S08 exclusions');
+       if(x.bore!=null&&x.actual>x.bore)r.missing.push('Confirm the ID reference and tolerances');
+     }
+   }catch(e){
+     if(save)return csv('Joint_15_'+face,[...out,['Input error',e.message]]);
+     ValvePlots.purge(el);el.innerHTML=notice(e.message,true);return;
+   }
+   const {rows,pattern:b,packing:g,envelope:z}=r;
+   if(!demo&&fit?.bores&&x.bore!=null&&!fit.bores.trim().split(/[\s,]+/).map(Number).includes(x.bore))r.missing.push('Bore absent from S08 trial list');
+   if(!demo&&face==='rear'&&x.rod>0&&fit?.rod&&Number(fit.rod)!==x.rod)r.conflicts.push('Check excluded diameter against S08 rod OD');
+   const links=rows.map(a=>[eb(a.name),show(a.p),show(a.thrust),show(a.b?.q),show(a.limits?.tMin,5),show(a.limits?.tMax,5),show(width(a.limits))]);
+   const discs=rows.filter(a=>a.plate).flatMap(a=>[['Clamped',a.plate.clamped],['Simple',a.plate.simple]].map(([label,u])=>{
+     const flag=(x.wLimit!=null&&u.w>x.wLimit)||(x.sLimit!=null&&u.stress>x.sLimit);
+     return [eb(a.name),label,um(u.w),show(u.stress),show(u.tW),show(u.tS),flag?'Exceeds':x.wLimit==null||x.sLimit==null?'Open':'Within'];
+   }));
+   const sites=b?b.stations.map((s,j)=>[s.i,show(s.angle,1),show(s.x),show(s.y),show(s.toolGap),...rows.map(a=>show(a.b.stations[j].signed))]):[];
+   const extra=demo?J.sensitivity(face):[];
+   if(save){
+     out.push(['Open',...r.missing],['Conflicts',...r.conflicts],['Load','p kPa','Thrust N','Total N','Peak sector N','Compression N','Hoop MPa','Min preload N','Max preload N','Min torque N m','Max torque N m','Width mN m']);
+     for(const a of rows){
+       out.push([a.name,a.p,a.thrust,a.b?.total,a.b?.q,a.b?.compression,a.hoop,a.limits?.fMin,a.limits?.fMax,a.limits?.tMin,a.limits?.tMax,width(a.limits)]);
+       if(a.plate)for(const key of ['clamped','simple'])out.push(['Plate',a.name,key,'Centre mm',a.plate[key].w,'Bending MPa',a.plate[key].stress,'tW mm',a.plate[key].tW,'tS mm',a.plate[key].tS]);
+     }
+     out.push(['Station','Angle deg','x mm','y mm','Tool margin mm',...rows.map(a=>a.name+' sector N')],...sites);
+     for(const [label,h] of [['Geometry mm',b],['Seal mm or %',g],['Land mm',r.lands],['Envelope N or N m',z],['Trial N',z?.trial]])
+       for(const [k,m] of Object.entries(h||{}))if(typeof m!=='object')out.push([label,k,m]);
+     out.push(['Axial proof N',r.proofN]);
+     if(extra.length)out.push(['Count','Seat N','Peak N','Combined min preload N','Width mN m','Tool margin mm'],...extra.map(a=>[a.n,a.seat,a.q,a.total,a.width,a.gap]));
+     return csv('Joint_15_'+face,out);
+   }
+   const cards=[['Max sector tension',z?show(z.q,2)+' N':'—'],['Preload per bolt',z?z.preloadWindow?show(z.fMin,1)+' – '+show(z.fMax,1)+' N':'Empty':'—'],
+     ['Torque width',width(z)==null?'—':show(width(z))+' mN m'],['Tightening method',z?.hasTorque?z.window?'Conditional':'Conflict':'Open']];
+   const plot=z?.curve?.length>1;
+   ValvePlots.purge(el);
+   el.innerHTML=`<div class="caseScale">${cards.map(([k,y])=>'<div>'+k+'<b>'+y+'</b></div>').join('')}</div>
+   ${linked?notice('Linked S08 depth · '+x.layer+'. Fixed centres checked at '+show(x.actual)+' mm. Service circles now include both ports.'):''}
+   ${r.conflicts.length?notice(r.conflicts.join(' · '),true):''}
+   ${rows.length?table(['Case','kPa','Thrust N','Peak N','Lower N m','Upper N m','Width mN m'],links):'<p>Enter simultaneous pressure and load rows to start. Geometry and seal checks work independently.</p>'}
+   ${z?`<p>Largest separating demand · <b>${eb(z.governing)}</b>. Maximum compressive sector demand ${show(z.compression)} N. Required initial tension ≥ ${show(z.fMin)} N and ≤ ${show(z.fMax)} N per bolt, with positive margin still required.</p>
+   ${z.hasTorque?`<p>Effective setting requires a lower bound of ${show(z.tMin,5)} N m and an upper bound of ${show(z.tMax,5)} N m. ${z.window?'Check local motion and tightening repeatability.':'There is no common setting with positive margin.'} ${z.kRatioMax!=null?'Kmax/Kmin must be below '+show(z.kRatioMax,4)+' at this tool error.':''}</p>`:''}
+   ${z.trial?notice('Trial effective setting · initial '+show(z.trial.fLo)+' to '+show(z.trial.fHi)+' N. Lower and upper margins '+show(z.trial.seatMargin)+' and '+show(z.trial.boltMargin)+' N.',!z.trial.inside):''}
+   ${plot?ValvePlots.host('joint15')+'<p>The dotted line marks the current peak demand. The required minimum must stay below the permitted maximum. All other inputs stay fixed.</p>':''}`:''}
+   ${extra.length?`<details><summary>Does increasing the bolt count help?</summary>
+     <p>Hold total residual seating demand at 2400 N, then divide it across the stations. Keep the same circle, loads, tool, per-bolt loss, gain and axial capacity. This comparison does not establish equal sharing in the real joint.</p>
+     ${table(['Bolts','Seat per bolt N','Peak per bolt N','Total min preload N','Width mN m','Tool to port mm'],extra.map(a=>[a.n,a.seat,show(a.q),show(a.total,1),show(a.width),show(a.gap,2)]))}
+     <p>The eight-bolt example has more tightening margin but less valve access and higher total minimum clamp load. Recalculate local bending and barrel deformation for each pattern.</p></details>`:''}
+   ${b?`<h3>Circle and access</h3>
+    ${table(['PCD limits mm','Inner web mm','Outer web mm','Between holes mm','Pad margin mm','Tool to port mm'],[[show(b.pcdMin)+' – '+show(b.pcdMax),show(b.inside),show(b.outside),show(b.neighbour),show(b.padMargin),show(b.toolGap)]])}
+    <p>PCD limits cover the three hole webs only. If the tool must fit between the protected OD and plate rim at the same depth, its radial margin is <b>${show(b.confined)} mm</b>. ${b.confined<0?'Confirm free overhang or revise the access geometry.':''} Tool to neighbouring bearing margin ${show(b.nearPad)} mm.</p>
+    <details><summary>Signed sector loads and centres</summary>${table(['Bolt','Angle °','x mm','y mm','Tool mm',...rows.map(a=>eb(a.name)+' N')],sites)}
+    <p>Positive loads separate. Negative loads compress. The model assumes equal sector stiffness and a rigid seated plate. After local lift, the force distribution needs a contact model.</p></details>`:''}
+   ${discs.length?`<h3>Solid plate references</h3>
+    ${table(['Case','Edge','Centre µm','Peak MPa','t by motion mm','t by stress mm','Trial limits'],discs)}
+    <p>Thickness / radius = ${show(x.t/x.a)}. Check thin-plate and small-displacement assumptions. Use local relative motion at the ring for the seal check.</p>`:''}
+   ${rows.some(a=>a.hoop!=null)?table(['Barrel · signed differential','Inside hoop stress MPa'],rows.map(a=>[eb(a.name),show(a.hoop,4)])):''}
+   ${g?`<h3>Static seal allowances</h3>${table(['Opening µm','Closure by squeeze µm','Fill at min depth %','Closure by fill µm','Combined closure µm'],[[um(g.open),um(g.close),show(g.fillPct,2),um(g.fillClose),um(g.jointClose)]])}
+    <p>Remaining opening margin ${um(g.openLeft)} µm. Remaining closure margin ${um(x.closure==null?null:(g.jointClose??g.close)-x.closure)} µm. Rectangular fill uses equal circumferences and zero fillets. Recalculate the true conditioned volumes.</p>`:''}
+   ${r.lands?'<p>Inner and outer radial lands · '+show(r.lands.inside)+' and '+show(r.lands.outside)+' mm. Verify mating support through all depths.</p>':''}
+   ${r.proofN!=null?'<p>Nominal tensile proof force '+show(r.proofN,1)+' N. Use a separately justified design ceiling.</p>':''}
+   ${r.missing.length?notice('Open · '+r.missing.join(' · ')):''}
+   <p>S09 remains open. Verify proof, shear, threads, fatigue, clamp retention, barrel strain and leakage on the actual assembly. The example gives no test pressure or tightening instruction.</p>`;
+   if(plot)ValvePlots.draw('joint15',z.curve,[z.q]);
+ }
+ return {valid,panel,refresh};
+}

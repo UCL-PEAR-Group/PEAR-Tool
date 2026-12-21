@@ -191,7 +191,7 @@ const ValveWorkspace = (() => {
        return [o.quote,o.product,p?.mechanism,o.seller,o.sku,o.route,o.lead,o.date,o.note,o.qty,o.pack,o.price,o.delivery,o.vat,a.packs,a.units,a.total,reviewOffer(o),p?.manufacturer,p?.part,o.url,p?.url];
      })]);
  }
- const group=()=>({trials:[],motion:[],signals:[],waves:[],drives:[],fits:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
+ const group=()=>({trials:[],motion:[],signals:[],waves:[],drives:[],fits:[],joints:[],sets:slots.map(R.blank),offers:leads.map(o=>({...newOffer(),...o})),tasks:plan.map(t=>({...t}))});
  let pending=null,work=group(), page=0, index=0, slot=0, overview=true, sub=0, stage=1, message='';
  const current=()=>work.sets[slot];
  function stamp() {
@@ -542,7 +542,12 @@ const ValveWorkspace = (() => {
  let fitView=false,demo14=false,cond14='warm',pick14=0;
  const fitRecord=()=>work.fits.find(x=>x.key===trialKey());
  const fitUpdate=(save=null)=>fit14.refresh(state,fitRecord()||{},demo14,cond14,pick14,save);
+ const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv});
+ let jointView=false,demo15=false,face15='cap';
+ const jointRecord=()=>work.joints.find(r=>r.key===trialKey()&&r.face===face15);
+ const jointUpdate=(save=null)=>joint15.refresh(jointRecord()||{},demo15,face15,save,fitRecord());
  function dutyPanel(d) {
+    if(jointView)return (demo15?'':slotNav())+joint15.panel(jointRecord()||{},demo15,face15,fitRecord());
     if(fitView)return (demo14?'':slotNav())+fit14.panel(state,fitRecord()||{},demo14,cond14,current(),record());
     if(driveView)return (demo13?'':slotNav())+drive13.panel(state,driveLog(),event13,demo13);
     if(waveView)return (demo12?'':slotNav())+wave12.panel(state,waveLog(),plane12,demo12);
@@ -550,7 +555,7 @@ const ValveWorkspace = (() => {
     if(motionView)return slotNav()+motionPanel(d);
     if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')} ${btn('drive13','Drive load →')} ${btn('fit14','Faceplates →')}</div>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')} ${btn('drive13','Drive load →')} ${btn('fit14','Faceplates →')} ${btn('joint15','Joint →')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -728,7 +733,7 @@ const ValveWorkspace = (() => {
     ValvePlots.purge(host);
     const expand=host.querySelector('#dynamics10')?.open;
     const scroll=host.querySelector('.scroll')?.scrollTop||0;
-    const a=page===2&&fitView&&demo14?ValveFit.sample:page===2&&driveView&&demo13?ValveDrive.sample:state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
+    const a=page===2&&((fitView&&demo14)||(jointView&&demo15))?ValveFit.sample:page===2&&driveView&&demo13?ValveDrive.sample:state,d=demand(a),title=['Mechanisms','Builds','Duty','Eligibility','Plan','Procurement'][page];
     const cards=[[(a===ValveDrive.sample||a===ValveFit.sample)?'Example peak':'Peak demand',fmt(d.peak)+' L/min'],['Travel',d.travel==null?'Set ID':fmt(d.travel)+' mm'],['Common passage',a.db==null?'Set bore':fmt(a.db)+' mm'],[d.tr?'Deficit':d.two?'Each hold':'Fill window',d.tr?fmt(d.deficit)+' mL':fmt(d.two?d.hold:d.rows[0].ms,1)+' ms']];
     host.innerHTML=`<div class="bar row"><h2>Valve study</h2><span class="push"></span>
       <span class="fine">Local draft</span>${btn('load','Open study')}${btn('save','Download study',false,'primary')}<input type="file" hidden id="studyFile" accept=".json"></div>
@@ -737,7 +742,7 @@ const ValveWorkspace = (() => {
       <div role="status" id="vstatus">${eb(message)}</div>
       <div class="scroll" tabindex="0" aria-label="${title}">${[profiles,morph,dutyPanel,matrix,project,procurement][page](d)}</div>
       <div class="vfoot">§2.56 · Analytical checks only &nbsp; / &nbsp; Download the study before leaving. Spreadsheet case files contain pump settings only.</div>`;
-    if(page===2){if(fitView)fitUpdate();else if(driveView){drive13.refresh(state,driveLog(),event13,demo13);drive13.draw(state,demo13);}else if(waveView)wave12.refresh(state,waveLog(),plane12,demo12);else if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
+    if(page===2){if(jointView)jointUpdate();else if(fitView)fitUpdate();else if(driveView){drive13.refresh(state,driveLog(),event13,demo13);drive13.draw(state,demo13);}else if(waveView)wave12.refresh(state,waveLog(),plane12,demo12);else if(flowView)trace11.refresh(state,traceRecord(),demo11);else if(motionView){showMotion();if(expand)$('dynamics10').open=true;}else if(openingView)showOpening();else showMargins();}
     if(page===3&&sub===2)preview();
     if(restore)host.querySelector('.scroll').scrollTop=scroll;
  }
@@ -762,7 +767,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,fitView:page===2&&fitView,driveEvent:page===2&&driveView?event13:null,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,jointFace:page===2&&jointView?face15:null,fitView:page===2&&fitView,driveEvent:page===2&&driveView?event13:null,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
       const saved=JSON.stringify(file,null,2);
       if(new Blob([saved]).size>8000000){
         tell('This study exceeds 8 MB. Keep each original trace separately and shorten the pasted buffer around the period before saving.');return;
@@ -839,6 +844,18 @@ const ValveWorkspace = (() => {
          return x;
        });
     }
+    if(latest&&file.work.joints!==undefined){
+      check(Array.isArray(file.work.joints));
+      const seen=new Set();
+      fresh.joints=file.work.joints.map(r=>{
+        check(typeof r.key==='string'&&['cap','rear'].includes(r.face)&&!seen.has(r.key+'|'+r.face));
+        seen.add(r.key+'|'+r.face);
+        const z={key:r.key,face:r.face};
+        for(const [k,v] of Object.entries(r))if(k!=='key'&&k!=='face'){check(joint15.valid(k,v));z[k]=v;}
+        return z;
+      });
+    }
+    check(file.jointFace==null||latest&&['cap','rear'].includes(file.jointFace)&&file.page===2&&!file.fitView&&file.driveEvent==null&&file.wavePlane==null&&!file.flowView&&file.motion==null&&file.openingPort==null);
     if(latest&&file.work.fits!==undefined){
       check(Array.isArray(file.work.fits));
       const seen=new Set();
@@ -906,6 +923,7 @@ const ValveWorkspace = (() => {
       file.motion.length===2&&at(file.motion[0],12)&&at(file.motion[1],5));
     demand(pump);
     if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
+    jointView=file.jointFace!=null;face15=file.jointFace??'cap';demo15=false;
     fitView=file.fitView===true;demo14=false;pick14=0;
     driveView=file.driveEvent!=null;event13=file.driveEvent??0;demo13=false;
     waveView=file.wavePlane!=null;plane12=file.wavePlane||'PH';demo12=false;
@@ -922,6 +940,7 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='export15'){jointUpdate(demo15?'Example':slots[slot]);return;}
     if(cmd==='export14'){fitUpdate(demo14?'Example':slots[slot]);return;}
     if(cmd.startsWith('fitPick14_')){pick14=n;fitUpdate();return;}
     if(cmd==='export13'){
@@ -944,7 +963,17 @@ const ValveWorkspace = (() => {
     if(cmd.startsWith('page')||['motion9','open8','accept','demand8','wave12','flow11','drive13'].includes(cmd)||cmd.startsWith('jump9_')){
        fitView=false;demo14=false;
     }
-    if(cmd==='fit14'||cmd==='demo14'){
+    if(cmd.startsWith('page')||['motion9','open8','accept','demand8','wave12','flow11','drive13','fit14'].includes(cmd)||cmd.startsWith('jump9_')){
+       jointView=false;demo15=false;
+    }
+    if(['joint15','demo15','cap15','rear15'].includes(cmd)){
+       page=2;motionView=false;openingView=false;flowView=false;waveView=false;driveView=false;fitView=false;
+       demo11=false;demo12=false;demo13=false;demo14=false;jointView=true;
+       if(cmd==='demo15')demo15=!demo15;
+       if(cmd==='joint15'){demo15=false;face15='cap';}
+       if(cmd==='cap15'||cmd==='rear15')face15=cmd==='cap15'?'cap':'rear';
+    }
+    else if(cmd==='fit14'||cmd==='demo14'){
        page=2;motionView=false;openingView=false;flowView=false;waveView=false;driveView=false;
        demo11=false;demo12=false;demo13=false;fitView=true;demo14=cmd==='demo14'&&!demo14;
        pick14=demo14?2:0;cond14='warm';
@@ -1002,6 +1031,15 @@ const ValveWorkspace = (() => {
  function edit(el){
     const [key,i,k]=el.dataset.vkey.split('.'),v=el.value;
     const s=current();
+    if(key==='joint'){
+       if(!jointView||demo15)return;
+       const next=el.validity.valid?v:'';
+       if(!joint15.valid(i,next))return;
+       let r=jointRecord();
+       if(!r){r={key:trialKey(),face:face15};work.joints.push(r);}
+       r[i]=next;jointUpdate();
+       return;
+    }
     if(key==='fit'){
        if(!fitView)return;
        const next=el.validity.valid?v:'';

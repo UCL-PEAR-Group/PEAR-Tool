@@ -1,10 +1,73 @@
 # V2 piston pump · visual prototype handler
 
-**Study 14 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 15 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
-**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Joint integrity · Study 15
+
+**S09 remains open.** Keep six purchased through-bolts as the baseline for comparison. Confirm the seal, supports and actual torque–tension behaviour before fixing the hole pattern. Motor torque stays with S07. The procedure follows the working derivation §2.53.7, F2.640–642, and PEAR_Valve_Duty_and_Bore.pdf §2.56.23–24, p. 262. The equations below extend these checks to one end of the pump. They do not change the rolling equation numbers.
+
+### Use the worksheet
+
+Open **Valves → Port duty → Joint → Worked example**. Switch between the cap and rod faces. The example is separate from the left controls and all saved inputs. Choose **Return to my data** to enter your own case. The data key includes face, build, installed configuration and pump settings. Keep a saved study per drawing revision. Open study restores older files without joint records. **Results · CSV** includes the inputs, signed forces and unresolved checks for this face. **Download study** retains both faces. Neither action changes eligibility.
+
+1. Give every pressure and load case a unique name. Enter e.g. `Load A,40,0,1.2,0` for 40 kPa gauge, zero additional outward axial force in N and simultaneous overturning moments of 1.2 and 0 N m. Positive z is outward on the face being viewed. With x right and y up, use the right-hand rule. Do not sum opposed end thrusts on common ties. Determine the equilibrium of the supports, barrel and both heads at the same instant for coupled stacks.
+2. Enter worst-case dimensions. To link the two port centres, set explicit radii in Faceplates, e.g. `30,26,26,180`. Here the inlet is 30° anticlockwise from x, both radii are 26 mm, and the outlet is a further 180° round. In Joint specify the S08 depth name, extra tool gap and minimum actual ID in mm. The worksheet checks both axes against every saved layer and adds the selected layer's envelopes. Supply extra service circles as x, y, diameter, gap in mm. Check each affected depth separately. An assumed opposed layout without fixed centres cannot establish drawing clearance.
+3. Enter the clamp and material information. Use zero explicitly for an established zero. Blank data stay open. Keep load and resistance factors, thermal movement, seating losses, uncertainty and tool repeatability in a traceable budget. Count each effect once. Change in pressure or support can change load sharing and seating force. Repeat with new bounds when a single set cannot span every row.
+
+### Pressure thrust and bolt spacing
+
+Let p be the local inside minus outside pressure in kPa, Dₛ the effective pressure diameter, dᵣ the excluded diameter and Fₑ the additional axial load. Dimensions are mm and forces N. The pressure resultant is pπ(Dₛ² − dᵣ²)/4000. This follows from the projected wetted area with reaction paths closed. Use the rod exclusion only when its thrust bypasses the plate. Include fitting reactions and eccentric loads once. Check whether pressure reaches the outboard seal contact. The cylinder ID, pressure diameter and groove OD are distinct inputs.
+
+For n equally spaced stations at (xᵢ,yᵢ) on radius R, assign the rigid seated flange equal local axial stiffness. The signed force at each sector is
+
+**qᵢ = (pressure resultant + Fₑ)/n + 2000(Mₓ yᵢ − Mᵧ xᵢ)/(n R²)**.
+
+The three resultant checks are Σqᵢ = applied force, Σyᵢqᵢ = 1000Mₓ and −Σxᵢqᵢ = 1000Mᵧ for moments in N m. Neither prying nor a partially separated joint is represented. Across every sector and case let q be the largest positive demand and u the largest magnitude of compression, using zero when absent.
+
+For clearance hole diameter h, protected OD I, plate OD O, minimum web w and pitch circle diameter B, direct geometry gives
+
+**max[I + h + 2w, (h + w)/sin(π/n)] ≤ B ≤ O − h − 2w**.
+
+The [pattern model](valves/pattern.js) also checks tool-to-port separation. For service in a confined annulus compare tool radius with both radial clearances. A free overhang is possible at an exposed depth. Inspect counterbores, recessed heads, washers, opposite-end nuts, valve withdrawal and actual tool profiles before deciding.
+
+### Why a preload range can give no torque setting
+
+Take the residual seat demand S, initial preload F, allowable axial load A, maximum load loss L and gain G in N per bolt. The fraction C of an outward sector load added to bolt tension includes the load introduction path and stiffness. Require C between Cₗ and Cₕ. A representative lower bound of zero gives no credit for load sharing when checking loss of clamp. From the still-seated linear model,
+
+- Fmin = L + max[S + (1 − Cₗ)q, Cₕu]. Check for positive bolt tension under compression.
+- Fmax = A − G − Cₕq. Check bearing, shear, transverse slip, thread pull-out, torsion at installation, bending and fatigue independently.
+- With effective torque T = KFd/1000 in N m, nominal thread diameter d in mm, nut factor K and fractional torque error e, the common setting must be above Kmax d Fmin / [1000(1 − e)] and below Kmin d Fmax / [1000(1 + e)]. Intersect all cases. An equality gives no working margin. Account separately for prevailing torque and its uncertainty.
+
+For the worked example at 300 mmHg the 90 mm pressure diameter gives 254.45 N cap thrust. The signed 1.2 N m moment raises peak demand from 42.41 to 48.71 N. A 528.71–845.39 N initial preload range survives. At K = 0.15–0.22 and ±5% effective torque scatter the lower setting exceeds the upper by 8.34 mN m. The critical Kmax/Kmin ratio is 1.4467 against the assumed 1.4667. Trial the actual stack before changing bolt count. Do not rely on more decimal places on a wrench. See [preload model](valves/clamp.js).
+
+### Plate, tube and static seal
+
+For a solid thin circular disc set P = |p|/1000 in MPa. Let a be continuous support radius, t net thickness, E modulus in MPa and ν Poisson ratio. For uniform differential pressure the small-deflection [disc references](valves/plate.js) give centre motion w₀ = 3Pa⁴ f / (16Et³) and peak absolute principal bending stress σ = 3P(a/t)² g / 8.
+
+| Edge | f | g |
+|---|---|---|
+| Clamped | 1 − ν² | 2 |
+| Simply supported | (1 − ν)(5 + ν) | max(3 + ν, 2 − 2ν) |
+
+For given limits, required net thickness is the larger of t(w₀/wLimit)^(1/3) and t(σ/σLimit)^(1/2). Recheck small t/a and w₀/t. Neither reference establishes local deflection or strength for a drilled, bolted plate. For a long uniform barrel of OD Bₒ and ID D with zero external gauge, Lamé radial equilibrium gives bore hoop stress (p/1000)(Bₒ² + D²)/(Bₒ² − D²) MPa. Check end loads, clamping strain, non-circularity, creep, chemical exposure and suction instability separately.
+
+Use conditioned static ring sections cMin to cMax and closed gland heights hMin to hMax. With fractional squeeze s = 1 − h/c the largest allowed local opening is cMin(1 − sMin) − hMax. Closure by squeeze is hMin − cMax(1 − sMax). For an ideal rectangular groove of minimum width W with equal ring and groove circumferences, subtract πcMax²/(4W × maximum fill fraction) from hMin for a separate closure limit. In the example this reduces the available 59 µm to 36.75 µm. Include stretch, swell, thermal changes, corner radii and tolerances in the actual occupied and available volumes. The static face seal is separate from the moving seal in Study 14.
+
+### Verification, evidence and next decision · 21 December 2026
+
+The [combined worksheet](valves/joint.js) uses the S08 76 mm bore trial and a separate synthetic 96 mm barrel OD, 90 mm effective pressure diameter and 124 mm plate OD. The old six circles on a 38 mm radius were access examples only. All pressure levels are sizing probes from PDS_Pump.pdf, pp. 1, 3, 5. An outlet peak cannot establish the local pressure under blockage or delayed closing. Confirm all component ratings, protection, uncertainty and approved test conditions before pressurisation. No proof pressure or installation torque follows.
+
+Run `python3 valves/joint_report.py /tmp/pear-joint` with NumPy, Matplotlib and Node. The independent SI solution uses least-squares force equilibrium, plate curvatures and all limiting torque corners. The eight face/load comparisons include a zero-pressure check with the applied moment retained. Browser checks include the linked S08 axes, missing data, save, restore, case separation, chart and CSV. Verification is numerical only.
+
+- [MIT 2.080J, lecture 7, equations 7.24–34](https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/f8fd2ad49d100766335b4e129a8a4791_MIT2_080JF13_Lecture7.pdf#page=3) and [McPherson, Ramberg and Levy, NACA TN 848, p. 1](https://ntrs.nasa.gov/api/citations/19930084884/downloads/19930084884.pdf#page=3) provide the disc model and tests on continuously clamped plates. [Okorn et al., Metals 2021, 11, 449](https://doi.org/10.3390/met11030449) demonstrate why eccentric flange loading requires independent bending and fatigue checks.
+- [NASA-STD-5020B, §4.3, §4.4.3 and appendices A.2, A.4, A.11](https://standards.nasa.gov/system/files/tmp/2025%20-01-05%20NASA-STD-5020B%20Final%20-Revalidated.pdf) informs the uncertainty model, including its limitation for sealed joints. [ISO 16047:2005](https://www.iso.org/standard/27788.html) identifies the torque/clamp test scope. Check material applicability before selecting a method. No standards compliance is claimed.
+- [Parker ORD 5700, §3.7 and chart 4-3](https://www.parker.com/content/dam/Parker-com/Literature/O-Ring-Division-Literature/ORD-5700.pdf#page=98) provides starting guidance for static glands. The example uses rounded trial dimensions. [Persson, Tribology Letters 2022, 70, 31](https://doi.org/10.1007/s11249-022-01573-8) explains the dependence on contact and surface texture. Retained clamp alone cannot verify leakage.
+- **Before narrowing the pattern**, collect supplier drawings, proof ratings, bearing and thread limits, finishes and the complete stack. Compare repeat torque–preload measurements before and after conditioning. Map local face opening between and beside bolts, barrel ID, rod offset, leakage and drag through the duty. Calibrate on separate assemblies from those used for validation. Return distortion to S08, drive demand to S07 and compatibility evidence to S10.
+
 
 ## Faceplates, seal fit and cylinder ID · Study 14
 
@@ -597,6 +660,10 @@ node valves/drive.test.cjs
 node valves/radial.test.cjs
 node valves/obstacles.test.cjs
 node valves/fit.test.cjs
+node valves/pattern.test.cjs
+node valves/plate.test.cjs
+node valves/clamp.test.cjs
+node valves/joint.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

@@ -84,6 +84,12 @@ def models():
         chart.update_layout(height=253, margin=dict(t=69))
         chart.update_layout(legend=dict(y=1.19, x=.5))
         figs[key] = chart
+    joint = figure("Effective torque limits", "N m", [0, 1],
+                   [("Required minimum", [0, 0], TEAL), ("Permitted maximum", [0, 0], COPPER)],
+                   band=False)
+    joint.update_xaxes(title_text="Peak separating demand per bolt (N)")
+    joint.update_layout(height=275, margin=dict(t=78), legend=dict(y=1.17))
+    figs["joint15"] = joint
     # Grouped floating bars encode actual radial bounds on a shared numeric axis.
     for key, title in [("cap14", "Cap plate"), ("rear14", "Rod plate")]:
         chart = go.Figure()

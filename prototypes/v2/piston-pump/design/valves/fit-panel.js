@@ -29,7 +29,7 @@ function ValveFitView({eb,btn,field,select,input,table,fmt,notice,csv,data}){
    const cases=demo?keys:['',...keys,'manual'];
    const chooser=field('Seal and bore allowances',select('fit.cond',x.cond||'',cases,cases.map(k=>k?label(k):'Select a condition'),'Seal and bore allowances'));
    const start=`<div class="row"><h3>Faceplate fit · S08</h3><span class="push"></span>
-     ${btn('page2','← Port duty',false,'link')+btn('demo14',demo?'Return to my data':'Worked example',demo)+btn('export14','Results · CSV')}</div>`;
+     ${btn('page2','← Port duty',false,'link')+btn('joint15','Joint →')+btn('demo14',demo?'Return to my data':'Worked example',demo)+btn('export14','Results · CSV')}</div>`;
    const mechanisms=`<details><summary>What to measure · all twelve mechanisms</summary>
      <p>Read each example with its mechanism source sheet. Enter worst installed envelopes from a controlled drawing. Keep the two-position selector excluded from this routing.</p>
      ${table(['Mechanism','Wet opening and movement','Outer envelope','Potential conflict and action','Source sheet'],data.interfaces.map((m,i)=>[
