@@ -14,7 +14,7 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
    let options=[];
    try{options=J.read(v.cases,5,'cases').map(z=>z.name);}catch{}
    const choices=field(names.test16,select('joint.test16',v.test16||'',['',...options],['Select one event',...options],names.test16));
-   return `<div class="row"><h3>Seal uniformity · S09</h3><span class="push"></span>${btn('back15','← Joint inputs')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
+   return `<div class="row"><h3>Seal uniformity · S09</h3><span class="push"></span>${btn('back15','← Joint inputs')+btn('bend17','Plate bending')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
     <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Viewed from outside · +x right · +y up</span></div>
     ${demo?notice('Constructed 300 mmHg example · 3,000 N total in service. Both faces have local valve axes at 30° and 210°. Each end is a separate illustration. All force patterns and motion readings are hypothetical.'):
     `<p>Use Joint inputs for the two face drawings and load cases. Use one simultaneous event here. Save a study before replacing an event. Use the reference and allowances from that drawing.</p>

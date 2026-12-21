@@ -1,10 +1,62 @@
 # V2 piston pump · visual prototype handler
 
-**Study 16 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 17 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Plate bending · Study 17
+
+**21 December 2026 · S09 remains open.** Carry the 0° six-bolt layout as a control and the 0° eight-bolt layout as the first alternative to check on the same stock. Study 15 found no common six-bolt tightening setting at its assumed 300 mmHg goal. Study 16 resolved rigid support pressure and signed gland movement. This calculation asks how much the spacing, valve cut and plate section change local flexibility. The equal-load comparison does not approve preload, torque, plate thickness, holes or a pressure rating. Retain §2.53.7 F2.640–642 as the separate load and contact checks. No rolling equation numbers change.
+
+### How to use the comparison
+
+Open **Valves → Port duty → Plate bending → Worked example**. Each end has a separate drawing record. **Return to my data** restores the selected build. Use **Joint inputs** for bore and tube OD, plate OD, bolt hole and pitch circle, starting angle, elastic modulus and Poisson ratio, groove OD and width. Enter the actual valve passage, counterbore, boss and stock dimensions in **Plate bending**. Installed service envelopes cannot establish machined diameters. Angles start on +x, increasing anticlockwise in each exterior view. Reconcile opposite faces in **Seal uniformity**. Each alternative keeps its starting angle when changing count. For a physical tie at cap angle θ the corresponding rod-end angle is 180° − θ. Re-enter the new pitch and both local orientations before using any two-face margin.
+
+**Results · CSV** exports inputs, all pitch results, sections and angular comparisons for this face. **Download study** stores both faces and the selected view. Example values stay separate. Keep raw measurements, uncertainty and the drawing revision externally. The handler compares one pair of identical opposed valves per face. With unequal cuts, different radii, non-opposed ports or a rod gland crossing the strip, replace this geometry before using its results.
+
+### Trial dimensions and model boundary
+
+| Quantity | Value and basis |
+| --- | --- |
+| Plate, barrel and bolts | Study 16 p. 1, all mm. Ø124 plate, Ø76/96 barrel, Ø110 pitch circle, Ø5.5 holes. Nominal screw start 0°. The plate extends 7 mm outside the bolt axis. |
+| Groove and strip | Study 15 and 16 radii 40.25–45 mm. Assume 2.64 mm groove cut independently of the closed height. Straighten each pitch at r = 42.625 mm. Compare an assumed coupled strip r = 12–52 mm with an isolated band at 38–48 mm. |
+| Port features | Study 16 axes at radius 26 mm and 30°/210°. Assume Ø16 through and Ø22 recess depth 3 mm. The Ø22 service circle alone gives no machining dimension. Add an optional integral Ø28 ring 2 mm above the dry face and outside the recess. |
+| Stock and material | Assume 8 mm gross stock or 10 mm with the same cuts. For the thicker plate the recess floor moves out by 2 mm from the wet datum. The boss keeps the original floor. Study 15 used a separate 4 mm net disc. E = 70,000 MPa and ν = 0.30 are illustrative. No alloy or temper selected. |
+| Loading | Uniform transverse q = 1 N/mm at the same radius over all pitches. Its integral around the circle is 267.82 N for both counts. This reference isolates flexibility. It does not represent pressure, loaded bolts, line reaction or their sum. |
+
+[Section calculation](valves/section17.js) · For each ray, let δ be the angular distance to the nearer port centre. For valve centre radius rᵥ and feature radius a, chord width is 2√(a² − rᵥ² sin²δ) when the ray intersects the circle, otherwise zero. The features must fit inside the strip. Partition solid material into rectangles with radial widths bⱼ, thicknesses hⱼ and centroid heights zⱼ from the wet face. The recess annulus excludes the through-hole and the boss excludes the recess. The groove removes material from the opposite surface.
+
+* A = Σ bⱼ hⱼ in mm² and z̄ = Σ bⱼ hⱼ zⱼ / A in mm.
+* I = Σ bⱼ hⱼ [hⱼ²/12 + (zⱼ − z̄)²] in mm⁴. Z = I / max(z̄ − z_min, z_max − z̄) in mm³.
+* The port section acts as if the separated ligaments share curvature. At a common moment, nominal extreme stress magnitude is |M|/Z. No local stress concentration, fatigue allowance or load redistribution is included.
+
+### Pitch calculation
+
+[Flexibility calculation](valves/flex17.js) · Let n be the hole count and L = 2πr/n in mm. A straight strip between screw angles is an idealisation of load transfer. Its width can be comparable with L and its end conditions are uncertain. It is neither a two-dimensional plate solution nor a bound on the real assembly. Compare free and fully restrained section rotations, with zero end translation in both. Let x run from 0 to L, u = x/L, and a and b be signed end moments in N mm.
+
+1. Equilibrium gives M = qx(L − x)/2 + a(1 − u) + bu and V = q(L/2 − x) + (b − a)/L. The two vertical reactions sum to qL.
+2. For isotropic material use G = E/[2(1 + ν)] in MPa. Use shear factor κ = 5/6 as a rectangular-section sensitivity assumption. Integrate twice the complementary energy J = ∫[M²/(EI) + V²/(κGA)] dx in N mm. The factor is uncalibrated for the drilled section.
+3. Free rotations give a = b = 0. For restrained rotations solve ∂J/∂a = ∂J/∂b = 0. In a linear elastic strip, twice the stored energy equals q times the integral of transverse movement. Therefore the pitch mean is J/(qL) mm. Compare the largest mean over all pitches separately for each restraint. The mean cannot locate or bound the largest local gap.
+4. Split integration at feature tangencies and use a cosine map with Gauss–Legendre quadrature. For uniform A and I, the means reduce to qL⁴/(120EI) or qL⁴/(720EI), respectively, plus qL²/(12κGA) in both. The shear term accounts for about 45% of the example restrained eight-bolt recessed result. A fourth-power spacing rule alone misses this contribution.
+5. To match the eight-bolt recessed reference, bisect the six-bolt stock interval from t to 2t. Hold the cut depths, radii and starting angle constant. Each radial section gains material as t increases, hence its area and centroidal I cannot decrease. Minimise over the same end moment fields. The largest mean cannot increase. Report a match only within this interval. It is a model equivalence, with no strength or sealing criterion applied.
+
+### Implications and follow-up
+
+Eight bolts on 8 mm stock reduce this metric by 54.6–66.5% relative to six recessed bolts. Six bolts on 10 mm stock give 40.9–48.2% reduction. The added boss gives 20.8–25.3%. These ranges compare two idealisations, without probabilistic meaning. At the port the boss increases I from 800 to 1,091 mm⁴ while Z falls from 196.5 to 190.7 mm³. Verify the fillet and hose moment before relying on reinforcement. For six bolts, rotating from 0° to 30° changes the free result from 0.541 to 0.365 µm but raises the restrained result from 0.0903 to 0.0930 µm. The Study 16 two-face tool reserve falls from 14.99 to 9.00 mm. Retain 0° pending measured restraint.
+
+The narrow control retains only the groove and excludes all valve features, including any boss material over the band. Its six-bolt means are about 3–4 times the wider recessed strip. The direct groove band is untouched by the assumed recess. Sensitivity to effective width and end rotation prevents an absolute opening prediction. Both models omit radial plate action over the 12.375 mm bolt-to-seal radius offset, the 7 mm overhang, bolt bearing, twist, contact redistribution, actual port fitting loads, barrel creep and the moving rod seal. Do not add the strip mean to the Study 15 disc centre displacement or apply it against the Study 16 signed gap limits.
+
+**Review trigger.** Confirm boss, tool and valve installation depths including thread engagement and the rod gland. Test representative six- and eight-hole plates at matched measured total retained tension, only within an approved common load range. Keep stock, material, ring, barrel, hose support and fluid history fixed. Map relative gland height and outer edge movement at bolt angles, midpoints, both valve axes and recess boundaries. Record bolt tensions and per-face differential pressure synchronously. Repeat after disassembly, soak and cycling. Use a calibration assembly for support identification, then reserve independent plates and loading cases for validation. Revisit width assumptions if the measured order changes or a local opening occurs. A zero visible leak check and quantified detection limit remain separate.
+
+### Evidence and numerical verification
+
+* [Dym, complementary energy, Eqs. 27–29](https://pages.hmc.edu/dym/18-JAM2010CastiglianoExtended.pdf#page=3) supplies the beam equilibrium and shear/bending terms. [Michigan State, p. 5](https://www.egr.msu.edu/classes/me471/thompson/handout/class09_2005S_Castigliano.pdf#page=5) gives the rectangular shear term. These do not determine an effective width for a valve plate.
+* [Abid & Nash, §6.2.2, Fig. 6](https://doi.org/10.1016/j.ijpvp.2003.11.012) show reduced bore-edge opening with greater thickness on three metal flange profiles. Axisymmetry excludes discrete bolt effects. [Huang & Liu, Table 2](https://www.yijunliu.com/Publications/2013/Plate_Bending_Fast_Multipole_BEM.pdf#page=9) compare perforated-plate stiffness. Their square plate results supply no PEAR coefficient.
+* [Kirstein et al., conclusions](https://nvlpubs.nist.gov/nistpubs/jres/70C/jresv70Cn4p227_A1b.pdf#page=18) found measurable restraint from the material outside a support circle. The point-supported intact discs differ from a clamped barrel joint.
+* The independent [Python check](valves/flex_check.py) uses signed area moments and weighted least squares. The handler uses disjoint positive rectangles and two stationary equations. Compare all 70 pitches at both restraints, end moments, shear terms and exact constant-section limits. Doubling integration order from 16 to 32 changed the example means by less than 10⁻⁹ µm. This checks numerical integration only. Generate data and [Matplotlib figures](valves/flex_report.py) with the commands below.
+
 
 ## Seal uniformity · Study 16
 
@@ -718,6 +770,10 @@ node valves/joint.test.cjs
 node valves/clock.test.cjs
 node valves/contact.test.cjs
 node valves/sealmap.test.cjs
+node valves/section17.test.cjs
+python3 valves/flex_check.py /tmp/pear-flex
+node valves/flex17.test.cjs /tmp/pear-flex/flex.csv
+python3 valves/flex_report.py /tmp/pear-flex
 python3 valves/clock_report.py /tmp/pear-seat
 python3 valves/contact_report.py /tmp/pear-seat
 python3 valves/build.py

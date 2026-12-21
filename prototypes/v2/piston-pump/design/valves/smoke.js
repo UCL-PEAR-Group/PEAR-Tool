@@ -259,6 +259,11 @@
     await plotted('demo16').plotTask;
     check(plotted('demo16').data[0].x.length===181&&plotted('demo16').querySelectorAll('path.js-line').length>=3,'Land plot');
     press('export15');check(file.includes('Study 16')&&file.includes('Motion bound')&&file.includes('Shift 25 N'),'Seal CSV');
+    press('bend17');
+    check(get8('flexResults17').includes('11.61 mm')&&get8('flexResults17').includes('0.5410'),'Stock match and mean');
+    await plotted('flex17').plotTask;
+    check(plotted('flex17').data[0].x.length>360&&plotted('flex17').querySelectorAll('path.js-line').length>=4,'Section plot');
+    press('export15');check(file.includes('Study 17')&&file.includes('Boss I')&&file.includes('Matching stock'),'Strip CSV');
     press('back15');
     press('rear15');check(get8('jointResults15').includes('252.438'),'Separate rear exclusion');
     press('export15');check(file.includes('Constructed')&&file.includes('300 mmHg')&&file.includes('Width mN m'),'Joint CSV');
@@ -292,6 +297,16 @@
     press('save');const f16=JSON.parse(file);press('rear15');check(!field('joint.raw16').value,'Independent maps');
     await restore(f16);check(field('joint.U16').value==='1'&&field('joint.test16').value==='P','Read seal event');
     await restore({...f16,seatView:2});check(text().includes('Study unchanged'),'Guard map view');
+    press('back15');
+    set('joint.E',70000);set('joint.nu',.3);
+    press('page2');press('flex17');check(!field('joint.t17').value,'Section example isolated');
+    for(const [k,v] of Object.entries({inner:12,outer:52,t:8,thick:10,k:.83333333333,gDepth:2.64,portR:26,portDeg:30,hole:16,recess:22,cut:3,boss:28,rise:2}))set('joint.'+k+'17',v);
+    check(get8('flexResults17').includes('0.5410'),'Entered pitch');
+    set('joint.cut17',8);check(get8('flexResults17').includes('positive stock'),'Invalid section');
+    set('joint.cut17',3);
+    press('save');const f17=JSON.parse(file);press('rear15');check(!field('joint.t17').value,'Separate strips');
+    await restore(f17);check(field('joint.boss17').value==='28'&&get8('flexResults17').includes('0.5410'),'Restore strip');
+    await restore({...f17,seatView:true});check(text().includes('Study unchanged'),'Reject clashing views');
     press('page2');
     await restore(flowDoc);check(field('sig.raw').value===raw11,'Open old trace study');
     press('page2');press('motion9');

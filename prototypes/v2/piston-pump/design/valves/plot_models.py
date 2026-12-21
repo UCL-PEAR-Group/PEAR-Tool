@@ -99,6 +99,14 @@ def models():
         chart.update_xaxes(title_text="Local angle (degrees)", dtick=45, hoverformat=".0f")
         chart.update_yaxes(zeroline=True,zerolinewidth=1.5,zerolinecolor=INK)
         figs[key]=chart
+    series = [(label, [0, 0], colour) for label, colour in [
+        ("Through", INK), ("Recessed", COPPER), ("Thicker", "#546B95"), ("Boss", TEAL)]]
+    chart = figure("Second moment about the radial axis", "mm⁴", [0, 360], series, marks=0, band=False)
+    for trace, dash in zip(chart.data, ["dot", "solid", "dash", "solid"]):
+        trace.line.dash = dash
+    chart.update_layout(height=307, margin=dict(t=82), legend=dict(y=1.18))
+    chart.update_xaxes(title_text="Local angle (degrees)", dtick=45, hoverformat=".1f")
+    figs["flex17"] = chart
     # Grouped floating bars encode actual radial bounds on a shared numeric axis.
     for key, title in [("cap14", "Cap plate"), ("rear14", "Rod plate")]:
         chart = go.Figure()

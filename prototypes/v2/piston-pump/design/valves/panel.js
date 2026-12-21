@@ -544,14 +544,17 @@ const ValveWorkspace = (() => {
  const fitUpdate=(save=null)=>fit14.refresh(state,fitRecord()||{},demo14,cond14,pick14,save);
  const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv});
  const seat16=ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},joint15.resolve);
- const validJoint=(k,v)=>joint15.valid(k,v)||seat16.valid(k,v);
+ const flex17=ValveFlexView({eb,btn,field,input,table,fmt,notice,csv});
+ let flexView=false;
+ const jointPage=()=>flexView?flex17:seatView?seat16:joint15;
+ const validJoint=(k,v)=>joint15.valid(k,v)||seat16.valid(k,v)||flex17.valid(k,v);
  let seatView=false;
  let jointView=false,demo15=false,face15='cap';
  const jointRecord=()=>work.joints.find(r=>r.key===trialKey()&&r.face===face15);
- const jointUpdate=(save=null)=>(seatView?seat16:joint15).refresh(jointRecord()||{},demo15,face15,save,fitRecord(),
+ const jointUpdate=(save=null)=>jointPage().refresh(jointRecord()||{},demo15,face15,save,fitRecord(),
    work.joints.find(r=>r.key===trialKey()&&r.face!==face15)||{});
  function dutyPanel(d) {
-    if(jointView)return (demo15?'':slotNav())+(seatView?seat16:joint15).panel(jointRecord()||{},demo15,face15,fitRecord());
+    if(jointView)return (demo15?'':slotNav())+jointPage().panel(jointRecord()||{},demo15,face15,fitRecord());
     if(fitView)return (demo14?'':slotNav())+fit14.panel(state,fitRecord()||{},demo14,cond14,current(),record());
     if(driveView)return (demo13?'':slotNav())+drive13.panel(state,driveLog(),event13,demo13);
     if(waveView)return (demo12?'':slotNav())+wave12.panel(state,waveLog(),plane12,demo12);
@@ -559,7 +562,7 @@ const ValveWorkspace = (() => {
     if(motionView)return slotNav()+motionPanel(d);
     if(openingView)return slotNav()+openingPanel(d);
     const set=current(),rec=record(),saved=set.records.length;
-    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')} ${btn('drive13','Drive load →')} ${btn('fit14','Faceplates →')} ${btn('joint15','Joint →')} ${btn('uniform16','Seal uniformity →')}</div>
+    return slotNav()+`<div class="row"><h3>Physical port demand · ${modes[state.mode]}</h3><span class="push"></span>${btn('open8','Pressure & opening →',false,'primary')} ${btn('motion9','Mechanism opening →')} ${btn('flow11','Reverse flow →')} ${btn('wave12','Waveforms →')} ${btn('drive13','Drive load →')} ${btn('fit14','Faceplates →')} ${btn('joint15','Joint →')} ${btn('uniform16','Seal uniformity →')} ${btn('flex17','Plate bending →')}</div>
       <p>CI and CO stay on the cap. RI and RO stay at the rod. Stage labels follow the hoses. Swept volumes use the current delivery ratios. These are geometric requirements under the viewer’s quintic law.</p>
       ${table(['Physical port','Stage','Element','Move','Swept mL','Window ms','Move mean L/min','Peak L/min'],d.rows.map((v,i)=>
        [ports[i],v?.stage||'—',eb(spec(set.ports[i].id)?.name||'—'),v?.phase||'Vented',fmt(v?.ml),fmt(v?.ms,1),fmt(v?.mean),'<b>'+fmt(v?.peak)+'</b>']))}
@@ -771,7 +774,7 @@ const ValveWorkspace = (() => {
     if(cmd==='load'){$('studyFile').click();return;}
     if(cmd==='save'){
       const file={format:'PEAR-valves-3',catalogue:'2026-12-20.3',time:new Date().toISOString(),
-        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,seatView:page===2&&jointView&&seatView,jointFace:page===2&&jointView?face15:null,fitView:page===2&&fitView,driveEvent:page===2&&driveView?event13:null,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
+        pump:exportCase(state),slot,index,page,stage,sub,overview,hydroView,flexView:page===2&&jointView&&flexView,seatView:page===2&&jointView&&seatView,jointFace:page===2&&jointView?face15:null,fitView:page===2&&fitView,driveEvent:page===2&&driveView?event13:null,wavePlane:page===2&&waveView?plane12:null,flowView:page===2&&flowView,motion:page===2&&motionView?[modelIndex,eventIndex]:null,openingPort:page===2&&(openingView||motionView)?openingPort:null,work};
       const saved=JSON.stringify(file,null,2);
       if(new Blob([saved]).size>8000000){
         tell('This study exceeds 8 MB. Keep each original trace separately and shorten the pasted buffer around the period before saving.');return;
@@ -859,6 +862,7 @@ const ValveWorkspace = (() => {
         return z;
       });
     }
+    check(file.flexView==null||file.flexView===false||file.flexView===true&&file.jointFace!=null&&!file.seatView);
     check(file.seatView==null||file.seatView===false||file.seatView===true&&file.jointFace!=null);
     check(file.jointFace==null||latest&&['cap','rear'].includes(file.jointFace)&&file.page===2&&!file.fitView&&file.driveEvent==null&&file.wavePlane==null&&!file.flowView&&file.motion==null&&file.openingPort==null);
     if(latest&&file.work.fits!==undefined){
@@ -928,7 +932,7 @@ const ValveWorkspace = (() => {
       file.motion.length===2&&at(file.motion[0],12)&&at(file.motion[1],5));
     demand(pump);
     if(file.openingPort!=null)check(at(file.openingPort,4)&&O8.applicable(pump.mode,file.openingPort));
-    seatView=file.seatView===true;jointView=file.jointFace!=null;face15=file.jointFace??'cap';demo15=false;
+    flexView=file.flexView===true;seatView=file.seatView===true;jointView=file.jointFace!=null;face15=file.jointFace??'cap';demo15=false;
     fitView=file.fitView===true;demo14=false;pick14=0;
     driveView=file.driveEvent!=null;event13=file.driveEvent??0;demo13=false;
     waveView=file.wavePlane!=null;plane12=file.wavePlane||'PH';demo12=false;
@@ -971,11 +975,15 @@ const ValveWorkspace = (() => {
     if(cmd.startsWith('page')||['motion9','open8','accept','demand8','wave12','flow11','drive13','fit14'].includes(cmd)||cmd.startsWith('jump9_')){
        jointView=false;demo15=false;
     }
-    if(['joint15','demo15','cap15','rear15','back15','seat16','uniform16'].includes(cmd)){
+    if(['joint15','demo15','cap15','rear15','back15','seat16','uniform16','flex17','bend17'].includes(cmd)){
        page=2;motionView=false;openingView=false;flowView=false;waveView=false;driveView=false;fitView=false;
        demo11=false;demo12=false;demo13=false;demo14=false;jointView=true;
        if(cmd==='demo15')demo15=!demo15;
-       if(cmd==='joint15'||cmd==='uniform16'){demo15=false;face15='cap';}
+       if(cmd==='joint15'||cmd==='uniform16'||cmd==='flex17'){demo15=false;face15='cap';}
+       if(!['cap15','rear15','demo15'].includes(cmd)){
+         flexView=cmd==='flex17'||cmd==='bend17';
+         if(flexView)seatView=false;
+       }
        if(cmd==='joint15'||cmd==='back15')seatView=false;
        if(cmd==='seat16'||cmd==='uniform16')seatView=true;
        if(cmd==='cap15'||cmd==='rear15')face15=cmd==='cap15'?'cap':'rear';
