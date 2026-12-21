@@ -1,0 +1,149 @@
+{
+  "source": {
+    "archive": "PEAR_Bore_Screen.zip",
+    "archiveSHA256": "de7fb21bde8376e05bb230c78db07840e8710be0afc1cd5287bb79f35fe137ba",
+    "file": "results/ring_intervals.csv",
+    "sha256": "b381cc0b19f8900938119eec2533363344160b20a51885c6b3d61ff38720d1ac",
+    "method": [
+      "README.md · Fit model",
+      "fit.py · catalogue, Fit, land, root_bands and bands",
+      "compare.py · runs, dump and run",
+      "pear_gland.py · Gland and screen"
+    ],
+    "sizeBasis": "Trelleborg O-Ring, June 2024, pp. 83–84 and 117, as transcribed in fit.py.",
+    "rows": 120,
+    "valves": "Pending"
+  },
+  "assumptions": {
+    "reference": 37,
+    "ap": 50,
+    "ab": 11.9,
+    "plunger": "PEEK",
+    "bore": "17-4 PH H1150 expansion proxy",
+    "units": "Dimensions and nominal bore intervals in mm at 37 °C. Temperatures in °C. Expansion coefficients ap and ab in µm/(m K).",
+    "definition": "ID and c are the free ring ID and section. W is groove width. The t terms are bilateral half-tolerances. D, L and G are bore, land and groove-root diameters. The offset e is radial. The limit is the maximum trial radial gap.",
+    "conditioning": "Equal component temperatures. Apply thermal expansion before tolerances. Vols are assumed isotropic free volume changes at each temperature. No separate elastomer thermal model.",
+    "rings": 1,
+    "shoreA": 70,
+    "rim": 16,
+    "tRim": 0.05,
+    "fillet": 0.6,
+    "tFillet": 0.05,
+    "tW": 0.05,
+    "tCentre": 0.05,
+    "minEdge": 2,
+    "stretch": [
+      0.02,
+      0.05
+    ],
+    "squeeze": [
+      0.12,
+      0.21
+    ],
+    "maxFill": 0.85,
+    "minGapStrict": 0,
+    "reserve": 0,
+    "rootGrid": 0.0001,
+    "scope": "Conditional nominal ID bands before valve, stock, stroke, drive or assembly checks. Each case permits reselecting land and root. Use the stated material and tolerance envelope only.",
+    "limits": "Null means no overlap on the source grid. Bounds are rounded to eight decimal places. Treat endpoints and isolated contact as unresolved. Recheck all rounded drawing dimensions, including both lands. The upper land bound is strict. The cold OR3006300 interval ends at vanishing land latitude.",
+    "verification": "Fit data are transcribed from the source CSV. No installed capacity, practical reserve, compound qualification, stock or supplier approval is inferred."
+  },
+  "cases": {
+    "warm": {
+      "label": "Warm",
+      "temps": [
+        36,
+        37,
+        38
+      ],
+      "tD": 0.02,
+      "tL": 0.02,
+      "tG": 0.02,
+      "e": 0.015,
+      "vols": [
+        0
+      ]
+    },
+    "cold": {
+      "label": "Cold start",
+      "temps": [
+        23,
+        36,
+        37,
+        38
+      ],
+      "tD": 0.02,
+      "tL": 0.02,
+      "tG": 0.02,
+      "e": 0.015,
+      "vols": [
+        0
+      ]
+    },
+    "aligned": {
+      "label": "Cold start, lower offset",
+      "temps": [
+        23,
+        36,
+        37,
+        38
+      ],
+      "tD": 0.02,
+      "tL": 0.02,
+      "tG": 0.02,
+      "e": 0.01,
+      "vols": [
+        0
+      ]
+    },
+    "swell": {
+      "label": "Cold start, tighter tolerances and swell",
+      "temps": [
+        23,
+        36,
+        37,
+        38
+      ],
+      "tD": 0.015,
+      "tL": 0.015,
+      "tG": 0.015,
+      "e": 0.01,
+      "vols": [
+        0,
+        0.02
+      ]
+    }
+  },
+  "rings": [
+    {"id":"OR3004800","ID":48.0,"tID":0.47,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[54.3311344,54.76017191],"cold":[54.36122312,54.73811715],"aligned":[54.35122324,54.74811882],"swell":null},
+    {"id":"OR3004900","ID":49.0,"tID":0.47,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[55.35127012,55.81003463],"cold":[55.38196302,55.78745979],"aligned":[55.37196314,55.79746145],"swell":[55.72313409,55.81246065]},
+    {"id":"OR3005000","ID":50.0,"tID":0.48,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[56.38151275,56.84949204],"cold":[56.41290371,56.82640225],"aligned":[56.40290383,56.83640392],"swell":null},
+    {"id":"OR3005200","ID":52.0,"tID":0.49,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[58.43189109,58.9387176],"cold":[58.46467813,58.91459284],"aligned":[58.45467825,58.9245945],"swell":null},
+    {"id":"OR3005400","ID":54.0,"tID":0.51,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[60.49246982,61.017538],"cold":[60.5265594,60.9923834],"aligned":[60.51655952,61.00238506],"swell":null},
+    {"id":"OR3005500","ID":55.0,"tID":0.52,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[61.52280629,62.05699565],"cold":[61.55749996,62.0313261],"aligned":[61.54750008,62.04132777],"swell":null},
+    {"id":"OR3005700","ID":57.0,"tID":0.53,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[63.57318469,64.14631575],"cold":[63.6092747,64.11961116],"aligned":[63.59927482,64.12961283],"swell":null},
+    {"id":"OR3005800","ID":58.0,"tID":0.54,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[64.60342683,65.18567845],"cold":[64.64021523,65.15845897],"aligned":[64.63021535,65.16846063],"swell":null},
+    {"id":"OR3005900","ID":59.0,"tID":0.54,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[65.62356307,66.23563588],"cold":[65.66095495,66.20789624],"aligned":[65.65095507,66.21789791],"swell":null},
+    {"id":"OR3006000","ID":60.0,"tID":0.55,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[66.65380511,67.2749985],"cold":[66.69189541,67.24674397],"aligned":[66.68189553,67.25674564],"swell":null},
+    {"id":"OR3006200","ID":62.0,"tID":0.56,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[68.70418337,69.36431857],"cold":[68.74367043,69.335029],"aligned":[68.73367055,69.34503066],"swell":null},
+    {"id":"OR3006300","ID":63.0,"tID":0.57,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[69.73452019,70.4037766],"cold":[69.77461086,70.08661417],"aligned":[69.76461098,70.38397374],"swell":null},
+    {"id":"OR3006500","ID":65.0,"tID":0.58,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[71.78489852,72.49309677],"cold":null,"aligned":[71.816291,72.47225886],"swell":null},
+    {"id":"OR3006900","ID":69.0,"tID":0.61,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[75.89585555,76.66123757],"cold":null,"aligned":[75.92994691,76.63833477],"swell":null},
+    {"id":"OR3007000","ID":70.0,"tID":0.62,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[76.92619263,77.70059989],"cold":null,"aligned":[76.9608872,77.67718219],"swell":null},
+    {"id":"OR3007500","ID":75.0,"tID":0.65,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[82.05719081,82.91860238],"cold":null,"aligned":[82.09528268,82.89259969],"swell":null},
+    {"id":"OR3009000","ID":90.0,"tID":0.76,"c":3.0,"tc":0.09,"W":4.1,"limit":0.09,"warm":[97.47077731,98.55180358],"cold":null,"aligned":[97.5188705,98.51805616],"swell":null},
+    {"id":"ORAR00226","ID":50.39,"tID":0.48,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[57.61770142,58.14307343],"cold":[57.64902057,58.12025761],"aligned":[57.63902069,58.13025927],"swell":[58.00523934,58.1452585]},
+    {"id":"ORAR00227","ID":53.57,"tID":0.51,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[60.89222367,61.45034306],"cold":[60.9256452,61.42588884],"aligned":[60.91564532,61.43589051],"swell":[61.30356485,61.45088972]},
+    {"id":"ORAR00228","ID":56.74,"tID":0.53,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[64.14634535,64.75751903],"cold":[64.18186815,64.73142646],"aligned":[64.17186827,64.74142812],"swell":[64.58129285,64.75642733]},
+    {"id":"ORAR00229","ID":59.92,"tID":0.55,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[67.41057394,68.07519435],"cold":[67.44829204,68.04745823],"aligned":[67.43829216,68.05745989],"swell":[67.86931936,68.07245908]},
+    {"id":"ORAR00230","ID":63.09,"tID":0.57,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[70.66469575,71.38246468],"cold":[70.70442099,71.35309014],"aligned":[70.69442111,71.3630918],"swell":[71.14714102,71.37809098]},
+    {"id":"ORAR00231","ID":66.27,"tID":0.59,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[73.9290182,74.70013993],"cold":[73.97084472,74.66912182],"aligned":[73.96084484,74.67912349],"swell":[74.43516752,74.69412266]},
+    {"id":"ORAR00232","ID":69.44,"tID":0.62,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[77.1932462,77.99681588],"cold":[77.23726853,77.96416461],"aligned":[77.22726864,77.97416628],"swell":[77.72319389,77.98916544]},
+    {"id":"ORAR00233","ID":72.62,"tID":0.64,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[80.45756873,81.31458628],"cold":[80.50369238,81.28029138],"aligned":[80.4936925,81.29029305],"swell":[81.01122018,81.30529221]},
+    {"id":"ORAR00234","ID":75.79,"tID":0.66,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[83.711691,84.62176175],"cold":[83.75991556,84.58582848],"aligned":[83.74991567,84.59583014],"swell":[84.28904237,84.6108293]},
+    {"id":"ORAR00235","ID":78.97,"tID":0.68,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[86.97591856,87.93943667],"cold":[87.02633952,87.90185983],"aligned":[87.01633964,87.91186149],"swell":[87.57706864,87.92686064]},
+    {"id":"ORAR00236","ID":82.14,"tID":0.7,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[90.23004091,91.24670788],"cold":[90.28256281,91.2074926],"aligned":[90.27256293,91.21749427],"swell":[90.85479556,91.23249341]},
+    {"id":"ORAR00237","ID":85.32,"tID":0.72,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[93.49426817,94.56438276],"cold":[93.54889115,94.5235239],"aligned":[93.53889127,94.53352557],"swell":[94.14291735,94.5485247]},
+    {"id":"ORAR00238","ID":88.49,"tID":0.75,"c":3.53,"tc":0.1,"W":4.9,"limit":0.1,"warm":[96.758591,97.86105838],"cold":[96.81531507,97.81856635],"aligned":[96.80531519,97.82856802],"swell":[97.43094353,97.84356715]}
+  ]
+}
