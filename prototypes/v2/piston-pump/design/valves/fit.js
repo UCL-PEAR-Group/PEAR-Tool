@@ -113,6 +113,7 @@ const ValveFit=(()=>{
        if(!face.rows.some(r=>r.R!==null))missing.push(name+' outer envelope');
        if(k==='rear'&&d>0){
          if(!face.rows.some(r=>r.g!==null&&r.g>d))missing.push('Rod gland exclusion');
+         if(face.rows.some(r=>r.g===null))missing.push('Confirm the rod exclusion at each rear depth');
          if(face.rows.some(r=>r.g!==null&&r.g<d))conflicts.push('Specified central exclusion is smaller than the rod');
        }
        const result=minima[k]=minimum(face);
