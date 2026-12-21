@@ -28,6 +28,9 @@ const ValvePlots=(()=>{
       if(!Number.isFinite(at))return false;
       m.x0=m.x1=at;return true;
     });
+    paint(div,data,layout);
+  }
+  function paint(div,data,layout){
     // An occluded notebook or an offscreen viewer can suspend animation frames.
     // Start exactly one render when layout is ready, even without a frame signal.
     div.plotTask=new Promise(done=>{
@@ -54,5 +57,19 @@ const ValvePlots=(()=>{
     draw('port',r,times,null,id+' · signed flow');
     draw('return',reverse,times);
   }
-  return {host,purge,draw,port};
+  function radii(k,r){
+    const div=document.getElementById('plot-'+k),{data,layout}=JSON.parse(JSON.stringify(specs[k]));
+    const rows=[...r.depths,r];
+    const labels=r.depths.map((d,i)=>(i+1)+' · '+d.name.slice(0,14).replace(/[<>&]/g,' ')).concat('Common');
+    for(const [j,key] of ['i','o'].entries()){
+      const lo=rows.map(d=>d['L'+key]),hi=rows.map(d=>d['U'+key]);
+      data[j].y=labels;
+      data[j].x=lo.map((l,i)=>hi[i]<l?null:hi[i]-l);
+      data[j].base=lo;
+      data[j].customdata=lo.map((l,i)=>[l,hi[i]]);
+    }
+    layout.height=Math.max(255,120+rows.length*36);
+    paint(div,data,layout);
+  }
+  return {host,purge,draw,port,radii};
 })();

@@ -84,6 +84,21 @@ def models():
         chart.update_layout(height=253, margin=dict(t=69))
         chart.update_layout(legend=dict(y=1.19, x=.5))
         figs[key] = chart
+    # Grouped floating bars encode actual radial bounds on a shared numeric axis.
+    for key, title in [("cap14", "Cap plate"), ("rear14", "Rod plate")]:
+        chart = go.Figure()
+        for label, colour in [("Inlet", TEAL), ("Outlet", COPPER)]:
+            chart.add_trace(go.Bar(name=label, orientation="h", marker_color=colour,
+                                   x=[1], base=[0], y=["Depth"], customdata=[[0,1]],
+                                   hovertemplate="%{customdata[0]:.4f} – %{customdata[1]:.4f} mm<extra>%{fullData.name}</extra>"))
+        chart.update_layout(template=None, title=dict(text=title, x=.03, y=.96, font_size=14),
+                            font=dict(size=11, color=INK), barmode="group", bargap=.28,
+                            paper_bgcolor="#f8fbfc", plot_bgcolor="#f8fbfc",
+                            autosize=True, height=255, margin=dict(l=82,r=18,t=70,b=44),
+                            xaxis=dict(title_text="Permitted centre radius (mm)",gridcolor=GRID,rangemode="tozero"),
+                            yaxis=dict(autorange="reversed",type="category",automargin=True),
+                            legend=dict(orientation="h",x=.5,xanchor="center",y=1.04,yanchor="bottom"))
+        figs[key] = chart
     return {key: json.loads(fig.to_json()) for key,fig in figs.items()}
 
 

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M01",
+    "wet": "Measure the stub throat. For an inset cage, bound ball offset, full lift and cage projection at each depth.",
+    "outer": "Measure the largest union diameter, spanner sweep and radial withdrawal path on the assembled body.",
+    "conflict": "The SXE guides disagree on width. Check the purchased revision and move the union clear of the adjacent fitting.",
+    "evidence": "M01 [1–2] · P01 conflicting SXE guides. [3] shows a separate pump cage."
+  },
+  {
+    "id": "M02",
+    "wet": "Measure the sealed stub. For a cartridge, section the cone, guide and spring at full lift and at the stop.",
+    "outer": "Allow union removal and supported straight runs. The 562 requires 10 × DN upstream and 5 × DN downstream.",
+    "conflict": "A flush 562 loses its required approach length. Route it externally or assess a dedicated cartridge separately.",
+    "evidence": "M02 [1–2] · P02 Type 562 drawing and installation limits. Cartridge geometry remains open."
+  },
+  {
+    "id": "M03",
+    "wet": "Check gasket ID, guide, retainer windows and disc lift to the stop. Measure projection in both flow orientations.",
+    "outer": "Stack the wafer, both flat gaskets and parallel flanges. Reserve bolt access and space to withdraw the wafer.",
+    "conflict": "The 2415 excludes pump adjacency. Space it along the line or check an independent disc insert against the plunger.",
+    "evidence": "M03 [1–2] · P03 wafer drawing and §3.2. A separate insert needs its own section."
+  },
+  {
+    "id": "M04",
+    "wet": "Measure the fitting throat. For an inset flap, sweep its outer rim about the hinge through every allowed angle.",
+    "outer": "Check thread runout, spanner access, bonnet clearance and the path for removing the hinge pin.",
+    "conflict": "An inward swing can strike the plunger. Reorient a custom cassette and recheck the arc. Keep the 2430 away from the pump.",
+    "evidence": "M04 [1–2] · P04 body drawing and §4.2. The cassette is a separate proposal."
+  },
+  {
+    "id": "M05",
+    "wet": "Map the central rib and both leaf sweeps independently. Check each open leaf against the rod gland and end gap.",
+    "outer": "Measure the gasket and flange stack, spring access and pipe spacing on both sides of the supported wafer.",
+    "conflict": "A leaf can foul the carrier before its stop. Check asymmetric openings and revise the recess. Keep the 2401 remote.",
+    "evidence": "M05 [1–2] · P05 section and §§3.1–3.2. Leaf sweep needs the actual stop angles."
+  },
+  {
+    "id": "M06",
+    "wet": "Trace the wet tongue from its clamped root to the tip at full lift. Include side motion, sag and the downstream stop.",
+    "outer": "Reserve space for the clamp, perimeter seal, fastener tool and tongue removal. Mirror the relief for the opposite port.",
+    "conflict": "The tongue may cross the inlet end gap. Recess the stop or change exposed length, then remeasure lift and flow.",
+    "evidence": "M06 [1] · P06 micropump geometry, Figs 2–3. Measure the PEAR reed under load."
+  },
+  {
+    "id": "M07",
+    "wet": "Measure the full lip width and projection under forward and reverse pressure. Check the inlet slit at closest plunger approach.",
+    "outer": "Use the clamped flange OD, retention shoulder and extraction path. Check the installed slit orientation.",
+    "conflict": "A close pocket can restrain the lips. Rotate the slit or widen the relief and limit clamp compression with a stop.",
+    "evidence": "M07 [1] · P07 flanged insert. [2] covers a different compound and flange."
+  },
+  {
+    "id": "M08",
+    "wet": "Map feed holes, stem and uninterrupted rim land. Measure maximum local skirt lift around the full circumference.",
+    "outer": "Check carrier thickness, retention shoulder, stem projection and the pull-through tool path for the chosen variant.",
+    "conflict": "A feed hole can cut the seal track. Move the holes inward and verify skirt support and preload on the actual carrier.",
+    "evidence": "M08 [1–2] · P08 pull-in design. Check push-in variants separately."
+  },
+  {
+    "id": "M09",
+    "wet": "Measure the loaded ring and commissure supports. Bound all three cusp sweeps and projection beyond the carrier.",
+    "outer": "Include the shoulder, static seal and retainer tool. Check the cartridge withdrawal path and high-point vent.",
+    "conflict": "Uneven clamping may distort the ring. Add a compression stop and measure ovality and cusp clearance after assembly.",
+    "evidence": "M09 [1] · P09 research valve, Fig. 1. The proposed PEAR carrier needs separate dimensions."
+  },
+  {
+    "id": "M10",
+    "wet": "Measure adaptor throat, engaged thread, runout and inward projection. Check the flow arrow at each connection.",
+    "outer": "Use the mounted body, coil, plug and cable bend. Measure spanner swing and coil removal distance.",
+    "conflict": "A neighbouring fitting can trap the coil. Reposition the supported body and check unplugging and withdrawal in CAD.",
+    "evidence": "M10 [1, 3] · P10 threaded drawing p. 12 and mounting §4.3. Include the selected connector."
+  },
+  {
+    "id": "M11",
+    "wet": "Measure the retained fitting throat and projection. Record straight tube engagement and the gap to the pinch point.",
+    "outer": "Bound the flattened tube width, full jaw travel, actuator bracket, hose bend and tube replacement path.",
+    "conflict": "The tube can bulge into a neighbour during closure. Offset the head and check the squeezed section and reopening.",
+    "evidence": "M11 [1] · P11 head dimensions. [3–4] concern separate tubes. Measure the actual combination."
+  },
+  {
+    "id": "M12",
+    "wet": "Map the common chamber port and both branches through changeover. A common port changes the two-port plate layout.",
+    "outer": "For any revised manifold, bound all adaptors, actuator, frame support, cable bend and service access.",
+    "conflict": "The two-position selector lacks an isolated hold. Keep it excluded here. Independent isolation would need a new routing review.",
+    "evidence": "M12 [1] · P12 L-port positions p. 1 and assembly p. 6. Routing exclusion stands."
+  }
+]

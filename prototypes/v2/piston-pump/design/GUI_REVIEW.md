@@ -1,10 +1,49 @@
 # V2 piston pump · visual prototype handler
 
-**Study 13 · 20 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 14 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
-**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+**Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Faceplates, seal fit and cylinder ID · Study 14
+
+**S08 remains open.** Start at **Valves → Port duty → Faceplates → Worked example**. Switch between the four seal cases and expand the common drawing check. Return to your own data before entering dimensions. **Results · CSV** exports the working values. **Download study** preserves the inputs for the selected build and pump settings. Existing studies without a faceplate record open with empty inputs. The example cannot qualify a mechanism or change CAD. See the [12 mechanism checklists](valves/interfaces.json) alongside the [specifications](valves/specifications.json) for the measurements to collect. Preserve exclusions and keep supplier selection separate.
+
+### Start from installed valves
+
+Use a fixed rod OD d in mm. Work with the cap inlet and outlet (CI, CO) and the rod-side pair (RI, RO). Record the build, drawing revisions, fluid, temperature, flow and pressure test reference. Enter lower bounds for the four verified whole-pulse capacities in L/min over the full trial range. One successful pulse at one diameter is insufficient. Keep unknowns empty. The automatic hydraulic interval applies only to Mode II with unit delivery ratios. For other cases the physical checks remain available and the hydraulic question stays open.
+
+For mean flow Q in L/min, ejection fraction of the beat s, and actual cylinder ID D in mm, let q₀ = (15/8)Q/s and e = d²/(2D² − d²). Cap and rod peak flows are q₀(1 + e) and q₀(1 − e) respectively (F2.685–686). Increasing D at fixed d reduces the cap peak and raises the rear peak. A valve can therefore set an upper ID as well as a lower one. Repeat at all relevant duties and intersect the admissible sets for the same hardware. Verify simultaneous pressure, flow and drive limits separately in S07.
+
+### Find a single centre at every depth
+
+Follow the rolling derivation sections 2.56.16–18, F2.695–698. Use a common datum. Enter one row per depth change in mm. For example, `Wet,bore,16,16,22,3,3,3,3,4` specifies the depth label, usable radius R, inlet and outlet occupied diameters b, central diameter g, respective centre webs w, respective edge allowances a and port-to-port gap u. Use `bore` for R = D/2. Set g and both webs to zero for an unobstructed centre. Use worst occupied diameters and smallest usable radii, counting each allowance once.
+
+* At each port j take Lⱼ = max[(g + bⱼ)/2 + wⱼ] across obstructed depths, or zero for no central obstacle. Take Uⱼ = min[R − aⱼ − bⱼ/2] over all depths. The required pair spacing is P = max[(bᵢ + bₒ)/2 + u].
+* Opposed ports fit these concentric limits exactly when each Uⱼ ≥ Lⱼ and Uᵢ + Uₒ ≥ P. Both maximum radii then witness the fit. For each port define mⱼ = max(aⱼ + bⱼ/2) across bore-limited depths and Hⱼ as the minimum upper radius elsewhere, unbounded if absent. A fixed Hⱼ below Lⱼ, or Hᵢ + Hₒ below P, cannot be corrected by increasing D.
+* Otherwise D must reach the largest of 2(Lᵢ + mᵢ), 2(Lₒ + mₒ), P + mᵢ + mₒ, 2(P + mᵢ − Hₒ) and 2(P + mₒ − Hᵢ). See [radial.js](valves/radial.js).
+* Add round obstacles per affected layer, for example `Site1,Outer,38,0,10,1` for name, depth, x, y, diameter and extra gap in mm. Type `none` only once absence is established. A blank keeps the question open. Enter the inlet angle anticlockwise from +x in degrees, looking at that face. For a fixed pair append inlet radius, outlet radius and included angle.
+* Let p and n be the longitudinal and transverse projections of an obstacle centre onto the chosen ray. Let c be the sum of obstacle and port radii plus their gap. If |n| < c remove the open radial interval between p − √(c² − n²) and p + √(c² − n²). Intersect survivors at all depths and recheck pair distance. For opposed ports the largest surviving radii maximise their separation. [obstacles.js](valves/obstacles.js) uses bisection for clearance at the stated orientation. Verify contact, non-circular parts, installation paths, hose bends, gland support, holes and clamp distortion in CAD. Angles are user inputs.
+
+For centred travel (F2.468) let A be minimum inside length, t maximum plunger thickness and c₁, c₂ the two end gaps including inward valve motion once. For usable fraction λ, travel is limited by the least of λ(A − t − c₁ − c₂), A − t − 2 max(c₁,c₂) and drive travel. Check the drained module bounding box including fittings and supports against PDS-PUMP-001, p. 2. A volume check alone cannot establish service access.
+
+### Compare nominal dimensions at 37 °C
+
+The [band data](valves/seal_bands.json) retain 30 ring sizes in four cases from `PEAR_Bore_Screen.zip`, including input hashes. For a nominal bore D₀, actual D = βD₀ ± tD, where β = 1 + 11.9 × 10⁻⁶(T − 37), T is in °C and tD is the effective bore half-tolerance in mm. Convert the actual limits to the largest (lower + tD)/β and smallest (upper − tD)/β across temperatures. Intersect each nominal seal band separately. Leave endpoints for review. Use the custom route for other bore materials, particularly acrylic, and rederive the seal fit. The supplied data assume a PEEK plunger and a 17-4 PH expansion proxy.
+
+The archived example at 7 L/min, 40% ejection, d = 8 mm and artificial cap/rear bounds 33/32.7 L/min gives 75.047–96.775 mm actual. Study 14 adds 70 beats/min, six outer access exclusions per face and trial travel and module dimensions. At 30° the cap minimum is 48 mm and the rod face needs 72 mm. At 0° a fixed exclusion blocks the rear ports at every bore. At 30° the 76 mm trial reaches the warm and lower-offset cases only. A fourth probe at 77.85 mm reaches all four separate bands. Neither has a validated valve, tube, seal or drive.
+
+**One drawing must cover concurrent effects.** For the added bore, an illustrative 77.769 mm land OD and 72.125 mm groove-root OD meet the four original cases at a trial 100 µm radial gap limit. The cold-start case with ±20 µm diameter limits and 15 µm offset originally omitted swell. Adding 0 and +2% free volume at every temperature gives 21.169% maximum squeeze against the trial 21% ceiling. No feasible root was found at 0.1, 0.05 or 0.025 µm grid spacing. With a 72.115 mm root, offset reduced to 10 µm alone restores a conditional interval, as do ±15 µm diameter limits alone or ±0.51 mm ring ID tolerance alone. [Trelleborg tables 34, 36–37](https://www.trelleborg.com/seals/-/media/tss-media-repository/tss_website/pdf-and-other-literature/catalogs/o_ring_gb_en.pdf?openpdf=1&rev=b94317a6373546488a1ce8275f394180%3F) do not establish availability in the required compound. Verify loaded displacement, actual form and size, thermal expansion, conditioned ring dimensions, permissible gap, friction and leakage before choosing a bore. S09 still needs the actual purchased fasteners and joint loads. S10 still needs material and compatibility evidence.
+
+### Reproduce the comparisons
+
+Run from this directory with Python 3.10+, NumPy and Matplotlib. The last two commands require the original extracted `PEAR_Bore_Screen.zip` directory containing `fit.py` and `pear_gland.py`. The scripts verify both source hashes. Numerical grid resolution is independent of machining capability.
+
+    python3 valves/fit_report.py /tmp/pear-fit
+    python3 valves/common_fit.py /path/to/extracted/archive
+    python3 valves/fit_sensitivity.py /path/to/extracted/archive
+
 
 ## Shared valve load and drive torque · Study 13
 
@@ -555,6 +594,9 @@ node valves/fidelity.test.cjs
 node valves/pressure.test.cjs
 node valves/waveform.test.cjs
 node valves/drive.test.cjs
+node valves/radial.test.cjs
+node valves/obstacles.test.cjs
+node valves/fit.test.cjs
 python3 valves/build.py
 python3 valves/build.py --check --smoke
 ```

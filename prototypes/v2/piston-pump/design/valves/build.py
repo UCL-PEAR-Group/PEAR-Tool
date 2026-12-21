@@ -11,7 +11,7 @@ def read(name):
 
 def bundle(html):
     data = {key: json.loads(read(stem+'.json')) for key, stem in [
-        ('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns'),
+        ('fitSensitivity','fit_sensitivity'),('seals','seal_bands'),('interfaces','interfaces'),('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns'),
         ('acceptance','acceptance'), ('motion','motion'), ('dynamics','dynamics'), ('catalogue','catalogue'), ('hydraulics','hydraulics'), ('leads','leads')]}
     ids = ['M%02d' % n for n in range(1,13)]
     assert ids == [m['id'] for m in data['specs']] == list(data['sections'])
@@ -19,6 +19,9 @@ def bundle(html):
     assert ids == [m['id'] for m in data['dynamics']]
     assert all(m['basis'] and m['url'].startswith('https://') for m in data['dynamics'])
     assert all(1<=len(m['params'])<=3 and m['url'].startswith('https://') for m in data['motion'])
+    assert ids == [m['id'] for m in data['interfaces']]
+    assert len(data['seals']['rings'])==30 and len(data['seals']['cases'])==4
+    assert [r['72.115']['passed'] for r in data['fitSensitivity']]==[False,True,True,True]
     hydraulic = data['hydraulics']
     assert ids == [m['id'] for m in hydraulic['mechanisms']]
     for a, b in zip(data['specs'], hydraulic['mechanisms']):
@@ -42,7 +45,7 @@ def bundle(html):
     # Short lines keep diffs local to a profile and avoid executable data in script tags.
     raw = json.dumps(data,ensure_ascii=False,indent=1).replace('<',r'\u003c')
     js = '\n'.join(read(name+'.js') for name in ('duty','rules','means','hydraulics','acceptance','limits','opening','motion','dynamics','reversal','plots','reversal-panel',
-        'pressure','fidelity','waveform','wave-panel','drive','drive-panel','panel'))
+        'pressure','fidelity','waveform','wave-panel','drive','drive-panel','radial','obstacles','fit','fit-panel','panel'))
     assert '</script' not in js.lower()
     for start,end,inside in [
         ('/* BEGIN valve CSS */','/* END valve CSS */',read('panel.css')),
