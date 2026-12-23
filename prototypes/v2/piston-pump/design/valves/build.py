@@ -11,7 +11,7 @@ def read(name):
 
 def bundle(html):
     data = {key: json.loads(read(stem+'.json')) for key, stem in [
-        ('fitSensitivity','fit_sensitivity'),('seals','seal_bands'),('interfaces','interfaces'),('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns'),
+        ('jointBrief','joint_brief'),('fitSensitivity','fit_sensitivity'),('seals','seal_bands'),('interfaces','interfaces'),('specs','specifications'), ('sections','sections'), ('review','review'), ('plan','plan'), ('patterns','patterns'),
         ('acceptance','acceptance'), ('motion','motion'), ('dynamics','dynamics'), ('catalogue','catalogue'), ('hydraulics','hydraulics'), ('leads','leads')]}
     ids = ['M%02d' % n for n in range(1,13)]
     assert ids == [m['id'] for m in data['specs']] == list(data['sections'])

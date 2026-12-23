@@ -373,6 +373,40 @@ object-assign
 <!-- END Python figures -->
 <!-- BEGIN valve data -->
 <script type="application/json" id="valveData">{
+ "jointBrief": [
+  [
+   "Decision",
+   "Evidence to collect",
+   "Design output when supported",
+   "Cap record",
+   "Rod record",
+   "Shared decision or reason open"
+  ],
+  [
+   "Fasteners",
+   "Part, grade, size, length, finish, nut and washers. Check grip and valve access.",
+   "Purchased stack, hole pattern and allowable load per bolt (N).",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Static seal",
+   "O-ring squeeze and compression force, or gasket seating, service and maximum stress. Check fluid and temperature.",
+   "Seal specification, gland or seating face, and clamp requirements (N).",
+   "",
+   "",
+   ""
+  ],
+  [
+   "Tightening torque",
+   "Both faces across all load cases, preload changes, joint limits, calibrated torque to tension range and tool error.",
+   "Common per-bolt range and candidate setting (N·m), if feasible.",
+   "",
+   "",
+   ""
+  ]
+ ],
  "fitSensitivity": [
   {
    "label": "Combined",
@@ -9831,27 +9865,30 @@ const ValveSealMap=(()=>{
 if(typeof module==='object'&&module.exports)module.exports=ValveSealMap;
 
 /* Study 15 • Independent cap and rod records. Never import example values into a build. */
-function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
- const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports'];
+function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
+ const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports','sealPart','sealBasis'];
  const groups=[
   ['Pressure boundary and simultaneous loads',
    'Use signed inside minus outside pressure at this face. Include all load factors, uncertainties and dynamic allowances once. Take +z outwards, +x right and +y up looking at the exterior. Exclude the rod only where its pressure reaction bypasses this joint. Keep both free bodies separate.',
    {ref:'Source, case, stack revision and temperature',bore:'Bore ID (mm)',od:'Barrel OD (mm)',seal:'Pressure diameter (mm)',rod:'Excluded OD (mm)',cases:'Label, kPa, axial N, Mx N m, My N m'}],
-  ['Six-bolt baseline and valve access',
+  ['Fastener pattern and valve access',
    'Use worst occupied diameters with allowances counted once. Include location errors once. The protected circle includes the barrel and seal. Use one line per coexisting circular obstruction at tool depth, including valve service space. To link a fixed S08 layout, enter the exact depth name, extra clearance and smallest actual ID. The handler then rechecks both port centres. Leave all three blank for manual coordinates alone.',
    {n:'Bolt count',pcd:'Pitch circle Ø (mm)',phi:'First bolt angle (°)',hole:'Through-hole Ø (mm)',web:'Required web (mm)',inner:'Protected Ø (mm)',plate:'Plate OD (mm)',tool:'Tool envelope Ø (mm)',washer:'Bearing OD (mm)',layer:'S08 depth name (optional)',gap:'S08 extra gap (mm)',actual:'S08 minimum ID (mm)',ports:'Manual or additional ports · x, y, occupied Ø, extra gap (mm)'}],
   ['Retained preload and torque scatter',
    'Use per-bolt design bounds for the full duty. The load share C includes load introduction. Try a lower share of zero for a loss-of-contact check. Effective torque excludes prevailing torque. Enter fractions for C and tool error, for example 0.05 for 5%. Leave unsupported evidence blank.',
-   {seat:'Residual clamp (N)',capacity:'Axial ceiling (N)',loss:'Preload loss (N)',gain:'Preload gain (N)',Clo:'Lower C',Chi:'Upper C',d:'Thread Ø (mm)',kLo:'Minimum K',kHi:'Maximum K',err:'Torque error ± fraction',tSet:'Trial effective torque (N m)'}],
+   {seat:'Residual clamp per bolt (N)',capacity:'Axial ceiling per bolt (N)',loss:'Preload loss (N)',gain:'Preload gain (N)',Clo:'Lower C',Chi:'Upper C',kLo:'Minimum K',kHi:'Maximum K',err:'Torque error ± fraction',tSet:'Trial effective torque (N m)'}],
   ['Pressure-only disc and tube',
    'Use net thickness and the assumed continuous support radius. Neither solid-disc result is a bound on a drilled plate. Both models omit clamp bending, creep and local contact. The long-tube hoop stress omits end effects and instability under suction.',
    {a:'Unsupported radius (mm)',t:'Net thickness (mm)',E:'Modulus (MPa)',nu:'Poisson ratio',wLimit:'Centre limit (mm)',sLimit:'Bending limit (MPa)'}],
-  ['Static face ring and local movement',
+  ['Static seal and seating data',
+   'For a face O-ring, use the squeeze and groove fields below. For a flat gasket, record the loaded area, seating, service and maximum stress with their source. Leave the ring fields blank. The ring calculation cannot assess a flat gasket.',
+   {sealPart:'Seal type, material, size and part reference',sealBasis:'Compression or stress limits, units, conditions and source'}],
+  ['O-ring gland and local movement',
    'Use conditioned section and closed gland extremes. Enter positive opening and closure magnitudes at the seal, including uncertainty. Check free volume, fillets, swell and ring stretch separately. Land widths assume the stated groove OD. Repeat at both OD extremes.',
    {cLo:'Min section (mm)',cHi:'Max section (mm)',hLo:'Min depth (mm)',hHi:'Max depth (mm)',sMin:'Min squeeze (%)',sMax:'Max squeeze (%)',gOD:'Groove OD (mm)',width:'Max width (mm)',minWidth:'Min width (mm)',fill:'Max fill (%)',opening:'Local opening (mm)',closure:'Local closure (mm)'}],
   ['Purchased fastener and mating stack',
    'Use supplier drawings and ratings. Lengths apply to a headed through-bolt from its bearing face to nut entry, with threaded reach net of run-out. Include washers and full stack tolerances. Check grip extremes, projection, thread stripping, bearing, shear, bending, tightening torsion, cycling and tool removal separately.',
-   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',pitch:'Pitch (mm)',length:'Under-head length (mm)',thread:'Usable thread (mm)',grip:'Clamped length (mm)',engage:'Required engagement (mm)',As:'Tensile area (mm²)',Sp:'Proof stress (MPa)'}]
+   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',d:'Thread Ø (mm)',pitch:'Pitch (mm)',length:'Under-head length (mm)',thread:'Usable thread (mm)',grip:'Clamped length (mm)',engage:'Required engagement (mm)',As:'Tensile area (mm²)',Sp:'Proof stress (MPa)'}]
  ];
  const names=Object.assign({},...groups.map(g=>g[2]));
  function valid(k,v){
@@ -9870,15 +9907,20 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
      if(['nu','phi'].includes(k))box=box.replace('min="0"','');
      return field(name,box);
    };
-   const controls=groups.map(([title,hint,fields],i)=>{
+   const order=[0,1,6,4,5,2,3];
+   const controls=order.map(j=>groups[j]).map(([title,hint,fields],i)=>{
      const rows=Object.entries(fields);
      const body=demo?table(['Parameter','Constructed value'],rows.map(([k,n])=>[n,eb(x[k]??'Open').replaceAll('\n','<br>')])):
        '<div class="three">'+rows.filter(([k])=>!free.includes(k)).map(a=>entry(...a)).join('')+'</div>'+rows.filter(([k])=>free.includes(k)).map(a=>entry(...a)).join('');
-     return `<details ${!demo&&!i?'open':''}><summary>${i+1} · ${eb(title)}</summary><p>${eb(hint)}</p>${body}${i<2&&!demo?'<p>One row per item. Separate values with commas. Include each zero explicitly.</p>':''}</details>`;
+     return `<details data-joint-group="${i+1}"><summary>${i+1} · ${eb(title)}</summary><p>${eb(hint)}</p>${body}${i<2&&!demo?'<p>One row per item. Separate values with commas. Include each zero explicitly.</p>':''}</details>`;
    }).join('');
    const fromFit=fit?.ref||fit?.bores||fit?.[face];
    return `<div class="row"><h3>Faceplate joint · S09</h3><span class="push"></span>${btn('page2','← Port duty',false,'link')+btn('fit14','Faceplates')+btn('seat16','Seal uniformity')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
    <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Separate records · local loads on one end</span></div>
+   ${demo?'':`<div class="row"><h3>Joint design brief</h3><span class="push"></span>${btn('brief15','Both faces · CSV')}</div>
+   <p>Keep the drawing and load cases in section 1. Follow either component first. Use the same hardware reference on both faces for shared ties.</p>
+   ${table(['Decision','Evidence to collect','What it defines'],brief.slice(1).map(([title,need,goal],i)=>[btn('lane15_'+i,eb(title)),eb(need),eb(goal)]))}
+   <p>The seal specifies compression or seating load. Choose a torque only when both faces and the complete stack permit it. Blank entries remain open.</p>`}
    ${demo?notice('Constructed six-bolt example, independent of the left controls. The three PDS pressure cases are provisional. Geometry, moment, material, seat force and torque scatter are illustrative. No hardware is selected.'):
      notice('This worksheet never releases a joint or sets a tightening torque. Each face is saved by build and pump settings. Use the installed stack and simultaneous load cases.')}
    ${!demo&&fromFit?`<details><summary>S08 drawing reference · ${eb(fit.ref)}</summary><p>Trial IDs (mm) · ${eb(fit.bores)}. Rod OD (mm) · ${eb(fit.rod)}. Port axes · ${eb(fit[face+'Axis'])}.</p><p>${eb(fit[face]).replaceAll('\n','<br>')}</p><p>Link a confirmed depth in section 2 or enter the service envelopes manually.</p></details>`:''}
@@ -9974,7 +10016,19 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv}){
    <p>S09 remains open. Verify proof, shear, threads, fatigue, clamp retention, barrel strain and leakage on the actual assembly. The example gives no test pressure or tightening instruction.</p>`;
    if(plot)ValvePlots.draw('joint15',z.curve,[z.q]);
  }
- return {valid,panel,refresh,resolve};
+ // Export references from the active build only. This form never sets a torque.
+ function designBrief(build,cap,rear){
+   const rows=brief.map(r=>r.slice());
+   const parts=[['part','mates','n','pcd','phi','d','pitch','length','quality','capacity'],['sealPart','sealBasis','seat'],['ref','kLo','kHi','err']];
+   for(const [j,face] of [cap,rear].entries()){
+     rows[0][3+j]+=' · '+build;
+     parts.forEach((keys,i)=>{
+       rows[i+1][3+j]=keys.filter(k=>face[k]?.trim()).map(k=>names[k]+' = '+face[k]).join(' | ');
+     });
+   }
+   return csv('Joint_brief_'+build,rows);
+ }
+ return {valid,panel,refresh,resolve,designBrief};
 }
 
 /* S09 · Study 16. Tension at one event, separate from tightening settings.
@@ -11162,7 +11216,7 @@ const ValveWorkspace = (() => {
  let fitView=false,demo14=false,cond14='warm',pick14=0;
  const fitRecord=()=>work.fits.find(x=>x.key===trialKey());
  const fitUpdate=(save=null)=>fit14.refresh(state,fitRecord()||{},demo14,cond14,pick14,save);
- const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv});
+ const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv},data.jointBrief);
  const seat16=ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},joint15.resolve);
  const flex17=ValveFlexView({eb,btn,field,input,table,fmt,notice,csv});
  const stack18=ValveStackView({eb,btn,field,input,table,fmt,notice,csv});
@@ -11572,6 +11626,17 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='brief15'&&!demo15){
+       const byFace=face=>work.joints.find(r=>r.key===trialKey()&&r.face===face)||{};
+       joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'));return;
+    }
+    if(/^lane15_[012]$/.test(cmd)&&!demo15){
+       const target=[[2,3],[4],[6]][n];
+       const groups=host.querySelectorAll('details[data-joint-group]');
+       groups.forEach(g=>g.open=target.includes(Number(g.dataset.jointGroup)));
+       host.querySelector('[data-joint-group="'+target[0]+'"] summary')?.focus();
+       return;
+    }
     if(cmd==='export15'){jointUpdate(demo15?'Example':slots[slot]);return;}
     if(cmd==='export14'){fitUpdate(demo14?'Example':slots[slot]);return;}
     if(cmd.startsWith('fitPick14_')){pick14=n;fitUpdate();return;}

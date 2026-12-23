@@ -1,0 +1,34 @@
+[
+  [
+    "Decision",
+    "Evidence to collect",
+    "Design output when supported",
+    "Cap record",
+    "Rod record",
+    "Shared decision or reason open"
+  ],
+  [
+    "Fasteners",
+    "Part, grade, size, length, finish, nut and washers. Check grip and valve access.",
+    "Purchased stack, hole pattern and allowable load per bolt (N).",
+    "",
+    "",
+    ""
+  ],
+  [
+    "Static seal",
+    "O-ring squeeze and compression force, or gasket seating, service and maximum stress. Check fluid and temperature.",
+    "Seal specification, gland or seating face, and clamp requirements (N).",
+    "",
+    "",
+    ""
+  ],
+  [
+    "Tightening torque",
+    "Both faces across all load cases, preload changes, joint limits, calibrated torque to tension range and tool error.",
+    "Common per-bolt range and candidate setting (N·m), if feasible.",
+    "",
+    "",
+    ""
+  ]
+]

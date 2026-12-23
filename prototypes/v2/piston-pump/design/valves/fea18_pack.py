@@ -21,6 +21,42 @@ PLAN=[
  ('18F','Time dependence','Cold, warm, dwell, cool, re-pressurise in separate service model','Calibrate conditioned compression and relaxation with separate coupons. Replace imposed shortening.','Time, temperature, tie load, bore, ring force vs dwell','Refine time increments. Validate retained tension with a separate assembly.','Material data required'),
  ('18G','Plunger and guide alignment','Both rings and rod gland at start, mid and end stroke. Repeat reversal conditions.','Actual shaft restraints and both measured chamber pressures. Use common coordinates.','Angular bore and plunger rays, two centre offsets, guide reactions, land clearance','Use rays at 72,144,288 then refine. Verify form and eccentricity independently.','Model and dimensions required'),
  ('18H','Friction and drive','Matched temperature, dwell, fluid, pressure, position, direction and speed','Calibrate seal normal response and friction. Compare breakaway and running separately.','Tangential contact force by seal, net axial reaction, pressure correction, motor current','Hold out a build. Transfer drag to S07 once. Observe external leaks separately.','Bench data required')]
+GUIDE="""# PEAR V2 · Faceplate joint preparation
+
+Open **joint_brief.csv**. It has three rows. Keep a copy per assembly revision.
+In the offline handler use **Valves → Port duty → Joint → Both faces · CSV**
+to get the same brief with existing references for the active build. Keep
+supplier records separately. Use Download study to preserve all original inputs.
+
+1. Fasteners. Record the purchased stack and drawing. Check size, grip, count,
+   positions and valve access. Carry the allowable load per bolt forward.
+2. Static seal. Record either the O-ring and gland or the gasket and seating
+   face. Keep the compression or stress limits and their source. Use only the
+   ring route in the existing squeeze calculator.
+3. Tightening torque. Leave the final column open until the retained clamp
+   requirement and joint limits have been reconciled across both ends and
+   all load cases with the actual friction and tool uncertainty.
+
+Use the same ID for a tie across both faces. List shared hardware once in the
+decision column. Keep end-specific loads and seal details separate. For independent
+fasteners, keep independent settings. If the seal changes, revisit its load,
+seating geometry and torque. Keep unrelated pump inputs unchanged.
+
+The earlier technical files are retained for later use. milestones.csv maps the
+future FEA checks, benchmark/ contains only free-cylinder examples and
+held_reference.csv contains illustrative calculations. No values in those files
+are selected hardware, approved loads, a torque specification or solver results.
+The observation files remain blank. See FEA_LATER.md when that work begins.
+"""
+
+def preparation(folder):
+    rows=json.loads((HERE/'joint_brief.json').read_text(encoding='utf-8'))
+    assert len(rows)==4 and all(len(r)==6 and not any(r[3:]) for r in rows[1:])
+    with (folder/'joint_brief.csv').open('x',encoding='utf-8-sig',newline='') as stream:
+        csv.writer(stream).writerows(rows)
+    (folder/'START_HERE.md').write_text(GUIDE,encoding='utf-8')
+    (folder/'FEA_LATER.md').write_text(START,encoding='utf-8')
+
 START="""# PEAR · Study 18 | Finite element handover
 
 The 12 input decks cover the **free cylinder** only. They are unrun.
@@ -110,7 +146,7 @@ def bundle(folder):
     text=text.replace('abaqus python valves/fea18_extract.py DECK_DIRECTORY ODB_DIRECTORY NEW.csv',
                       'abaqus python extract.py benchmark ODB_DIRECTORY NEW.csv')
     readme.write_text(text,encoding='utf-8')
-    (folder/'START_HERE.md').write_text(START,encoding='utf-8')
+    preparation(folder)
     def table(name,head,rows):
         with (folder/name).open('x',encoding='utf-8',newline='') as stream:
             w=csv.writer(stream)

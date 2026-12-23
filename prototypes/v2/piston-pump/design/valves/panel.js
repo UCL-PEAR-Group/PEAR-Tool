@@ -542,7 +542,7 @@ const ValveWorkspace = (() => {
  let fitView=false,demo14=false,cond14='warm',pick14=0;
  const fitRecord=()=>work.fits.find(x=>x.key===trialKey());
  const fitUpdate=(save=null)=>fit14.refresh(state,fitRecord()||{},demo14,cond14,pick14,save);
- const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv});
+ const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv},data.jointBrief);
  const seat16=ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},joint15.resolve);
  const flex17=ValveFlexView({eb,btn,field,input,table,fmt,notice,csv});
  const stack18=ValveStackView({eb,btn,field,input,table,fmt,notice,csv});
@@ -952,6 +952,17 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='brief15'&&!demo15){
+       const byFace=face=>work.joints.find(r=>r.key===trialKey()&&r.face===face)||{};
+       joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'));return;
+    }
+    if(/^lane15_[012]$/.test(cmd)&&!demo15){
+       const target=[[2,3],[4],[6]][n];
+       const groups=host.querySelectorAll('details[data-joint-group]');
+       groups.forEach(g=>g.open=target.includes(Number(g.dataset.jointGroup)));
+       host.querySelector('[data-joint-group="'+target[0]+'"] summary')?.focus();
+       return;
+    }
     if(cmd==='export15'){jointUpdate(demo15?'Example':slots[slot]);return;}
     if(cmd==='export14'){fitUpdate(demo14?'Example':slots[slot]);return;}
     if(cmd.startsWith('fitPick14_')){pick14=n;fitUpdate();return;}

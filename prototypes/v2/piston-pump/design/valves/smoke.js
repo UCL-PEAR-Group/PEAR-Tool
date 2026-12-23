@@ -273,6 +273,8 @@
     press('rear15');check(get8('jointResults15').includes('252.438'),'Separate rear exclusion');
     press('export15');check(file.includes('Constructed')&&file.includes('300 mmHg')&&file.includes('Width mN m'),'Joint CSV');
     press('demo15');check(!field('joint.bore').value,'No example data imported');
+    press('lane15_1');check(panel.querySelector('[data-joint-group="4"]').open,'Seal evidence');
+    set('joint.sealPart','Trial ring R');set('joint.sealBasis','Supply reference R');
     set('joint.ref','Rear drawing');set('joint.cases','P,40,0,1.2,0');set('joint.rod','8');set('joint.seal','90');
     check(get8('jointResults15').includes('252.458'),'Independent pressure result');
     set('joint.layer','Outer');set('joint.actual',75.97);set('joint.gap',1);
@@ -281,6 +283,9 @@
     set('joint.actual',75.97);set('joint.layer','Unknown');check(get8('jointResults15').includes('does not match'),'Missing depth');
     set('joint.layer','Outer');
     press('cap15');check(!field('joint.ref').value,'Separate face inputs');
+    press('lane15_0');check(panel.querySelector('[data-joint-group="3"]').open,'Fastener selection');
+    check(!field('joint.sealPart').value,'Seal face isolation');set('joint.part','Bolt C');
+    press('lane15_2');check(panel.querySelector('[data-joint-group="6"]').open,'Torque bounds');
     set('joint.ref','Cap drawing');set('joint.cases','P,-5,0,0,0');
     press('slot1');check(!field('joint.ref').value,'Joint build isolation');press('slot0');
     press('save');const doc15=JSON.parse(file);
@@ -288,6 +293,8 @@
     await restore(doc15);check(field('joint.ref').value==='Cap drawing','Joint restoration');
     press('rear15');check(field('joint.rod').value==='8','Rear restoration');
     await restore({...doc15,jointFace:'left'});check(text().includes('Study unchanged'),'Reject other face');
+    check(field('joint.sealBasis').value==='Supply reference R','Seal reference restored');
+    press('brief15');check(file.includes('Bolt C')&&file.includes('Trial ring R')&&file.includes('Cap drawing')&&file.includes('Rear drawing')&&!file.includes('Constructed')&&file.trim().split('\n').length===4,'Brief export');
     const bad15=JSON.parse(JSON.stringify(doc15));bad15.work.joints[0].pitch='-1';
     await restore(bad15);check(text().includes('Study unchanged'),'Reject corrupt joint');
     press('page2');press('uniform16');check(!field('joint.forces16').value,'No sample tension saved');

@@ -6,9 +6,23 @@ Download the HTML using the raw-file download on GitHub. Open it locally and sel
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
 
-## Cylinder, seal alignment and FEA · Study 18
+## Faceplate joint · preparation for Studies 18–19
 
-**23 December 2026 · S09 and S10 remain open.** For the trial valve geometry keep six shared ties as the control and eight as the alternative. Compare at the same initial total tension. Measure the thermal change in tension and recheck it on cooling before fixing the joint. A stiffer bolt group can increase the thermal force. A flexible tie path may reduce the change but can change the dynamic response and local contact.
+Open **Valves → Port duty → Joint**. Keep the existing port geometry and the drawing/load record in section 1. Record the same hardware reference on both faces for a through-tie. Six and eight are open layouts. No component, torque or layout has been selected.
+
+| Decision | Use the current model | Carry forward |
+|---|---|---|
+| Fasteners | Sections 2–3. Record the part number, grade, finish, diameter, length, mating stack and ratings. Check count, grip, pitch circle and valve access. | An orderable stack, hole pattern and allowable load per bolt in N. |
+| Static seal | Section 4 records the part and evidence. For an O-ring use the gland in section 5 and the compression curve. For a gasket retain its bearing area and seating, service and maximum stresses separately. | A sealing face, permissible compression and retained clamp demand for each end. |
+| Tightening torque | Section 6 reuses Study 15. Establish the supported lower and upper preload for each bolt, including both faces and the joint limits. Allow for friction, tool variation and preload change. | A common effective range in N·m for shared hardware, if it exists. The eventual setting needs confirmation on the actual stack. |
+
+The face worksheet does not automatically reconcile the two ends or convert a gasket stress into a torque. Never enter a whole seal reaction as a per-bolt requirement. **Both faces · CSV** exports one three-row brief with the references entered for this build. The final decision is left open. Retain the complete model with **Download study**. The first column links in the viewer open the existing fields. A change to the seal reopens the gland or seating face and clamp demand. A fastener change reopens the fit and torque conversion. Either can affect the permitted range. Preserve unaffected inputs.
+
+Reference methods only · [Parker, O-Ring Handbook §3.8](https://www.parker.com/literature/O-Ring%20Division%20Literature/ORD%205700%20Parker_O-Ring_Handbook.pdf#page=55), [Garlock, non-metallic gasket assembly stress](https://www.garlock.com/sites/default/files/documents/en/Gasket%20Assembly%20Stress%20Non-metallic%20-%20Jan%202017.pdf), [NASA RP-1228, fastener torque](https://ntrs.nasa.gov/api/citations/19900009424/downloads/19900009424.pdf#page=21). No catalogue limits have been adopted.
+
+## Cylinder, seal alignment and FEA · Study 18 reference for later use
+
+**23 December 2026 · S09 and S10 remain open.** The existing free-tube and stack examples are retained for later verification. The tension, contact and drag comparisons below are proposed work. Collect the inputs above first.
 
 Use **Valves → Port duty → Cylinder & FEA → Worked example**. The chart and held-load table are analytical. The stack uses bore, tube OD, pressure diameter, static groove OD and width, and axial ceiling from Joint. Each face record is a separate symmetric trial. The rod-side record does not introduce differential piston loading. Use separate load balances for the real chambers. The last table always shows the reference open tube, independent of edits. The two-station fields use actual loaded diameters. Save each event separately and preserve raw measurements. The example changes neither eligibility nor CAD.
 
