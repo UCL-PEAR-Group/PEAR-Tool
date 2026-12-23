@@ -1,0 +1,26 @@
+'use strict';
+// Synthetic unit checks only. These numbers are not project inputs.
+const assert=require('node:assert/strict');
+const S=require('./static19.js');
+const ring={route19:'ring',gOD:'14',width:'2',lineClose19:'3',line16:'2',cases:'Test,1,2,3,4',test16:'Test',sealPart:'Ring only'};
+const sheet={route19:'gasket',area19:'20',initial19:'3',service19:'2',maximum19:'6',sheetPart19:'Gasket only'};
+assert.deepEqual(S.rows({}).loads,[]);
+assert.deepEqual(S.rows({route19:'ring'}).loads,[]);
+assert.deepEqual(S.rows({...ring,route19:''}).loads,[]);
+assert.deepEqual(S.rows(ring).loads.map(a=>a[1]),[Math.PI*36,Math.PI*24]);
+assert.equal(S.rows({...ring,line16:'0'}).loads[1][1],0);
+assert.equal(S.rows({...ring,line16:''}).loads.length,1);
+assert.equal(S.rows({...ring,cases:'Else,0,0,0,0'}).loads.length,1);
+assert.equal(S.rows({...ring,od:'13'}).loads.length,0);
+assert.deepEqual(S.rows({...sheet,...ring}),S.rows(ring));
+assert.deepEqual(S.rows({...ring,...sheet}),S.rows(sheet));
+assert.deepEqual(S.rows(sheet).loads.map(a=>a[1]),[60,120,40]);
+assert(!S.summary({...ring,...sheet}).includes('Ring only'));
+assert(!S.summary({...sheet,...ring}).includes('Gasket only'));
+for(const value of ['','0','-5','x','Infinity','1e310'])assert.equal(S.rows({...sheet,area19:value}).loads.length,0);
+assert.deepEqual(S.rows({...sheet,initial19:6}).loads,[]);
+assert.equal(S.rows({...sheet,initial19:''}).loads.length,2);
+assert(S.rows({...ring,ref:'a',sealBasis:'b',media19:'c'}).pending.length);
+assert.deepEqual(S.rows({...sheet,ref:'a',sheetBasis19:'b',media19:'c'}).pending,[]);
+assert.deepEqual(S.rows({...sheet,n:12,seat:45}),S.rows(sheet));
+console.log('Static seal units, route separation, missing data and limits OK');

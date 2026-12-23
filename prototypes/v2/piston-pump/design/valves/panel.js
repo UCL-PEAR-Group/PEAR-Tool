@@ -542,7 +542,7 @@ const ValveWorkspace = (() => {
  let fitView=false,demo14=false,cond14='warm',pick14=0;
  const fitRecord=()=>work.fits.find(x=>x.key===trialKey());
  const fitUpdate=(save=null)=>fit14.refresh(state,fitRecord()||{},demo14,cond14,pick14,save);
- const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv},data.jointBrief);
+ const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},data.jointBrief);
  const seat16=ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},joint15.resolve);
  const flex17=ValveFlexView({eb,btn,field,input,table,fmt,notice,csv});
  const stack18=ValveStackView({eb,btn,field,input,table,fmt,notice,csv});
@@ -1181,7 +1181,12 @@ const ValveWorkspace = (() => {
     if(!el.dataset.vkey)return;
     edit(el);
     if(el.tagName==='SELECT'){
-       renderPanel(true);host.querySelector('[data-vkey="'+el.dataset.vkey+'"]')?.focus({preventScroll:true});
+       renderPanel(true);
+       if(el.dataset.vkey==='joint.route19'){
+         const spec=host.querySelector('[data-joint-group="4"]');
+         if(spec)spec.open=true;
+       }
+       host.querySelector('[data-vkey="'+el.dataset.vkey+'"]')?.focus({preventScroll:true});
     } else if(page===1||page===4){
        // Update labels without replacing a pending button or the next field on blur.
        if(page===4){

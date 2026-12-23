@@ -18,7 +18,7 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
     <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Viewed from outside · +x right · +y up</span></div>
     ${demo?notice('Constructed 300 mmHg example · 3,000 N total in service. Both faces have local valve axes at 30° and 210°. Each end is a separate illustration. All force patterns and motion readings are hypothetical.'):
     `<p>Use Joint inputs for the two face drawings and load cases. Use one simultaneous event here. Save a study before replacing an event. Use the reference and allowances from that drawing.</p>
-    <details open><summary>1 · Forces at this event</summary>
+    <details ${v.route19==='gasket'?'hidden':'open'}><summary>1 · Forces at this event</summary>
     ${row('ref16')}<div class="three">${choices+row('line16')+row('tol16')}</div>${row('forces16')}
     <p>Start at this face’s first bolt, then move anticlockwise. Separate values with commas. Enter actual tensions under load, including relaxation. Do not reapply the preload loss or load fraction. Use the additional ring reaction at the declared squeeze, excluding any thrust already included.</p></details>
     <details><summary>2 · Relative motion at the static seal</summary>
@@ -27,6 +27,13 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
     <div id="seatResults16"></div>`;
  }
  function refresh(v,demo,face,save,fit,peer){
+   if(!demo&&v.route19==='gasket'){
+     const message='This reference needs an O-ring groove and two lands. Flat gasket selected. Use Joint → Static seal.';
+     if(save)return csv('Gasket_review_'+face,[['Seal uniformity',face,message]]);
+     const node=document.getElementById('seatResults16');
+     ValvePlots.purge(node);node.innerHTML=notice(message,true);
+     return;
+   }
    const el=document.getElementById('seatResults16'),issues=[],other=face==='cap'?'rear':'cap';
    const y=demo?{test16:'300 mmHg',line16:2400/(85.25*Math.PI),tol16:0,forces16:'500,500,500,500,500,500',
      raw16:[0,15,0,18,0,10,0,14,0,12,0,13].map((a,j)=>[30*j,a].join(',')).join('\n'),U16:3,slope16:.8}:v;

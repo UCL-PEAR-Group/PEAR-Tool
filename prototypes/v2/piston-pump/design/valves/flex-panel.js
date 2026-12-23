@@ -23,6 +23,13 @@ function ValveFlexView({eb,btn,field,input,table,fmt,notice,csv}){
     <div id="flexResults17"></div>`;
  }
  function refresh(v,demo,face,save,fit){
+   if(!demo&&v.route19==='gasket'){
+     const message='This reference needs an O-ring groove and two lands. Flat gasket selected. Use Joint → Static seal.';
+     if(save)return csv('Gasket_review_'+face,[['Plate bending',face,message]]);
+     const node=document.getElementById('flexResults17');
+     ValvePlots.purge(node);node.innerHTML=notice(message,true);
+     return;
+   }
    const el=document.getElementById('flexResults17');
    const out=[['Study 17 · S09',save,face,demo?'Constructed example':'Trial only','No hardware release'],
      ['Load N/mm',1,'Measure','Largest mean across pitches in µm'],['Basis',demo?'Constructed':v.ref17],['Joint',demo?'Study 15':v.ref]];

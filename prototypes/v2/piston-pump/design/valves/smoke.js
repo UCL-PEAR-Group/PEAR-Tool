@@ -295,6 +295,28 @@
     await restore({...doc15,jointFace:'left'});check(text().includes('Study unchanged'),'Reject other face');
     check(field('joint.sealBasis').value==='Supply reference R','Seal reference restored');
     press('brief15');check(file.includes('Bolt C')&&file.includes('Trial ring R')&&file.includes('Cap drawing')&&file.includes('Rear drawing')&&!file.includes('Constructed')&&file.trim().split('\n').length===4,'Brief export');
+    // Synthetic seal data exercise the form only. No seal or torque is selected.
+    set('joint.route19','ring');check(field('joint.sealPart').value==='Trial ring R','Legacy evidence retained');
+    check(panel.querySelector('[data-joint-group="4"]').open,'Keep spec open');
+    set('joint.gOD',14);set('joint.width',2);set('joint.lineClose19',3);
+    check(get8('sealSpec19').includes('Ring force at closure'),'Ring effort shown');
+    set('joint.route19','gasket');
+    check(!field('joint.lineClose19')&&!field('joint.gOD')&&!field('joint.seat'),'Ring-only fields omitted');
+    set('joint.sheetPart19','Sheet only');set('joint.area19',20);set('joint.initial19',3);
+    set('joint.service19',2);set('joint.maximum19',6);
+    check(get8('sealSpec19').includes('60.000')&&!get8('sealSpec19').includes('Ring force'),'Sheet reaction');
+    press('brief15');check(file.includes('Sheet only')&&!file.includes('Trial ring R')&&!file.includes('Ring force at closure'),'Sheet export');
+    press('save');const br19=JSON.parse(file);await restore(br19);
+    check(field('joint.route19').value==='gasket'&&field('joint.service19').value==='2','Sheet restore');
+    press('seat16');check(get8('seatResults16').includes('Flat gasket selected'),'Sheet guard');
+    press('bend17');check(get8('flexResults17').includes('Flat gasket selected'),'Strip guard');
+    press('held18');check(get8('stackResults18').includes('Flat gasket selected')&&get8('stackResults18').includes('Free cylinder'),'Stack guard');
+    press('back15');press('cap15');check(!field('joint.route19').value,'Separate face routes');
+    press('rear15');set('joint.route19','ring');
+    check(field('joint.lineClose19').value==='3'&&!field('joint.area19'),'Ring basis restored without sheet');
+    const bad19=JSON.parse(JSON.stringify(br19));bad19.work.joints[0].route19='invalid';
+    await restore(bad19);check(text().includes('Study unchanged'),'Invalid seal route');
+    await restore(doc15);
     const bad15=JSON.parse(JSON.stringify(doc15));bad15.work.joints[0].pitch='-1';
     await restore(bad15);check(text().includes('Study unchanged'),'Reject corrupt joint');
     press('page2');press('uniform16');check(!field('joint.forces16').value,'No sample tension saved');

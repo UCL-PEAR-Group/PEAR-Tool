@@ -15,7 +15,7 @@ function ValveStackView({eb,btn,field,input,table,fmt,notice,csv}){
    <div class="row">${btn('cap15','Cap record',face==='cap')+btn('rear15','Rod record',face==='rear')}<span class="fine">Each record defines a separate symmetric comparison.</span></div>
    ${notice('Use the free tube to verify the solver. The held stack compares equal end loads on a closed cylinder. It excludes rod thrust, differential chamber pressures and mounts.')}
    ${demo?notice('Illustrative inputs · 20 to 37 °C, 40 kPa gauge, 3,000 N initial total. The 900 N ceiling is a trial value. No hardware rating or measured relaxation is implied.'):
-   `<details open><summary>1 · Uniformly heated stack</summary>
+   `<details ${v.route19==='gasket'?'hidden':'open'}><summary>1 · Uniformly heated stack</summary>
    <p>Use Joint for bore, tube OD, pressure diameter, groove OD and width in mm and per-tie ceiling in N. Enter tube and tie properties here. All ties act in parallel. Extra compliance applies to the complete tie path.</p>
    ${field('Drawing, temperature, material and load basis',input('joint.ref18',v.ref18||'','Stack reference'))}
    <div class="three">${controls(stack,v)}</div></details>
@@ -31,8 +31,9 @@ function ValveStackView({eb,btn,field,input,table,fmt,notice,csv}){
    const from=(fields,data)=>Object.fromEntries(Object.entries(fields).map(([k,label])=>{
      const n=demo?data?.[k]:num(v[key(k)]);out.push([label,n]);return [k,n];
    }));
-   const x=from(stack,F.demo),messages=[];
-   for(const [k,label] of Object.entries(link)){
+   const isSheet=!demo&&v.route19==='gasket';
+   const x=isSheet?{}:from(stack,F.demo),messages=[];
+   if(!isSheet)for(const [k,label] of Object.entries(link)){
       x[k]=num(J[k]);out.push(['Joint',label,x[k]]);
    }
    if(!demo&&!v.ref18?.trim())messages.push('Record the reference and uncertainty basis.');
@@ -40,6 +41,7 @@ function ValveStackView({eb,btn,field,input,table,fmt,notice,csv}){
    let z,body='';
    const f=(n,t=1)=>fmt(n,t);
    try{
+     if(isSheet)throw Error('Flat gasket selected. The held stack needs an O-ring and lands. The independent tube and plunger checks remain available.');
      z=F.compare(x);
      const [a,b]=z.layouts;
      out.push(['Moment allowance N',z.m,'Free mismatch µm',1000*b.mismatch],

@@ -5434,7 +5434,7 @@ function header(a){
   if(on)s+=rect(x-6,64,w+10,3.5,C.teal,1.5);
   s+=hit('view'+i,x-12,10,w+24,52,n);
  });
- return s+lab(1415,39,'V2    /    STUDY   18',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
+ return s+lab(1415,39,'V2    /    STUDY   19',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
 }
 function range(a,k,x,y,label,lo,hi,unit,prec,w=249){
  let val=a[k],ratio=(val-lo)/(hi-lo),xx=x+ratio*w;
@@ -9864,9 +9864,91 @@ const ValveSealMap=(()=>{
 })();
 if(typeof module==='object'&&module.exports)module.exports=ValveSealMap;
 
+/* Study 19 | Specification of one cylinder-to-faceplate seal.
+ * No loads inferred from geometry alone. One set of conditions at a time.
+ * Keep the joint preload, event ring reaction and assembly effort distinct. */
+const StaticSeal19=(()=>{
+ const common={route19:'Seal construction',media19:'Fluid, temperature range, conditioning and dwell'};
+ const ring={sealPart:'O-ring · compound, hardness, ID × section, part reference',
+   sealBasis:'Compression curve, applicable squeeze, source and uncertainty',
+   lineClose19:'Assembly line force (N/mm)'};
+ const gasket={sheetPart19:'Gasket · material, thickness, profile and part reference',
+   sheetBasis19:'Stress source, leakage criterion, conditions and uncertainty',
+   area19:'Effective loaded area (mm²)',initial19:'Min seating stress (MPa)',
+   service19:'Min service stress (MPa)',maximum19:'Max assembly stress (MPa)'};
+ const evidence={...common,...ring,...gasket};
+ const texts=['route19','media19','sealPart','sealBasis','sheetPart19','sheetBasis19'];
+ const active=v=>({...common,...(v.route19==='gasket'?gasket:v.route19==='ring'?ring:
+   {sealPart:ring.sealPart,sealBasis:ring.sealBasis})});
+ const given=v=>v!=null&&String(v).trim()!=='';
+ const rows=v=>{
+   const ringMode=v.route19==='ring',sheet=v.route19==='gasket';
+   const pending=[],errors=[],loads=[];
+   if(!ringMode&&!sheet)return {pending:['Choose a construction for this end.'],errors,loads};
+   const ask=(k,name)=>{
+     if(!given(v[k])){pending.push(name);return null;}
+     const n=Number(v[k]);
+     if(!(n>0&&Number.isFinite(n))){errors.push(name+' must be positive.');return null;}
+     return n;
+   };
+   const add=(label,f)=>{
+     if(!(Number.isFinite(f)&&f>0))errors.push('Check units and magnitudes.');
+     else loads.push([label,f]);
+   };
+   if(!given(v.ref))pending.push('Drawing and load cases');
+   if(!given(v.media19))pending.push('Service conditions');
+   if(!given(sheet?v.sheetPart19:v.sealPart))pending.push('Part and material');
+   if(!given(sheet?v.sheetBasis19:v.sealBasis))pending.push('Applicable data and limits');
+   if(ringMode){
+     const od=ask('gOD','Groove OD'),w=ask('width','Groove width');
+     const line=ask('lineClose19','Assembly force per length');
+     if(od&&w){
+       if(od<=2*w||(given(v.bore)&&od-2*w<=+v.bore)||(given(v.od)&&od>=+v.od))errors.push('Check both lands around the groove.');
+       else{
+         // Study 16 reference uses the same width and OD, at one dimension case.
+         const length=Math.PI*(od-w);
+         if(line)add('Ring force at closure',length*line);
+         if(given(v.line16)&&given(v.test16)){
+           const valid=String(v.cases||'').split(/\r?\n/).some(s=>s.split(/[,\t]/)[0].trim()===v.test16);
+           if(!valid)pending.push('Match the Study 16 event to the current load cases');
+           else if(+v.line16===0)loads.push(['Additional reaction at '+v.test16,0]);
+           else add('Additional reaction at '+v.test16,length*Number(v.line16));
+         }else pending.push('Service event and line reaction in Seal uniformity');
+       }
+     }
+     if(!['sMin','sMax','cLo','cHi','hLo','hHi','minWidth','fill'].every(k=>given(v[k])))pending.push('Gland and squeeze limits in section 5');
+   }else{
+     const area=ask('area19','Effective area'),lo=ask('initial19','Minimum seating stress'),
+       run=ask('service19','Minimum service stress'),hi=ask('maximum19','Maximum assembly stress');
+     if(lo&&hi&&lo>=hi)errors.push('No positive assembly stress interval. Check the stated limits.');
+     if(area){
+       if(lo)add('Minimum at assembly',area*lo);
+       if(hi)add('Maximum at assembly',area*hi);
+       if(run)add('Minimum retained in service',area*run);
+     }
+   }
+   // Preserve partial inputs. Do not present inconsistent limits as usable forces.
+   return {pending,errors,loads:errors.length?[]:loads};
+ };
+ function summary(v){
+   const result=rows(v);
+   const parts=Object.entries(active(v)).filter(([k])=>given(v[k])).map(([k,t])=>t+' = '+v[k]);
+   if(v.route19==='ring'){
+     for(const [key,label] of [['gOD','Groove OD mm'],['width','Groove width mm'],['test16','Event'],['line16','Net reaction N/mm']])
+       if(given(v[key]))parts.push(label+' = '+v[key]);
+   }
+   for(const [label,n] of result.loads)parts.push(label+' (N/face, provisional) = '+n.toPrecision(6));
+   if(result.pending.length)parts.push('Open · '+result.pending.join(', '));
+   if(result.errors.length)parts.push('Check · '+result.errors.join(' '));
+   return parts.join(' | ');
+ }
+ return {evidence,texts,active,rows,summary};
+})();
+if(typeof module==='object'&&module.exports)module.exports=StaticSeal19;
+
 /* Study 15 • Independent cap and rod records. Never import example values into a build. */
-function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
- const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports','sealPart','sealBasis'];
+function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
+ const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts];
  const groups=[
   ['Pressure boundary and simultaneous loads',
    'Use signed inside minus outside pressure at this face. Include all load factors, uncertainties and dynamic allowances once. Take +z outwards, +x right and +y up looking at the exterior. Exclude the rod only where its pressure reaction bypasses this joint. Keep both free bodies separate.',
@@ -9881,8 +9963,8 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
    'Use net thickness and the assumed continuous support radius. Neither solid-disc result is a bound on a drilled plate. Both models omit clamp bending, creep and local contact. The long-tube hoop stress omits end effects and instability under suction.',
    {a:'Unsupported radius (mm)',t:'Net thickness (mm)',E:'Modulus (MPa)',nu:'Poisson ratio',wLimit:'Centre limit (mm)',sLimit:'Bending limit (MPa)'}],
   ['Static seal and seating data',
-   'For a face O-ring, use the squeeze and groove fields below. For a flat gasket, record the loaded area, seating, service and maximum stress with their source. Leave the ring fields blank. The ring calculation cannot assess a flat gasket.',
-   {sealPart:'Seal type, material, size and part reference',sealBasis:'Compression or stress limits, units, conditions and source'}],
+   'Cylinder to faceplate only. The moving rod and valve connections have separate seals.',
+   StaticSeal19.evidence],
   ['O-ring gland and local movement',
    'Use conditioned section and closed gland extremes. Enter positive opening and closure magnitudes at the seal, including uncertainty. Check free volume, fillets, swell and ring stretch separately. Land widths assume the stated groove OD. Repeat at both OD extremes.',
    {cLo:'Min section (mm)',cHi:'Max section (mm)',hLo:'Min depth (mm)',hHi:'Max depth (mm)',sMin:'Min squeeze (%)',sMax:'Max squeeze (%)',gOD:'Groove OD (mm)',width:'Max width (mm)',minWidth:'Min width (mm)',fill:'Max fill (%)',opening:'Local opening (mm)',closure:'Local closure (mm)'}],
@@ -9892,16 +9974,28 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
  ];
  const names=Object.assign({},...groups.map(g=>g[2]));
  function valid(k,v){
+   if(k==='route19')return ['','ring','gasket'].includes(v);
    if(!Object.hasOwn(names,k)||typeof v!=='string'||v.length>(['ports','cases'].includes(k)?12000:380))return false;
    return free.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(+v>=0||['nu','phi'].includes(k));
  }
  const show=(v,n=3)=>Number.isFinite(v)?fmt(v,n):'—';
  const um=v=>Number.isFinite(v)?show(1000*v,2):'—';
  const width=z=>z?.tMin!=null&&z.tMax!=null?1000*(z.tMax-z.tMin):null;
- const vars=(v,demo,face)=>demo?J.demo(face):Object.fromEntries(Object.keys(names).map(k=>[k,free.includes(k)?v[k]||'':v[k]?.trim()?Number(v[k]):null]));
+ const vars=(v,demo,face)=>{
+   if(demo)return J.demo(face);
+   const x=Object.fromEntries(Object.keys(names).map(k=>[k,free.includes(k)?v[k]||'':v[k]?.trim()?Number(v[k]):null]));
+   const chosen=StaticSeal19.active(v);
+   for(const k of Object.keys(StaticSeal19.evidence))if(!(k in chosen))delete x[k];
+   if(v.route19==='gasket'){
+     for(const k of Object.keys(groups[5][2]))delete x[k];
+     for(const k of ['seat','tSet','Clo','Chi','loss','gain'])delete x[k];
+   }
+   return x;
+ };
  function panel(v,demo,face,fit){
    const x=vars(v,demo,face);
    const entry=(k,name)=>{
+     if(k==='route19')return field(name,select('joint.route19',v[k]||'',['','ring','gasket'],['Choose a construction','Axial O-ring with hard stops','Flat gasket'],name));
      if(['ports','cases'].includes(k))return field(name,`<textarea maxlength="12000" rows="3" data-vkey="joint.${k}" spellcheck="false">${eb(v[k])}</textarea>`);
      let box=input('joint.'+k,v[k]||'',name,free.includes(k)?'text':'number');
      if(['nu','phi'].includes(k))box=box.replace('min="0"','');
@@ -9909,6 +10003,22 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
    };
    const order=[0,1,6,4,5,2,3];
    const controls=order.map(j=>groups[j]).map(([title,hint,fields],i)=>{
+     if(!demo&&i===3){
+       const spec=Object.entries(StaticSeal19.active(v));
+       const text=spec.filter(([k])=>free.includes(k)),numeric=spec.filter(([k])=>!free.includes(k));
+       const tip=v.route19==='gasket'?'Use the same effective area for all three stresses. Keep bypass loads on hard stops separate.':
+         v.route19==='ring'?'Use the assembly force curve at the relevant squeeze. Groove sizes come from section 5. Record service reaction in Seal uniformity.':
+         'Select a route to show its inputs. Previous notes are retained. Each end can have its own construction.';
+       return `<details data-joint-group="4"><summary>4 · Static seal and seating data</summary>
+          <p>${hint}</p>${text.map(a=>entry(...a)).join('')}
+          <p>${tip}</p><div class="three">${numeric.map(a=>entry(...a)).join('')}</div>
+          <div id="sealSpec19"></div></details>`;
+     }
+     if(!demo&&v.route19==='gasket'&&(i===4||i===5)){
+       const msg=i===4?'The gasket uses the effective area in section 4. O-ring inputs are retained separately.':
+         'The local gasket contact and load sharing are unresolved. Prior ring preload and torque are excluded.';
+       return `<details data-joint-group="${i+1}"><summary>${i+1} · ${i===4?'Gland inapplicable':'Torque deferred'}</summary><p>${msg}</p></details>`;
+     }
      const rows=Object.entries(fields);
      const body=demo?table(['Parameter','Constructed value'],rows.map(([k,n])=>[n,eb(x[k]??'Open').replaceAll('\n','<br>')])):
        '<div class="three">'+rows.filter(([k])=>!free.includes(k)).map(a=>entry(...a)).join('')+'</div>'+rows.filter(([k])=>free.includes(k)).map(a=>entry(...a)).join('');
@@ -9953,7 +10063,17 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
  }
  function refresh(v,demo,face,save,fit){
    const x=vars(v,demo,face),el=document.getElementById('jointResults15');
-   const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).map(([k,n])=>['Input',n,x[k]])];
+   const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).filter(([k])=>Object.hasOwn(x,k)).map(([k,n])=>['Input',n,x[k]])];
+   if(!demo){
+     const s=StaticSeal19.rows(v);
+     out.push(['Study 19 · preparation',StaticSeal19.summary(v)]);
+     const target=document.getElementById('sealSpec19');
+     if(!save&&target)target.innerHTML=
+       (s.errors.length?notice(eb(s.errors.join(' ')),true):'')+
+       (s.loads.length?table(['Current face · provisional','Force (N)'],s.loads.map(([name,n])=>[eb(name),eb(n.toPrecision(5))])):'')+
+       (s.pending.length?'<p>Open · '+eb(s.pending.join(' · '))+'</p>':'')+
+       (v.route19?notice('Whole-face forces only. Check local contact before assigning residual clamp per bolt. No torque is set.'):'');
+   }
    let r,linked;
    try{({r,linked}=resolve(v,demo,face,fit,out,x));}
    catch(e){
@@ -9961,6 +10081,10 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
      ValvePlots.purge(el);el.innerHTML=notice(e.message,true);return;
    }
    const {rows,pattern:b,packing:g,envelope:z}=r;
+   if(!demo&&v.route19==='gasket'){
+     r.missing=r.missing.filter(label=>!['Static face seal','Clamp inputs','Torque calibration'].includes(label));
+     r.missing.push('Flat gasket load distribution and assembly torque');
+   }
    if(!demo&&fit?.bores&&x.bore!=null&&!fit.bores.trim().split(/[\s,]+/).map(Number).includes(x.bore))r.missing.push('Bore absent from S08 trial list');
    if(!demo&&face==='rear'&&x.rod>0&&fit?.rod&&Number(fit.rod)!==x.rod)r.conflicts.push('Check excluded diameter against S08 rod OD');
    const links=rows.map(a=>[eb(a.name),show(a.p),show(a.thrust),show(a.b?.q),show(a.limits?.tMin,5),show(a.limits?.tMax,5),show(width(a.limits))]);
@@ -10019,10 +10143,15 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv},brief){
  // Export references from the active build only. This form never sets a torque.
  function designBrief(build,cap,rear){
    const rows=brief.map(r=>r.slice());
-   const parts=[['part','mates','n','pcd','phi','d','pitch','length','quality','capacity'],['sealPart','sealBasis','seat'],['ref','kLo','kHi','err']];
+   const parts=[['part','mates','n','pcd','phi','d','pitch','length','quality','capacity'],[],['ref','kLo','kHi','err']];
    for(const [j,face] of [cap,rear].entries()){
      rows[0][3+j]+=' · '+build;
      parts.forEach((keys,i)=>{
+       if(i===1){
+         rows[i+1][3+j]=StaticSeal19.summary(face);
+         if(face.route19!=='gasket'&&face.seat?.trim())rows[i+1][3+j]+=' | '+names.seat+' = '+face.seat;
+         return;
+       }
        rows[i+1][3+j]=keys.filter(k=>face[k]?.trim()).map(k=>names[k]+' = '+face[k]).join(' | ');
      });
    }
@@ -10051,7 +10180,7 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
     <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Viewed from outside · +x right · +y up</span></div>
     ${demo?notice('Constructed 300 mmHg example · 3,000 N total in service. Both faces have local valve axes at 30° and 210°. Each end is a separate illustration. All force patterns and motion readings are hypothetical.'):
     `<p>Use Joint inputs for the two face drawings and load cases. Use one simultaneous event here. Save a study before replacing an event. Use the reference and allowances from that drawing.</p>
-    <details open><summary>1 · Forces at this event</summary>
+    <details ${v.route19==='gasket'?'hidden':'open'}><summary>1 · Forces at this event</summary>
     ${row('ref16')}<div class="three">${choices+row('line16')+row('tol16')}</div>${row('forces16')}
     <p>Start at this face’s first bolt, then move anticlockwise. Separate values with commas. Enter actual tensions under load, including relaxation. Do not reapply the preload loss or load fraction. Use the additional ring reaction at the declared squeeze, excluding any thrust already included.</p></details>
     <details><summary>2 · Relative motion at the static seal</summary>
@@ -10060,6 +10189,13 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
     <div id="seatResults16"></div>`;
  }
  function refresh(v,demo,face,save,fit,peer){
+   if(!demo&&v.route19==='gasket'){
+     const message='This reference needs an O-ring groove and two lands. Flat gasket selected. Use Joint → Static seal.';
+     if(save)return csv('Gasket_review_'+face,[['Seal uniformity',face,message]]);
+     const node=document.getElementById('seatResults16');
+     ValvePlots.purge(node);node.innerHTML=notice(message,true);
+     return;
+   }
    const el=document.getElementById('seatResults16'),issues=[],other=face==='cap'?'rear':'cap';
    const y=demo?{test16:'300 mmHg',line16:2400/(85.25*Math.PI),tol16:0,forces16:'500,500,500,500,500,500',
      raw16:[0,15,0,18,0,10,0,14,0,12,0,13].map((a,j)=>[30*j,a].join(',')).join('\n'),U16:3,slope16:.8}:v;
@@ -10410,6 +10546,13 @@ function ValveFlexView({eb,btn,field,input,table,fmt,notice,csv}){
     <div id="flexResults17"></div>`;
  }
  function refresh(v,demo,face,save,fit){
+   if(!demo&&v.route19==='gasket'){
+     const message='This reference needs an O-ring groove and two lands. Flat gasket selected. Use Joint → Static seal.';
+     if(save)return csv('Gasket_review_'+face,[['Plate bending',face,message]]);
+     const node=document.getElementById('flexResults17');
+     ValvePlots.purge(node);node.innerHTML=notice(message,true);
+     return;
+   }
    const el=document.getElementById('flexResults17');
    const out=[['Study 17 · S09',save,face,demo?'Constructed example':'Trial only','No hardware release'],
      ['Load N/mm',1,'Measure','Largest mean across pitches in µm'],['Basis',demo?'Constructed':v.ref17],['Joint',demo?'Study 15':v.ref]];
@@ -10600,7 +10743,7 @@ function ValveStackView({eb,btn,field,input,table,fmt,notice,csv}){
    <div class="row">${btn('cap15','Cap record',face==='cap')+btn('rear15','Rod record',face==='rear')}<span class="fine">Each record defines a separate symmetric comparison.</span></div>
    ${notice('Use the free tube to verify the solver. The held stack compares equal end loads on a closed cylinder. It excludes rod thrust, differential chamber pressures and mounts.')}
    ${demo?notice('Illustrative inputs · 20 to 37 °C, 40 kPa gauge, 3,000 N initial total. The 900 N ceiling is a trial value. No hardware rating or measured relaxation is implied.'):
-   `<details open><summary>1 · Uniformly heated stack</summary>
+   `<details ${v.route19==='gasket'?'hidden':'open'}><summary>1 · Uniformly heated stack</summary>
    <p>Use Joint for bore, tube OD, pressure diameter, groove OD and width in mm and per-tie ceiling in N. Enter tube and tie properties here. All ties act in parallel. Extra compliance applies to the complete tie path.</p>
    ${field('Drawing, temperature, material and load basis',input('joint.ref18',v.ref18||'','Stack reference'))}
    <div class="three">${controls(stack,v)}</div></details>
@@ -10616,8 +10759,9 @@ function ValveStackView({eb,btn,field,input,table,fmt,notice,csv}){
    const from=(fields,data)=>Object.fromEntries(Object.entries(fields).map(([k,label])=>{
      const n=demo?data?.[k]:num(v[key(k)]);out.push([label,n]);return [k,n];
    }));
-   const x=from(stack,F.demo),messages=[];
-   for(const [k,label] of Object.entries(link)){
+   const isSheet=!demo&&v.route19==='gasket';
+   const x=isSheet?{}:from(stack,F.demo),messages=[];
+   if(!isSheet)for(const [k,label] of Object.entries(link)){
       x[k]=num(J[k]);out.push(['Joint',label,x[k]]);
    }
    if(!demo&&!v.ref18?.trim())messages.push('Record the reference and uncertainty basis.');
@@ -10625,6 +10769,7 @@ function ValveStackView({eb,btn,field,input,table,fmt,notice,csv}){
    let z,body='';
    const f=(n,t=1)=>fmt(n,t);
    try{
+     if(isSheet)throw Error('Flat gasket selected. The held stack needs an O-ring and lands. The independent tube and plunger checks remain available.');
      z=F.compare(x);
      const [a,b]=z.layouts;
      out.push(['Moment allowance N',z.m,'Free mismatch µm',1000*b.mismatch],
@@ -11216,7 +11361,7 @@ const ValveWorkspace = (() => {
  let fitView=false,demo14=false,cond14='warm',pick14=0;
  const fitRecord=()=>work.fits.find(x=>x.key===trialKey());
  const fitUpdate=(save=null)=>fit14.refresh(state,fitRecord()||{},demo14,cond14,pick14,save);
- const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv},data.jointBrief);
+ const joint15=ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},data.jointBrief);
  const seat16=ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},joint15.resolve);
  const flex17=ValveFlexView({eb,btn,field,input,table,fmt,notice,csv});
  const stack18=ValveStackView({eb,btn,field,input,table,fmt,notice,csv});
@@ -11855,7 +12000,12 @@ const ValveWorkspace = (() => {
     if(!el.dataset.vkey)return;
     edit(el);
     if(el.tagName==='SELECT'){
-       renderPanel(true);host.querySelector('[data-vkey="'+el.dataset.vkey+'"]')?.focus({preventScroll:true});
+       renderPanel(true);
+       if(el.dataset.vkey==='joint.route19'){
+         const spec=host.querySelector('[data-joint-group="4"]');
+         if(spec)spec.open=true;
+       }
+       host.querySelector('[data-vkey="'+el.dataset.vkey+'"]')?.focus({preventScroll:true});
     } else if(page===1||page===4){
        // Update labels without replacing a pending button or the next field on blur.
        if(page===4){
