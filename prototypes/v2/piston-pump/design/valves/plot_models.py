@@ -107,6 +107,14 @@ def models():
     chart.update_layout(height=307, margin=dict(t=82), legend=dict(y=1.18))
     chart.update_xaxes(title_text="Local angle (degrees)", dtick=45, hoverformat=".1f")
     figs["flex17"] = chart
+    series = [(label, [0, 0], colour) for label, colour in [
+        ("Six ties", INK), ("Eight ties", TEAL), ("Trial ceiling", COPPER)]]
+    chart = figure("Mean tension per tie at constant pressure", "N", [0, 17], series, marks=0, band=False)
+    chart.data[1].line.dash = "solid"
+    chart.update_layout(height=294, margin=dict(t=82), legend=dict(y=1.18))
+    chart.update_xaxes(title_text="Uniform temperature rise (K)", hoverformat=".2f")
+    chart.update_yaxes(rangemode="tozero")
+    figs["held18"] = chart
     # Grouped floating bars encode actual radial bounds on a shared numeric axis.
     for key, title in [("cap14", "Cap plate"), ("rear14", "Rod plate")]:
         chart = go.Figure()

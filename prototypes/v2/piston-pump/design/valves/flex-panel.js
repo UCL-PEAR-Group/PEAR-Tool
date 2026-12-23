@@ -13,7 +13,7 @@ function ValveFlexView({eb,btn,field,input,table,fmt,notice,csv}){
  function panel(v,demo,face){
    const form=Object.entries(own).map(([k,label])=>field(label,
       input('joint.'+key(k),v[key(k)]||'',label,'number').replace('min="0"',''))).join('');
-   return `<div class="row"><h3>Plate bending · S09</h3><span class="push"></span>${btn('back15','← Joint inputs')+btn('seat16','Seal uniformity')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
+   return `<div class="row"><h3>Plate bending · S09</h3><span class="push"></span>${btn('back15','← Joint inputs')+btn('seat16','Seal uniformity')+btn('held18','Cylinder &amp; FEA')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
     <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Local exterior view · two diametrically opposite ports</span></div>
     ${demo?notice('Worked geometry · 8 and 10 mm stock, Ø16 through, Ø22 × 3 recess, Ø28 × 2 integral boss. This example uses identical strips on both faces. Rod gland effects remain open.'):
     `<details open><summary>1 · Machined geometry and strip model</summary>

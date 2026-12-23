@@ -264,6 +264,11 @@
     await plotted('flex17').plotTask;
     check(plotted('flex17').data[0].x.length>360&&plotted('flex17').querySelectorAll('path.js-line').length>=4,'Section plot');
     press('export15');check(file.includes('Study 17')&&file.includes('Boss I')&&file.includes('Matching stock'),'Strip CSV');
+    press('held18');
+    check(get8('stackResults18').includes('105.056')&&get8('stackResults18').includes('1104.8'),'Reference and held loads');
+    await plotted('held18').plotTask;
+    check(plotted('held18').data[0].x.length===61&&plotted('held18').querySelectorAll('.scatterlayer path.js-line').length===3,'Thermal mismatch chart');
+    press('export15');check(file.includes('Study 18')&&file.includes('U1 inner')&&file.includes('Cold return'),'Cylinder CSV');
     press('back15');
     press('rear15');check(get8('jointResults15').includes('252.438'),'Separate rear exclusion');
     press('export15');check(file.includes('Constructed')&&file.includes('300 mmHg')&&file.includes('Width mN m'),'Joint CSV');
@@ -307,6 +312,14 @@
     press('save');const f17=JSON.parse(file);press('rear15');check(!field('joint.t17').value,'Separate strips');
     await restore(f17);check(field('joint.boss17').value==='28'&&get8('flexResults17').includes('0.5410'),'Restore strip');
     await restore({...f17,seatView:true});check(text().includes('Study unchanged'),'Reject clashing views');
+    press('back15');set('joint.capacity',900);
+    press('page2');press('stack18');check(!field('joint.bar18_L').value,'No cylinder values transferred');
+    for(const [k,v] of Object.entries({L:100,E:3000,nu:.35,alpha:70,pressure:40,base:3000,plateSum:16,alphaPlate:23,alphaTie:12,Et:200000,At:14,dt:17,loss:10,ring:2400,moment:1.2,extra:0}))set('joint.bar18_'+k,v);
+    check(get8('stackResults18').includes('1104.8'),'Entered thermal stack');
+    set('joint.bar18_extra',20);check(get8('stackResults18').includes('715.7'),'Change compliance');
+    press('save');const f18=JSON.parse(file);press('rear15');check(!field('joint.bar18_L').value,'Face isolation');
+    await restore(f18);check(field('joint.bar18_extra').value==='20','Stack restore');
+    await restore({...f18,flexView:true});check(text().includes('Study unchanged'),'Reject two views');
     press('page2');
     await restore(flowDoc);check(field('sig.raw').value===raw11,'Open old trace study');
     press('page2');press('motion9');

@@ -1,10 +1,59 @@
 # V2 piston pump · visual prototype handler
 
-**Study 17 · 21 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 18 · 23 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Cylinder, seal alignment and FEA · Study 18
+
+**23 December 2026 · S09 and S10 remain open.** For the trial valve geometry keep six shared ties as the control and eight as the alternative. Compare at the same initial total tension. Measure the thermal change in tension and recheck it on cooling before fixing the joint. A stiffer bolt group can increase the thermal force. A flexible tie path may reduce the change but can change the dynamic response and local contact.
+
+Use **Valves → Port duty → Cylinder & FEA → Worked example**. The chart and held-load table are analytical. The stack uses bore, tube OD, pressure diameter, static groove OD and width, and axial ceiling from Joint. Each face record is a separate symmetric trial. The rod-side record does not introduce differential piston loading. Use separate load balances for the real chambers. The last table always shows the reference open tube, independent of edits. The two-station fields use actual loaded diameters. Save each event separately and preserve raw measurements. The example changes neither eligibility nor CAD.
+
+### 18A · Free tube first
+
+The assembly has enough coupled unknowns that a plausible overall displacement can conceal an incorrect pressure sign. Verify one action at a time. Use the [Abaqus deck generator](valves/fea18.py) with mm, MPa and N. The four linear benchmarks start stress-free at 20 °C. Inner radius a = 38 mm, outer radius b = 48 mm and length L = 100 mm are illustrative. Use a homogeneous isotropic elastic solid, E = 3,000 MPa, Poisson ratio ν = 0.35, expansion α = 70 × 10⁻⁶/K. The reference length is independent of the final stroke. The 76 mm case is not a closed seal selection from Study 14. Replace its steel expansion proxy when assessing acrylic.
+
+For a uniform bore pressure p with zero outside gauge pressure and net compressive end load C, set A = π(b² − a²), K = p a²/(b² − a²), B = Kb². At radius r the stress components in MPa are σr = K − B/r², σθ = K + B/r² and σz = −C/A. Force balance recovers σr(a) = −p, σr(b) = 0 and the net compression C. With temperature change Δθ in K, isotropic elasticity gives
+
+* u(r) = r[(σθ − ν(σr + σz))/E + αΔθ] and ΔID = 2u(a).
+* ΔL = L[(σz − 2νK)/E + αΔθ]. Compression expands a radially free bore for positive ν.
+* These cases omit pressure end thrust. A uses C = 3,000 N alone. P uses p = 0.040 MPa alone. T uses Δθ = 17 K alone. X combines the three. The bore changes are +9.845, +4.771, +90.440 and +105.056 µm respectively. Check X = A + P + T before using an assembly.
+
+[Elastic cylinder method](https://solidmechanics.org/Text/Chapter4_1/Chapter4_1.php) §4.1.9 permits a prescribed axial force. [Röhm 211-1](https://www.plexiglas.de/files/plexiglas-content/pdf/technische-informationen/211-1-PLEXIGLAS-GS-XT-EN.pdf#page=4), pp. 4–5, gives 3,300 MPa short-term modulus, ν = 0.37 and α = 70 × 10⁻⁶/K over 0–50 °C for listed GS/XT grades. The round benchmark values are assumptions. Measure the conditioned stock at the intended temperature, rate and dwell.
+
+Use CAX4 with 4 × 40, 8 × 80 and 16 × 160 elements. Only axial motion on BASE is fixed. Check bore and outer U1 at mid-length, end U2, sum of ring RF2 once, and S11/S22/S33 at actual Gauss radii. See [Abaqus element conventions](https://docs.software.vt.edu/abaqusv2026/English/SIMACAEELMRefMap/simaelm-r-axisymelem.htm). The [checker](valves/fea18_review.py) reviews signed errors against each mesh's corresponding exact solution. Proposed fine limits are the greater of 1% or 0.005 µm for displacement, 0.1% or 0.1 N for reaction and 3% or 0.0005 MPa for stress. These resolution targets distinguish the small P contribution and zero channels. Require the last residual change within half the limit and no error growth above that band. Check superposition per channel within one tenth of the largest tolerance at each mesh. A numerical check cannot set a physical tolerance. No Abaqus solve, input data check or live ODB extraction has been run here.
+
+### 15B, 16C, 17D and 18E · Couple both heads
+
+Use a separate [held-stack calculation](valves/stack18.js). Its contour of equal pressure extends to effective diameter Dₛ. Use a hypothetical closed uniform chamber without a rod, differentials or external axial reactions. At one end P = pπa² is bore thrust, H = pπDₛ²/4 is the wet head resultant. Let T be total through-tie tension. Mid-wall compression C = T − P. The solid face reaction including the ring is Q = T − H. Fluid on the interface annulus supplies H − P to the barrel. At 40 kPa and Dₛ = 90 mm these resultants are 181.46 and 254.47 N. Cutting the free body at the wrong plane changes the result by 73.01 N. Avoid summing the two opposed ends. Actual pressure penetration and nonuniform loads govern the final free bodies.
+
+From a seated cold preload T₀, assume constant stiffness, thermal expansion of both heads, negligible axial shortening of the heads and equal tie force. Use wall compliance s = L/(EA), effective tie compliance bₜ = (L + h)/(n Eₜ Aₜ) + s_add in mm/N. Here h is the total plate grip, Aₜ per tie, and s_add represents the whole tie group. Multiply µm/kN by 10⁻⁶. Prescribed set d in mm is common shortening outside the elastic calculation. With uniform Δθ the free growth mismatch is g = [αL + αₕ h − αₜ(L + h)]Δθ.
+
+Equate incremental tie extension bₜ(T − T₀) to g − d − s(T − T₀ − P) − 2νsP. The last term accounts for axial Poisson contraction under bore pressure. Hence **T − T₀ = [g − d + (1 − 2ν)sP]/(s + bₜ)**. Do not apply a separate load fraction to the same pressure. Measured in-service bolt forces supersede this compatibility estimate. [NASA/TM-20250005284, Appendix E](https://ntrs.nasa.gov/api/citations/20250005284/downloads/TM-20250005284_final_06042025.pdf?attachment=true#page=65) gives the thermal mismatch principle. The annular pressure and Poisson terms above follow from the stated PEAR free body.
+
+Use the Study 16 land area Aₗ, second moment Iₗ and outer radius R. With resultant moment M in N mm, the model requires T > H + F_ring + Aₗ R |M|/Iₗ and T < n times the assumed per-tie ceiling. For each load state subtract its tension change from both limits. Intersect the resulting intervals for one T₀. These are diagnostic strict inequalities. No load factors, scatter or assembly torque are inferred. Stop using the seated response when contact is lost. Later rows are independent trials, not a post-lift history.
+
+* Sensitivity only. Use T₀ = 3,000 N, ring reaction 2,400 N per end, M = 1.2 N m at every screening row, and ceiling 900 N per tie. The effective pressure diameter, ring and ceiling are carried from Studies 15–16. Grip h = 16 mm represents two 8 mm plates from Study 17. Assume Eₜ = 200 GPa, Aₜ = 14 mm² and αₕ/αₜ = 23/12 µm/(m K). These describe no selected fastener. A 17 K rise gives 101.59 µm mismatch.
+* At 40 kPa, before set, the trial warm tensions are 1,386 and 1,105 N per tie for six and eight. Every original preload interval is empty. Cool under pressure with an assumed 10 µm set. For eight ties, the linear land reserve is −247 N, invalidating full contact. This is a sensitivity, not a lifetime prediction.
+* With 20 µm/kN of extra aggregate compliance, the eight-tie mean is 716 N warm and the cold land reserve is only 37 N after set. At 3,000 N the model admits this case under ideal equality. A change of 37 N in required ring reaction would exhaust that reserve. A spring element per tie in parallel would each need 160 µm/kN for the same added aggregate compliance with eight. Verify travel, load range, temperature response, fatigue and preload variation before selecting any solution.
+
+In the full 3D analysis include all ties, valve recesses, both lands and seals, hose reactions, rod gland and actual supports. Preserve independent chamber pressures. Use a minimal rigid-body datum before adding the measured mount constraints. [Abaqus bolt load procedure](https://docs.software.vt.edu/abaqusv2026/English/SIMACAECAERefMap/simacae-c-advboltloadsunderstand.htm) allows holding the tightening adjustment after seating. Do this so the force can change. Include pressure only on actual wetted surfaces. Reconcile wall cuts, each end and every support. Do not duplicate a seal or pressure resultant already created by contact or traction.
+
+Revisit Study 16 imbalance at equal total tension, then the Study 17 six/eight, boss and thicker alternatives. Compare pitch means only under the same strip assumptions. In the assembly measure relative gland opening, land area, bore form and local bending. Keep the signed Study 16 limits provisional. Refine three meshes at holes, fillets, glands and contact bands, and independently refine load increments, contact enforcement and angular sampling. Use finite-area reactions and stresses away from singular ideal corners. Only compare options when their separation exceeds combined input and numerical uncertainty.
+
+### 18F–H · Time, alignment and drag
+
+[PMMA creep study](https://doi.org/10.1016/j.polymertesting.2019.01.016), abstract and publisher excerpts, reports nonlinear behaviour at 30, 40 and 50 °C. No transferable wet-compression coefficient was established. Measure creep at constant compressive load and relaxation at held displacement on separate conditioned coupons. Replace prescribed set by a calibrated time law for the same mechanism. Check thermal gradients, return after cooling, bore form, seal force and remaining tension on independent assemblies.
+
+At each stroke endpoint, midstroke and reversal, register both ring planes in the loaded barrel. The handler uses first-order gap bounds h = (D_loaded − D_root)/2 ± (offset + residual radial bound). Effective squeeze is 1 − h/c for conditioned installed section c. Check the independent land gap and extrusion limit. With station offsets in µm and spacing in mm the magnitude of their vector difference divided by spacing approximates relative slope in mrad. This combines plunger attitude and bore centreline change. Measure rod and bore centrelines separately for diagnosis.
+
+For exported FEA rays use [bore18.py](valves/bore18.py). Intersect deformed surfaces from a common plunger centre at each angle. Use separate bore-centred radii for form. The opposed sum can miss odd lobes, so retain the radial span. Do not add translation or free expansion to a measured total. Review 72, 144 and 288 samples and refine near the valves and bolts. Gaps between probes remain unresolved without a bound. The separate [O-ring friction experiment](https://pmc.ncbi.nlm.nih.gov/articles/PMC11123291/) Fig. 7 motivates independent breakaway tests at matched squeeze and dwell. Its rod data do not establish PEAR drag. Subtract signed pressure, inertia and fixture loads from measured axial force. Use steady sliding and incipient motion separately and transfer contact drag to S07 once. Observe leakage directly with a stated detection limit.
+
+The [handover builder](valves/fea18_pack.py) creates the deck set, blank result templates, portable checker, optional ODB extractor, worked stack table and milestone register. Validate the solver separately from the physical rig. Retain raw files, warnings, independent test conditions and measurement uncertainty.
+
 
 ## Plate bending · Study 17
 
@@ -774,6 +823,10 @@ node valves/section17.test.cjs
 python3 valves/flex_check.py /tmp/pear-flex
 node valves/flex17.test.cjs /tmp/pear-flex/flex.csv
 python3 valves/flex_report.py /tmp/pear-flex
+node valves/stack18.test.cjs
+python3 -B -m unittest discover -s valves -p '*18*_test.py'
+python3 valves/fea18_pack.py /tmp/pear-fea-new
+python3 valves/stack_report.py /tmp/pear-thermal
 python3 valves/clock_report.py /tmp/pear-seat
 python3 valves/contact_report.py /tmp/pear-seat
 python3 valves/build.py
