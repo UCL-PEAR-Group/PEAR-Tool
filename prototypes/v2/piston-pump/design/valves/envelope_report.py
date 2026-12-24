@@ -57,7 +57,7 @@ def make(output):
             for d in (76,90):
                 y=stroke[D.index(d)]
                 ax.scatter(d,y,s=33,color=teal,zorder=4)
-                ax.annotate(f'{d} mm ID  ·  {y:.2f} mm',(d,y),xytext=(6,6 if d==76 else -15),
+                ax.annotate(f'{d} mm ID  ·  {y:.2f} mm',(d,y),xytext=(6,6) if d==76 else (-39,-23),
                             textcoords='offset points',fontsize=9,color=navy)
         else:
             ax.set(xlim=(74,102),ylim=(-.065,.242),xticks=range(74,103,4),
@@ -66,12 +66,12 @@ def make(output):
             ax.plot(D,cap,color=navy,lw=1.65)
             ax.plot(D,rear,color=teal,lw=1.85)
             ax.text(76,.067,'Cap port',color=navy,fontsize=9)
-            ax.text(74.6,.212,'Rod port',color=teal,fontsize=9)
+            ax.text(74.6,.164,'Rod port',color=teal,fontsize=9)
             d=best['lo']
             y=100*(best['factor']-1)
             ax.scatter(d,y,s=42,color=amber,zorder=4)
-            ax.annotate(f'Best shared margin  +{y:.3f}%\nat {d:.2f} mm ID',(d,y),xytext=(16,23),
-                textcoords='offset points',fontsize=9,color=amber,weight='bold',
+            ax.annotate(f'Shared limit  +{y:.3f}%\nat {d:.2f} mm ID',(d,y),xytext=(-50,39),
+                textcoords='offset points',fontsize=9,color=amber,weight='bold',bbox=dict(facecolor='white',edgecolor='none',pad=1.6),
                 arrowprops=dict(arrowstyle='-',color=amber,lw=.9))
             ax.text(77,-.044,'Insufficient travel',ha='left',color=muted,fontsize=9)
         fig.savefig(output/('envelope24_'+kind+'.png'),dpi=250)
