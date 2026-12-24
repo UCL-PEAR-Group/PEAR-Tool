@@ -1,16 +1,60 @@
 # V2 piston pump · visual prototype handler
 
-**Study 26 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 27 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
 
+## Stroke capacity and operating reversals · Study 27
+
+**Which pairs must the pump deliver, and how much extra travel buys useful flexibility?** Use **Valves → Port duty → Study 27 → Try worked example**. Switch back to enter your own cases. Only the trial settings persist in a saved study. The separate live test defaults to the viewer settings for a new trial.
+
+1. Use a working bore D compatible with the installed valves, rod, seal and plunger. Compare several IDs with the same physical rod diameter d where appropriate. Any change in plunger thickness, required gaps, moving parts or load assumptions calls for a separate comparison.
+2. Enter the mandatory combinations as paired values of Q in L/min and H in beats/min. Optionally specify I, II or III on a row. A blank mode requires all three. Include the minimum controllable stroke, drive travel, speed, acceleration and installed port flow limits where known. A blank limit remains open.
+3. Choose **Required rows only**, **At least this many pairs** or **Most pairs, then shortest**. The mode selector here determines which optional settings count. Every mandatory row retains its own modes. The three movement fractions 0.40, 0.50 and 0.60 must all fit. A blocked mandatory duty stops that candidate.
+4. Change **Test a pair** to read the two reversal coordinates for each selected barrel without resizing it. The test may use a different mode or timing. A failed check suppresses that command. Expand **Reversals for every required duty** for the original cases. **Capacity · CSV** includes all breakpoints, the limiting coordinates, the permissible centre interval for each accepted command, chamber sweeps, assumptions and conflicts.
+
+### Design variables and objective
+
+For each candidate D, minimise inside length L subject to every required duty and, if requested, a minimum count of grid settings. The full flexibility option first maximises that count, then minimises L. Report the alternatives across D. Choosing one requires the radial space, load and control constraints for each layout.
+
+Use net volume V = 1,000 Q/H in mL/beat. Let Ac = πD²/4 and Ar = π(D² − d²)/4 in mm². The effective delivery area A in mm² is ηc Ac in Modes I and III, and (ηc Ac + ηr Ar)/2 in Mode II. The η values are net delivered volume divided by geometric sweep for each chamber under the declared conditions. Mode II averages two alternating deliveries. Mode III requires an independent replenishment check.
+
+For duty i, Sᵢ = 1,000 Vᵢ/Aᵢ in mm. The design stroke S must cover the largest Sᵢ plus any increase needed for the coverage target. The swept cap volume is Ac S/1,000 mL. The design net capacity for the selected modes is the smallest of their A S/1,000 values. This volume limit alone does not establish achievable flow. Required port rates, drive motion and delivery under load can restrict a setting further.
+
+With plunger thickness t, total rod and cap gaps cr and cc in mm and permissible utilisation u, calculate
+
+**L = max(t + cr + cc + S/u, t + 2 max(cr, cc) + S).**
+
+Track the plunger mid-plane from the inner rod plate. The physical limits are cr + t/2 and L − cc − t/2. The operating points are **BDCᵢ = (L − Sᵢ)/2** and **TDCᵢ = (L + Sᵢ)/2**. A shorter stroke brings both ends inwards. The design fraction Sᵢ/S differs from the geometric travel fraction Sᵢ/(L − t − cr − cc). Moving the centre changes the residual volumes. The current rule retains the cylinder midpoint even when the clearances differ.
+
+See [pump.pdf](../derivation/pump.pdf) pp. 1–3, 9, 15–22 and 161, especially G1.4–11, F2.4, F2.17–25, F2.30–32 and F2.468. The optimisation below is an extension of those geometry and delivery relations.
+
+### Finding the shortest length
+
+The exploratory grid contains 51 flows from 2 to 7 L/min at 0.1 L/min spacing and 141 whole rates from 40 to 180 bpm. A grid point counts once if all selected routes and splits pass the entered limits. No probability or physiological importance is assigned to the count. Enter a specific duty as mandatory whenever its loss would matter. A large count can hide a missing low-rate, high-flow duty.
+
+First remove points that fail a length-independent check, including the drive travel limit. With fixed delivery ratios, maximum required stroke over the selected modes is proportional to Q/H. Sort the surviving points on this ratio. To cover at least k, take the greater of the compulsory maximum stroke and the kth smallest surviving stroke. Shortening it would lose either a mandatory duty or the kth setting. Equal thresholds enter together. Both terms in L increase with S. This gives the shortest length for that bore. The handler checks the resulting count again using the fitted barrel and Study 25. Re-evaluate the ordering if delivery ratios change with stroke, rate or load.
+
+| Example ID (mm) | Minimum L (mm) | L for at least 7,150 pairs (mm) | Most pairs | Shortest L at that count (mm) | Net capacity at that count (mL/beat) |
+|---:|---:|---:|---:|---:|---:|
+| 76 | 61.531 | Unavailable | 7,128 | 62.562 | 144.19 |
+| 80 | 58.152 | 60.374 | 7,175 | 62.595 | 160.00 |
+| 84 | 55.248 | 57.262 | 7,191 | 62.297 | 175.00 |
+| 87 | 53.328 | 55.205 | 7,191 | 59.898 | 175.00 |
+
+The editable example uses the assumptions in Study 26, including hypothetical 32 mm drive travel, cap and rod port limits of 33 and 32.7 L/min respectively, and unit delivery ratios. All four minimum builds cover 7,110 pairs. At 80 mm ID the minimum design has 140 mL/beat common capacity and 140.70 mL cap sweep. At 5 L/min and 70 bpm, Mode II uses 14.282 mm from 21.935 to 36.217 mm. This is 51.0% of the selected design stroke and 45.9% of geometric travel. At least 7,150 settings gives 7,151 because several share a threshold.
+
+**Open evidence.** These are steady repeating commands. A change of setpoint can involve an extra displacement between the old and new endpoints. Check the transition volume and timing before controller use. The example leaves the control floor, speed and acceleration open. Check tolerances, measured delivery, filling, pressure, load and signed waveforms before any CAD freeze. No dynamic simulation, qualification or valve rating is implied.
+
+Run `node valves/capacity27.test.cjs` to test the calculation. Run `python3 valves/capacity_report.py <output-directory>` with Node and Matplotlib installed to reproduce the example data and plots. The plotted steps end at the shortest length achieving the best discrete coverage for each bore.
+
 ## Cylinder length from required delivery · Study 26
 
 **Vary the working bore. Calculate the required length for each candidate.** The control order follows [the project derivation, pp. 3, 9 and 15–22](../derivation/pump.pdf), [Decisions 03–07 and the CAD boundary](../DOCKET.md) and [the reference sizing module](../sizing.py). No production dimensions, control settings or physiological load combinations are selected here.
 
-1. Open **Valves → Port duty → Study 26**. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
+1. Open **Valves → Port duty → Study 27** and expand **Study 26** for the baseline results. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
 2. List the compatible **sizing duties**, one row for each paired mean pump flow in L/min and heart rate in beats/min. Append I, II or III for a specific route. Omit the route to test all three at that pair. Never combine an independent maximum flow with a minimum rate automatically. A 7 L/min, 40 bpm request is optional. Keep 7 L/min at 180 bpm as the separate high-rate stress check from p. 84.
 3. Supply the assembled plunger thickness and total minimum gaps at the cap and rod ends in mm. Include wet-side protrusions once. The defaults use Faceplates data if available, adding each gap and its intrusion. Enter the travel utilisation limit to calculate the length with reserve. Ratios and end geometry must apply throughout the comparison. Run separate trials when assembly details, fluid, load or measured efficiencies differ. Record their references.
 4. **Test a pair** changes the requested settings on the already sized barrels. It never resizes them. Different mode and timing selections in this check change the map only. The outer viewer has its own case and cards. **Sizing · CSV** exports input conditions, one length per ID, stroke and volume balances, and the range at every whole rate for the selected mode and timing scope. **Download study** saves custom inputs. The worked example is isolated.
@@ -56,7 +100,7 @@ python3 valves/build.py --check
 
 **Vary heart rate and mean flow independently within a reported range.** A request for 7 L/min at 40 bpm remains an optional travel comparison. A design that cannot reach that point can still cover the rest of the agreed duties. Retain 7 L/min at 180 bpm as a separate acceleration and loaded stress check. This clarification supersedes treating every exploratory row as compulsory for bore selection.
 
-Open **Valves → Port duty → Study 26** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
+Open **Valves → Port duty → Study 27** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
 
 - Which flow settings are within the entered limits at this rate?
 - Which whole rates permit the requested flow, and which permit every flow from 2 to 7 L/min?
@@ -99,7 +143,7 @@ python3 valves/build.py --check
 
 ## Physiological duty and inverse sizing · Study 24
 
-**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 26 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
+**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 27 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
 
 ### What to agree
 

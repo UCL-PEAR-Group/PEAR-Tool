@@ -5434,7 +5434,7 @@ function header(a){
   if(on)s+=rect(x-6,64,w+10,3.5,C.teal,1.5);
   s+=hit('view'+i,x-12,10,w+24,52,n);
  });
- return s+lab(1415,39,'V2    /    STUDY   26',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
+ return s+lab(1415,39,'V2    /    STUDY   27',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
 }
 function range(a,k,x,y,label,lo,hi,unit,prec,w=249){
  let val=a[k],ratio=(val-lo)/(hi-lo),xx=x+ratio*w;
@@ -6235,7 +6235,7 @@ const inputBook={
  b:['Rod / cylinder ID','ratio',0,.6,'Rod diameter divided by cylinder ID. Zero is an equal-area limit. The mesh is schematic.'],
  rod:['Rod diameter','mm',0,6000,'Requires a cylinder ID. Updates the rod ratio. The diameter follows subsequent ID changes.'],
  db:['Physical valve bore','mm',.001,10000,'Common fixed passage. Use the actual opening from a drawing, independent of nominal thread.'],
- length:['Inside length','mm',.001,10000,'Optional existing faceplate separation for a fit check. For sizing use Valves → Port duty → Study 26.'],
+ length:['Inside length','mm',.001,10000,'Optional existing faceplate separation for a fit check. For sizing use Valves → Port duty → Study 27.'],
  thick:['Plunger thickness','mm',.001,10000,'Axial space occupied by the plunger, including projections that constrain travel.'],
  gB:['Minimum BDC gap','mm',0,10000,'Minimum rod-end gap at BDC. Centred travel uses the larger of the two minimum gaps.'],
  gT:['Minimum TDC gap','mm',0,10000,'Minimum cap-end gap at TDC. Enter zero only as an explicit limiting calculation.'],
@@ -11821,20 +11821,210 @@ const PumpBarrel=(()=>{
 })();
 if(typeof module==='object'&&module.exports)module.exports=PumpBarrel;
 
+/* Study 27. PEAR pump.pdf G1.4–11, G1.32–35, F2.4, F2.17–24, F2.30–32.
+ * D/d, plunger coordinates and strokes in mm. Net mL/beat, Q in L/min, H in bpm.
+ * The independent command grid adds flexibility. Required duties are never traded away.
+ */
+const PumpCapacity=(()=>{
+ const node=typeof module==='object'&&module.exports;
+ const B=node?require('./barrel26'):PumpBarrel,C=node?require('./combinations25'):PumpCombinations;
+ const names=['I','II','III'];
+ const check=(ok,why)=>{if(!ok)throw new RangeError(why);};
+ const eps=1e-10;
+ // Order is independent of bore for constant delivery ratios. Group exact ties in Q/H.
+ const grid=C.rates.flatMap(h=>Array.from({length:51},(_,j)=>({h,tick:j+20})))
+   .sort((a,b)=>a.tick*b.h-b.tick*a.h);
+ const worstK=m=>Math.max(...m.motion.map(v=>v.K));
+ function reason(m,q,h){
+   if(m.hard.length)return m.hard[0];
+   for(const t of m.low)if(q+eps<t.k*h)return t.key+' · '+t.by;
+   for(const t of m.high)if(q>t.k*h**t.p+eps)return t.key+' · '+t.by;
+   return '';
+ }
+ function scoped(cfg,mode){
+   return {...cfg,ms:mode==='all'?[0,1,2]:[names.indexOf(mode)]};
+ }
+ // The stock length is never used. With L unknown the only travel ceiling is the
+ // entered mechanical limit. The fitted design is independently rechecked below.
+ function frontier(x,base,scope='all'){
+   const D=base.D;
+   check(base.L>0,'Specify plunger thickness, gaps and utilisation before optimising.');
+   check(['all',...names].includes(scope),'Choose the coverage modes.');
+   const cfg=C.setup({...x,L:null},'all','all');
+   const solo=Object.fromEntries(names.map(mode=>[mode,C.model(scoped(cfg,mode),D)]));
+   const model=C.model(scoped(cfg,scope),D);
+   const K=worstK(model);
+   const missing=cfg.missing.filter(k=>!['Axial geometry','Usable stroke'].includes(k));
+   const problem=base.events.find(e=>reason(solo[e.mode],e.q,e.h));
+   if(problem){
+     const e=problem;
+     return {D,base,scope,missing,points:[],conflict:e.mode+' · '+e.q+'/'+e.h+' · '+reason(solo[e.mode],e.q,e.h)};
+   }
+   const bands=C.rates.map(h=>C.band(model,h));
+   const points=[];
+   function add(S,n){
+     const {L}=B.dimensions(S,x);
+     const cap=Math.PI*D*D*S/4000,net=1000*S/K;
+     points.push({L,S,cap,net,n});
+   }
+   // Minimal length for at least k admissible grid points is the kth stroke
+   // threshold, raised to the largest compulsory stroke. Cover ties together.
+   let count=0,S=base.S;
+   for(const {h,tick} of grid){
+     const row=bands[h-40];
+     if(!row.count||tick/10<row.min||tick/10>row.max)continue;
+     const need=K*tick/(10*h);
+     if(need>S+eps){add(S,count);S=need;}
+     count++;
+   }
+   add(S,count);
+   return {D,base,scope,missing,points,conflict:''};
+ }
+ function choose(x,f,goal='minimum',atLeast=null){
+   check(['minimum','target','maximum'].includes(goal),'Choose an optimisation goal.');
+   if(goal==='target')check(Number.isInteger(atLeast)&&atLeast>=1&&atLeast<=C.N,'Enter a minimum count from 1 to '+C.N+'.');
+   const first=f.points[0],last=f.points.at(-1);
+   const p=goal==='maximum'?last:goal==='minimum'?first:f.points.find(v=>v.n>=atLeast);
+   if(!p)return {why:f.conflict||'Only '+last.n+' pairs inside entered limits',point:null};
+   const design={D:f.D,L:p.L,S:p.S};
+   const {model}=B.fitted(x,design,f.scope,'all');
+   const total=C.rates.reduce((n,h)=>n+C.band(model,h).count,0);
+   check(total===p.n,'Forward coverage check failed. Review dimensions and bounds.');
+   const lower=x.cr+x.t/2,upper=p.L-x.cc-x.t/2;
+   const cfg=C.setup({...x,L:p.L,ic:0,ir:0},'all','all');
+   const models=names.map(m=>C.model(scoped(cfg,m),f.D));
+   const out={point:p,design,lower,upper,models,cfg,why:''};
+   check(f.base.events.every(e=>!reason(models[names.indexOf(e.mode)],e.q,e.h)),'Required duty differs after fitting.');
+   return out;
+ }
+ // The plunger mid-plane is measured from the inner rod-side faceplate.
+ // Fixed limits remain invariant when the request changes. The reference is L/2.
+ function placement(x,selected,e,split='all'){
+   const {point:p,lower,upper,models,cfg,design}=selected;
+   check(p&&names.includes(e.mode),'No usable trial or mode.');
+   check(['all','40','50','60'].includes(split),'Invalid movement fraction.');
+   const m=split==='all'?models[names.indexOf(e.mode)]:C.model({...scoped(cfg,e.mode),ss:[+split/100]},design.D);
+   const S=e.S,centre=p.L/2,bdc=centre-S/2,tdc=centre+S/2;
+   const why=reason(m,e.q,e.h)||(bdc<lower-eps||tdc>upper+eps||S>p.S+eps?'Travel':'');
+   const row={...e,why,share:S/p.S,use:S/(upper-lower)};
+   if(why)return {...row,bdc:null,tdc:null};
+   return {...row,bdc,tdc,spareRod:bdc-lower,spareCap:upper-tdc,
+     centreMin:lower+S/2,centreMax:upper-S/2};
+ }
+ function request(x,selected,q,h,mode='all',split='all'){
+   check(Number.isInteger(h)&&h>=40&&h<=180&&Number.isFinite(q)&&q>=2&&q<=7&&Math.abs(10*q-Math.round(q*10))<eps,
+     'Use 2–7 L/min in 0.1 steps and a whole rate from 40 to 180 bpm.');
+   const events=B.size(x,selected.design.D,[{q,h,mode:mode==='all'?'ALL':mode}]).events;
+   return events.map(e=>placement(x,selected,e,split));
+ }
+ return {frontier,choose,placement,request};
+})();
+if(typeof module==='object'&&module.exports)module.exports=PumpCapacity;
+
+/* Study 27. Keep design targets separate from the independent test request. */
+function PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb}){
+ const O=PumpCapacity,C=PumpCombinations;
+ const goals=['minimum','target','maximum'],modes=['all','I','II','III'];
+ const valid=(k,v)=>typeof v==='string'&&(k==='goal27'?goals.includes(v):k==='scope27'?modes.includes(v):
+    k==='count27'&&v.length<=8&&(v===''||/^\d+$/.test(v)));
+ function controls(y){
+   return `<h3>Optimise the useful stroke capacity</h3>
+   <p>Keep every sizing row. At each bore choose the shortest cylinder meeting your coverage goal. A pair counts once when it fits every selected mode at all three timing splits.</p>
+   <div class="three">${field('Goal',select('env.goal27',y.goal27||'minimum',goals,
+    ['Required rows only','At least this many pairs','Most pairs, then shortest'],'Capacity goal'))+
+    field('Minimum pairs · target only',input('env.count27',y.count27||'','1 to 7191','number')
+      .replace('min="0" step="any"','min="1" max="7191" step="1"'))+
+    field('Count pairs for',select('env.scope27',y.scope27||'all',modes,
+    ['All three modes','I · Single','II · Parallel','III · Transfer'],'Coverage modes'))}</div>
+   <div id="capacity27" aria-live="polite"></div>`;
+ }
+ function clear(){
+   for(const id of ['capacity27','motion27']){
+     const el=document.getElementById(id);if(el)el.innerHTML='';
+   }
+ }
+ function run(x,designs,y,save,d){
+   const summary=document.getElementById('capacity27'),view=document.getElementById('motion27');
+   const goal=y.goal27||'minimum',scope=y.scope27||'all',n=y.count27?Number(y.count27):null;
+   try{
+     const trials=designs.map(b=>{
+       const f=O.frontier(x,b,scope),selected=O.choose(x,f,goal,n);
+       return {f,selected,p:selected.point};
+     });
+     const rows=trials.map(({f,selected:a,p})=>[fmt(f.D,2),f.points[0]?.n??'—',f.points.at(-1)?.n??'—',
+       p?'<b>'+p.n+'</b>':'—',fmt(p?.net,2),fmt(p?.S,3),p?'<b>'+fmt(p.L,3)+'</b>':'—',
+       p?fmt(p.cap,2):'<span class="pill bad">'+eb(a.why)+'</span>']);
+     const dry=scope==='I'&&y.mode25==='I'&&designs[0].events.every(e=>e.mode==='I');
+     const warnings=trials[0].f.missing.filter(k=>!dry||!['RI bound','RO bound'].includes(k)).concat(y.basis24?.trim()?[]:['Load and limit sources']);
+     summary.innerHTML=table(['ID mm','Base pairs','Max pairs','Selected','Net mL/beat','Sweep mm','Length mm','Cap mL or conflict'],rows)+
+       '<p class="fine">Mode II values are means over two alternating beats. Net capacity uses the smallest effective delivery area in the coverage modes. Cap mL is geometric sweep at the design stroke. Length is inner faceplate separation. Counts use 7,191 settings in 0.1 L/min and 1 bpm increments.</p>'+
+       notice((d?'Illustrative only. ':'')+(warnings.length?'Open · '+warnings.join(', ')+'. ':'')+'Verify pressure, filling and waveform under load. Mode III needs make-up. Pair counts have no physiological weighting.')+
+       '<details><summary>Fixed plunger limits for each selected barrel</summary>'+
+       table(['ID mm','Rear limit mm','Front limit mm','Geometric travel mm','Centre mm','Drive spare mm'],
+         trials.filter(o=>o.p).map(({f,selected:a,p})=>[fmt(f.D),fmt(a.lower,3),fmt(a.upper,3),fmt(a.upper-a.lower,3),
+          fmt(p.L/2,3),x.travel==null?'—':fmt(x.travel-p.S,3)]))+
+       '<p>Coordinates locate the plunger mid-plane from the inner rod plate. These limits include total end gaps. The command uses only the required part of the travel.</p></details>';
+     const active=trials.filter(o=>o.p);
+     const q=Number(y.q25),h=Number(y.h25);
+     const required=[],test=[];
+     for(const {f,selected:a} of active){
+       for(const e of f.base.events)required.push([f.D,O.placement(x,a,e)]);
+     }
+     let err='';
+     try{
+       for(const {f,selected:a} of active)for(const e of O.request(x,a,q,h,y.mode25,y.split25))test.push([f.D,e]);
+     }catch(e){err=e.message;}
+     const show=records=>table(['ID mm','Mode','L/min · bpm','mL/beat','Stroke mm','BDC mm','TDC mm','Design used','Travel used','Check'],
+       records.map(([D,e])=>[fmt(D),e.mode,e.q+' · '+e.h,fmt(e.V),fmt(e.S,3),fmt(e.bdc,3),fmt(e.tdc,3),
+         e.why?'—':fmt(100*e.share,1)+'%',e.why?'—':fmt(100*e.use,1)+'%',e.why?'<span class="pill bad">'+eb(e.why)+'</span>':e.mode==='III'?'Make-up':'Trial']));
+     view.innerHTML=!active.length?notice('No barrel meets this goal within the entered limits. Check the conflicts above.',true):
+       (err?notice(eb(err),true):show(test))+
+       '<p>BDC and TDC locate the plunger mid-plane from the inner rod plate. The reference stays at half the internal length. Design used is the share of the selected sweep. Travel used is the share of geometric travel. Missing endpoints indicate a constraint conflict.</p>'+
+       '<details><summary>Reversals for every required duty</summary>'+show(required)+'</details>'+
+       '<details><summary>Flow and rate coverage at the selected capacity</summary>'+
+       table(['ID mm','First bpm for 2–7','Last bpm for 2–7','At 40 bpm (L/min)','At 180 bpm (L/min)'],
+         active.map(({f,selected:a})=>{
+           const m=C.model({...a.cfg,ms:scope==='all'?[0,1,2]:[modes.indexOf(scope)-1]},f.D);
+           const band=H=>{const b=C.band(m,H);return b.count?fmt(b.min,1)+'–'+fmt(b.max,1):'None';};
+           const r=C.range(m,2,7);
+           return [fmt(f.D),r?.first??'—',r?.last??'—',band(40),band(180)];
+         }))+'<p>Uses the coverage modes and all three timing splits. The test controls affect only the requested pair.</p></details>';
+     if(!save)return;
+     const records=[['Study 27',save,d?'Illustration':'Trial inputs','Analytical only',y.basis24],['Goal',goal,'Minimum count (target only)',n,'Scope',scope],
+       ['Design splits',.4,.5,.6,'All selected coverage modes','Mode III requires replenishment'],['Open',...warnings],
+       ['Units','mm, s, L/min, bpm, mL','Origin at inner rod plate, track plunger mid-plane','PEAR pump.pdf pp. 1–3, 9, 15–22, 161'],
+       ...['rod','t','cc','cr','use','etaC','etaR','travel','floor','v','a','cap','rear','capObs','rearObs','capAxis','rearAxis'].map(k=>[k,x[k]]),
+       ['Bounds L/min','CI','CO','RI','RO'],['Values',...x.bounds],
+       ['ID','Mode','Required Q','Required H','Net mL/beat','Required sweep'],
+       ...designs.flatMap(b=>b.events.map(e=>[b.D,e.mode,e.q,e.h,e.V,e.S])),
+       ['ID','Min pairs','Max pairs','Selected pairs','Design sweep','Selected length','Net capacity mL/beat','Cap swept mL','Rear limit','Front limit','Conflict'],
+       ...trials.map(({f,selected:a,p})=>[f.D,f.points[0]?.n,f.points.at(-1)?.n,p?.n,p?.S,p?.L,p?.net,p?.cap,a.lower,a.upper,a.why]),
+       ['Test pair',q,h,y.mode25,y.split25,err],['Type','ID','Mode','Q','H','V','Stroke','BDC','TDC','Design fraction','Geometric fraction','Rear spare','Cap spare','Centre min','Centre max','Swept cap mL','Swept rod mL','III shortfall mL','Conflict']];
+     for(const [kind,values] of [['Test',test],['Required',required]])for(const [D,e] of values)
+       records.push([kind,D,e.mode,e.q,e.h,e.V,e.S,e.bdc,e.tdc,e.why?null:e.share,e.why?null:e.use,e.spareRod,e.spareCap,e.centreMin,e.centreMax,e.Wc,e.Wr,e.mode==='III'?e.deficit:null,e.why]);
+     records.push(['ID','Coverage breakpoint','Min inside length','Design sweep','Net capacity mL/beat','Cap swept mL']);
+     for(const {f} of trials)for(const p of f.points)records.push([f.D,p.n,p.L,p.S,p.net,p.cap]);
+     csv('Capacity_27_'+save,records);
+   }catch(e){summary.innerHTML=notice(eb(e.message),true);view.innerHTML='';}
+ }
+ return {controls,clear,run,valid};
+}
+
 /* Separate multi-duty assumptions from single-duty measured or S08 pulse data. */
 function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
+ const cap27=PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb});
  const E=PumpEnvelope,P=ValveDuty.ports,letters=['I','II','III','Common'];
  const C=PumpCombinations,modeOptions=['all','I','II','III'],splitOptions=['all','40','50','60'];
  const names=['t26','cap26','rear26','use26','q25','h25','diam24','len24','travel24','floor24','v24','a24','ec24','er24',...P.map(k=>k+'24')];
  const keys=[...names,'mode25','split25','basis24','ids24','cases24','duties26'];
- const valid=(k,v)=>keys.includes(k)&&typeof v==='string'&&v.length<=(['cases24','duties26'].includes(k)?4500:380)&&
+ const valid=(k,v)=>cap27.valid(k,v)||keys.includes(k)&&typeof v==='string'&&v.length<=(['cases24','duties26'].includes(k)?4500:380)&&
     (k!=='mode25'||modeOptions.includes(v))&&(k!=='split25'||splitOptions.includes(v))&&
     (!names.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0);
  const num=v=>v?.trim()?Number(v):null;
  const lines=rows=>rows.map(r=>[r.q,r.h,r.s].join(', ')).join('\n');
  const eg=E.example();
  function demo(){return {t26:String(eg.t),cap26:String(eg.cc+eg.ic),rear26:String(eg.cr+eg.ir),use26:String(eg.use),
-   duties26:'5, 70\n7, 50\n2, 180',h25:'40',q25:'7',mode25:'all',split25:'all',diam24:'8',ids24:'76, 80, 84, 87',cases24:lines(eg.cases),len24:'60',travel24:'32',
+   duties26:'5, 70\n7, 50\n2, 180',h25:'70',q25:'5',mode25:'II',split25:'all',diam24:'8',ids24:'76, 80, 84, 87',cases24:lines(eg.cases),len24:'60',travel24:'32',
    basis24:'Study 14 geometry and assumed pulse bounds extended to all probes',ec24:'1',er24:'1',
    ...Object.fromEntries(P.map((k,i)=>[k+'24',String(eg.bounds[i])]))};}
  const gap=(basic,extra,fallback)=>num(basic)!=null&&num(extra)!=null?String(num(basic)+num(extra)):
@@ -11848,10 +12038,10 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
      const el=input('env.'+k,values[k]??'',t,names.includes(k)?'number':'text');
      return field(t,k==='q25'||k==='h25'?el.replace('step="any"',k==='q25'?'step="0.1"':'step="1"'):el);
    };
-   return `<details id="design24"><summary>Study 26 · Cylinder length from required delivery</summary>
+   return `<details id="design24"><summary>Study 27 · Stroke capacity and operating reversals</summary>
    <div class="row"><b>${d?'Editable example · illustrative inputs':'Trial bores · no length lock'}</b><span class="push"></span>
-   ${btn('demo24',d?'Return to my inputs':'Try worked example',d)+btn('export26','Sizing · CSV')}</div>
-   <p>Use a candidate bore for each valve layout. Size one barrel per bore for the largest required sweep. ${d?'These example duties and dimensions are editable. Returning discards example edits.':'The first row starts from the viewer. Add compatible duties under the same delivery assumptions.'}</p>
+   ${btn('demo24',d?'Return to my inputs':'Try worked example',d)+btn('export27','Capacity · CSV')}</div>
+   <p>Use a candidate bore for each valve layout. The sizing rows set the minimum travel. Add capacity for more combinations below. ${d?'These example duties and dimensions are editable. Returning discards example edits.':'The first row starts from the viewer. Add compatible duties under the same delivery assumptions.'}</p>
    <div class="twocol"><div>
    ${field('Sizing rows · L/min, bpm, optional mode',`<textarea rows="3" maxlength="4500" data-vkey="env.duties26">${eb(values.duties26)}</textarea>`)}
    <p class="fine">Use I, II or III as a third entry. Omit for all modes. Keep each flow paired with its rate.</p></div>
@@ -11864,13 +12054,18 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
    <div class="three">${entry('ec24','Cap ratio (0–1)')+entry('er24','Rear ratio (0–1)')+entry('travel24','Drive travel (mm)')}</div>
    <div class="four">${P.map(k=>entry(k+'24',k+' (L/min)')).join('')}</div>
    <div class="three">${entry('floor24','Smallest sweep (mm)')+entry('v24','Speed limit (mm/s)')+entry('a24','Accel. limit (mm/s²)')}</div></details>
-   <div id="results26" aria-live="polite"></div>
+   ${cap27.controls(values)}
    <h3>Test a pair on the calculated barrels</h3>
    <p>Changing this request leaves each calculated length unchanged. Use the sizing rows above to change the design target. Top cards describe the viewer’s single case.</p>
    <div class="four">${entry('q25','Flow (L/min)')+entry('h25','Heart rate (bpm)')+
     field('Operating mode',select('env.mode25',values.mode25,modeOptions,['All three','I · Single','II · Parallel','III · Transfer'],'Operating mode'))+
     field('Move fraction',select('env.split25',values.split25,splitOptions,['All three','40%','50%','60%'],'Move fraction'))}</div>
-   <div id="derived26" aria-live="polite"></div>
+   <div id="motion27" aria-live="polite"></div>
+   <details><summary>Study 26 · Minimum length for the required duties only</summary>
+   <div class="row">${btn('export26','Sizing · CSV')}</div>
+   <p>The original length calculation and test below use only the sizing rows. Additional coverage from Study 27 is excluded.</p>
+   <div id="results26" aria-live="polite"></div>
+   <div id="derived26" aria-live="polite"></div></details>
    <details><summary>Study 25 · Compare an existing cylinder separately</summary>
    <p>Check the same request and limits with a supplied inside length and the original Faceplates geometry. This length and the original plunger and gap settings apply only to Studies 24 and 25.</p>
    <div class="row">${entry('len24','Supplied inside length (mm)')+btn('export25','Existing cylinder · CSV')}</div>
@@ -11883,7 +12078,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
    <p>Check signed flow, phase, intended reversal and pressure at the chosen circuit planes. Review alternating beat volume in II and provide make-up in III. Retain a separate allowance for uncertainty, tolerances and load. No result sets eligibility.</p>
    </details>`;
  }
- function sizeBarrels(x,y,save,d){
+ function sizeBarrels(x,y,save,d,save27){
    const target=document.getElementById('results26'),derived=document.getElementById('derived26');
    const B=PumpBarrel;
    try{
@@ -11913,7 +12108,10 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ...designs.map(o=>[o.D,o.critical.mode,o.critical.q,o.critical.h,o.S,o.geom,o.reserve,o.centred,o.L,o.limit,o.gap,o.driveDelta,o.conditional]),
        ['ID','Mode','Q L/min','H bpm','Net mL/beat','Cap mL','Rear mL','III geometric make-up mL','Stroke'],
        ...designs.flatMap(o=>o.events.map(e=>[o.D,e.mode,e.q,e.h,e.V,e.Wc,e.Wr,e.mode==='III'?e.deficit:null,e.S]))];
-     if(lengthKnown)map(trial,y,null,d,designs,save?output:null);
+     if(lengthKnown){
+       cap27.run(trial,designs,y,save27,d);
+       map(trial,y,null,d,designs,save?output:null);
+     }else document.getElementById('capacity27').innerHTML=notice('Enter the plunger thickness, both gaps and utilisation to calculate capacity. Study 26 below shows the available stroke calculations.');
      if(save)csv('Sizing_26_'+save,output);
    }catch(e){target.innerHTML=notice(eb(e.message),true);derived.innerHTML='';}
  }
@@ -11956,7 +12154,8 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ...models.flatMap(m=>C.rates.map(H=>{const r=C.band(m,H);return [m.D,H,r.lo,r.hi,r.min,r.max,r.count,r.lower,r.upper,r.reason];}))]);
    }catch(e){if(output)output.push(['Map unavailable',e.message]);target.innerHTML=notice(eb(e.message),true);}
  }
- function refresh(a,f,d,save,save25=null,save26=null){
+ function refresh(a,f,d,save,save25=null,save26=null,save27=null){
+   cap27.clear();
    const target=document.getElementById('results24');if(!target)return;
    const target25=document.getElementById('results25');
    target25.innerHTML='';
@@ -11969,7 +12168,8 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
      const x={...base,bores,rod:num(y.diam24),L:num(y.len24),travel:num(y.travel24),
        bounds:P.map(k=>num(y[k+'24'])),etaC:num(y.ec24),etaR:num(y.er24),v:num(y.v24),a:num(y.a24),floor:num(y.floor24)};
      if(!d)for(const k of ['t','cc','cr','ic','ir','use'])x[k]=num(f[k]);
-     sizeBarrels(x,y,save26,d);
+     sizeBarrels(x,y,save26,d,save27);
+     if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target26.innerHTML;
      map(x,y,save25,d);
      x.cases=(y.cases24||'').split(/\r?\n/).filter(r=>r.trim()).map(row=>{
        const parts=row.split(/[,\t]/).map(num);
@@ -12003,7 +12203,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ['Common multiplier',opt?.factor,'At ID mm',opt?.lo,opt?.hi],header,...rows,
        ['ID mm','Min mm','Max mm','v mm/s','a mm/s²','Cap N/kPa','CI L/min','CO L/min','RI L/min','RO L/min','II alternating fraction','III max make-up mL','Travel-only max mL/beat'],
        ...r.trials.map(o=>[o.D,o.min,o.max,o.v,o.a,o.area,...o.peaks,o.alt,o.makeup,o.volumeMax])]);
-   }catch(e){target.innerHTML=notice(eb(e.message),true);if(!target25.innerHTML)target25.innerHTML=target.innerHTML;if(!target26.innerHTML)target26.innerHTML=target.innerHTML;}
+   }catch(e){target.innerHTML=notice(eb(e.message),true);if(!target25.innerHTML)target25.innerHTML=target.innerHTML;if(!target26.innerHTML)target26.innerHTML=target.innerHTML;if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target.innerHTML;}
  }
  return {demo,valid,panel,refresh,probes:lines(E.probes)};
 }
@@ -12976,6 +13176,7 @@ const ValveWorkspace = (() => {
        if(rows.length>4500||rows.split('\n').length>120){tell('Too many rows to append.');return;}
        box.value=rows;edit(box);return;
     }
+    if(cmd==='export27'){env24.refresh(state,envRecord(),!!demo24,null,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export26'){env24.refresh(state,envRecord(),!!demo24,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export25'){env24.refresh(state,envRecord(),!!demo24,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export24'){envUpdate(demo24?'Example':slots[slot]);return;}
@@ -13109,7 +13310,7 @@ const ValveWorkspace = (() => {
        return;
     }
     if(key==='env'){
-       const next=el.validity.valid?v:'';
+       const next=el.validity.valid?(i==='count27'&&v!==''?String(Number(v)):v):'';
        if(!env24.valid(i,next))return;
        let r=demo24||fitRecord();
        if(!r){r={key:trialKey()};work.fits.push(r);}

@@ -966,6 +966,7 @@ const ValveWorkspace = (() => {
        if(rows.length>4500||rows.split('\n').length>120){tell('Too many rows to append.');return;}
        box.value=rows;edit(box);return;
     }
+    if(cmd==='export27'){env24.refresh(state,envRecord(),!!demo24,null,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export26'){env24.refresh(state,envRecord(),!!demo24,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export25'){env24.refresh(state,envRecord(),!!demo24,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export24'){envUpdate(demo24?'Example':slots[slot]);return;}
@@ -1099,7 +1100,7 @@ const ValveWorkspace = (() => {
        return;
     }
     if(key==='env'){
-       const next=el.validity.valid?v:'';
+       const next=el.validity.valid?(i==='count27'&&v!==''?String(Number(v)):v):'';
        if(!env24.valid(i,next))return;
        let r=demo24||fitRecord();
        if(!r){r={key:trialKey()};work.fits.push(r);}
