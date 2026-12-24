@@ -1,0 +1,34 @@
+FoamFile
+{
+    version  2.0;
+    format   ascii;
+    class    dictionary;
+    object   functions;
+}
+
+inletFlow
+{
+    type surfaceFieldValue;
+    libs ("libfieldFunctionObjects.so");
+    patch inlet;
+    fields (phi);
+    operation sum;
+    writeFields false;
+    log true;
+    writeControl timeStep;
+    writeInterval 10;
+}
+
+
+outletFlow
+{
+    type surfaceFieldValue;
+    libs ("libfieldFunctionObjects.so");
+    patch outlet;
+    fields (phi);
+    operation sum;
+    writeFields false;
+    log true;
+    writeControl timeStep;
+    writeInterval 10;
+}

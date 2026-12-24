@@ -1,0 +1,11 @@
+FoamFile
+{
+    version  2.0;
+    format   ascii;
+    class    dictionary;
+    object   physicalProperties;
+}
+
+viscosityModel constant;
+// Kinematic viscosity mu/rho [m2/s]
+nu 3.8095238095238095e-06;

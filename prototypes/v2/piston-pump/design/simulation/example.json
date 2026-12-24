@@ -1,0 +1,19 @@
+{
+  "schema": "PEAR-motion-1",
+  "source": "example",
+  "drive": "screw",
+  "mode": "II",
+  "bore_mm": 80,
+  "rod_mm": 8,
+  "plunger_mm": 16.05,
+  "cap_gap_mm": 5,
+  "rod_gap_mm": 6,
+  "utilisation": 0.9,
+  "design_stroke_mm": 27.99207541817255,
+  "length_mm": 58.15230602019172,
+  "stroke_mm": 14.281671131720685,
+  "flow_L_min": 5,
+  "rate_bpm": 70,
+  "move_fraction": 0.4,
+  "disc_ramp": 0
+}

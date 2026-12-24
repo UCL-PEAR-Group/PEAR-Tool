@@ -102,6 +102,15 @@
     press('row');check(file.includes('M07')&&name.includes('C24_L24'),'Assembly transfer');
     press('page2');check(text().includes('33.11'),'Mode II cap demand');
     press('demo24');
+    const choose30=panel.querySelector('#case30 select');
+    check(choose30.options.length===24,'Select one geometric test case');
+    choose30.value='disc_80_II_0.4';
+    panel.querySelector('#export30').click();
+    const exported30=JSON.parse(file);
+    check(exported30.schema==='PEAR-motion-1'&&exported30.drive==='disc'&&exported30.mode==='II'&&
+      exported30.design_stroke_mm>exported30.stroke_mm&&exported30.source==='example','Export chosen motion without resizing');
+    set('env.ec24',.9);check(!panel.querySelector('#export30'),'Block non-unit case');
+    set('env.ec24',1);
     const motor29=()=>panel.querySelector('#result29').textContent;
     check(motor29().includes('1.600 / 1.470')&&motor29().includes('7.910')&&motor29().includes('5.458'),'Integrated M66CE motor study');
     check(panel.querySelectorAll('#design24 img[src^="data:image/svg+xml"]').length>=3,'Rendered LaTeX');

@@ -51,6 +51,10 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
     field('Operating mode',select('env.mode25',values.mode25,modeOptions,['All three','I · Single','II · Parallel','III · Transfer'],'Operating mode'))+
     field('Move fraction',select('env.split25',values.split25,splitOptions,['Design splits','40%','50%','60%'],'Move fraction'))}</div>
    <div id="output28" aria-live="polite"></div>
+   <h3>Study 30 · Export a motion case</h3>
+   <p>Select one test command for the local C++ model. The export retains the calculated barrel and the smaller operating stroke when applicable. It requires both delivery ratios to be 1.</p>
+   <div class="row" id="case30"></div>
+   <p class="fine">Ideal displacement only. Mode III needs make-up flow. Check electrical demand separately below. Keep the full study alongside this file. See simulation/README.md in the checkout for the CAD and verification steps.</p>
    ${drive28.motor.controls(values)}
    <details><summary>Study 27 · Reference capacity with quintic piston motion</summary>
    <div class="row">${btn('export27','Capacity · CSV')}</div>

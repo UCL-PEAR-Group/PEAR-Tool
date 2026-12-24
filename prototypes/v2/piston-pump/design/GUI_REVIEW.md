@@ -1,10 +1,16 @@
 # V2 piston pump · visual prototype handler
 
-**Study 29 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 30 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## From the handler to C++ and parametric CAD · Study 30
+
+Open **Valves → Port duty → Study 29 → Try worked example**. Below the test commands, **Study 30** offers one **Motion case · JSON** per compatible test pair, bore, drive, mode and timing fraction. Select a row before downloading. The export requires unit delivery ratios. The check is geometric only. Save the full study separately to preserve design and motor inputs.
+
+The [simulation workflow](simulation/README.md) builds a cycle from that export, verifies two independent example problems, plots the results and optionally generates a five-part STEP assembly. The [architecture and equation map](simulation/ARCHITECTURE.md) separates those calculations from the proposed pressure and external solver work. The existing WebGL assembly stays available as a schematic.
 
 ## One motor and two transmissions · Study 29
 

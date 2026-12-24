@@ -1,0 +1,3 @@
+# Separate environment for Study 30 on Python 3.12. Direct versions exercised here.
+numpy==2.3.5
+matplotlib==3.10.8

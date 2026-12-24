@@ -1,0 +1,20 @@
+FoamFile
+{
+    version  2.0;
+    format   ascii;
+    class    volScalarField;
+    object   p;
+}
+
+// Pressure divided by density. 10 Pa / (1050 kg/m3) at inlet.
+dimensions [0 2 -2 0 0 0 0];
+internalField uniform 0;
+boundaryField
+{
+    inlet   { type fixedValue; value uniform 0.009523809523809524; }
+    outlet  { type fixedValue; value uniform 0; }
+    tube    { type zeroGradient; }
+    low     { type wedge; }
+    high    { type wedge; }
+    axis    { type empty; }
+}

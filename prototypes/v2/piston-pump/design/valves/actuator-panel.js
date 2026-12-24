@@ -25,7 +25,7 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
    <div id="sizing28" aria-live="polite"></div>`;
  }
  function clear(){
-   for(const id of ['sizing28','output28','result29']){
+   for(const id of ['sizing28','output28','result29','case30']){
      const elem=document.getElementById(id);if(elem)elem.innerHTML='';
    }
  }
@@ -119,6 +119,7 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
    view.innerHTML=motion.length?table(['ID mm','Actuator','Mode','S mm','BDC mm','TDC mm','Setting','Out rpm','Back rpm','rad/s²'],motion)+
      '<p class="fine">Signed shaft peaks in each direction may occur at different splits. The screw reverses. The disc turns forwards by half a revolution per stroke. Mode II gives two beats per disc revolution, with a hold after each movement. BDC and TDC track the plunger mid-plane from the rod plate.</p>':
      notice('No test command available. Check sizing and the requested pair above.',true);
+   PumpCase30.render(trials,d);
    motor.run(y,trials,save29,d,y.basis24);
    if(save&&reports.length){
      raw.push(['Messages',...errors,...open],['Drive','ID','Min required stroke','Max required stroke','Min required radius','Max required radius','Design stroke','L','Pairs','Net mL/beat','Design radius','Disc OD lower bound','Conflict'],

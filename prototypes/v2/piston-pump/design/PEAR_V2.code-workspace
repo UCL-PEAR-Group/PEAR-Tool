@@ -6,6 +6,78 @@
     "version": "2.0.0",
     "tasks": [
       {
+        "label": "PEAR 30 · Inspect solver paths",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "external.py"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Run CalculiX patch test",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "external.py", "ccx", "${input:newRun}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Run OpenFOAM pipe test",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "external.py", "foam", "${input:newRun}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Build C++ and run regression tests",
+        "type": "process",
+        "command": "make",
+        "args": ["test"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Run an exported case",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "run.py", "${input:motionCase}", "${input:newRun}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Run a case with parametric CAD",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "run.py", "${input:motionCase}", "${input:newRun}", "--features", "${input:features}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Verify completed run",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "run.py", "--verify", "${input:runDir}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Check STL geometry and poses",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "view.py", "${input:runDir}", "--check"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 30 · Inspect cycle in desktop OpenGL",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "view.py", "${input:runDir}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design/simulation" },
+        "problemMatcher": []
+      },
+      {
         "label": "PEAR 29 · Inspect local tools and ANSYS paths",
         "type": "process",
         "command": "python3",
@@ -91,6 +163,10 @@
       }
     ],
     "inputs": [
+      { "id": "motionCase", "type": "promptString", "description": "Exported case JSON or synthetic example", "default": "example.json" },
+      { "id": "newRun", "type": "promptString", "description": "Absolute path to a new run folder" },
+      { "id": "features", "type": "promptString", "description": "CAD dimensions JSON or illustrative features", "default": "features.json" },
+      { "id": "runDir", "type": "promptString", "description": "Absolute path to a completed run folder" },
       { "id": "loadCsv", "type": "promptString", "description": "Path to the Study 29 FEA events CSV, without quotes" },
       { "id": "feaOutput", "type": "promptString", "description": "New output directory for MAPDL preparation files" },
       { "id": "existingOutput", "type": "promptString", "description": "Directory containing manifest.json and source.csv" },

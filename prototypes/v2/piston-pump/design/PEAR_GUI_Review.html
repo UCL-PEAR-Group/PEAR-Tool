@@ -12440,6 +12440,55 @@ function PumpMotorView({btn,field,select,input,table,fmt,notice,csv,eb}){
  return {valid,controls,run,trial};
 }
 
+/* Export exactly one accepted geometric test command. The saved valve study
+ * remains the editable source. No motor approval or pressure is implied. */
+const PumpCase30=(()=>{
+ function candidates(trials,demo){
+   const rows=[];
+   for(const {t,req} of trials){
+     const x=t.inputs,p=t.chosen.point;
+     if(!p || x.etaC!==1 || x.etaR!==1)continue;
+     for(const event of req)for(const r of event.rows){
+       if(event.why||r.why||!(r.S>0&&r.S<=p.S+1e-10))continue;
+       rows.push({schema:'PEAR-motion-1',source:demo?'example':'trial',drive:t.law.kind,mode:r.mode,
+         bore_mm:t.base.D,rod_mm:x.rod,plunger_mm:x.t,cap_gap_mm:x.cc,rod_gap_mm:x.cr,
+         utilisation:x.use,design_stroke_mm:p.S,length_mm:p.L,stroke_mm:r.S,
+         flow_L_min:r.q,rate_bpm:r.h,move_fraction:r.s,disc_ramp:t.law.b??0});
+     }
+   }
+   return rows;
+ }
+ function render(trials,demo){
+   const host=document.getElementById('case30');
+   if(!host)return;
+   const cases=candidates(trials,demo);
+   host.replaceChildren();
+   if(!cases.length){
+     host.textContent='No motion case available. Check the test pair, geometry, limits and both delivery ratios. The ideal model requires unit delivery.';
+     return;
+   }
+   const choice=document.createElement('select'),button=document.createElement('button');
+   choice.setAttribute('aria-label','Export one test command');
+   const key=c=>[c.drive,c.bore_mm,c.mode,c.move_fraction].join('_');
+   for(const c of cases){
+     const text=[c.bore_mm+' mm',c.drive==='screw'?'Leadscrew':'Disc','Mode '+c.mode,
+       c.move_fraction*100+'%',c.flow_L_min+' L/min',c.rate_bpm+' bpm'].join(' · ');
+     choice.add(new Option(text,key(c)));
+   }
+   const previous=host.dataset.selected;
+   if(cases.some(c=>key(c)===previous))choice.value=previous;
+   choice.onchange=()=>{host.dataset.selected=choice.value;};
+   button.type='button';button.textContent='Motion case · JSON';button.id='export30';
+   button.onclick=()=>{
+     const c=cases[choice.selectedIndex];
+     saveBlob(JSON.stringify(c,null,2)+'\n','PEAR_30_'+key(c)+'_'+c.flow_L_min+'L_'+c.rate_bpm+'bpm.json','application/json');
+   };
+   host.append(choice,button);
+ }
+ return {candidates,render};
+})();
+if(typeof module==='object'&&module.exports)module.exports=PumpCase30;
+
 /* Study 28. Inputs stay with the current layout. No setpoint is sent to hardware. */
 function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
  const motor=PumpMotorView({btn,field,select,input,table,fmt,notice,csv,eb});
@@ -12467,7 +12516,7 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
    <div id="sizing28" aria-live="polite"></div>`;
  }
  function clear(){
-   for(const id of ['sizing28','output28','result29']){
+   for(const id of ['sizing28','output28','result29','case30']){
      const elem=document.getElementById(id);if(elem)elem.innerHTML='';
    }
  }
@@ -12561,6 +12610,7 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
    view.innerHTML=motion.length?table(['ID mm','Actuator','Mode','S mm','BDC mm','TDC mm','Setting','Out rpm','Back rpm','rad/s²'],motion)+
      '<p class="fine">Signed shaft peaks in each direction may occur at different splits. The screw reverses. The disc turns forwards by half a revolution per stroke. Mode II gives two beats per disc revolution, with a hold after each movement. BDC and TDC track the plunger mid-plane from the rod plate.</p>':
      notice('No test command available. Check sizing and the requested pair above.',true);
+   PumpCase30.render(trials,d);
    motor.run(y,trials,save29,d,y.basis24);
    if(save&&reports.length){
      raw.push(['Messages',...errors,...open],['Drive','ID','Min required stroke','Max required stroke','Min required radius','Max required radius','Design stroke','L','Pairs','Net mL/beat','Design radius','Disc OD lower bound','Conflict'],
@@ -12713,6 +12763,10 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
     field('Operating mode',select('env.mode25',values.mode25,modeOptions,['All three','I · Single','II · Parallel','III · Transfer'],'Operating mode'))+
     field('Move fraction',select('env.split25',values.split25,splitOptions,['Design splits','40%','50%','60%'],'Move fraction'))}</div>
    <div id="output28" aria-live="polite"></div>
+   <h3>Study 30 · Export a motion case</h3>
+   <p>Select one test command for the local C++ model. The export retains the calculated barrel and the smaller operating stroke when applicable. It requires both delivery ratios to be 1.</p>
+   <div class="row" id="case30"></div>
+   <p class="fine">Ideal displacement only. Mode III needs make-up flow. Check electrical demand separately below. Keep the full study alongside this file. See simulation/README.md in the checkout for the CAD and verification steps.</p>
    ${drive28.motor.controls(values)}
    <details><summary>Study 27 · Reference capacity with quintic piston motion</summary>
    <div class="row">${btn('export27','Capacity · CSV')}</div>

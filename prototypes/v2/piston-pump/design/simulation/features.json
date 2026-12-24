@@ -1,0 +1,12 @@
+{
+  "wall_mm": 5.0,
+  "plate_mm": 8.0,
+  "port_diameter_mm": 12.0,
+  "port_offset_mm": 20.0,
+  "shaft_radial_clearance_mm": 0.25,
+  "plunger_radial_clearance_mm": 0.15,
+  "groove_width_mm": 3.0,
+  "groove_depth_mm": 1.5,
+  "groove_pitch_mm": 8.0,
+  "rod_overhang_mm": 10.0
+}
