@@ -1,22 +1,68 @@
 # V2 piston pump · visual prototype handler
 
-**Study 25 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 26 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
 
+## Cylinder length from required delivery · Study 26
+
+**Vary the working bore. Calculate the required length for each candidate.** The control order follows [the project derivation, pp. 3, 9 and 15–22](../derivation/pump.pdf), [Decisions 03–07 and the CAD boundary](../DOCKET.md) and [the reference sizing module](../sizing.py). No production dimensions, control settings or physiological load combinations are selected here.
+
+1. Open **Valves → Port duty → Study 26**. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
+2. List the compatible **sizing duties**, one row for each paired mean pump flow in L/min and heart rate in beats/min. Append I, II or III for a specific route. Omit the route to test all three at that pair. Never combine an independent maximum flow with a minimum rate automatically. A 7 L/min, 40 bpm request is optional. Keep 7 L/min at 180 bpm as the separate high-rate stress check from p. 84.
+3. Supply the assembled plunger thickness and total minimum gaps at the cap and rod ends in mm. Include wet-side protrusions once. The defaults use Faceplates data if available, adding each gap and its intrusion. Enter the travel utilisation limit to calculate the length with reserve. Ratios and end geometry must apply throughout the comparison. Run separate trials when assembly details, fluid, load or measured efficiencies differ. Record their references.
+4. **Test a pair** changes the requested settings on the already sized barrels. It never resizes them. Different mode and timing selections in this check change the map only. The outer viewer has its own case and cards. **Sizing · CSV** exports input conditions, one length per ID, stroke and volume balances, and the range at every whole rate for the selected mode and timing scope. **Download study** saves custom inputs. The worked example is isolated.
+5. Expand **Study 25** to compare an existing cylinder using its original axial geometry. **Study 24** retains the inverse bore screen at that supplied length. The earlier 60 mm trial belongs to this separate question. A known drive limit flags shortfall independently. Neither actual stock length nor drive travel can reduce the required length.
+
+### Calculation and rationale
+
+| Step | Governing reference | Result |
+|---|---|---|
+| Count intended external beats | F2.1–4, pp. 15–16 | Net mL/beat = 1000 Q/H. The pump outlet and phantom inlet may have different targets. |
+| Calculate both sweeps | G1.32–35, p. 9 and F2.10–16, p. 18 | Area times commanded motion gives displacement. The rod reduces the return area. Fixed cavities cancel from the volume difference. |
+| Apply net delivery ratios | F2.30–32, p. 22 | Modes I and III count the cap delivery once. Mode II has two deliveries per cycle at H/2 cycles/min. Check individual pulse differences. Mode III still needs periodic replenishment. |
+| Find the largest one-way stroke S | F2.17, p. 19 | Take the maximum over the specified pairs and modes at each working ID. Keep the governing row and recalculate the rod area fraction at each ID. |
+| Separate geometry, reserve and placement | F2.19–20, p. 19 and F2.22–24, p. 20 | For thickness t, end gaps c and r, and utilisation ceiling u, the geometric minimum is t + c + r + S. With reserve use t + c + r + S/u. Centring about the cylinder midpoint also requires t + 2 max(c,r) + S. Use the larger of these last two lengths. |
+| Check the resulting assembly | F2.468, p. 161 and F2.625–627, p. 229 | Reapply the length to the original travel check. The map can then apply separate constraints from travel, valve capacities, speed, acceleration and minimum sweep. Pressure, loading, rod guidance, compliance and signed waveforms still require evidence. |
+
+Length here means **inner faceplate separation**. Only the travel term receives the utilisation factor. A blank limit leaves the reserve and resulting design length open. The table can still report stroke and any available geometric checks. Stock cut length needs the actual end-fitting datums. Use unrounded results and recheck tolerances before any CAD release. These are mathematical minima.
+
+### Same delivery, different lengths
+
+The editable illustration uses 5/70, 7/50 and 2/180 in all modes. The 7/50 row is an illustration from Study 25, not an agreed physiological case. It sets 140 mL/beat. Retain the example 8 mm rod, 16.05 mm plunger, 5 and 6 mm total end gaps, 0.90 utilisation and unit delivery ratios for comparison. The 32 mm drive and assumed installed bounds of 33 L/min per cap port and 32.7 per rod port are screening inputs only.
+
+| Working ID (mm) | Largest stroke (mm) | Geometric minimum (mm) | Inside length with reserve and centring (mm) |
+|---:|---:|---:|---:|
+| 76 | 31.033 | 58.083 | 61.531 |
+| 80 | 27.992 | 55.042 | 58.152 |
+| 84 | 25.378 | 52.428 | 55.248 |
+| 87 | 23.650 | 50.700 | 53.328 |
+
+At 40 bpm the common travel-limited ceiling is 5.6 L/min for all four. The different ceilings in Study 25 arose from imposing a common inside length on different bores. If 7/40 is deliberately included, the 80 mm example needs a 34.990 mm sweep and a 65.928 mm internal length. Its 32 mm trial drive is then short by 2.990 mm. Changing a test point alone leaves the design unchanged.
+
+### Reproduction
+
+Run from this folder. The [handler calculation](valves/barrel26.js) reuses [the forward duty equations](valves/duty.js). The [Python cross-check](valves/barrel26_check.py) imports the original sizing module and checks 576 cases across bore, rod, duties, routes, delivery and gap combinations. It compares stroke and the geometric minimum with the original Python model, then checks reserve and centring independently. The test exercises the rod-first route only as a conditional volume calculation. These are numerical checks.
+
+```sh
+node valves/barrel26.test.cjs
+python3 valves/barrel26_check.py
+python3 valves/build.py --check
+```
+
 ## Adjustable flow and heart rate · Study 25
 
 **Vary heart rate and mean flow independently within a reported range.** A request for 7 L/min at 40 bpm remains an optional travel comparison. A design that cannot reach that point can still cover the rest of the agreed duties. Retain 7 L/min at 180 bpm as a separate acceleration and loaded stress check. This clarification supersedes treating every exploratory row as compulsory for bore selection.
 
-Open **Valves → Port duty → Study 25**. Choose **Try Study 14 example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
+Open **Valves → Port duty → Study 26** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
 
 - Which flow settings are within the entered limits at this rate?
 - Which whole rates permit the requested flow, and which permit every flow from 2 to 7 L/min?
 - If the requested point falls outside a limit, which check should be revisited first?
 
-The move fractions are 40%, 50% and 60%. **All three** takes the intersection across the respective choices. Both faceplate layouts remain in place in the single-mode views. Study 24 is now nested below the map for testing several specifically required duties together. Its input rows have no effect on the map. **Combinations · CSV** retains assumptions, limits, requested-pair sweeps and a row for every whole rate and ID. Missing values remain open. The control increments are the existing viewer settings in PEAR_GUI_Review.html, not measured accuracy. The 7,191 pairs are a descriptive count of 141 whole rates times 51 flow settings. The count carries no physiological weighting, probability, acceptance or design-matrix score.
+The move fractions are 40%, 50% and 60%. **All three** takes the intersection across the respective choices. Both faceplate layouts remain in place in the single-mode views. Study 24 is now nested below the map for testing several specifically required duties together. Its input rows have no effect on the map. **Existing cylinder · CSV** retains assumptions, limits, requested-pair sweeps and a row for every whole rate and ID. Missing values remain open. The control increments are the existing viewer settings in PEAR_GUI_Review.html, not measured accuracy. The 7,191 pairs are a descriptive count of 141 whole rates times 51 flow settings. The count carries no physiological weighting, probability, acceptance or design-matrix score.
 
 ### Analytical construction
 
@@ -53,7 +99,7 @@ python3 valves/build.py --check
 
 ## Physiological duty and inverse sizing · Study 24
 
-**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try Study 14 example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
+**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 26 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
 
 ### What to agree
 

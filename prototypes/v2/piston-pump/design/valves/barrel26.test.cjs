@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');
+const B=require('./barrel26'),C=require('./combinations25'),E=require('./envelope24');
+const x={...E.example(),cc:5,cr:6,ic:0,ir:0};
+const duties=B.read('5, 70\n7, 50\n2, 180');
+const near=(a,b)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<1e-8,a+' vs '+b);
+for(const [D,L] of [[76,61.53110806695],[80,58.15230602019],[84,55.24753484291],[87,53.32829172570]]){
+ const y=B.size(x,D,duties);
+ near(y.L,L);near(y.S,140000/(Math.PI*(D*D-32)/4));near(y.geom,y.S+27.05);
+ near(y.driveDelta,32-y.S);near(y.gap,(y.L-x.t-y.S)/2);
+ assert.equal(y.critical.h,50);assert.equal(y.critical.mode,'II');
+ assert.equal(y.events.length,9);for(const e of y.events)near(e.V,e.net);
+ const {config,model}=B.fitted(x,y);
+ near(config.z.limits.stroke,y.S);
+ near(C.band(model,40).hi,5.6);assert.equal(C.query(model,7,40).total,7110);
+ assert.equal(C.range(model,2,7).first,50);
+ // The previous fixed-stock length and query must never set this design.
+ assert.deepEqual(B.size({...x,L:500},D,duties),y);
+ assert.equal(C.query(model,5,40).why,'');
+ assert.match(C.query(model,7,40).why,/Travel/);
+}
+const long=B.size(x,80,B.read('7,40'));
+near(long.L,65.92788252524);near(long.driveDelta,-2.990094272716);
+assert.equal(C.band(B.fitted(x,long).model,40).max,6.4);
+const short=B.size(x,80,B.read('2,180'));
+assert.equal(short.limit,'Centring');near(short.L,short.S+28.05);
+const onDemand=B.size(x,80,B.read('7,50,I\n5,70,II'));
+assert.equal(onDemand.critical.mode,'I');assert.ok(!onDemand.conditional);
+const transfer=B.size(x,80,B.read('7,50,III'));
+assert.ok(transfer.conditional);near(transfer.critical.deficit,1.4);
+near(transfer.S,onDemand.S);
+const custom=B.size({...x,etaC:.8,etaR:.95},80,duties);
+assert.equal(custom.critical.mode,'I');near(custom.S,onDemand.S/.8);
+for(const e of custom.events)near(e.net,e.V);
+const open=B.size({...x,use:null},80,duties);near(open.geom,55.04207541817);
+assert.equal(open.L,null);assert.throws(()=>B.fitted(x,open));
+assert.equal(B.size({...x,t:null},80,duties).L,null);
+assert.equal(B.size({...x,cc:null},80,duties).geom,null);
+assert.equal(B.size({...x,travel:null},80,duties).L,open.geom-open.S+open.S/.9);
+assert.equal(B.size({...x,travel:null},80,duties).driveDelta,null);
+assert.throws(()=>B.read('7,40,IV'));assert.throws(()=>B.read('7,0'));
+assert.throws(()=>B.read(''));assert.throws(()=>B.size(x,8,duties));
+assert.throws(()=>B.size({...x,use:1},80,duties));
+assert.throws(()=>B.size({...x,cr:-1},80,duties));
+console.log('Study 26 · volume, placement, missing inputs, query isolation and drive shortfall verified');
