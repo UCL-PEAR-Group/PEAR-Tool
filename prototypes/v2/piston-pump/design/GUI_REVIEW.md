@@ -1,10 +1,57 @@
 # V2 piston pump · visual prototype handler
 
-**Study 23 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 24 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Physiological duty and inverse sizing · Study 24
+
+**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try Study 14 example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
+
+### What to agree
+
+1. Specify each compatible flow, rate, timing, duration and matched load. The pump PDS, pp. 1 and 5, defines mean delivery from 2 to 7 L/min and 40 to 180 beats/min. Its accuracy test includes uncertainty. Pair the required 2, 5 and 7 L/min checks with appropriate loads and keep 100 and 120 beats/min in the elevated programme. The four probes below do not replace that programme.
+2. Name each target plane. Match signed flow, pressure, phase and reversal at the pulmonary and systemic planes and at the phantom inlet as applicable. Record the blood analogue, temperature, tubing, compliance, resistance and suction conditions. Do not equate displaced flow with the phantom trace or combine unrelated pressure extremes into a chamber differential.
+3. Narrow the common working bore using the installed valve envelopes, actual rod OD and usable stroke. Iterate these with delivery measurements and drive capability. Resolve hydraulic and geometric conflicts before assigning component ratings. Nominal manufacturing limits, force under load and joint work come later.
+
+See [the design docket](../DOCKET.md), [Decision 18 and the two extremes](../derivation/extremes-check.md) and the Study 14 dimensional example. Screening all three modes on a common build keeps the options open. Mode-specific intervals below still include both face layouts for that build. A dedicated single-chamber build needs its own packaging inputs.
+
+### Mathematical basis
+
+Use D for actual operating ID and d for fixed rod OD, both in mm with D > d > 0. Let r = 1 − (d/D)². Delivery ratios c and e refer to the cap and rod ends. V = 1000Q/H is net mL per beat. With one common stroke, cap displacement W is V/c for I and III or 2V/(c + e r) for II. Rear displacement is rW on a wet rear. Travel S = 4000W/(πD²) mm. Both strokes occur within one beat in I and III. In II each move delivers on a separate beat followed by a hold. A complete mechanical cycle takes two beats. Inspect the fractional departure of each delivered beat from the pair mean, |c − er|/(c + er). The mean-flow accuracy requirement does not constrain that alternation by itself. For III arrange a make-up path for the geometric shortfall W(1 − r). Check branch routing separately.
+
+For a quintic move of T seconds, peak port demand is 0.1125 times the port displacement in mL divided by T, in L/min. Peak speed is 1.875 S/T in mm/s and peak absolute acceleration is 10 S/(√3 T²) in mm/s². Advance lasts 60s/H seconds, where s is the timing fraction. Return lasts 60(1 − s)/H seconds in I and III or 60s/H seconds in II. At fixed timing, geometry and efficiency, the critical quantities scale as Q/H for travel, Q for speed and peak port flow, and QH for acceleration. Cap pressure sensitivity is πD²/4000 N/kPa. Solve net force using time-aligned pressures on both actual areas.
+
+The solver in [envelope24.js](valves/envelope24.js) performs two constrained optimisations.
+
+- **Find the smallest and largest compatible D.** Convert speed and acceleration limits to allowed travel at the shortest move. For each travel ceiling U, put K = 4,000,000 Q/(πHU). Require D² ≥ K/c for I and III or D² ≥ (2K + e d²)/(c + e) for II. Reverse the inequality for a smallest controllable sweep. Each port bound becomes linear in r after multiplying by the positive delivery denominator. Intersect the resulting limits with [the face and axial checks](valves/fit.js). Blank limits stay open. A missing real limit can eliminate the entire interval. Boundary contact gives no tolerance allowance.
+- **Maximise the common fractional increase in upper demands.** Scale Q uniformly at fixed H, splits and delivery ratios. Keep the smallest commanded sweep at the original low duty. Intersect all upper constraints by bisection on the scale factor, with 54 refinements after bracketing. This is a sensitivity measure under fixed capacities. Its limiting ID has no spare margin to the active constraint at that increased demand. Larger D lowers required speed and raises pressure sensitivity. No preference weight is implied.
+
+### What changes the answer
+
+| Conditional experiment | Working ID in mm | Interpretation |
+|---|---:|---|
+| 5/70, 7/180 and 2/180, each at 40%, 50%, 60% | 75.047–96.775 | Mode II pulse bounds limit both ends |
+| Also retain the 7/40 travel probe | 86.866–96.775 | 175 mL/beat drives the lower edge |
+| Increase inside length from 60 to 62.61 mm with 32 mm drive | 83.636–96.775 | The drive then limits stroke |
+| Both delivery ratios 0.999, original 60 mm length and all probes | Empty | Required ID ≥ 86.909 mm, rear pulse requires ID ≤ 85.226 mm |
+| Both ratios 0.99, same probes | Empty | Even the Mode I cap peak of 33.144 L/min exceeds 33 L/min |
+
+These are synthetic sensitivities. The example reuses the Study 14 8 mm rod, inside length 60 mm, plunger 16.05 mm, end allowances 5 and 6 mm, 90% utilisation and 32 mm drive, giving 29.655 mm usable. It assumes fixed whole-pulse bounds of 33 L/min per cap port and 32.7 L/min per rod port across all duties and diameters. This extension is unverified. The real-data view deliberately leaves multi-duty bounds blank until supplied. The 2/180 row probes short travel only. Neither 7/40 nor 7/180 is an approved paired load. The 44 mm outer service radius used for ports cannot establish plate coverage, barrel fit or room for ties.
+
+At ideal delivery the largest simultaneous increase under these constraints is about 0.083% near 86.90 mm, where available travel and the rear port bind. This is too sensitive to support stock selection. For a 76 mm build, travel alone permits 133.78 mL/beat or 7 L/min from 52.32 beats/min. Keeping 7/40 at that ID needs at least 38.7913 mm usable drive and 70.1514 mm inside length under the same end allowances. Check the new geometry again. For actual equipment obtain installed pulse bounds spanning each proposed case and measured delivery ranges. Use separate runs for different evidence sets. Link signed traces and uncertainty to Studies 11–13 before judging performance. No seal, valve, actuator or torque setting is selected.
+
+### Reproduction
+
+Run from the design folder. Tests compare the inverse conditions with 2,856 forward checks plus analytical endpoints. The plots use Python and Matplotlib. No pressure simulation, physical validation or FEA has been performed in this study.
+
+```sh
+node valves/envelope24.test.cjs
+python3 valves/envelope_report.py /tmp/pear-envelope
+python3 valves/build.py --check
+```
 
 ## Materials and thickness · Study 23
 
