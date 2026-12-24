@@ -1,0 +1,108 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,geometry,xcolor,booktabs,graphicx,fancyhdr,hyperref}
+\geometry{left=18mm,right=18mm,top=20mm,bottom=19mm,headheight=16pt,headsep=13pt,footskip=27pt}
+\definecolor{ink}{HTML}{102F45}\definecolor{sea}{HTML}{006E66}
+\definecolor{mist}{HTML}{E7F5F1}\definecolor{grey}{HTML}{405E72}
+\hypersetup{colorlinks=true,urlcolor=sea,pdftitle={PEAR V2 | Motor constraints for two drives | Study 29}}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\bfseries\color{sea} PEAR \quad / \quad V2 PISTON PUMP}
+\fancyhead[R]{\footnotesize\bfseries\color{ink}MECH0073 \quad / \quad STUDY 29}
+\fancyfoot[L]{\footnotesize\color{grey}24 December 2026 \quad / \quad Analytical design study \quad / \quad Illustrative loads}
+\fancyfoot[R]{\footnotesize\bfseries\thepage\ / 3}
+\renewcommand{\footrulewidth}{.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\newcommand{\heading}[1]{{\fontsize{22}{25}\selectfont\bfseries #1\par}\vspace{2pt}}
+\newcommand{\band}[1]{\par\medskip\noindent\colorbox{ink}{\parbox{\dimexpr\linewidth-2\fboxsep}{\rule[-4pt]{0pt}{15pt}\hspace{4pt}\color{white}\bfseries #1}}\par}
+\newcommand{\note}[2]{\par\medskip\begingroup\setlength{\fboxsep}{8pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textcolor{sea}{\bfseries #1}\par\smallskip #2}}\par\endgroup}
+\newcommand{\src}[1]{{\footnotesize\color{grey}#1\par}}
+\newcommand{\pump}{\href{https://github.com/UCL-PEAR-Group/PEAR-Tool/blob/research/2-v2-piston-pump/prototypes/v2/piston-pump/derivation/pump.pdf}{Pump derivation}}
+\newcommand{\viewer}{\href{https://github.com/UCL-PEAR-Group/PEAR-Tool/blob/prototype/2-v2-pump-handler/prototypes/v2/piston-pump/design/PEAR_GUI_Review.html}{Study 29 handler}}
+\begin{document}\color{ink}\raggedright
+\heading{One motor, two transmission models}
+The McLennan M66CE-24 drives the screw directly. For the disc, choose a single reduction ratio that works across the required duties. Reducing the motor torque needed at mid-stroke can increase the torque needed to accelerate its own rotor.
+\band{01 \quad Start from the same piston displacement}
+For Mode II, each stroke produces one delivery. The cap and rod strokes alternate. Let $Q$ be mean flow in L/min, $H$ the rate in beats/min, $D$ and $d$ the bore and rod diameters in mm, and $s$ the movement fraction of a beat. At unit net delivery, the per-beat volume, effective area, stroke and move duration are
+\[
+ V_b=\frac{1000Q}{H}\ \mathrm{mL},\quad
+ A_{\mathrm{eff}}=\frac{\pi}{4}\left(D^2-\frac{d^2}{2}\right),\quad
+ S=\frac{1000V_b}{A_{\mathrm{eff}}}\ \mathrm{mm},\quad T=\frac{60s}{H}\ \mathrm{s}.
+\]
+For $D=80$ mm, $d=8$ mm, $Q=5$ L/min, $H=70$ bpm and $s=0.40$, both drives traverse 14.282 mm in 0.343 s. The screw makes 1.190 turns. A pin at radius 7.141 mm makes half a turn. Each move is followed by 0.514 s of dwell.
+\band{02 \quad Resolve loads at the same instant}
+Use SI units below. The plunger moves towards the cap on advance ($\sigma=+1$) and back towards the rod on return ($\sigma=-1$). Let $p_c,p_r$ be signed chamber gauge pressures, $A_c,A_r$ the physical areas, $F_f$ sliding resistance, $m$ moving mass and $a$ axial acceleration.
+\[
+ F=p_cA_c-p_rA_r+\sigma F_f+ma,\qquad
+ k_s=\frac{\ell}{2\pi},\qquad k_d=r\sin\theta.
+\]
+Here $k$ is signed plunger travel per output radian. The screw lead is $\ell=0.012$ m/rev. For the yoke, $\theta$ starts at the rod end and $r$ is held fixed through the cycle. With ideal ratio $g$ in motor turns per output turn, output speed $\omega$, acceleration $\alpha$, signed rotary loss $\tau_f$ and inertias $J_o$ (output) and $J_m$ (rotor),
+\[
+ \tau_o=kF+J_o\alpha+\tau_f,\qquad
+ \tau_e=\frac{\tau_o}{g}+J_mg\alpha,\qquad
+ i=\frac{\tau_e}{K_t},\qquad U=K_e g\omega+R_a i+L_a\frac{di}{dt}.
+\]
+\band{03 \quad Carry both winding data cases}
+\begin{center}\renewcommand{\arraystretch}{1.14}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}\toprule
+Quantity & Source or condition & Value\\\midrule
+Torque constant $K_t$ & RS V10751 / McLennan 1501 & 0.090 / 0.098 N\,m/A\\
+Resistance $R_a$ and inductance $L_a$ & Both sheets & $7.8\ \Omega$, 5.0 mH\\
+Back EMF $K_e$ & Both sheets & 10.3 V per 1,000 rpm\\
+Rotor inertia $J_m$ & Both sheets & $21.4\ \mathrm{kg\,mm^2}$\\\bottomrule
+\end{tabular*}\end{center}
+\note{What the electrical screen can establish}{The calculation checks smooth moving intervals and separate one-sided limits. Holds, friction reversal, changes in chamber pressure, thermal duty and bridge behaviour remain open. A 5 A shared supply limit cannot establish motor current capability.}
+\vfill
+\src{\pump, pp. 57, 64--68, 80--83, 180 and 190. \quad
+\href{https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf}{RS V10751, p. 2} \quad
+\href{https://www.mclennan.co.uk/datasheet/1455}{McLennan 1501, pp. 2--3} \quad \viewer}
+\newpage
+\heading{Leadscrew \enspace / \enspace How large can the bore be?}
+At a fixed flow and rate, a larger bore reduces stroke and screw speed. It increases pressure force at the same chamber pressures. This example shows how those effects can narrow the useful bore range.
+\band{04 \quad Apply the earlier Study 13 loads to three example duties}
+Use 5 L/min at 70 bpm, 7 at 50 and 2 at 180. The examples use Mode II, $s=0.40$, an 8 mm rod, unit delivery, 32 mm travel and the Study 28 hypothetical cap and rod port limits of 33 and 32.7 L/min. The assumed chamber pressures are 13/1 kPa on advance and 1/13 kPa on return, held constant within each move.
+Use 0.50 kg translating mass, 8 N slide drag and 0.003 N\,m output drag. Rotor plus archived screw and coupling inertia totals $26.68\ \mathrm{kg\,mm^2}$. The trial bounds of $\pm1.5$ A and $\pm22$ V are arithmetic examples from Study 13. Neither defines the installed drive rating.
+\begin{center}\includegraphics[width=.98\linewidth]{bore29.pdf}\end{center}
+\src{Figure 1. Peak moving current across the three duties. Markers identify candidate working IDs. Shading shows the intersection of the example cap-port floor and the tighter current ceiling.}
+\band{05 \quad Check the diameter before choosing a stock size}
+At 7 L/min, the cap port must accommodate the largest instantaneous flow. At 2 L/min and 180 bpm, the product $QH$ is largest among the three cases and governs the acceleration contribution. On the direct screw the two checks are
+\[
+ \frac{1.875\,Q}{s}\frac{D^2}{D^2-d^2/2}\leq 33\ \mathrm{L/min},\qquad
+ \max_t\left|k_sF(t)+J_o\alpha(t)+\tau_f(t)+J_m\alpha(t)\right|
+ \leq K_t I_{\mathrm{lim}} .
+\]
+\begin{center}\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}\toprule
+Bore (mm)& Inside length (mm)& RS peak (A)& McLennan peak (A)& Higher peak voltage (V)\\\midrule
+76 &61.531 &1.492 &1.370 &16.97\\
+80 &58.152 &1.604 &1.473 &17.32\\
+84 &55.248 &1.724 &1.583 &17.81\\
+87 &53.328 &1.819 &1.671 &18.26\\\bottomrule
+\end{tabular*}\end{center}
+\note{An illustrative interval of 75.05 to 76.30 mm}{The cap-flow inequality gives 75.047 mm. The RS current case gives 76.296 mm, compared with 81.009 mm using McLennan alone. At 76 mm only about 0.008 A remains in the tighter case. This is too little evidence to select stock. Confirm pressure histories, measured drag, inertia, current and tolerances first.}
+\vfill
+\src{Lengths use the Study 27 centred geometry, 16.05 mm plunger, 6 and 5 mm total end gaps and 90\% utilisation. The separate 7 L/min at 180 bpm stress check is excluded. At 80 mm it would raise the RS demand to 1.903 A.}
+\newpage
+\heading{Rotating disc \enspace / \enspace Can one ratio cover all duties?}
+The adjustable pin sets the stroke. A fixed reduction $g\geq1$ trades output torque against motor speed and rotor acceleration. The gearing is ideal here. Additional gearbox loss and inertia still need to be measured.
+\band{06 \quad Find the common ratio interval}
+At a given phase let $A=\tau_o$ and $B=J_m\alpha$. The current bound is
+\[
+ \left|\frac{A}{g}+Bg\right|\leq K_t I_{\mathrm{lim}} .
+\]
+The terminal voltage has the same form with coefficients $(R_aA+L_a\dot A)/K_t$ and $K_e\omega+(R_aB+L_a\dot B)/K_t$. Intersect the intervals for both motor constants and directions. For a single setting, minimise the larger peak current over the voltage-compatible interval.
+\begin{center}\includegraphics[width=.98\linewidth]{ratio29.pdf}\end{center}
+\src{Figure 2. Larger of the two current demands at 80 mm ID. Each curve includes both directions. The dashed line is the illustrative current bound. Voltage is checked separately.}
+At 5 L/min and 70 bpm, the sampled electrical interval is approximately $3.64\leq g\leq16.34$. Peak current is smallest near $g=7.91$, at about 0.69 A. The other duties change the conclusion.
+\band{07 \quad Two instants rule out a common ratio under these assumptions}
+At 7 L/min and 50 bpm, the disc has zero angular acceleration at forward mid-stroke. The output demand is 0.9599 N\,m. At 2 L/min and 180 bpm, the early ramp reaches $2{,}042.3\ \mathrm{rad/s^2}$. All output contributions are positive there. Using the smaller $K_t$, even the motor rotor alone imposes
+\[
+ g\ \geq\ \frac{0.9599}{0.090(1.5)}=7.11,\qquad
+ g\ \leq\ \frac{0.090(1.5)}{0.04370}=3.09 .
+\]
+The larger constant still requires $g\geq6.53$ and $g\leq3.36$. Reducing disc mass alone cannot close either gap. Changing the movement fraction, ramp shape, physical load or available current changes the calculation.
+\note{Test the assumption that drives the decision}{Verify the actual winding and bridge, then measure signed chamber pressures, travel, current and voltage together. Recheck the acceleration ramp and minimum pin radius. For structural preparation, export simultaneous thrust and acceleration rather than combining separate maxima.}
+\vfill
+\src{The illustrative disc has a 0.10 kg solid blank, 52 mm radius, two 0.10 kg point masses at equal radii, no extra output inertia. Each raised-cosine speed ramp occupies $1-4\pi/15$ of a move. Same pressure, slide and drag assumptions as p. 2. The handler checks 64 intervals per smooth piece. The report refines to 1,024 for the tabulated electrical results.}
+\end{document}

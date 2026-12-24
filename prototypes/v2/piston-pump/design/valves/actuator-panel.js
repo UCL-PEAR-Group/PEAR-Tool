@@ -1,9 +1,10 @@
 /* Study 28. Inputs stay with the current layout. No setpoint is sent to hardware. */
 function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
+ const motor=PumpMotorView({btn,field,select,input,table,fmt,notice,csv,eb});
  const A=PumpActuator,O=PumpCapacity;
  const kinds=['both','screw','disc'],splits=['all','40','50','60'];
  const names=['screwRpm28','screwAcc28','screwMove28','discRpm28','discAcc28','rmin28','rmax28','edge28','ramp28'];
- const valid=(k,v)=>typeof v==='string'&&v.length<=380&&(
+ const valid=(k,v)=>motor.valid(k,v)||typeof v==='string'&&v.length<=380&&(
    k==='drive28'?kinds.includes(v):k==='timing28'?splits.includes(v):
    names.includes(k)&&(v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0));
  const label=k=>k==='screw'?'Leadscrew':'Disc';
@@ -24,11 +25,12 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
    <div id="sizing28" aria-live="polite"></div>`;
  }
  function clear(){
-   for(const id of ['sizing28','output28']){
+   for(const id of ['sizing28','output28','result29']){
      const elem=document.getElementById(id);if(elem)elem.innerHTML='';
    }
  }
- function run(x,designs,y,save,d){
+ function run(x,designs,y,save,d,save29){
+   const trials=[];
    const sizing=document.getElementById('sizing28'),view=document.getElementById('output28');
    const n=k=>y[k]?.trim()?Number(y[k]):null,choice=y.drive28||'both',split=y.timing28||'all';
    const goal=y.goal27||'minimum',scope=y.scope27||'all',count=n('count27');
@@ -87,8 +89,9 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
            for(const z of f.points)steps.push([name,b.D,z.n,z.L,z.S,z.net]);
          }
          if(!p)continue;
-         let req;
-         try{req=A.test(t,q,h,route,testSplit);}catch(e){bad.push(e.message);continue;}
+         let req=[];
+         try{req=A.test(t,q,h,route,testSplit);}catch(e){bad.push(e.message);}
+         trials.push({t,req});
          for(const e of req){
            const w=e.peak;
            motion.push([fmt(b.D),name,e.mode,fmt(e.S,3),fmt(e.bdc,3),fmt(e.tdc,3),
@@ -116,11 +119,12 @@ function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
    view.innerHTML=motion.length?table(['ID mm','Actuator','Mode','S mm','BDC mm','TDC mm','Setting','Out rpm','Back rpm','rad/s²'],motion)+
      '<p class="fine">Signed shaft peaks in each direction may occur at different splits. The screw reverses. The disc turns forwards by half a revolution per stroke. Mode II gives two beats per disc revolution, with a hold after each movement. BDC and TDC track the plunger mid-plane from the rod plate.</p>':
      notice('No test command available. Check sizing and the requested pair above.',true);
+   motor.run(y,trials,save29,d,y.basis24);
    if(save&&reports.length){
      raw.push(['Messages',...errors,...open],['Drive','ID','Min required stroke','Max required stroke','Min required radius','Max required radius','Design stroke','L','Pairs','Net mL/beat','Design radius','Disc OD lower bound','Conflict'],
         ...reports,['Drive','ID','Type','Q','H','Mode','s','mL/beat','S','BDC','TDC','Advance s','Return s','Hold each s','rev/move','Pin r','Mean signed rpm','Out peak rpm','Back peak rpm','Peak rad/s²','Peak mm/s','Peak mm/s²','Max ideal arm mm','CI','CO','RI','RO','Conflict']);
      csv('Actuators_28_'+save,raw.concat(records,[['Drive','ID','Pairs','Min L','S','Net mL/beat']],steps));
    }
  }
- return {controls,clear,run,valid};
+ return {controls,clear,run,valid,motor};
 }

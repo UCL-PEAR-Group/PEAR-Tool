@@ -1,14 +1,37 @@
 # V2 piston pump · visual prototype handler
 
-**Study 28 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 29 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
 
+## One motor and two transmissions · Study 29
+
+Open **Valves → Port duty → Study 29 → Try worked example**. The [VS Code workspace](PEAR_V2.code-workspace) opens the full checkout. See [local development and Ansys preparation](valves/FEA29.md) for the repeatable checks and [the LaTeX note](valves/PEAR_Motor_29.tex) for the derivation and the worked example.
+
+1. Choose a bore range and required flow and rate pairs. Keep the rod, gaps, delivery factors, installed valve limits and timing consistent. The existing hydraulic calculation gives stroke, barrel length and commanded reversals for each choice.
+2. Select one hydraulic mode under **Test a pair**. In **McLennan M66CE-24**, select **Test pair** or **Required rows together**. The latter intersects the constraints at a single ratio for that mode and bore. Check other routes separately. Changing the motor inputs leaves the earlier kinematic coverage counts alone.
+3. Enter chamber gauge pressures for both moves, slide resistance, masses and output inertia. A single set of pressures applies across this comparison. Separate tests with different pressure assumptions. Leave unknown electrical limits blank. The 5 A supply rating does not establish an armature current limit.
+4. Inspect the entered ratio and the common range. The screw is direct. For the disc, the pin radius changes with stroke and the motor turns per disc turn stay fixed. The lowest peak current uses the voltage bounds when available. Compare it with the separate current limit. **Motor · CSV** records the conditions, both winding cases and the signed values at electrical peaks. **FEA events · CSV** records mechanical demands at the same instant within each row, including those outside the electrical bounds.
+
+With positive translation towards the cap, the signed drive force and ideal motor demand in SI units are
+
+$$
+F=p_c A_c-p_r A_r+\sigma F_f+ma,\qquad
+\tau_m=\frac{kF+J_o\alpha+\tau_f}{g}+J_mg\alpha,\qquad
+i=\frac{\tau_m}{K_t},\qquad U=R_ai+L_a\dot i+K_e g\omega .
+$$
+
+Here $p_c,p_r$ are chamber gauge pressures on the cap and annular areas. $\sigma$ is the direction of motion, $F_f$ the sliding resistance, $m$ translating mass and $a$ acceleration. The signed travel per output radian $k$ is the screw lead divided by $2\pi$ or the yoke radius times $\sin\theta$. The ideal reduction $g$ multiplies output shaft speed $\omega$ and angular acceleration $\alpha$. $J_o$ excludes the rotor $J_m$. The loss torque $\tau_f$ is signed by shaft direction. For armature resistance $R_a$, inductance $L_a$ and back EMF constant $K_e$, the model retains two torque constants $K_t$ from [RS V10751 p. 2](https://assets.rs-online.com/v1699570667/Datasheets/b1ad4f8336c9928790964b76da0d18ae.pdf) and [McLennan pp. 2–3](https://www.mclennan.co.uk/datasheet/1455). Check the installed winding and bridge before accepting either.
+
+**Worked example.** To match the note, select Mode II, required rows together, a 40% required move fraction and the three pairs 5/70, 7/50 and 2/180 in L/min and bpm. At 80 mm ID and 8 mm rod OD, the illustrative ±1.5 A and ±22 V bounds exclude a common disc ratio. Mid-stroke load at 7/50 requires more reduction than rotor acceleration at 2/180 permits. This conclusion depends on the assumed loads, timing and current limit. Recheck the real drive, valve losses and acceleration profile before selecting stock.
+
+The calculation uses 64 intervals per smooth piece, including one-sided ramp joins and the screw acceleration extrema. Tests compare peak current and voltage with 1,024 intervals at the example 80 mm bore. This checks numerical sensitivity for those rows. Holds, switching transients, changing pressure, gearbox losses, temperature and controller response remain open. See [the pump derivation](../derivation/pump.pdf), pp. 57, 64–68, 80–83, 180 and 190.
+
 ## Leadscrew and rotating disc · Study 28
 
-**Keep one hydraulic requirement and compare two mechanical drives.** Under **Valves → Port duty → Study 28 → Try worked example**, choose both drives or isolate one. Hydraulic Modes I, II and III remain independent of that choice. The assembly, the single-case cards and Study 13 retain their original leadscrew model. This comparison calculates steady repeating commands only.
+**Keep one hydraulic requirement and compare two mechanical drives.** Under **Valves → Port duty → Study 29 → Try worked example**, choose both drives or isolate one. Hydraulic Modes I, II and III remain independent of that choice. The assembly, the single-case cards and Study 13 retain their original leadscrew model. This comparison calculates steady repeating commands only.
 
 1. Keep the flow and beat rate paired. Enter candidate IDs, rod OD, plunger and end gaps as in Study 27. Use *Shared travel* for any common physical limit. Delete the example 32 mm if it does not apply. Put an additional screw-only constraint in *Usable screw stroke*. Leave unverified limits blank.
 2. Choose the coverage mode, objective and required timing. Every sizing row retains its specified hydraulic route. The optional grid counts one pair when all selected routes and required timing fractions fit. The sizing objective is solved separately for each actuator and bore. The required volume and travel at any one duty are the same for either drive.
@@ -57,7 +80,7 @@ For the same axial force F in N, the ideal signed torque contribution is F l/(2�
 
 Expand **Study 27** for the earlier reference calculation with quintic piston motion and all three sizing fractions. The additional actuator limits apply only to the Study 28 results.
 
-**Which pairs must the pump deliver, and how much extra travel buys useful flexibility?** Use **Valves → Port duty → Study 28 → Try worked example**. Switch back to enter your own cases. Only the trial settings persist in a saved study. The separate live test defaults to the viewer settings for a new trial.
+**Which pairs must the pump deliver, and how much extra travel buys useful flexibility?** Use **Valves → Port duty → Study 29 → Try worked example**. Switch back to enter your own cases. Only the trial settings persist in a saved study. The separate live test defaults to the viewer settings for a new trial.
 
 1. Use a working bore D compatible with the installed valves, rod, seal and plunger. Compare several IDs with the same physical rod diameter d where appropriate. Any change in plunger thickness, required gaps, moving parts or load assumptions calls for a separate comparison.
 2. Enter the mandatory combinations as paired values of Q in L/min and H in beats/min. Optionally specify I, II or III on a row. A blank mode requires all three. Include the minimum controllable stroke, drive travel, speed, acceleration and installed port flow limits where known. A blank limit remains open.
@@ -103,7 +126,7 @@ Run `node valves/capacity27.test.cjs` to test the calculation. Run `python3 valv
 
 **Vary the working bore. Calculate the required length for each candidate.** The control order follows [the project derivation, pp. 3, 9 and 15–22](../derivation/pump.pdf), [Decisions 03–07 and the CAD boundary](../DOCKET.md) and [the reference sizing module](../sizing.py). No production dimensions, control settings or physiological load combinations are selected here.
 
-1. Open **Valves → Port duty → Study 28** and expand **Study 26** for the baseline results. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
+1. Open **Valves → Port duty → Study 29** and expand **Study 26** for the baseline results. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
 2. List the compatible **sizing duties**, one row for each paired mean pump flow in L/min and heart rate in beats/min. Append I, II or III for a specific route. Omit the route to test all three at that pair. Never combine an independent maximum flow with a minimum rate automatically. A 7 L/min, 40 bpm request is optional. Keep 7 L/min at 180 bpm as the separate high-rate stress check from p. 84.
 3. Supply the assembled plunger thickness and total minimum gaps at the cap and rod ends in mm. Include wet-side protrusions once. The defaults use Faceplates data if available, adding each gap and its intrusion. Enter the travel utilisation limit to calculate the length with reserve. Ratios and end geometry must apply throughout the comparison. Run separate trials when assembly details, fluid, load or measured efficiencies differ. Record their references.
 4. **Test a pair** changes the requested settings on the already sized barrels. It never resizes them. Different mode and timing selections in this check change the map only. The outer viewer has its own case and cards. **Sizing · CSV** exports input conditions, one length per ID, stroke and volume balances, and the range at every whole rate for the selected mode and timing scope. **Download study** saves custom inputs. The worked example is isolated.
@@ -149,7 +172,7 @@ python3 valves/build.py --check
 
 **Vary heart rate and mean flow independently within a reported range.** A request for 7 L/min at 40 bpm remains an optional travel comparison. A design that cannot reach that point can still cover the rest of the agreed duties. Retain 7 L/min at 180 bpm as a separate acceleration and loaded stress check. This clarification supersedes treating every exploratory row as compulsory for bore selection.
 
-Open **Valves → Port duty → Study 28** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
+Open **Valves → Port duty → Study 29** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
 
 - Which flow settings are within the entered limits at this rate?
 - Which whole rates permit the requested flow, and which permit every flow from 2 to 7 L/min?
@@ -192,7 +215,7 @@ python3 valves/build.py --check
 
 ## Physiological duty and inverse sizing · Study 24
 
-**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 28 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
+**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 29 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
 
 ### What to agree
 

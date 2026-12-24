@@ -102,6 +102,15 @@
     press('row');check(file.includes('M07')&&name.includes('C24_L24'),'Assembly transfer');
     press('page2');check(text().includes('33.11'),'Mode II cap demand');
     press('demo24');
+    const motor29=()=>panel.querySelector('#result29').textContent;
+    check(motor29().includes('1.600 / 1.470')&&motor29().includes('7.910')&&motor29().includes('5.458'),'Integrated M66CE motor study');
+    check(panel.querySelectorAll('#design24 img[src^="data:image/svg+xml"]').length>=3,'Rendered LaTeX');
+    set('env.motor29_ratio',5);check(motor29().includes('1.092 / 1.002'),'Apply disc reduction');
+    set('env.set29','required');check(motor29().includes('1.604 / 1.473')&&!motor29().includes('7.910'),'Common ratio across required rows');
+    set('env.motor29_pc','');check(!motor29().includes('1.604 / 1.473')&&motor29().includes('Enter pressures'),'No stale motor calculation');
+    set('env.motor29_pc',13);set('env.motor29_ratio',1);set('env.set29','test');
+    press('export29');check(name.includes('Motor_29')&&file.includes('M66CE-24')&&file.includes('0.098')&&file.includes('Motor N m'),'Motor CSV');
+    press('fea29');check(name.includes('FEA_Events_29')&&file.includes('Jout_kg_mm2')&&file.includes('output_torque')&&file.includes('piston_accel'),'Synchronous FEA event export');
     const sizing28=()=>panel.querySelector('#sizing28').textContent;
     const output28=()=>panel.querySelector('#output28').textContent;
     check(sizing28().includes('13.996')&&sizing28().includes('109.34')&&sizing28().includes('1322.2'),'Actuator sizing and independent peaks');
@@ -165,10 +174,12 @@
     check(field('env.cases24').value.includes('7, 40, 0.4')&&results24().includes('27.617'),'Custom duty rows');
     set('env.travel24',32);set('env.h25',65);set('env.q25',4.5);set('env.mode25','III');set('env.split25','60');
     set('env.duties26','7,50');set('env.t26',16.05);set('env.cap26',5);set('env.rear26',6);set('env.use26',.9);
+    set('env.motor29_pc',-1);set('env.motor29_ratio',5);set('env.set29','required');
     set('env.drive28','disc');set('env.rmin28',1);set('env.timing28','50');set('env.discAcc28',2300);
     set('env.count27',6100);set('env.scope27','II');set('env.goal27','target');
     press('save');const study24=JSON.parse(file);
     set('env.diam24',10);await restore(study24);
+    check(field('env.motor29_ratio').value==='5'&&field('env.motor29_pc').value==='-1'&&field('env.set29').value==='required','Motor record restore');
     check(field('env.drive28').value==='disc'&&field('env.rmin28').value==='1'&&field('env.discAcc28').value==='2300'&&field('env.timing28').value==='50','Restore drive limits');
     check(field('env.count27').value==='6100'&&field('env.goal27').value==='target'&&field('env.scope27').value==='II','Restore capacity inputs');
     check(field('env.duties26').value==='7,50'&&results26().includes('61.531'),'Sizing study restores');

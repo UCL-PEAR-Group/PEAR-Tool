@@ -1,0 +1,100 @@
+{
+  "folders": [
+    { "path": "../../../.." }
+  ],
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "PEAR 29 · Inspect local tools and ANSYS paths",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/ubuntu29.py", "preflight"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Open offline handler",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/ubuntu29.py", "viewer"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Rebuild handler",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/build.py"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "group": "build",
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Check handler against sources",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/build.py", "--check"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Run Node test suites",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/ubuntu29.py", "node-tests"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Test FEA preparation",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/fea29_test.py"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "group": "test",
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Prepare MAPDL files without solving",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/fea29.py", "${input:loadCsv}", "${input:feaOutput}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Verify prepared MAPDL files",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/fea29.py", "--verify", "${input:existingOutput}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Build the illustrated LaTeX note",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/motor_report.py", "${input:reportOutput}", "--pdf"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "problemMatcher": []
+      },
+      {
+        "label": "PEAR 29 · Generate motor report data and plots",
+        "type": "process",
+        "command": "python3",
+        "args": ["-B", "valves/motor_report.py", "${input:reportOutput}"],
+        "options": { "cwd": "${workspaceFolder}/prototypes/v2/piston-pump/design" },
+        "problemMatcher": []
+      }
+    ],
+    "inputs": [
+      { "id": "loadCsv", "type": "promptString", "description": "Path to the Study 29 FEA events CSV, without quotes" },
+      { "id": "feaOutput", "type": "promptString", "description": "New output directory for MAPDL preparation files" },
+      { "id": "existingOutput", "type": "promptString", "description": "Directory containing manifest.json and source.csv" },
+      { "id": "reportOutput", "type": "promptString", "description": "Output directory for the motor report data and plots" }
+    ]
+  }
+}
