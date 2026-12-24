@@ -967,8 +967,8 @@ const ValveWorkspace = (() => {
        const byFace=face=>work.joints.find(r=>r.key===trialKey()&&r.face===face)||{};
        joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'),fitRecord());return;
     }
-    if(/^lane15_[012]$/.test(cmd)&&!demo15){
-       const target=[[3],[4],[6]][n];
+    if((/^lane15_[012]$/.test(cmd)||cmd==='material23')&&!demo15){
+       const target=cmd==='material23'?[7]:[[3],[4],[6]][n];
        const groups=host.querySelectorAll('details[data-joint-group]');
        groups.forEach(g=>g.open=target.includes(Number(g.dataset.jointGroup)));
        host.querySelector('[data-joint-group="'+target[0]+'"] summary')?.focus();

@@ -63,6 +63,19 @@ class Comparison(unittest.TestCase):
             self.assertEqual(row[-2:],['Open','Open'])
         with self.assertRaises(FileExistsError):review(self.folder,self.out)
 
+    def test_material_link_and_legacy_plan(self):
+        a=self.p['faces']['cap']['materials']
+        a['local']['grade']='Trial grade'
+        self.p['faces']['rear'].pop('materials')
+        self.source.write_text(json.dumps(self.p))
+        prepare(self.folder,[self.source])
+        head,cap,rear=read(self.folder/'comparison.csv')
+        self.assertEqual(cap[head.index('plate_grade')],'Trial grade')
+        self.assertEqual(float(cap[head.index('D_Nmm')]),a['local']['D'])
+        self.assertIn('Legacy plan',rear[head.index('material_review')])
+        self.assertEqual(cap[head.index('S10_materials')],'Open')
+        self.assertEqual(len(read(self.folder/'variant_01'/'material_limits.csv')),3)
+
     def test_mismatch(self):
         b=self.root/'b.json'
         self.p['design']='Test2'

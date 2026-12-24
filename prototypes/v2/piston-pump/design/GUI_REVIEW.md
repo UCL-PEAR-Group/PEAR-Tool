@@ -1,10 +1,48 @@
 # V2 piston pump · visual prototype handler
 
-**Study 22 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 23 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Materials and thickness · Study 23
+
+**Choose a grade, condition and machined section together.** Open **Valves → Port duty → Joint → Materials and thickness**. Reuse the drawing and factored pressure rows, supporting washer geometry, fastener and seal records. Carry each material option under a separate design revision into the [FEA comparison](valves/FEA22.md). The outputs are search criteria and necessary checks. They do not qualify a grade or create a score.
+
+| Part or interface | Properties to obtain for the actual condition | Decision affected |
+|---|---|---|
+| Machined faceplate | Grade, temper or conditioning, stock form, E and ν, permissible principal bending stress, expansion coefficient and minimum remaining section with tolerances | Net section for stiffness and strength. Recheck the Study 17 strips, interrupted lands and local contact in 3D. |
+| Cylinder | Stock form, bore and ovality tolerances, elastic and time-dependent properties, temperature expansion, fluid and cleaner compatibility | Bore and alignment, land support, barrel strain and retention after heating, dwell and cooling. A transparent tube can be paired with independently selected end plates. |
+| Purchased screw, washer and mate | Grade, effective axial rigidity, expansion, proof and thread data, supported contact area, permitted bearing pressure, surface treatment and torque–clamp evidence | Ceiling, thread engagement, settlement, preload scatter and retention. Verify corrosion compatibility of the complete wet assembly. |
+| Seal and fluid | Compound, hardness, squeeze and force curve, swell, time, temperature, blood analogue and cleaning exposure | Gland and land reserves, seal reaction and retained clamp. Keep the gasket route separate. |
+
+### Properties from geometry and geometry from properties
+
+For the homogeneous, linear, isotropic solid-disc approximation, bending rigidity D = E t³ / [12(1 − ν²)] in N·mm, with E in MPa and net thickness t in mm. See [MIT 2.080J Recitation 5, p. 1](https://ocw.mit.edu/courses/2-080j-structural-mechanics-fall-2013/de27f1d8f647ff995771d4b8d48d34bc_MIT2_080JF13_Recitation5.pdf#page=1). Reuse the [Study 15 solution](valves/plate.js) for the greatest absolute pressure differential on this face. The clamped and simply supported results are separate idealisations. They need not bound the machined plate.
+
+* At fixed span, pressure, support, ν and net thickness, E × centre deflection is constant. Required E = (E × predicted deflection) / allowable centre deflection. Evaluate the coefficient at unit modulus when a supplier modulus is unknown. The corresponding principal bending stress is the demand to compare with a separately justified allowance. The centre deflection limit is independent of the local gland limit.
+* At a candidate E and bending allowance, calculate both the thickness required by centre motion and that required by stress. The larger controls that idealisation. An unknown limit leaves the combined thickness open. A 10% reduction in net thickness requires 1/0.9³ = 1.372 times the modulus to maintain deflection at fixed ν. At that thickness the pressure-only stress increases by 1/0.9² = 1.235 independently of E. Neither ratio refers to a chosen material.
+* Reuse the Study 20 bearing annulus. Area in mm² = π (OD² − effective ID²)/4. Mean pressure in MPa = per-bolt design ceiling in N / area. The corresponding force bound is the justified mean bearing allowance times area. Reaching this limit flags a conflict under tightening torque. It never replaces the existing joint ceiling. Inspect edge loading, washer flexure, plate indentation and time-dependent settlement independently.
+* Distinguish the pressure reference's net thickness, machined stock, local grip through each head, and total fastener grip. Do not infer any from another. A thicker part can require a different screw length and a new torque calibration.
+
+### Common tension under a uniform temperature rise
+
+A single cylinder and shared through-ties use common properties from **Cylinder & FEA**. Enter a common value once or give matching values. Resolve conflicting records before combining. Study 18 retains its independent symmetric trial. For Study 23 the two faceplates can differ, so supply each coefficient and actual length in the grip. Independent fasteners require their own load paths.
+
+Let L be tube length, h₁ and h₂ the lengths through the two heads and G = L + h₁ + h₂, in mm. Let α₀, α₁, α₂ and αᵦ be tube, cap, rod plate and tie expansion in µm/(m·K). With common rise ΔT in K, the differential free expansion in µm is
+
+**δ = ΔT [(α₀ − αᵦ)L + (α₁ − αᵦ)h₁ + (α₂ − αᵦ)h₂] / 1,000.**
+
+For n equal ties and a seated, concentric elastic stack, total series compliance in mm/N = L/(E₀ A₀) + G/(n Eᵦ Aᵦ) + 0.000001 × extra. Use tube annular area A₀, effective tie area Aᵦ in mm², moduli in MPa and the Study 18 aggregate extra compliance in µm/kN. Thermal tension change per tie in N = δ / (1,000 × n × compliance). A positive value raises tension on heating. Matching all expansion coefficients gives zero. For equal plate properties the result reduces to the hot-minus-cold increment in Study 18. See the thermal compatibility treatment in [NASA/TM-20250005284, Appendix E](https://ntrs.nasa.gov/api/citations/20250005284/downloads/TM-20250005284_final_06042025.pdf?attachment=true#page=68).
+
+The reference neglects axial compression of the heads and assumes other grip components have negligible differential expansion. It excludes pressure, temperature gradients, settlement, seal nonlinearity, loss of contact and support reactions. Review these on the actual load path. Account for thermal gain or loss only once in the joint envelope. Do not copy the thermal increment automatically into service tensions.
+
+### Evidence for a wet polymer component
+
+The [PERSPEX Design Guide, Table 1, p. 5](https://www.perspex.co.uk/Perspex/media/General/technical-library/PDFs/Perspex-Design-Guide.pdf#page=5) separates six-hour intermittent and ten-year continuous data for cast sheet at 20 °C. [Materials Today Communications, DOI 10.1016/j.mtcomm.2019.100710](https://doi.org/10.1016/j.mtcomm.2019.100710), abstract, reports stress-dependent tensile creep experiments on a commercial PMMA grade at 26 °C. Neither supplies a warm wetted tube rating or a compression relaxation law. Request grade- and process-specific data for the actual fluid, temperature range, dwell, cycle count and cleaner. Separate acute loading, sustained assembly clamp and reassembly cases. Use conditioned specimens to establish material behaviour and separate assemblies to validate retained load and leakage.
+
+**Evidence handover.** [Study 23 code](valves/material23.js) attaches the component records, pressure limits, material gaps and thermal diagnostic to each Study 22 plan. Use the comparison table for design-level evidence. S10 stays open pending material qualification. Revisit S08, S09 and S11 when geometry, fasteners, seal, finish or service conditions change. No material, limit, supplier or torque has been selected.
 
 ## Local faceplate forces and FEA comparison · Study 22
 

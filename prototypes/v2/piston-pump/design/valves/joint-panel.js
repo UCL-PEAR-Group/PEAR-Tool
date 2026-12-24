@@ -1,6 +1,6 @@
 /* Study 15 • Independent cap and rod records. Never import example values into a build. */
 function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
- const J=ValveJoint, H=Fastener20, T=Torque21, free=['method21','basis21','ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts,...H.texts];
+ const J=ValveJoint, H=Fastener20, T=Torque21, free=[...Material23.texts,'method21','basis21','ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts,...H.texts];
  const groups=[
   ['Pressure boundary and simultaneous loads',
    'Use signed inside minus outside pressure at this face. Include all load factors, uncertainties and dynamic allowances once. Take +z outwards, +x right and +y up looking at the exterior. Exclude the rod only where its pressure reaction bypasses this joint. Keep both free bodies separate.',
@@ -13,7 +13,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    {seat:'Residual clamp per bolt (N)',capacity:'Axial ceiling per bolt (N)',loss:'Preload loss (N)',gain:'Preload gain (N)',Clo:'Lower C',Chi:'Upper C',kLo:'Minimum K',kHi:'Maximum K',err:'Torque error ± fraction',tSet:'Trial effective torque (N m)',...T.fields}],
   ['Pressure-only disc and tube',
    'Use net thickness and the assumed continuous support radius. Neither solid-disc result is a bound on a drilled plate. Both models omit clamp bending, creep and local contact. The long-tube hoop stress omits end effects and instability under suction.',
-   {a:'Unsupported radius (mm)',t:'Net thickness (mm)',E:'Modulus (MPa)',nu:'Poisson ratio',wLimit:'Centre limit (mm)',sLimit:'Bending limit (MPa)'}],
+   {a:'Unsupported radius (mm)',t:'Net thickness (mm)',E:'Modulus (MPa)',nu:'Poisson ratio',wLimit:'Centre limit (mm)',sLimit:'Bending limit (MPa)',...Material23.fields}],
   ['Static seal and seating data',
    'Cylinder to faceplate only. The moving rod and valve connections have separate seals.',
    StaticSeal19.evidence],
@@ -30,7 +30,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    if(k==='path20')return typeof v==='string'&&(v===''||Object.hasOwn(H.paths,v));
    if(k==='route19')return ['','ring','gasket'].includes(v);
    if(!Object.hasOwn(names,k)||typeof v!=='string'||v.length>(['ports','cases'].includes(k)?12000:380))return false;
-   return free.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(+v>=0||['nu','phi'].includes(k));
+   return free.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(+v>=0||['nu','phi','cte23'].includes(k));
  }
  const show=(v,n=3)=>Number.isFinite(v)?fmt(v,n):'—';
  const um=v=>Number.isFinite(v)?show(1000*v,2):'—';
@@ -56,7 +56,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
      if(k==='route19')return field(name,select('joint.route19',v[k]||'',['','ring','gasket'],['Choose a construction','Axial O-ring with hard stops','Flat gasket'],name));
      if(['ports','cases'].includes(k))return field(name,`<textarea maxlength="12000" rows="3" data-vkey="joint.${k}" spellcheck="false">${eb(v[k])}</textarea>`);
      let box=input('joint.'+k,v[k]||'',name,free.includes(k)?'text':'number');
-     if(['nu','phi'].includes(k))box=box.replace('min="0"','');
+     if(['nu','phi','cte23'].includes(k))box=box.replace('min="0"','');
      return field(name,box);
    };
    const order=[0,1,6,4,5,2,3];
@@ -110,13 +110,27 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
             '<p>Include compensation uncertainty in the effective error. A trial here checks only this face in Study 15.</p>'+row(['err','tSet'])}
          <div id="torque21" aria-live="polite"></div></details>`;
      }
-     const rows=Object.entries(fields).filter(([k])=>!demo||!Object.hasOwn(T.fields,k));
+     if(!demo&&i===6){
+       const boxes=keys=>keys.map(k=>entry(k,names[k])).join('');
+       const row=keys=>'<div class="three">'+boxes(keys)+'</div>';
+       return `<details data-joint-group="7"><summary>7 · Materials and thickness</summary>
+         <p>Use one grade and service condition per drawing. Supply the limiting properties for the fluid, temperature and exposure in section 4. Check creep, chemical compatibility and manufacturing tolerances separately.</p>
+         ${boxes(['plate23','basis23'])}
+         ${row(['a','t','wLimit','E','nu','sLimit'])}
+         <p>Use the minimum remaining section here. Stock for the machined strip stays under Plate bending. A solid disc is a pressure reference only. The centre limit is separate from gland motion.</p>
+         ${row(['bearing23','cte23','head23'])}
+         <p>Use the area actually supported beneath the washer and the plate thickness along the bolt axis. Enter the tube identity once. Use Cylinder &amp; FEA for tube and tie properties. Leave unused values blank.</p>
+         ${boxes(['tube23'])}
+         <div id="material23"></div>
+         <p>Before accepting a substitution, revisit the joint ceiling, grip, threads, K range, retained clamp and fluid compatibility. Thermal changes are separate diagnostics. Include each change once.</p></details>`;
+     }
+     const rows=Object.entries(fields).filter(([k])=>!demo||!Object.hasOwn(T.fields,k)&&!Object.hasOwn(Material23.fields,k));
      const body=demo?table(['Parameter','Constructed value'],rows.map(([k,n])=>[n,eb(x[k]??'Open').replaceAll('\n','<br>')])):
        '<div class="three">'+rows.filter(([k])=>!free.includes(k)).map(a=>entry(...a)).join('')+'</div>'+rows.filter(([k])=>free.includes(k)).map(a=>entry(...a)).join('');
      return `<details data-joint-group="${i+1}"><summary>${i+1} · ${eb(title)}</summary><p>${eb(hint)}</p>${body}${i<2&&!demo?'<p>One row per item. Separate values with commas. Include each zero explicitly.</p>':''}</details>`;
    }).join('');
    const fromFit=fit?.ref||fit?.bores||fit?.[face];
-   return `<div class="row"><h3>Faceplate joint · S09</h3><span class="push"></span>${btn('page2','← Port duty',false,'link')+btn('fit14','Faceplates')+btn('seat16','Seal uniformity')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
+   return `<div class="row"><h3>Faceplate joint · S09</h3><span class="push"></span>${btn('page2','← Port duty',false,'link')+(demo?'':btn('material23','Materials and thickness'))+btn('fit14','Faceplates')+btn('seat16','Seal uniformity')+btn('demo15',demo?'Return to my data':'Worked example',demo)+btn('export15','Results · CSV')}</div>
    <div class="row">${btn('cap15','Cap face',face==='cap')+btn('rear15','Rod face',face==='rear')}<span class="fine">Separate records · local loads on one end</span></div>
    ${demo?'':`<div class="row"><h3>Joint design brief</h3><span class="push"></span>${btn('brief15','Both faces · CSV')}</div>
    <p>Keep the drawing and load cases in section 1. Follow either component first. Use the same hardware reference on both faces for shared ties.</p>
@@ -174,6 +188,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
      // Keep S15 trial settings and effective torque diagnostics out of the load envelope.
      try{
        const {r}=resolve(raw,false,id,fit,[],{...x,err:null,tSet:null});
+       if(Material23.bearing(x).conflict)r.conflicts.push('Axial ceiling leaves no plate bearing reserve');
        if(fit?.bores&&x.bore!=null&&!fit.bores.trim().split(/[\s,]+/).map(Number).includes(x.bore))r.missing.push('Bore absent from S08 trial list');
        if(id==='rear'&&x.rod>0&&fit?.rod&&Number(fit.rod)!==x.rod)r.conflicts.push('Check excluded diameter against S08 rod OD');
        return {x,s,r,face:id};
@@ -210,10 +225,32 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
     (z.shared?'<p>Confirm one service tension per tie, support reactions and local contact in the coupled model.</p>':'')+
     '<p>Bounds require positive margin. No setting is authorised. Check compression, bearing, strength and retention separately.</p>';
  }
+ function showMaterials(v,peer,save,out){
+   const m=Material23.pair(v,peer),a=m.local,b=a.bearing;
+   const values=[['Net plate bending rigidity',a.D,'N·mm'],['Mean bearing at axial ceiling',b.demand,'MPa'],
+      ['Mean bearing load limit',b.limit,'N per bolt']];
+   if(m.shared)values.push(['Differential expansion',m.free_um,'µm'],['Thermal change only',m.shift_N,'N per tie']);
+   const checks=[...a.flags,...m.flags],open=[...a.open,...m.open];
+   const cols=['Edge','E needed MPa','Stress MPa','Motion t mm','Stress t mm','Min t mm','Governs'];
+   const rows=a.edges.map(r=>[r.edge,r.Emin,r.stress,r.tW,r.tS,r.tMin,r.governs]);
+   out.push(['Study 23 · materials',a.grade,m.tube,a.basis],['Peak pressure row',a.event?.name,a.event?.p_kPa,'kPa'],
+     ...values,cols,...rows,['Open evidence',...open],['Material conflicts',...checks]);
+   const el=document.getElementById('material23');
+   if(!el||save)return;
+   const num=y=>typeof y==='string'?eb(y):Number.isFinite(y)?String(+y.toPrecision(5)):'—';
+   const current=values.filter(r=>Number.isFinite(r[1]));
+   el.innerHTML=(checks.length?notice(eb(checks.join(' ')),true):'')+
+     (rows.length?'<h3>Pressure only · '+eb(a.event.name)+'</h3>'+table(cols,rows.map(r=>r.map(num)))+
+       '<p>At the entered net thickness and Poisson ratio, compare the required modulus and bending stress with the grade data. Minimum thickness requires both limits. Neither ideal support represents the drilled face.</p>':'')+
+     (current.length?table(['Property','Value','Unit'],current.map(r=>r.map(num))):'')+
+     (m.shift_N!=null?'<p>Uniform heating of a seated stack with equal tie response. Positive change increases tension. No pressure or settlement term is included.</p>':'')+
+     (open.length?'<p>Open · '+eb(open.join(' · '))+'</p>':'');
+ }
  function refresh(v,demo,face,save,fit,peer){
    const x=vars(v,demo,face),el=document.getElementById('jointResults15');
    const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).filter(([k])=>Object.hasOwn(x,k)).map(([k,n])=>['Input',n,x[k]])];
    if(!demo){
+     showMaterials(v,peer,save,out);
      showCombined(combined(v,face,fit,peer),out,save);
      const s=StaticSeal19.rows(v);
      out.push(['Study 19 · preparation',StaticSeal19.summary(v)]);

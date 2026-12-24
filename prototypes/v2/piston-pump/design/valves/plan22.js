@@ -4,6 +4,7 @@ const Plan22=(()=>{
  const node=typeof module==='object'&&module.exports;
  const C=node?require('./contact.js'):ValveContact;
  const J=node?require('./joint.js'):ValveJoint;
+ const M=node?require('./material23.js'):Material23;
  const L=node?require('./land22.js'):Land22;
  const H=node?require('./fastener20.js'):Fastener20;
  const must=(ok,m)=>{if(!ok)throw Error(m);};
@@ -92,6 +93,7 @@ const Plan22=(()=>{
    }
    for(const [id,raw,other] of [['cap',cap,rear],['rear',rear,cap]]){
      const r=torque(raw,id,fit,other);
+     faces[id].materials=M.pair(raw,other);
      faces[id].tightening={group:r.group,status:r.status,open:r.open,conflicts:r.conflicts,rows:r.rows};
    }
    return {schema:'PEAR-22',design,case:a.case,protocol,control,build,key,faces,

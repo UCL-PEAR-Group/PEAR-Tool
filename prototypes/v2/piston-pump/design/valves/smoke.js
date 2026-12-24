@@ -295,6 +295,17 @@
     await restore({...doc15,jointFace:'left'});check(text().includes('Study unchanged'),'Reject other face');
     check(field('joint.sealBasis').value==='Supply reference R','Seal reference restored');
     press('brief15');check(file.includes('Bolt C')&&file.includes('Trial ring R')&&file.includes('Cap drawing')&&file.includes('Rear drawing')&&!file.includes('Constructed')&&file.trim().split('\n').length===4,'Brief export');
+    // Study 23 · one condition, net thickness distinct from grip and stock.
+    press('material23');check(panel.querySelector('[data-joint-group="7"]').open,'Material panel');
+    for(const [k,v] of Object.entries({plate23:'Fixture sheet',tube23:'Fixture tube',basis23:'Synthetic basis',
+      a:45,t:4,nu:0.3,wLimit:0.02,sLimit:30,cte23:-1,head23:8}))set('joint.'+k,v);
+    check(get8('material23').includes('E needed')&&!field('joint.E').value,'Inverse screen before supplier choice');
+    set('joint.E',70000);check(get8('material23').includes('Net plate bending rigidity'),'Plate properties');
+    press('save');const doc23=JSON.parse(file);await restore(doc23);
+    check(field('joint.plate23').value==='Fixture sheet'&&field('joint.cte23').value==='-1','Material restoration');
+    press('export15');check(file.includes('Study 23')&&file.includes('Fixture sheet'),'Material CSV');
+    press('cap15');check(!field('joint.plate23').value,'Independent grade at each end');
+    await restore(doc15);press('rear15');
     // Study 21. Only the active torque method enters the screen and exports.
     press('lane15_2');set('joint.method21','dial');
     check(panel.querySelector('[data-joint-group="6"]').open&&!field('joint.err'),'Total torque basis');
@@ -371,6 +382,7 @@
     await restore(f22);press('plan22');
     check(get8('planStatus22').includes('Plan exported'),'Joint export '+get8('planStatus22'));
     const plan22=JSON.parse(file);
+    check(plan22.faces.cap.materials.local.grade===''&&plan22.faces.cap.materials.shift_N===null,'Plan preserves missing material evidence');
     check(plan22.faces.cap.prediction.sectors.length===6&&plan22.faces.rear.bolts[0].physical==='Tie-4','Physical bolt identities');
     await restore(f16);
     await restore({...f16,seatView:2});check(text().includes('Study unchanged'),'Guard map view');

@@ -25,6 +25,8 @@ FACE = KEY+['job_ref','mesh_size_mm','net_ring_N','land_X_Nmm','land_Y_Nmm',
 BUDGET = ['protocol','case','force_balance_N','moment_balance_Nmm',
           'mesh_force_N','mesh_opening_um','load_match_N','limit_source']
 MATRIX = KEY+['protocol','control','build','bolt_count','retention','PCD_mm','net_plate_mm','E_MPa',
+    'plate_grade','tube_grade','D_Nmm','clamped_min_t_mm','simple_min_t_mm','mean_bearing_limit_N',
+    'thermal_only_N_per_tie','material_review','S10_materials',
     'tool_gap_mm','web_margin_mm','analytical_total_tension_N','analytical_min_pressure_MPa',
     'analytical_status','torque_screen','design_flags','FE_sum_bolt_N','FE_max_bolt_delta_N','FE_lowest_contact_fraction','FE_lowest_band_mean_MPa','FE_open_reserve_um',
     'FE_close_reserve_um','FE_spread_reserve_um','FE_max_bolt_N','numerical_review',
@@ -103,6 +105,16 @@ def plans(files):
     require(len({p['design'].lower() for p in data})==len(data)>0,'Use unique design IDs.')
     return data
 
+def materials(x):
+    # Old exports remain readable, with no implied material equivalence.
+    m=x.get('materials') or {}
+    local=m.get('local',{})
+    edges={s['edge']:s['tMin'] for s in local.get('edges',[])}
+    issues=local.get('flags',[])+m.get('flags',[])+local.get('open',[])+m.get('open',[])
+    if not m:issues.append('Legacy plan. Re-export material inputs.')
+    return [local.get('grade'),m.get('tube'),local.get('D'),edges.get('clamped'),edges.get('simple'),
+            local.get('bearing',{}).get('limit'),m.get('shift_N'),' / '.join(issues) or 'Verify evidence','Open']
+
 def base(p,id):
     x=p['faces'][id]
     a=x['args']
@@ -113,7 +125,7 @@ def base(p,id):
     if x['toolGap_mm'] is None or x['toolGap_mm']<=0: flags.append('Review tool access')
     if not x['limits']['open_um'] or not x['limits']['close_um']:flags.append('Review seal limits')
     return ids(p,id)+[p['protocol'],p['control'],p['build'],a['n'],x['retention'],a['pcd'],x['plate']['net_mm'],
-        x['plate']['modulus_MPa'],x['toolGap_mm'],x['webMargin_mm'],
+        x['plate']['modulus_MPa'],*materials(x),x['toolGap_mm'],x['webMargin_mm'],
         sum(a['forces']) if a['forces'] else None,z['minMPa'] if z else None,status,x['tightening']['status'],' / '.join(flags)]
 
 def group(i):
@@ -128,6 +140,15 @@ def prepare(folder,files):
         top=folder/group(i)
         top.mkdir()
         (top/'plan.json').write_text(json.dumps(p,indent=2,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+        fields=[]
+        for id,x in p['faces'].items():
+            m=x.get('materials') or {}
+            local=m.get('local',{})
+            for edge in local.get('edges',[]):
+                fields.append(ids(p,id)+[edge['edge'],local.get('event',{}).get('name'),
+                      edge['Emin'],edge['stress'],edge['tW'],edge['tS'],edge['tMin'],edge['governs']])
+        csv_out(top/'material_limits.csv',KEY+['edge','load_case','E_needed_MPa','bending_demand_MPa',
+                'movement_t_mm','strength_t_mm','min_net_mm','governing'],fields)
         points=[];sectors=[];pins=[]
         for id,x in p['faces'].items():
             key=ids(p,id)

@@ -27,6 +27,14 @@ Prepare all variants for the one event together. Replace the filenames below wit
 
 This creates an initial, unweighted comparison.csv, a criteria.csv and numbered variant folders. Each folder has an archived plan, the physical bolt map, hard-land predictions, probe coordinates and three sets of result templates. The index checks for changed or lost variants. Protocol, event, end pressures, axial loads, moments and load policy must match. Confirm mounting, phase, chamber routing, temperature and the meaning of the datum manually. Same names alone cannot establish equivalence.
 
+### Material substitutions · Study 23
+
+Use **Joint → Materials and thickness** before exporting. For a controlled comparison, specify which plate, cylinder, fastener or seal material changes. Keep the fluid, conditioning, temperature history, design limits and duty comparable. Run separate protocols for short-term and sustained behaviour. Treat changes of section, surface finish, grip and washer support as recorded design changes.
+
+The plan retains material sources and inputs by end. The per-design material_limits.csv gives the modulus and bending demand at the chosen net thickness and the thickness needed under each ideal support. Its load case is the largest absolute pressure across the design rows. The selected FE event can differ. Check that the full pressure envelope is consistent between designs. Missing inputs stay blank. Older plans have no material record.
+
+The comparison reports rigidity, ideal thickness thresholds, mean bearing limit, thermal change per tie and review flags. **S10 remains open.** Provide material and contact definitions in the 3D assembly from verified data, including creep or relaxation where relevant. Compare a controlled material substitution at fixed geometry first, then a resized combination. Do not use the arbitrary spring stiffness in the following benchmark as a material property.
+
 ## 2 · Verify the analytical reference first
 
 The benchmark uses a local rigid plane per face. Only translation along local Z and rotations about X and Y are free. Pin nodes have bilateral axial springs with stiffness equal to a common foundation modulus times the represented land area. The resultant compression R and pressure first moments X and Y correspond to applied loads −R, −Y and +X on reference degrees 3, 4 and 5. This applies the free body once. The pressure field is checked indirectly using the discrete reactions.
