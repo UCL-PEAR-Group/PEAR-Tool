@@ -2,15 +2,15 @@
  * Fixed local angular order follows the Joint page. Never pool opposite heads. */
 function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
  const C=ValveContact,J=ValveJoint;
- const names={ref16:'Run, source, reference gap and uncertainty basis',test16:'Joint load row',line16:'Net ring reaction (N/mm)',tol16:'Tension bound ± (N)',forces16:'Loaded bolt tensions in local order (N)',raw16:'Angle (°), signed opening (µm)',U16:'Motion bound ± (µm)',slope16:'Slope limit (µm/°)',spread16:'Allowed range (µm)'};
- const valid=(k,v)=>Object.hasOwn(names,k)&&typeof v==='string'&&v.length<=(['forces16','raw16'].includes(k)?12000:380)&&
-   (['ref16','test16','forces16','raw16'].includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0);
+ const names={control22:'Comparison basis',id22:'Design ID and revision',protocol22:'Common duty and preload protocol ID',extra22:'Extra local probe angles (°)',ref16:'Run, source, reference gap and uncertainty basis',test16:'Joint load row',line16:'Net ring reaction (N/mm)',tol16:'Tension bound ± (N)',forces16:'Loaded bolt tensions in local order (N)',raw16:'Angle (°), signed opening (µm)',U16:'Motion bound ± (µm)',slope16:'Slope limit (µm/°)',spread16:'Allowed range (µm)'};
+ const valid=(k,v)=>k==='control22'?['','equal','installed'].includes(v):Object.hasOwn(names,k)&&typeof v==='string'&&v.length<=(['forces16','raw16'].includes(k)?12000:380)&&
+   (['ref16','test16','forces16','raw16','extra22','id22','protocol22'].includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0);
  const f=(v,n=2)=>Number.isFinite(v)?fmt(v,n):'—';
  const num=v=>v==null||v===''?null:Number(v);
  function panel(v,demo,face){
    const row=k=>field(names[k],['raw16','forces16'].includes(k)?
      `<textarea data-vkey="joint.${k}" maxlength="12000" spellcheck="false" rows="${k==='raw16'?4:2}">${eb(v[k])}</textarea>`:
-     input('joint.'+k,v[k]||'',names[k],k==='ref16'?'text':'number'));
+     input('joint.'+k,v[k]||'',names[k],['ref16','extra22','id22','protocol22'].includes(k)?'text':'number'));
    let options=[];
    try{options=J.read(v.cases,5,'cases').map(z=>z.name);}catch{}
    const choices=field(names.test16,select('joint.test16',v.test16||'',['',...options],['Select one event',...options],names.test16));
@@ -23,7 +23,12 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
     <p>Start at this face’s first bolt, then move anticlockwise. Separate values with commas. Enter actual tensions under load, including relaxation. Do not reapply the preload loss or load fraction. Use the additional ring reaction at the declared squeeze, excluding any thrust already included.</p></details>
     <details><summary>2 · Relative motion at the static seal</summary>
     <p>One point per line. Opening is positive, closure negative. Record beside each bolt, at midpoints and near valves. Leave slope blank unless independently bounded over the whole circle. Limits are taken from the Joint seal section. Use µm here.</p>
-    ${row('raw16')}<div class="three">${row('U16')+row('slope16')+row('spread16')}</div></details>`}
+    ${row('raw16')}<div class="three">${row('U16')+row('slope16')+row('spread16')}</div></details>
+    <details id="prep22" ${v.route19==='gasket'?'hidden':''}><summary>3 · Compare faceplates with FEA</summary>
+    <p>Use one drawing revision per design. Choose the same event name on both ends. The probe list includes bolts, midpoints and the directions of service envelopes. Add angles beside recesses and changes of section on each face.</p>
+    ${row('extra22')}
+    ${face==='cap'?'<div class="three">'+row('id22')+row('protocol22')+field(names.control22,select('joint.control22',v.control22||'',['','equal','installed'],['Choose the controlled quantity','Same total service tension','Installed preload policy'],names.control22))+'</div><p>Keep the same protocol for matched designs. Record supports, pressure history, temperature, datum and load policy in that protocol. Save the study before switching designs.</p>'+btn('plan22','Both faces · FEA plan')+'<p id="planStatus22" role="status"></p>':'<p>Use the cap record to name the design and export both ends.</p>'}
+    <p>Use the Study 22 guide with the JSON plan. The comparison stays separate from valve scoring.</p></details>`}
     <div id="seatResults16"></div>`;
  }
  function refresh(v,demo,face,save,fit,peer){
@@ -34,11 +39,12 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
      ValvePlots.purge(node);node.innerHTML=notice(message,true);
      return;
    }
+   const status=document.getElementById('planStatus22');if(status&&!save)status.textContent='';
    const el=document.getElementById('seatResults16'),issues=[],other=face==='cap'?'rear':'cap';
    const y=demo?{test16:'300 mmHg',line16:2400/(85.25*Math.PI),tol16:0,forces16:'500,500,500,500,500,500',
      raw16:[0,15,0,18,0,10,0,14,0,12,0,13].map((a,j)=>[30*j,a].join(',')).join('\n'),U16:3,slope16:.8}:v;
    const out=[['Study 16 · S09',save,face,demo?'Constructed':'Unverified','No release'],...Object.keys(names).map(k=>[names[k],y[k]])];
-   let a,b,z,clocks=[],lines=[],motion=null,chart=[],currentGap=null;
+   let a,b,z,land,clocks=[],lines=[],motion=null,chart=[],currentGap=null;
    try{a=read(v,demo,face,fit,out);}catch(e){issues.push('Joint inputs · '+e.message);}
    try{b=read(peer,demo,other,fit,[]);}catch(e){issues.push('Other face · '+e.message);}
    if(a){
@@ -52,7 +58,14 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
        const forces=C.parse(y.forces16);
        if(t?.b&&forces.length&&num(y.line16)!=null){
          const args={...x,total:t.b.total,mx:t.mx,my:t.my,forces,U:num(y.tol16),line:num(y.line16)};
-         z=C.solve(args);
+         land=Land22.solve(args);z=land.contact;
+         out.push(['Study 22 · loaded support lands',land.valid?'Full contact reference':'Redistribution · diagnostic only'],
+           ['Sector','From deg','To deg','Band','Area mm²','R N','Mean MPa','Minimum MPa','Min angle deg','Lower R N','X N mm','Y N mm']);
+         for(const s of land.sectors)for(const k of ['inner','outer','both']){
+           const g=k==='both'?s:s[k];
+           out.push([s.i,s.start,s.end,k,g.area,g.R,g.mean,g.min,g.minAngle,g.lower,g.X,g.Y]);
+         }
+         out.push(['Balance residuals N, N mm, N mm',land.residual.R,land.residual.X,land.residual.Y]);
          const demand=[z];
          if(demo)for(const d of [25,50])demand.push(C.solve({...args,forces:[500,500-d,500-d,500,500+d,500+d]}));
          lines=demand.map((w,j)=>[demo?['Equal','Shift 25 N','Shift 50 N'][j]:'Entered',f(w.sum,1),f(w.min,4),f(w.max,4),f(w.lowAngle,1),w.contact]);
@@ -103,6 +116,11 @@ function ValveSeatView({eb,btn,field,input,select,table,fmt,notice,csv},read){
       <p>Each row maximises the smallest tool-to-port clearance using the larger tool OD. Rear angles reflect x. Current common clearance · ${f(currentGap,3)} mm. Recheck webs, access at every depth and loads if you change the pattern.</p>`:''}
     ${z?`<h3>Contact around the support lands</h3>
       ${table(['Pattern','Total N','Min MPa','Max MPa','Min at °','Land contact'],lines)}
+      <h3>Local clamping force · Study 22</h3>
+      <p>Each sector runs from midpoint to midpoint around one bolt. Positive force compresses the solid supports on either side of the groove. Compare mean pressure across different bolt counts.</p>
+      ${!land.valid?notice('Full contact is lost in this reference. Signed values below are diagnostic only.',true):land.robust===false?notice('Tension uncertainty can unload a land. Review redistribution.',true):''}
+      ${table(['Bolt','Centre °','Inner N','Outer N','Total N','Lower total N','Mean MPa','Min MPa'],land.sectors.map(s=>[s.i,f(s.angle),f(s.inner.R),f(s.outer.R),f(s.R),f(s.lower),f(s.mean,4),f(s.min,4)]))}
+      <p>The bounds on individual sectors can require different bolt loads. Never add the lower totals. The model excludes local flexibility and cannot demonstrate a leak-free seal.</p>
       ${ValvePlots.host(demo?'demo16':'contact16')}
       <p>Outer edge of the two supporting lands. A negative value contradicts full contact. Local plate bending and leakage remain unresolved even with a positive minimum.</p>
       ${demo?'<p>All three trials start at 500 N per bolt. Reduce bolts 2 and 3 by the shift and add the same amount to 5 and 6. The opposite pair of changes keeps the total at 3,000 N. The 2,400 N ring reaction is a sensitivity assumption.</p>':''}

@@ -1,10 +1,29 @@
 # V2 piston pump · visual prototype handler
 
-**Study 21 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 22 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
+
+## Local faceplate forces and FEA comparison · Study 22
+
+**Use the same free body for the analytical model and the FE check.** Go to **Valves → Port duty → Seal uniformity**. The new table divides both solid lands into sectors centred on the existing bolt axes. Section 3 exports the two faces together. [FEA guide and comparison commands](valves/FEA22.md) · [Sector model](valves/land22.js) · [Plan export](valves/plan22.js) · [Abaqus reference](valves/fea22_benchmark.py) · [Assembly comparison](valves/fea22.py).
+
+**What changes a decision.** At fixed geometry, changing net tension or the first moments changes the pressure plane. Re-spacing equal tensions at fixed total leaves that plane unchanged. A smaller sector then carries less force simply because its area is smaller. Compare mean pressure, local opening reserve and coverage. A boss, plate thickness and the detailed valve recess affect flexibility outside this model. Study 17 provides a separate bending approximation. The full joint FE model and independent tests must resolve those effects before a design claim.
+
+### Derivation from Study 16
+
+Use the same additional ring reaction, physical loaded tensions and outward differential loads. Assume a rigid plane, full contact on two complete annuli and equal normal stiffness per unit area. The Study 16 pressure in MPa is p = m + (X x + Y y)/I, with mean m, first moments X and Y in N·mm and second moment I in mm⁴. Let e point outward along a bolt radius and t point anticlockwise. Resolve the pressure gradient (X/I, Y/I) along e and t as gₛ and gₜ. Sector edges are the pitch midpoints. For n bolts, half-pitch h = π/n radians. For band radii a and b in mm, integration of 1, s, s² and t² with area element r dr dθ gives
+
+* A = h(b² − a²), in mm².
+* Q = 2 sin(h)(b³ − a³)/3, in mm³.
+* Jₛ = [h + sin(h) cos(h)](b⁴ − a⁴)/4 and Jₜ = [h − sin(h) cos(h)](b⁴ − a⁴)/4, in mm⁴. The mixed term vanishes by symmetry.
+* Normal force R = mA + gₛQ in N. The local first moments are mQ + gₛJₛ and gₜJₜ. Rotate them back to the face axes. Summing all sectors and bands must recover the Study 16 resultant and both first moments. These are integral identities, independent of the FE solver.
+
+For the independent absolute service-tension bound ±U in N on each bolt, sensitivity to station i is A/A_total + Q(e · rᵢ)/I, where rᵢ is its in-plane position in mm. The lowest possible sector force is R − U times the sum of absolute sensitivities. Combine both lands' sensitivities **before** taking absolute values for the combined sector. Different sectors can reach their minima at different tension patterns. Do not sum their lower limits. The minimum pressure also checks both angular edges, the direction opposing the gradient if inside the sector, and both radial limits. Non-positive minimum pressure invalidates full contact. The signed continuation is diagnostic.
+
+**Milestones.** Verify the rigid full-contact calculation using the independent numerical reference. For assembly FE work use the real CAD and retain paired chamber loads, measured supports, thermal history and the physical tie identities. Review convergence and unscored S09 evidence using the [comparison guide](valves/FEA22.md). Retain S08 assembly clearance, S10 materials and S11 leakage as separate gates. Nothing in this study updates valve ratings, chooses a screw pattern or authorises tightening.
 
 ## Tightening torque · Study 21
 

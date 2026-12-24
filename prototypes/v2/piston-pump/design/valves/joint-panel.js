@@ -325,5 +325,5 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    }
    return csv('Joint_brief_'+build,rows);
  }
- return {valid,panel,refresh,resolve,designBrief};
+ return {valid,panel,refresh,resolve,combined,designBrief};
 }

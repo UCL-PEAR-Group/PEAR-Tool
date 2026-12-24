@@ -952,6 +952,17 @@ const ValveWorkspace = (() => {
  host.addEventListener('click',e=>{
     const el=e.target.closest('[data-v]');if(!el)return;
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
+    if(cmd==='plan22'&&seatView&&!demo15){
+       const key=trialKey(),byFace=id=>work.joints.find(r=>r.key===key&&r.face===id)||{};
+       const target=document.getElementById('planStatus22');
+       try{
+         const plan=Plan22.build({cap:byFace('cap'),rear:byFace('rear'),key,build:slots[slot],
+           fit:fitRecord(),read:joint15.resolve,torque:joint15.combined});
+         saveBlob(JSON.stringify(plan,null,2),'PEAR_22_'+plan.design+'_'+plan.case.replace(/[^a-z0-9_-]/gi,'_').slice(0,60)+'.json','application/json');
+         target.textContent='Plan exported · '+plan.design+' · '+plan.case+'. Archive the current study separately.';
+       }catch(e){target.textContent=e.message;}
+       return;
+    }
     if(cmd==='brief15'&&!demo15){
        const byFace=face=>work.joints.find(r=>r.key===trialKey()&&r.face===face)||{};
        joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'),fitRecord());return;
@@ -1182,6 +1193,9 @@ const ValveWorkspace = (() => {
     edit(el);
     if(el.tagName==='SELECT'){
        renderPanel(true);
+       if(el.dataset.vkey==='joint.control22'){
+         const box=host.querySelector('#prep22');if(box)box.open=true;
+       }
        if(el.dataset.vkey==='joint.method21'){
          const spec=host.querySelector('[data-joint-group="6"]');
          if(spec)spec.open=true;

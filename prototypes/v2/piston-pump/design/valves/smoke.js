@@ -355,6 +355,24 @@
     check(get8('seatResults16').includes('Between stations unresolved'),'No slope evidence');
     press('save');const f16=JSON.parse(file);press('rear15');check(!field('joint.raw16').value,'Independent maps');
     await restore(f16);check(field('joint.U16').value==='1'&&field('joint.test16').value==='P','Read seal event');
+    check(get8('seatResults16').includes('Local clamping force'),'S22 sectors in the event');
+    set('joint.id22','TEST');set('joint.protocol22','Synthetic');set('joint.control22','equal');
+    check(document.getElementById('prep22').open,'Keep comparison settings visible');
+    press('plan22');check(get8('planStatus22').includes('Cap'),'Require a declared ring route');
+    press('save');const f22=JSON.parse(file);await restore(f22);
+    check(field('joint.control22').value==='equal','Preserve comparison basis');
+    for(const r of f22.work.joints){
+      Object.assign(r,{route19:'ring',path20:'shared',ref16:'Test fixture',test16:'P',line16:'8',
+        forces16:'500,500,500,500,500,500',part:'Fixture',layer:'',actual:'',gap:''});
+      if(r.face==='rear')for(const k of ['n','phi','bore','od','pcd','plate','tool','hole','inner','web','width','gOD','ports']){
+        r[k]=f22.work.joints.find(e=>e.face==='cap')[k];
+      }
+    }
+    await restore(f22);press('plan22');
+    check(get8('planStatus22').includes('Plan exported'),'Joint export '+get8('planStatus22'));
+    const plan22=JSON.parse(file);
+    check(plan22.faces.cap.prediction.sectors.length===6&&plan22.faces.rear.bolts[0].physical==='Tie-4','Physical bolt identities');
+    await restore(f16);
     await restore({...f16,seatView:2});check(text().includes('Study unchanged'),'Guard map view');
     press('back15');
     set('joint.E',70000);set('joint.nu',.3);
