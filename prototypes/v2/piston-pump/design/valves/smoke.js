@@ -295,6 +295,20 @@
     await restore({...doc15,jointFace:'left'});check(text().includes('Study unchanged'),'Reject other face');
     check(field('joint.sealBasis').value==='Supply reference R','Seal reference restored');
     press('brief15');check(file.includes('Bolt C')&&file.includes('Trial ring R')&&file.includes('Cap drawing')&&file.includes('Rear drawing')&&!file.includes('Constructed')&&file.trim().split('\n').length===4,'Brief export');
+    // Study 20. No supplier data. The shared-tie check must not mix loads or builds.
+    press('lane15_0');set('joint.path20','blind');check(panel.querySelector('[data-joint-group="3"]').open,'Hardware panel stays open');
+    for(const [k,v] of Object.entries({grip:16,thread:14,engage:7,tip20:1,entry20:.5,female20:8,stop20:11,d:5,pitch:.8}))set('joint.'+k,v);
+    check(get8('hardware20').includes('24.5')&&!get8('hardware20').includes('Projection beyond grip'),'Search length before part length');
+    set('joint.length',25);check(get8('hardware20').includes('7.5')&&get8('hardware20').includes('Tip clearance'),'Complete threads');
+    set('joint.rating20',2000);check(!field('joint.capacity').value,'Proof never sets capacity');
+    press('save');const doc20=JSON.parse(file);await restore(doc20);
+    check(field('joint.path20').value==='blind'&&field('joint.stop20').value==='11','Blind record round trip');
+    set('joint.path20','shared');check(!field('joint.stop20')&&get8('hardware20').includes('Confirm shared retention'),'Only applicable stop');
+    press('brief15');check(file.includes('Full thread overlap')&&!file.includes('Tip clearance'),'Brief excludes stale blind depth');
+    press('cap15');check(!field('joint.length').value,'No bolt data copied to cap');
+    const bad20=JSON.parse(JSON.stringify(doc20));bad20.work.joints[0].path20='bogus';await restore(bad20);
+    check(text().includes('Study unchanged'),'Invalid fastener retention');
+    await restore(doc15);press('rear15');
     // Synthetic seal data exercise the form only. No seal or torque is selected.
     set('joint.route19','ring');check(field('joint.sealPart').value==='Trial ring R','Legacy evidence retained');
     check(panel.querySelector('[data-joint-group="4"]').open,'Keep spec open');

@@ -1,6 +1,6 @@
 /* Study 15 • Independent cap and rod records. Never import example values into a build. */
 function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
- const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts];
+ const J=ValveJoint, H=Fastener20, free=['ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts,...H.texts];
  const groups=[
   ['Pressure boundary and simultaneous loads',
    'Use signed inside minus outside pressure at this face. Include all load factors, uncertainties and dynamic allowances once. Take +z outwards, +x right and +y up looking at the exterior. Exclude the rod only where its pressure reaction bypasses this joint. Keep both free bodies separate.',
@@ -20,12 +20,13 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
   ['O-ring gland and local movement',
    'Use conditioned section and closed gland extremes. Enter positive opening and closure magnitudes at the seal, including uncertainty. Check free volume, fillets, swell and ring stretch separately. Land widths assume the stated groove OD. Repeat at both OD extremes.',
    {cLo:'Min section (mm)',cHi:'Max section (mm)',hLo:'Min depth (mm)',hHi:'Max depth (mm)',sMin:'Min squeeze (%)',sMax:'Max squeeze (%)',gOD:'Groove OD (mm)',width:'Max width (mm)',minWidth:'Min width (mm)',fill:'Max fill (%)',opening:'Local opening (mm)',closure:'Local closure (mm)'}],
-  ['Purchased fastener and mating stack',
+  ['Purchased fasteners and fit',
    'Use supplier drawings and ratings. Lengths apply to a headed through-bolt from its bearing face to nut entry, with threaded reach net of run-out. Include washers and full stack tolerances. Check grip extremes, projection, thread stripping, bearing, shear, bending, tightening torsion, cycling and tool removal separately.',
-   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',d:'Thread Ø (mm)',pitch:'Pitch (mm)',length:'Under-head length (mm)',thread:'Usable thread (mm)',grip:'Clamped length (mm)',engage:'Required engagement (mm)',As:'Tensile area (mm²)',Sp:'Proof stress (MPa)'}]
+   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',d:'Thread Ø (mm)',pitch:'Pitch (mm)',length:'Bearing face to tip (mm)',thread:'Full external thread span (mm)',grip:'Grip to mating entry (mm)',engage:'Required full overlap (mm)',As:'Tensile stress area (mm²)',Sp:'Proof stress (MPa)',...H.fields}]
  ];
  const names=Object.assign({},...groups.map(g=>g[2]));
  function valid(k,v){
+   if(k==='path20')return typeof v==='string'&&(v===''||Object.hasOwn(H.paths,v));
    if(k==='route19')return ['','ring','gasket'].includes(v);
    if(!Object.hasOwn(names,k)||typeof v!=='string'||v.length>(['ports','cases'].includes(k)?12000:380))return false;
    return free.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(+v>=0||['nu','phi'].includes(k));
@@ -36,6 +37,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
  const vars=(v,demo,face)=>{
    if(demo)return J.demo(face);
    const x=Object.fromEntries(Object.keys(names).map(k=>[k,free.includes(k)?v[k]||'':v[k]?.trim()?Number(v[k]):null]));
+   if(x.path20!=='blind')delete x.stop20;
    const chosen=StaticSeal19.active(v);
    for(const k of Object.keys(StaticSeal19.evidence))if(!(k in chosen))delete x[k];
    if(v.route19==='gasket'){
@@ -47,6 +49,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
  function panel(v,demo,face,fit){
    const x=vars(v,demo,face);
    const entry=(k,name)=>{
+     if(k==='path20')return field(name,select('joint.path20',v[k]||'',['',...Object.keys(H.paths)],['Choose a load path',...Object.values(H.paths)],name));
      if(k==='route19')return field(name,select('joint.route19',v[k]||'',['','ring','gasket'],['Choose a construction','Axial O-ring with hard stops','Flat gasket'],name));
      if(['ports','cases'].includes(k))return field(name,`<textarea maxlength="12000" rows="3" data-vkey="joint.${k}" spellcheck="false">${eb(v[k])}</textarea>`);
      let box=input('joint.'+k,v[k]||'',name,free.includes(k)?'text':'number');
@@ -55,6 +58,24 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    };
    const order=[0,1,6,4,5,2,3];
    const controls=order.map(j=>groups[j]).map(([title,hint,fields],i)=>{
+     if(!demo&&i===2){
+       const boxes=keys=>keys.map(k=>entry(k,names[k])).join('');
+       const row=keys=>'<div class="three">'+boxes(keys)+'</div>';
+       return `<details data-joint-group="3"><summary>3 · Purchased fasteners and fit</summary>
+       <p>Use one drawing tolerance case at a time. Start with the bolt and its mate. Section 2 holds the hole, washer and valve access dimensions.</p>
+       ${boxes(['path20','part','mates'])}
+       ${row(['d','pitch','length'])}
+       <details><summary>Thread engagement and passage</summary>
+        <p>Measure length from the head bearing face. Grip includes washers up to the nut or tapped face. Count only fully formed thread. Enter zero only for a confirmed zero offset.</p>
+        ${row(['grip','thread','tip20','entry20','female20','engage','major20','inside20',...(v.path20==='blind'?['stop20']:[])])}
+        ${boxes(['env20'])}
+        <p>Check both extremes. Verify run-out, thread class, locking engagement and projection on the drawing. Length bounds assume the same full thread span and tip. Recheck each catalogue length and keep a positive allowance. Blind depth ends at the first obstruction.</p></details>
+       <details><summary>Load rating and tightening evidence</summary>
+        ${row(['As','Sp','rating20'])}
+        ${boxes(['mate20','condition20','quality'])}
+        <p>Record the thread and bearing conditions for the torque test. Enter K bounds and tool error in section 6. Proof is a reference only. Keep running torque separate.</p></details>
+       <div id="hardware20"></div></details>`;
+     }
      if(!demo&&i===3){
        const spec=Object.entries(StaticSeal19.active(v));
        const text=spec.filter(([k])=>free.includes(k)),numeric=spec.filter(([k])=>!free.includes(k));
@@ -113,7 +134,23 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
      }
    return {x,r,linked};
  }
- function refresh(v,demo,face,save,fit){
+ function showHardware(x,peer,z,out,save){
+   const a=H.assess(x,z),flags=[...a.errors,...H.shared(x,peer||{})];
+   out.push(['Study 20 · hardware','One case, no release'],...a.values,['Hardware evidence still needed',...a.open],['Hardware review',...flags]);
+   const target=document.getElementById('hardware20');
+   if(save||!target)return;
+   const guide=[
+    ['Fit','Full threads and grip → overlap. The head, tool and washer must clear both valves.'],
+    ['Load','Tensile area and proof stress → proof force. The mating thread and plate can govern first.'],
+    ['Torque','Finish and lubrication → K range. A wider range reduces the available torque window.']];
+   const compact=a.values.map(([label,n,u])=>[eb(label),eb(String(+n.toPrecision(6))),eb(u)]);
+   target.innerHTML=
+      (flags.length?notice(eb(flags.join(' · ')),true):'')+
+      (compact.length?table(['This drawing case','Reference','Units'],compact):table(['Decision','What changes it'],guide))+
+      (a.open.length?'<p>Open · '+eb(a.open.join(' · '))+'</p>':'')+
+      '<p>Per-kN values are conversion factors. The bearing estimate assumes a flat, supported annulus. No torque or allowable load is assigned.</p>';
+ }
+ function refresh(v,demo,face,save,fit,peer){
    const x=vars(v,demo,face),el=document.getElementById('jointResults15');
    const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).filter(([k])=>Object.hasOwn(x,k)).map(([k,n])=>['Input',n,x[k]])];
    if(!demo){
@@ -129,10 +166,12 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    let r,linked;
    try{({r,linked}=resolve(v,demo,face,fit,out,x));}
    catch(e){
+     if(!demo)showHardware(x,peer,null,out,save);
      if(save)return csv('Joint_15_'+face,[...out,['Input error',e.message]]);
      ValvePlots.purge(el);el.innerHTML=notice(e.message,true);return;
    }
    const {rows,pattern:b,packing:g,envelope:z}=r;
+   if(!demo)showHardware(x,peer,z,out,save);
    if(!demo&&v.route19==='gasket'){
      r.missing=r.missing.filter(label=>!['Static face seal','Clamp inputs','Torque calibration'].includes(label));
      r.missing.push('Flat gasket load distribution and assembly torque');
@@ -195,7 +234,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
  // Export references from the active build only. This form never sets a torque.
  function designBrief(build,cap,rear){
    const rows=brief.map(r=>r.slice());
-   const parts=[['part','mates','n','pcd','phi','d','pitch','length','quality','capacity'],[],['ref','kLo','kHi','err']];
+   const parts=[['n','pcd','phi','hole','washer','tool','capacity',...Object.keys(groups[6][2])],[],['ref','kLo','kHi','err']];
    for(const [j,face] of [cap,rear].entries()){
      rows[0][3+j]+=' · '+build;
      parts.forEach((keys,i)=>{
@@ -204,7 +243,17 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
          if(face.route19!=='gasket'&&face.seat?.trim())rows[i+1][3+j]+=' | '+names.seat+' = '+face.seat;
          return;
        }
-       rows[i+1][3+j]=keys.filter(k=>face[k]?.trim()).map(k=>names[k]+' = '+face[k]).join(' | ');
+       const pieces=keys.filter(k=>face[k]?.trim()&&(k!=='stop20'||face.path20==='blind')).map(k=>names[k]+' = '+face[k]);
+       if(i===0&&pieces.length){
+          const x=vars(face,false,j?'rear':'cap');
+          let z=null;
+          try{z=J.solve(x).envelope;}catch{pieces.push('Check joint inputs');}
+          const a=H.assess(x,z);
+          pieces.push(...a.values.map(([label,value,unit])=>label+' = '+(+value.toPrecision(6))+' '+unit));
+          if(a.open.length)pieces.push('Open · '+a.open.join(', '));
+          pieces.push(...a.errors,...H.shared(cap,rear));
+       }
+       rows[i+1][3+j]=pieces.join(' | ');
      });
    }
    return csv('Joint_brief_'+build,rows);

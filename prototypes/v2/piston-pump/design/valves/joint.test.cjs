@@ -132,7 +132,7 @@ blocked({ports:'55,0,1,0'},/interferes/i);
 blocked({d:5.5},/through clearance/i);
 
 // Rating and engagement supplementary to, never substituted for, capacity.
-const dims={pitch:.8,length:25,grip:16,engage:8,thread:14};
+const dims={pitch:.8,length:25,grip:16,engage:8,thread:14,path20:'shared',tip20:0,entry20:0,female20:9};
 const specimen={...dims,As:10,Sp:100,part:'Test fixture',mates:'Test mating stack',opening:.01,closure:.01,kHi:.21};
 const complete=run(specimen);
 assert.deepEqual(complete.missing,[]);

@@ -957,7 +957,7 @@ const ValveWorkspace = (() => {
        joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'));return;
     }
     if(/^lane15_[012]$/.test(cmd)&&!demo15){
-       const target=[[2,3],[4],[6]][n];
+       const target=[[3],[4],[6]][n];
        const groups=host.querySelectorAll('details[data-joint-group]');
        groups.forEach(g=>g.open=target.includes(Number(g.dataset.jointGroup)));
        host.querySelector('[data-joint-group="'+target[0]+'"] summary')?.focus();
@@ -1182,6 +1182,10 @@ const ValveWorkspace = (() => {
     edit(el);
     if(el.tagName==='SELECT'){
        renderPanel(true);
+       if(el.dataset.vkey==='joint.path20'){
+         const spec=host.querySelector('[data-joint-group="3"]');
+         if(spec)spec.open=true;
+       }
        if(el.dataset.vkey==='joint.route19'){
          const spec=host.querySelector('[data-joint-group="4"]');
          if(spec)spec.open=true;

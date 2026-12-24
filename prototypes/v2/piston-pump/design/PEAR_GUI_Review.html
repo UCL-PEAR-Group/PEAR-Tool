@@ -384,8 +384,8 @@ object-assign
   ],
   [
    "Fasteners",
-   "Part, grade, size, length, finish, nut and washers. Check grip and valve access.",
-   "Purchased stack, hole pattern and allowable load per bolt (N).",
+   "Check grip, full threads and valve access. Request the proof rating and torque–tension range for the purchased stack.",
+   "Compatible hardware, engagement margin and evidence for the per-bolt limit.",
    "",
    "",
    ""
@@ -5434,7 +5434,7 @@ function header(a){
   if(on)s+=rect(x-6,64,w+10,3.5,C.teal,1.5);
   s+=hit('view'+i,x-12,10,w+24,52,n);
  });
- return s+lab(1415,39,'V2    /    STUDY   19',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
+ return s+lab(1415,39,'V2    /    STUDY   20',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
 }
 function range(a,k,x,y,label,lo,hi,unit,prec,w=249){
  let val=a[k],ratio=(val-lo)/(hi-lo),xx=x+ratio*w;
@@ -9340,12 +9340,156 @@ const ValveClamp=(()=>{
 })();
 if(typeof module==='object'&&module.exports)module.exports=ValveClamp;
 
+/* Study 20 | Purchased hardware, S09. Dimensions in mm, N and MPa.
+ * One bearing datum, one face, one tolerance case. No catalogue defaults.
+ * Every diagnostic is separate from approval of an installation torque. */
+const Fastener20=(()=>{
+ const fields={
+   path20:'Retention',condition20:'Turned part, finish, lubricant, locking feature and reuse',
+   env20:'Head, nut, drive and washer sizes · drawing and tolerances',
+   tip20:'Tip to last full thread (mm)',entry20:'Entry to first full thread (mm)',
+   female20:'Full internal thread span (mm)',stop20:'Entry to first obstruction (mm)',
+   major20:'Max passing diameter (mm)',inside20:'Effective bearing ID (mm)',
+   rating20:'Certified bolt proof load (N)',mate20:'Nut proof or thread strength basis, limits and source',
+ };
+ const paths={shared:'Shared through-bolt',local:'Independent through-bolt',blind:'Independent blind thread'};
+ const texts=['path20','condition20','env20','mate20'];
+ const has=(x,...k)=>k.every(key=>Number.isFinite(x[key]));
+ const nonempty=x=>x!=null&&String(x).trim()!=='';
+ function fit(x){
+   const errors=[],open=[],z={errors,open};
+   const ok=(key,zero=false)=>{
+     if(!has(x,key))return false;
+     if(x[key]<0||(!zero&&x[key]===0)){errors.push('Check '+key+' dimension.');return false;}
+     return true;
+   };
+   if(!Object.hasOwn(paths,x.path20||''))open.push('Retention type');
+   const base=['length','thread','grip','engage'].map(k=>ok(k)).every(Boolean);
+   if(!base)open.push('Length, full thread, grip and required overlap');
+   if(base){
+     z.reach=x.length-x.grip;
+     if(z.reach<x.engage||x.thread<x.engage)errors.push('Insufficient length for required engagement.');
+     if(x.thread>x.length)errors.push('Full external thread exceeds length.');
+   }
+   if(x.path20==='blind'){
+     if(!ok('stop20'))open.push('Limiting blind depth');
+     else if(base){
+       z.clear=x.grip+x.stop20-x.length;
+       if(z.clear<=0)errors.push('No positive tip clearance at this depth.');
+     }
+   }
+   const complete=ok('tip20',true)&&ok('entry20',true)&&ok('female20');
+   if(!complete)open.push('Full thread endpoints');
+   // Invert the overlap condition before an under-head length is known.
+   // For fixed fully formed span, the shank/run-out must end by internal start.
+   if(complete&&['grip','thread','engage'].every(k=>has(x,k)&&x[k]>0)){
+     if(Math.min(x.female20,x.thread)<x.engage)errors.push('Full thread span is shorter than required engagement.');
+     else{
+       z.low=Math.max(x.grip+x.entry20+x.engage,x.thread)+x.tip20;
+       z.high=x.grip+x.entry20+x.thread+x.tip20;
+       if(x.path20==='blind'&&x.stop20>0){
+         z.stop=x.grip+x.stop20;
+         if(z.stop<=z.low)errors.push('Blind depth prevents the required engagement.');
+       }
+     }
+   }
+   if(base&&complete){
+     const first=x.length-x.tip20-x.thread,last=x.length-x.tip20;
+     const start=x.grip+x.entry20,end=start+x.female20;
+     if(first<0||![first,last,start,end].every(Number.isFinite)){
+       errors.push('Check length, tip and external thread span.');return z;
+     }
+     z.overlap=Math.max(0,Math.min(last,end)-Math.max(first,start));
+     z.reserve=z.overlap-x.engage;
+     z.runout=start-first;
+     if(z.reserve<0&&!errors.some(s=>s.includes('engagement')))errors.push('Insufficient full thread engagement.');
+     if(z.runout<0)errors.push('Plain shank or run-out can enter the internal thread.');
+     if(x.path20==='blind'&&has(x,'stop20')&&x.entry20>=x.stop20)errors.push('Obstruction at or before full internal thread.');
+   }
+   return z;
+ }
+ function assess(x,envelope=null){
+   const f=fit(x),open=[...f.open],errors=[...f.errors],values=[];
+   const add=(label,value,unit)=>{
+     if(value==null)return;
+     if(!Number.isFinite(value)){errors.push('Invalid scale for '+label);return;}
+     values.push([label,value,unit]);
+   };
+   add('Min length for reach at fixed thread span',f.low,'mm');
+   add('Max length before run-out at this span',f.high,'mm');
+   add('Length must also stay below',f.stop,'mm');
+   add('Projection beyond grip',f.reach,'mm');
+   add('Full thread overlap',f.overlap,'mm');
+   add('Reserve over required engagement',f.reserve,'mm');
+   add('Run-out clearance at entry',f.runout,'mm');
+   add('Tip clearance',f.clear,'mm');
+   if(has(x,'hole','major20')){
+     if(!(x.major20>0&&x.hole>0))errors.push('Use positive passage diameters.');
+     else{
+       const c=(x.hole-x.major20)/2;
+       add('Radial clearance before positional error',c,'mm');
+       if(c<=0)errors.push('No radial clearance.');
+     }
+   }else open.push('Hole and passing diameters');
+   // Only an uninterrupted, flat, fully supported annulus. No local stress estimate.
+   if(has(x,'washer','inside20','hole')){
+     if(!(x.washer>x.inside20&&x.inside20>=x.hole&&x.hole>0))errors.push('Bearing OD must exceed the effective ID, which must cover the hole.');
+     else{
+       const area=Math.PI/4*(x.washer-x.inside20)*(x.washer+x.inside20);
+       add('Reference bearing area',area,'mm²');
+       add('Mean face pressure per kN',1000/area,'MPa/kN');
+     }
+   }else open.push('Supported bearing footprint');
+   if(has(x,'As','Sp')&&x.As>0&&x.Sp>0)add('Nominal proof reference',x.As*x.Sp,'N');
+   if(has(x,'rating20')){
+     if(x.rating20<=0)errors.push('Use a positive certified proof load.');
+     else{
+       add('Supplier proof rating',x.rating20,'N');
+       if(has(x,'capacity')&&x.capacity>=x.rating20)errors.push('Axial ceiling reaches or exceeds certified bolt proof.');
+     }
+   }
+   if(has(x,'As')&&x.As<=0||has(x,'Sp')&&x.Sp<=0)errors.push('Use positive tensile area and proof stress.');
+   if(!has(x,'rating20')&&!has(x,'As','Sp'))open.push('Applicable proof evidence');
+   if(has(x,'d','kLo','kHi')){
+     if(x.d<=0||x.kLo<=0||x.kHi<x.kLo)errors.push('Check diameter and K range.');
+     else{
+       add('Low effective torque per kN',x.kLo*x.d,'N·m/kN');
+       add('High effective torque per kN',x.kHi*x.d,'N·m/kN');
+       add('K spread',x.kHi/x.kLo,'ratio');
+     }
+   }else open.push('Thread diameter and K bounds');
+   if(envelope?.preloadWindow&&envelope.fMin>0&&has(x,'err')&&x.err>=0&&x.err<1){
+     const limit=(envelope.fMax/envelope.fMin)*(1-x.err)/(1+x.err);
+     add('K spread must be below',limit,'ratio');
+     if(limit<=1)errors.push('Tool uncertainty alone closes this preload interval.');
+     else if(has(x,'kLo','kHi')&&x.kLo>0&&x.kHi/x.kLo>=limit)errors.push('K spread leaves no positive effective torque interval.');
+   }
+   if(!has(x,'d','pitch')||x.d<=0||x.pitch<=0)open.push('Nominal diameter and pitch');
+   if(!nonempty(x.part)||!nonempty(x.mates)||!nonempty(x.env20))open.push('Hardware drawings');
+   if(!nonempty(x.condition20)||!nonempty(x.quality))open.push('Assembly and test evidence');
+   if(!nonempty(x.mate20))open.push('Mating capacity');
+   return {open,errors,values};
+ }
+ function shared(a,b){
+   if(a.path20!=='shared'&&b.path20!=='shared')return [];
+   if(a.path20!=='shared'||b.path20!=='shared')return ['Confirm shared retention at both ends.'];
+   const same=['part','n','pcd','d','pitch','length','thread','grip','tip20','entry20','female20','As','Sp','rating20','kLo','kHi'];
+   const mismatch=same.filter(k=>nonempty(a[k])&&nonempty(b[k])&&(k==='part'?a[k].trim()!==b[k].trim():+a[k]!==+b[k]));
+   const missing=same.filter(k=>nonempty(a[k])!==nonempty(b[k]));
+   return [...(mismatch.length?['Conflicting shared tie data · '+mismatch.join(', ')]:[]),
+     ...(missing.length?['Confirm missing shared fields · '+missing.join(', ')]:[])];
+ }
+ return {fit,fields,texts,paths,assess,shared};
+})();
+if(typeof module==='object'&&module.exports)module.exports=Fastener20;
+
 /* Study 15, S09. One plate free body, force positive out of the chamber.
  * mm, kPa, N, N m, MPa. Input pressures are factored local differentials.
  * Capacity and seat are independent, per-fastener design inputs. No release.
  */
 const ValveJoint=(()=>{
  const node=typeof module==='object'&&module.exports;
+ const H=node?require('./fastener20.js'):Fastener20;
  const B=node?require('./pattern.js'):ValvePattern;
  const C=node?require('./clamp.js'):ValveClamp;
  const P=node?require('./plate.js'):ValvePlate;
@@ -9460,9 +9604,12 @@ const ValveJoint=(()=>{
    if(!has(x,'pitch','length','grip','engage','thread'))missing.push('Fastener lengths');
    else{
      need([x.pitch,x.length,x.grip,x.engage,x.thread].every(v=>v>0)&&x.thread<=x.length,'Check metric thread and grip dimensions.');
-     if(x.length-x.grip<x.engage||x.thread<x.engage)conflicts.push('Insufficient length for required engagement');
-     if(x.length-x.thread>x.grip)conflicts.push('Plain shank enters mating thread');
+     const spans=H.fit(x);
+     missing.push(...spans.open);
+     conflicts.push(...spans.errors);
    }
+   if(finite(x.rating20)&&x.capacity>=x.rating20)conflicts.push('Axial ceiling reaches or exceeds supplier bolt proof');
+   if(has(x,'major20','hole')&&x.major20>=x.hole)conflicts.push('No clearance for the passing diameter');
    const rows=events.map(e=>{
      const b=layout?B.solve({...x,...e,ports}):null;
      const thrust=area?e.p*Math.PI*(x.seal-x.rod)*(x.seal+x.rod)/4000:null;
@@ -9948,7 +10095,7 @@ if(typeof module==='object'&&module.exports)module.exports=StaticSeal19;
 
 /* Study 15 • Independent cap and rod records. Never import example values into a build. */
 function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
- const J=ValveJoint, free=['ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts];
+ const J=ValveJoint, H=Fastener20, free=['ref','layer','part','mates','quality','cases','ports',...StaticSeal19.texts,...H.texts];
  const groups=[
   ['Pressure boundary and simultaneous loads',
    'Use signed inside minus outside pressure at this face. Include all load factors, uncertainties and dynamic allowances once. Take +z outwards, +x right and +y up looking at the exterior. Exclude the rod only where its pressure reaction bypasses this joint. Keep both free bodies separate.',
@@ -9968,12 +10115,13 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
   ['O-ring gland and local movement',
    'Use conditioned section and closed gland extremes. Enter positive opening and closure magnitudes at the seal, including uncertainty. Check free volume, fillets, swell and ring stretch separately. Land widths assume the stated groove OD. Repeat at both OD extremes.',
    {cLo:'Min section (mm)',cHi:'Max section (mm)',hLo:'Min depth (mm)',hHi:'Max depth (mm)',sMin:'Min squeeze (%)',sMax:'Max squeeze (%)',gOD:'Groove OD (mm)',width:'Max width (mm)',minWidth:'Min width (mm)',fill:'Max fill (%)',opening:'Local opening (mm)',closure:'Local closure (mm)'}],
-  ['Purchased fastener and mating stack',
+  ['Purchased fasteners and fit',
    'Use supplier drawings and ratings. Lengths apply to a headed through-bolt from its bearing face to nut entry, with threaded reach net of run-out. Include washers and full stack tolerances. Check grip extremes, projection, thread stripping, bearing, shear, bending, tightening torsion, cycling and tool removal separately.',
-   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',d:'Thread Ø (mm)',pitch:'Pitch (mm)',length:'Under-head length (mm)',thread:'Usable thread (mm)',grip:'Clamped length (mm)',engage:'Required engagement (mm)',As:'Tensile area (mm²)',Sp:'Proof stress (MPa)'}]
+   {part:'Part, drawing, grade, material and finish',mates:'Nut, washers, mating material and treatment',quality:'Proof, fatigue, friction, preload and calibration sources',d:'Thread Ø (mm)',pitch:'Pitch (mm)',length:'Bearing face to tip (mm)',thread:'Full external thread span (mm)',grip:'Grip to mating entry (mm)',engage:'Required full overlap (mm)',As:'Tensile stress area (mm²)',Sp:'Proof stress (MPa)',...H.fields}]
  ];
  const names=Object.assign({},...groups.map(g=>g[2]));
  function valid(k,v){
+   if(k==='path20')return typeof v==='string'&&(v===''||Object.hasOwn(H.paths,v));
    if(k==='route19')return ['','ring','gasket'].includes(v);
    if(!Object.hasOwn(names,k)||typeof v!=='string'||v.length>(['ports','cases'].includes(k)?12000:380))return false;
    return free.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&(+v>=0||['nu','phi'].includes(k));
@@ -9984,6 +10132,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
  const vars=(v,demo,face)=>{
    if(demo)return J.demo(face);
    const x=Object.fromEntries(Object.keys(names).map(k=>[k,free.includes(k)?v[k]||'':v[k]?.trim()?Number(v[k]):null]));
+   if(x.path20!=='blind')delete x.stop20;
    const chosen=StaticSeal19.active(v);
    for(const k of Object.keys(StaticSeal19.evidence))if(!(k in chosen))delete x[k];
    if(v.route19==='gasket'){
@@ -9995,6 +10144,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
  function panel(v,demo,face,fit){
    const x=vars(v,demo,face);
    const entry=(k,name)=>{
+     if(k==='path20')return field(name,select('joint.path20',v[k]||'',['',...Object.keys(H.paths)],['Choose a load path',...Object.values(H.paths)],name));
      if(k==='route19')return field(name,select('joint.route19',v[k]||'',['','ring','gasket'],['Choose a construction','Axial O-ring with hard stops','Flat gasket'],name));
      if(['ports','cases'].includes(k))return field(name,`<textarea maxlength="12000" rows="3" data-vkey="joint.${k}" spellcheck="false">${eb(v[k])}</textarea>`);
      let box=input('joint.'+k,v[k]||'',name,free.includes(k)?'text':'number');
@@ -10003,6 +10153,24 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    };
    const order=[0,1,6,4,5,2,3];
    const controls=order.map(j=>groups[j]).map(([title,hint,fields],i)=>{
+     if(!demo&&i===2){
+       const boxes=keys=>keys.map(k=>entry(k,names[k])).join('');
+       const row=keys=>'<div class="three">'+boxes(keys)+'</div>';
+       return `<details data-joint-group="3"><summary>3 · Purchased fasteners and fit</summary>
+       <p>Use one drawing tolerance case at a time. Start with the bolt and its mate. Section 2 holds the hole, washer and valve access dimensions.</p>
+       ${boxes(['path20','part','mates'])}
+       ${row(['d','pitch','length'])}
+       <details><summary>Thread engagement and passage</summary>
+        <p>Measure length from the head bearing face. Grip includes washers up to the nut or tapped face. Count only fully formed thread. Enter zero only for a confirmed zero offset.</p>
+        ${row(['grip','thread','tip20','entry20','female20','engage','major20','inside20',...(v.path20==='blind'?['stop20']:[])])}
+        ${boxes(['env20'])}
+        <p>Check both extremes. Verify run-out, thread class, locking engagement and projection on the drawing. Length bounds assume the same full thread span and tip. Recheck each catalogue length and keep a positive allowance. Blind depth ends at the first obstruction.</p></details>
+       <details><summary>Load rating and tightening evidence</summary>
+        ${row(['As','Sp','rating20'])}
+        ${boxes(['mate20','condition20','quality'])}
+        <p>Record the thread and bearing conditions for the torque test. Enter K bounds and tool error in section 6. Proof is a reference only. Keep running torque separate.</p></details>
+       <div id="hardware20"></div></details>`;
+     }
      if(!demo&&i===3){
        const spec=Object.entries(StaticSeal19.active(v));
        const text=spec.filter(([k])=>free.includes(k)),numeric=spec.filter(([k])=>!free.includes(k));
@@ -10061,7 +10229,23 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
      }
    return {x,r,linked};
  }
- function refresh(v,demo,face,save,fit){
+ function showHardware(x,peer,z,out,save){
+   const a=H.assess(x,z),flags=[...a.errors,...H.shared(x,peer||{})];
+   out.push(['Study 20 · hardware','One case, no release'],...a.values,['Hardware evidence still needed',...a.open],['Hardware review',...flags]);
+   const target=document.getElementById('hardware20');
+   if(save||!target)return;
+   const guide=[
+    ['Fit','Full threads and grip → overlap. The head, tool and washer must clear both valves.'],
+    ['Load','Tensile area and proof stress → proof force. The mating thread and plate can govern first.'],
+    ['Torque','Finish and lubrication → K range. A wider range reduces the available torque window.']];
+   const compact=a.values.map(([label,n,u])=>[eb(label),eb(String(+n.toPrecision(6))),eb(u)]);
+   target.innerHTML=
+      (flags.length?notice(eb(flags.join(' · ')),true):'')+
+      (compact.length?table(['This drawing case','Reference','Units'],compact):table(['Decision','What changes it'],guide))+
+      (a.open.length?'<p>Open · '+eb(a.open.join(' · '))+'</p>':'')+
+      '<p>Per-kN values are conversion factors. The bearing estimate assumes a flat, supported annulus. No torque or allowable load is assigned.</p>';
+ }
+ function refresh(v,demo,face,save,fit,peer){
    const x=vars(v,demo,face),el=document.getElementById('jointResults15');
    const out=[['Study 15',save,face,demo?'Constructed':'Unverified','S09 open · no tightening instruction'],...Object.entries(names).filter(([k])=>Object.hasOwn(x,k)).map(([k,n])=>['Input',n,x[k]])];
    if(!demo){
@@ -10077,10 +10261,12 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
    let r,linked;
    try{({r,linked}=resolve(v,demo,face,fit,out,x));}
    catch(e){
+     if(!demo)showHardware(x,peer,null,out,save);
      if(save)return csv('Joint_15_'+face,[...out,['Input error',e.message]]);
      ValvePlots.purge(el);el.innerHTML=notice(e.message,true);return;
    }
    const {rows,pattern:b,packing:g,envelope:z}=r;
+   if(!demo)showHardware(x,peer,z,out,save);
    if(!demo&&v.route19==='gasket'){
      r.missing=r.missing.filter(label=>!['Static face seal','Clamp inputs','Torque calibration'].includes(label));
      r.missing.push('Flat gasket load distribution and assembly torque');
@@ -10143,7 +10329,7 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
  // Export references from the active build only. This form never sets a torque.
  function designBrief(build,cap,rear){
    const rows=brief.map(r=>r.slice());
-   const parts=[['part','mates','n','pcd','phi','d','pitch','length','quality','capacity'],[],['ref','kLo','kHi','err']];
+   const parts=[['n','pcd','phi','hole','washer','tool','capacity',...Object.keys(groups[6][2])],[],['ref','kLo','kHi','err']];
    for(const [j,face] of [cap,rear].entries()){
      rows[0][3+j]+=' · '+build;
      parts.forEach((keys,i)=>{
@@ -10152,7 +10338,17 @@ function ValveJointView({eb,btn,field,input,table,fmt,notice,csv,select},brief){
          if(face.route19!=='gasket'&&face.seat?.trim())rows[i+1][3+j]+=' | '+names.seat+' = '+face.seat;
          return;
        }
-       rows[i+1][3+j]=keys.filter(k=>face[k]?.trim()).map(k=>names[k]+' = '+face[k]).join(' | ');
+       const pieces=keys.filter(k=>face[k]?.trim()&&(k!=='stop20'||face.path20==='blind')).map(k=>names[k]+' = '+face[k]);
+       if(i===0&&pieces.length){
+          const x=vars(face,false,j?'rear':'cap');
+          let z=null;
+          try{z=J.solve(x).envelope;}catch{pieces.push('Check joint inputs');}
+          const a=H.assess(x,z);
+          pieces.push(...a.values.map(([label,value,unit])=>label+' = '+(+value.toPrecision(6))+' '+unit));
+          if(a.open.length)pieces.push('Open · '+a.open.join(', '));
+          pieces.push(...a.errors,...H.shared(cap,rear));
+       }
+       rows[i+1][3+j]=pieces.join(' | ');
      });
    }
    return csv('Joint_brief_'+build,rows);
@@ -11776,7 +11972,7 @@ const ValveWorkspace = (() => {
        joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'));return;
     }
     if(/^lane15_[012]$/.test(cmd)&&!demo15){
-       const target=[[2,3],[4],[6]][n];
+       const target=[[3],[4],[6]][n];
        const groups=host.querySelectorAll('details[data-joint-group]');
        groups.forEach(g=>g.open=target.includes(Number(g.dataset.jointGroup)));
        host.querySelector('[data-joint-group="'+target[0]+'"] summary')?.focus();
@@ -12001,6 +12197,10 @@ const ValveWorkspace = (() => {
     edit(el);
     if(el.tagName==='SELECT'){
        renderPanel(true);
+       if(el.dataset.vkey==='joint.path20'){
+         const spec=host.querySelector('[data-joint-group="3"]');
+         if(spec)spec.open=true;
+       }
        if(el.dataset.vkey==='joint.route19'){
          const spec=host.querySelector('[data-joint-group="4"]');
          if(spec)spec.open=true;

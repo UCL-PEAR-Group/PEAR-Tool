@@ -4,6 +4,7 @@
  */
 const ValveJoint=(()=>{
  const node=typeof module==='object'&&module.exports;
+ const H=node?require('./fastener20.js'):Fastener20;
  const B=node?require('./pattern.js'):ValvePattern;
  const C=node?require('./clamp.js'):ValveClamp;
  const P=node?require('./plate.js'):ValvePlate;
@@ -118,9 +119,12 @@ const ValveJoint=(()=>{
    if(!has(x,'pitch','length','grip','engage','thread'))missing.push('Fastener lengths');
    else{
      need([x.pitch,x.length,x.grip,x.engage,x.thread].every(v=>v>0)&&x.thread<=x.length,'Check metric thread and grip dimensions.');
-     if(x.length-x.grip<x.engage||x.thread<x.engage)conflicts.push('Insufficient length for required engagement');
-     if(x.length-x.thread>x.grip)conflicts.push('Plain shank enters mating thread');
+     const spans=H.fit(x);
+     missing.push(...spans.open);
+     conflicts.push(...spans.errors);
    }
+   if(finite(x.rating20)&&x.capacity>=x.rating20)conflicts.push('Axial ceiling reaches or exceeds supplier bolt proof');
+   if(has(x,'major20','hole')&&x.major20>=x.hole)conflicts.push('No clearance for the passing diameter');
    const rows=events.map(e=>{
      const b=layout?B.solve({...x,...e,ports}):null;
      const thrust=area?e.p*Math.PI*(x.seal-x.rod)*(x.seal+x.rod)/4000:null;
