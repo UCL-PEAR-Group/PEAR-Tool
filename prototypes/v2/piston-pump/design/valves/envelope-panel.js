@@ -1,11 +1,12 @@
 /* Separate multi-duty assumptions from single-duty measured or S08 pulse data. */
 function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
+ const drive28=PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb});
  const cap27=PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb});
  const E=PumpEnvelope,P=ValveDuty.ports,letters=['I','II','III','Common'];
  const C=PumpCombinations,modeOptions=['all','I','II','III'],splitOptions=['all','40','50','60'];
  const names=['t26','cap26','rear26','use26','q25','h25','diam24','len24','travel24','floor24','v24','a24','ec24','er24',...P.map(k=>k+'24')];
  const keys=[...names,'mode25','split25','basis24','ids24','cases24','duties26'];
- const valid=(k,v)=>cap27.valid(k,v)||keys.includes(k)&&typeof v==='string'&&v.length<=(['cases24','duties26'].includes(k)?4500:380)&&
+ const valid=(k,v)=>drive28.valid(k,v)||cap27.valid(k,v)||keys.includes(k)&&typeof v==='string'&&v.length<=(['cases24','duties26'].includes(k)?4500:380)&&
     (k!=='mode25'||modeOptions.includes(v))&&(k!=='split25'||splitOptions.includes(v))&&
     (!names.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0);
  const num=v=>v?.trim()?Number(v):null;
@@ -26,9 +27,9 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
      const el=input('env.'+k,values[k]??'',t,names.includes(k)?'number':'text');
      return field(t,k==='q25'||k==='h25'?el.replace('step="any"',k==='q25'?'step="0.1"':'step="1"'):el);
    };
-   return `<details id="design24"><summary>Study 27 · Stroke capacity and operating reversals</summary>
+   return `<details id="design24"><summary>Study 28 · Leadscrew and rotating disc</summary>
    <div class="row"><b>${d?'Editable example · illustrative inputs':'Trial bores · no length lock'}</b><span class="push"></span>
-   ${btn('demo24',d?'Return to my inputs':'Try worked example',d)+btn('export27','Capacity · CSV')}</div>
+   ${btn('demo24',d?'Return to my inputs':'Try worked example',d)+btn('export28','Actuators · CSV')}</div>
    <p>Use a candidate bore for each valve layout. The sizing rows set the minimum travel. Add capacity for more combinations below. ${d?'These example duties and dimensions are editable. Returning discards example edits.':'The first row starts from the viewer. Add compatible duties under the same delivery assumptions.'}</p>
    <div class="twocol"><div>
    ${field('Sizing rows · L/min, bpm, optional mode',`<textarea rows="3" maxlength="4500" data-vkey="env.duties26">${eb(values.duties26)}</textarea>`)}
@@ -39,16 +40,22 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
    <details><summary>Delivery ratios, drive and installed valve limits</summary>
    <p>${d?'Study 14 example. Valve and drive limits are hypothetical.':'The current Faceplates record supplies both layouts. Sizing overrides stay here.'} Use values valid for the cases and IDs compared. Separate different loads into their own trials. Blank limits stay open.</p>
    ${entry('basis24','Load cases, geometry revisions and source of shared limits')}
-   <div class="three">${entry('ec24','Cap ratio (0–1)')+entry('er24','Rear ratio (0–1)')+entry('travel24','Drive travel (mm)')}</div>
+   <div class="three">${entry('ec24','Cap ratio (0–1)')+entry('er24','Rear ratio (0–1)')+entry('travel24','Shared travel (mm)')}</div>
    <div class="four">${P.map(k=>entry(k+'24',k+' (L/min)')).join('')}</div>
    <div class="three">${entry('floor24','Smallest sweep (mm)')+entry('v24','Speed limit (mm/s)')+entry('a24','Accel. limit (mm/s²)')}</div></details>
    ${cap27.controls(values)}
+   ${drive28.controls(values)}
    <h3>Test a pair on the calculated barrels</h3>
    <p>Changing this request leaves each calculated length unchanged. Use the sizing rows above to change the design target. Top cards describe the viewer’s single case.</p>
    <div class="four">${entry('q25','Flow (L/min)')+entry('h25','Heart rate (bpm)')+
     field('Operating mode',select('env.mode25',values.mode25,modeOptions,['All three','I · Single','II · Parallel','III · Transfer'],'Operating mode'))+
-    field('Move fraction',select('env.split25',values.split25,splitOptions,['All three','40%','50%','60%'],'Move fraction'))}</div>
-   <div id="motion27" aria-live="polite"></div>
+    field('Move fraction',select('env.split25',values.split25,splitOptions,['Design splits','40%','50%','60%'],'Move fraction'))}</div>
+   <div id="output28" aria-live="polite"></div>
+   <details><summary>Study 27 · Reference capacity with quintic piston motion</summary>
+   <div class="row">${btn('export27','Capacity · CSV')}</div>
+   <p>Reference uses all three sizing splits without the Study 28 shaft or pin limits. The default test split here is all three.</p>
+   <div id="capacity27" aria-live="polite"></div>
+   <div id="motion27" aria-live="polite"></div></details>
    <details><summary>Study 26 · Minimum length for the required duties only</summary>
    <div class="row">${btn('export26','Sizing · CSV')}</div>
    <p>The original length calculation and test below use only the sizing rows. Additional coverage from Study 27 is excluded.</p>
@@ -66,7 +73,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
    <p>Check signed flow, phase, intended reversal and pressure at the chosen circuit planes. Review alternating beat volume in II and provide make-up in III. Retain a separate allowance for uncertainty, tolerances and load. No result sets eligibility.</p>
    </details>`;
  }
- function sizeBarrels(x,y,save,d,save27){
+ function sizeBarrels(x,y,save,d,save27,save28){
    const target=document.getElementById('results26'),derived=document.getElementById('derived26');
    const B=PumpBarrel;
    try{
@@ -97,6 +104,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ['ID','Mode','Q L/min','H bpm','Net mL/beat','Cap mL','Rear mL','III geometric make-up mL','Stroke'],
        ...designs.flatMap(o=>o.events.map(e=>[o.D,e.mode,e.q,e.h,e.V,e.Wc,e.Wr,e.mode==='III'?e.deficit:null,e.S]))];
      if(lengthKnown){
+       drive28.run(trial,designs,y,save28,d);
        cap27.run(trial,designs,y,save27,d);
        map(trial,y,null,d,designs,save?output:null);
      }else document.getElementById('capacity27').innerHTML=notice('Enter the plunger thickness, both gaps and utilisation to calculate capacity. Study 26 below shows the available stroke calculations.');
@@ -142,7 +150,8 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ...models.flatMap(m=>C.rates.map(H=>{const r=C.band(m,H);return [m.D,H,r.lo,r.hi,r.min,r.max,r.count,r.lower,r.upper,r.reason];}))]);
    }catch(e){if(output)output.push(['Map unavailable',e.message]);target.innerHTML=notice(eb(e.message),true);}
  }
- function refresh(a,f,d,save,save25=null,save26=null,save27=null){
+ function refresh(a,f,d,save,save25=null,save26=null,save27=null,save28=null){
+   drive28.clear();
    cap27.clear();
    const target=document.getElementById('results24');if(!target)return;
    const target25=document.getElementById('results25');
@@ -156,8 +165,9 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
      const x={...base,bores,rod:num(y.diam24),L:num(y.len24),travel:num(y.travel24),
        bounds:P.map(k=>num(y[k+'24'])),etaC:num(y.ec24),etaR:num(y.er24),v:num(y.v24),a:num(y.a24),floor:num(y.floor24)};
      if(!d)for(const k of ['t','cc','cr','ic','ir','use'])x[k]=num(f[k]);
-     sizeBarrels(x,y,save26,d,save27);
+     sizeBarrels(x,y,save26,d,save27,save28);
      if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target26.innerHTML;
+     if(!document.getElementById('sizing28').innerHTML)document.getElementById('sizing28').innerHTML=document.getElementById('capacity27').innerHTML;
      map(x,y,save25,d);
      x.cases=(y.cases24||'').split(/\r?\n/).filter(r=>r.trim()).map(row=>{
        const parts=row.split(/[,\t]/).map(num);
@@ -191,7 +201,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ['Common multiplier',opt?.factor,'At ID mm',opt?.lo,opt?.hi],header,...rows,
        ['ID mm','Min mm','Max mm','v mm/s','a mm/s²','Cap N/kPa','CI L/min','CO L/min','RI L/min','RO L/min','II alternating fraction','III max make-up mL','Travel-only max mL/beat'],
        ...r.trials.map(o=>[o.D,o.min,o.max,o.v,o.a,o.area,...o.peaks,o.alt,o.makeup,o.volumeMax])]);
-   }catch(e){target.innerHTML=notice(eb(e.message),true);if(!target25.innerHTML)target25.innerHTML=target.innerHTML;if(!target26.innerHTML)target26.innerHTML=target.innerHTML;if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target.innerHTML;}
+   }catch(e){target.innerHTML=notice(eb(e.message),true);if(!document.getElementById('sizing28').innerHTML)document.getElementById('sizing28').innerHTML=target.innerHTML;if(!target25.innerHTML)target25.innerHTML=target.innerHTML;if(!target26.innerHTML)target26.innerHTML=target.innerHTML;if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target.innerHTML;}
  }
  return {demo,valid,panel,refresh,probes:lines(E.probes)};
 }

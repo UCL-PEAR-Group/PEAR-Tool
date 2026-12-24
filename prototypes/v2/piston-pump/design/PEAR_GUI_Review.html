@@ -5434,7 +5434,7 @@ function header(a){
   if(on)s+=rect(x-6,64,w+10,3.5,C.teal,1.5);
   s+=hit('view'+i,x-12,10,w+24,52,n);
  });
- return s+lab(1415,39,'V2    /    STUDY   27',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
+ return s+lab(1415,39,'V2    /    STUDY   28',C.mut,'end')+circ(1264,34.5,4.5,'#18a28d')
 }
 function range(a,k,x,y,label,lo,hi,unit,prec,w=249){
  let val=a[k],ratio=(val-lo)/(hi-lo),xx=x+ratio*w;
@@ -6235,7 +6235,7 @@ const inputBook={
  b:['Rod / cylinder ID','ratio',0,.6,'Rod diameter divided by cylinder ID. Zero is an equal-area limit. The mesh is schematic.'],
  rod:['Rod diameter','mm',0,6000,'Requires a cylinder ID. Updates the rod ratio. The diameter follows subsequent ID changes.'],
  db:['Physical valve bore','mm',.001,10000,'Common fixed passage. Use the actual opening from a drawing, independent of nominal thread.'],
- length:['Inside length','mm',.001,10000,'Optional existing faceplate separation for a fit check. For sizing use Valves → Port duty → Study 27.'],
+ length:['Inside length','mm',.001,10000,'Optional existing faceplate separation for a fit check. For sizing use Valves → Port duty → Study 28.'],
  thick:['Plunger thickness','mm',.001,10000,'Axial space occupied by the plunger, including projections that constrain travel.'],
  gB:['Minimum BDC gap','mm',0,10000,'Minimum rod-end gap at BDC. Centred travel uses the larger of the two minimum gaps.'],
  gT:['Minimum TDC gap','mm',0,10000,'Minimum cap-end gap at TDC. Enter zero only as an explicit limiting calculation.'],
@@ -11685,6 +11685,7 @@ const PumpCombinations=(()=>{
  function setup(x,mode='all',split='all'){
    check(['all','I','II','III'].includes(mode),'Choose a mode or the common range.');
    check(['all','40','50','60'].includes(split),'Choose a movement fraction or all three.');
+   if(split==='all'&&x.actuator)split=x.actuator.split;
    const ms=mode==='all'?[0,1,2]:[modes.indexOf(mode)],ss=split==='all'?splits:[+split/100];
    // Independent of every individual probe row, including any incomplete or failed one.
    const z=E.prepare({...x,cases:ss.map(s=>({q:1,h:60,s}))});
@@ -11699,27 +11700,32 @@ const PumpCombinations=(()=>{
    for(const [v,k] of z.fixed)if(D<v)hard.push(k+' requires '+v.toFixed(3)+' mm');
    // At Q=1 and H=60, rescale the forward coefficients to S=K Q/H, v=B Q,
    // a=A Q H and port demand=P Q. Each inequality is valid pointwise.
-   const low=[],high=[],motion=[];
+   const low=[],high=[],motion=[],rateLimits=[];
+   const law=z.x.actuator;
+   const cv=law?.cv??1.875,ca=law?.ca??(10/Math.sqrt(3));
    for(const mode of ms)for(const s of ss){
      const event=U.demand({mode,q:1,h:60,s,D,b:d/D,etaC:c,etaR:e});
      const T=Math.min(...event.rows.filter(Boolean).map(o=>o.ms))/1000;
-     const K=event.travel*60,B=1.875*event.travel/T,A=10*event.travel/(Math.sqrt(3)*T*T*60);
+     const K=event.travel*60,B=cv*event.travel/T,A=ca*event.travel/(T*T*60);
      check([K,A,B].every(n=>Number.isFinite(n)&&n>0),'Check working dimensions and delivery ratios.');
      const by=modes[mode]+' · '+Math.round(100*s)+'%';
-     motion.push({K,A,B,by});
+     motion.push({K,A,B,by,...(law?{secondsAt60:T}:{})});
+     if(law)law.constraints({K,A,B,by,mode,s,T,hard,low,high,rateLimits});
      if(l.floor>0)low.push({k:l.floor/K,p:1,key:'Control floor',by});
      if(l.stroke>0)high.push({k:l.stroke/K,p:1,key:'Travel',by});
      if(l.v>0)high.push({k:l.v/B,p:0,key:'Speed',by});
      if(l.a>0)high.push({k:l.a/A,p:-1,key:'Acceleration',by});
      event.rows.forEach((v,i)=>{
-       if(v&&bounds[i]!=null)high.push({k:bounds[i]/v.peak,p:0,key:U.ports[i],by});
+       if(v&&bounds[i]!=null)high.push({k:bounds[i]/(v.peak*(cv/1.875)),p:0,key:U.ports[i],by});
      });
    }
-   return {D,hard,low,high,motion,missing:config.missing};
+   const limit=rateLimits.sort((a,b)=>a.h-b.h)[0];
+   return {D,hard,low,high,motion,missing:config.missing,...(limit?{limit}:{})};
  }
  function band(m,h){
    check(Number.isInteger(h)&&h>=40&&h<=180,'Use a whole heart rate between 40 and 180 bpm.');
    if(m.hard.length)return {h,count:0,reason:m.hard[0]};
+   if(m.limit&&h>m.limit.h+1e-10)return {h,count:0,reason:m.limit.why};
    let lo=2,hi=7,lower='2 L/min target',upper='7 L/min target';
    for(const t of m.low)if(t.k*h>lo){lo=t.k*h;lower=t.key+' · '+t.by;}
    for(const t of m.high){
@@ -11735,7 +11741,7 @@ const PumpCombinations=(()=>{
    if(m.hard.length)return null;
    // All Q from qmin to qmax fit when the low end clears the floor
    // and the high end clears all upper constraints.
-   let lo=40,hi=180;
+   let lo=40,hi=Math.min(180,m.limit?.h??180);
    for(const t of m.low)hi=Math.min(hi,qmin/t.k);
    for(const t of m.high){
      if(t.p===1)lo=Math.max(lo,qmax/t.k);
@@ -11837,6 +11843,7 @@ const PumpCapacity=(()=>{
  const worstK=m=>Math.max(...m.motion.map(v=>v.K));
  function reason(m,q,h){
    if(m.hard.length)return m.hard[0];
+   if(m.limit&&h>m.limit.h+eps)return m.limit.why;
    for(const t of m.low)if(q+eps<t.k*h)return t.key+' · '+t.by;
    for(const t of m.high)if(q>t.k*h**t.p+eps)return t.key+' · '+t.by;
    return '';
@@ -11921,6 +11928,303 @@ const PumpCapacity=(()=>{
 })();
 if(typeof module==='object'&&module.exports)module.exports=PumpCapacity;
 
+/* PEAR Study 28. Mechanical drive and hydraulic routing are independent.
+ * Output shafts, direct TR12×12 and Concept 01. mm, s, rpm, rad/s², mL, L/min.
+ * At fixed radius a half-turn moves through 2r. No dynamic adjustment assumed.
+ */
+const PumpActuator=(()=>{
+ const node=typeof module==='object'&&module.exports;
+ const O=node?require('./capacity27'):PumpCapacity;
+ const C=node?require('./combinations25'):PumpCombinations;
+ const B=node?require('./barrel26'):PumpBarrel;
+ const pi=Math.PI,lead=12,matched=1-4*pi/15,modes=['I','II','III'];
+ const check=(ok,msg)=>{if(!ok)throw new RangeError(msg);};
+ // Motion derivatives in normalised time u. Disc angle starts at BDC.
+ function phase(u,b){
+   if(!b)return {theta:pi*u,w:pi,alpha:0};
+   const W=pi/(1-b),v=Math.min(u,1-u),x=pi*v/b;
+   const d=v<b?W*(v-b*Math.sin(x)/pi)/2:W*(v-b/2);
+   return {theta:u<=.5?d:pi-d,w:v<b?W*(1-Math.cos(x))/2:W,
+      alpha:v<b?(u>.5?-1:1)*W*pi*Math.sin(x)/(2*b):0};
+ }
+ function point(u,b){
+   const {theta,w,alpha}=phase(u,b);
+   return {theta,w,alpha,z:(1-Math.cos(theta))/2,v:Math.sin(theta)*w/2,
+     a:(Math.cos(theta)*w*w+Math.sin(theta)*alpha)/2};
+ }
+ function accelFactor(b){
+   if(!b)return pi*pi/2;
+   // The constant-speed coast decelerates from its entry value of z'' to zero.
+   // Bracket the maximum of z'' on the initial ramp, then refine the bracket.
+   const a=u=>point(u,b).a;
+   let peak=0,j=0;
+   for(let i=1;i<=64;i++){const val=a(i*b/64);if(val>peak){peak=val;j=i;}}
+   let l=Math.max(0,j-1)*b/64,r=Math.min(64,j+1)*b/64;
+   for(let k=0;k<60;k++){
+     const m=(2*l+r)/3,n=(l+2*r)/3;
+     if(a(m)>a(n))r=n;else l=m;
+   }
+   return Math.max(peak,a((l+r)/2),a(b));
+ }
+ function profile(kind,p={}){
+   const screw=kind==='screw',split=p.split??'all';
+   check(screw||kind==='disc','Choose a leadscrew or rotating disc.');
+   check(['all','40','50','60'].includes(split),'Select a sizing fraction.');
+   const {rpm,alpha,rmin,rmax,edge}=p;
+   for(const v of [rpm,alpha])check(v==null||Number.isFinite(v)&&v>0,'Shaft limits must be positive or blank.');
+   const b=screw?null:p.ramp??matched;
+   if(screw)check(p.stroke==null||Number.isFinite(p.stroke)&&p.stroke>0,'Set positive usable screw travel or leave it blank.');
+   if(!screw){
+     check(Number.isFinite(b)&&b>=0&&b<=.5,'Set each disc ramp to 0–50% of a move.');
+     for(const v of [rmin,rmax,edge])check(v==null||Number.isFinite(v)&&v>=0,'Radius and edge allowances must be non-negative.');
+     check(rmax==null||rmax>0&&(rmin==null||rmin<=rmax),'Check the minimum and maximum pin radii.');
+   }
+   const cv=screw?1.875:pi/(2*(1-b)),ca=screw?10/Math.sqrt(3):accelFactor(b);
+   const W=screw?null:pi/(1-b),A=b?W*pi/(2*b):0;
+   const missing=[];
+   if(rpm==null)missing.push('shaft speed');
+   if(alpha==null&&(b||screw))missing.push('shaft acceleration');
+   if(screw&&p.stroke==null)missing.push('screw travel');
+   if(!screw&&rmin==null)missing.push('inner pin radius');
+   if(!screw&&rmax==null)missing.push('outer pin radius');
+   // T here is the shortest movement in seconds at 60 bpm. Each constraint
+   // retains its dependency on Q, H or their ratio for the inverse search.
+   function constraints({K,A:acc,B,by,mode,s,T,hard,low,high,rateLimits}){
+     if(screw){
+       if(p.stroke!=null)high.push({key:'Screw travel',by,k:p.stroke/K,p:1});
+       if(rpm!=null)high.push({key:'Screw rpm',by,k:rpm*lead/(60*B),p:0});
+       if(alpha!=null)high.push({key:'Screw acceleration',by,k:alpha*lead/(2*pi*acc),p:-1});
+       return;
+     }
+     if(!b&&(mode===1||s!==.5))hard.push('Uniform rotation needs I or III at 50% · '+by);
+     if(rmin!=null)low.push({key:'Pin minimum',by,k:2*rmin/K,p:1});
+     if(rmax!=null)high.push({key:'Pin maximum',by,k:2*rmax/K,p:1});
+     if(rpm!=null)rateLimits.push({h:rpm*2*pi*T/W,why:'Disc rpm · '+by});
+     if(alpha!=null&&A)rateLimits.push({h:60*T*Math.sqrt(alpha/A),why:'Disc acceleration · '+by});
+   }
+   return {kind,split,screw,b,cv,ca,W,A,edge,rpm,alpha,missing,constraints};
+ }
+ function demand(law,e,s){
+   check([.4,.5,.6].includes(s)&&modes.includes(e.mode)&&e.S>0&&e.h>0,'Check movement fraction, route, stroke and rate.');
+   const {S,h}=e,beat=60/h,two=e.mode==='II';
+   const t1=s*beat,t2=two?t1:(1-s)*beat,T=Math.min(t1,t2),hold=two?(1-s)*beat:0;
+   if(!law.screw&&!law.b&&(s!==.5||two))return {s,why:'Uniform rotation cannot give the requested timing'};
+   const v=law.cv*S/T,a=law.ca*S/(T*T),arm=law.screw?lead/(2*pi):S/2;
+   const peak=t=>law.screw?60*law.cv*S/(lead*t):30*law.W/(pi*t);
+   const ci=law.cv*.06*e.Wc/t2,co=law.cv*.06*e.Wc/t1;
+   const ri=e.Wr==null?null:law.cv*.06*e.Wr/t1,ro=e.Wr==null?null:law.cv*.06*e.Wr/t2;
+   return {s,why:'',t1,t2,hold,turns:law.screw?S/lead:.5,radius:law.screw?null:S/2,
+     mean:law.screw?0:h/(two?2:1),forward:peak(t1),back:(law.screw?-1:1)*peak(t2),
+     rpm:peak(T),alpha:law.screw?a*2*pi/lead:law.A/(T*T),v,a,arm,ci,co,ri,ro};
+ }
+ function stats(law,events,split=law.split){
+   const ss=split==='all'?[.4,.5,.6]:[Number(split)/100];
+   const rows=events.flatMap(e=>ss.map(s=>({...e,...demand(law,e,s)})));
+   const ok=rows.filter(r=>!r.why);
+   const worst=k=>ok.reduce((x,y)=>!x||y[k]>x[k]?y:x,null);
+   const min=Math.min(...events.map(e=>e.S)),max=Math.max(...events.map(e=>e.S));
+   return {rows,min,max,peak:worst('rpm'),angular:worst('alpha'),maxV:worst('v'),maxA:worst('a'),
+     inner:law.screw?null:min/2,outer:law.screw?null:max/2,
+     minOD:law.screw||law.edge==null?null:max+2*law.edge};
+ }
+ // Necessary bounds on the two equal ramp fractions for the required rows.
+ // Does not include piston acceleration, stroke, layout or the output load.
+ function window(x,law,events){
+   if(law.screw)return null;
+   const split=law.split==='all'?[.4,.5,.6]:[+law.split/100];
+   let lo=0,hi=.5,by='Half move';
+   const cap=(b,k)=>{if(b<hi){hi=b;by=k;}};
+   for(const e of events)for(const s of split){
+     const ta=s*60/e.h,tr=e.mode==='II'?ta:(1-s)*60/e.h,T=Math.min(ta,tr);
+     if(law.alpha!=null){
+       const c=pi*pi/(2*law.alpha*T*T);
+       if(c>.25+1e-12)return {empty:true,by:'Shaft acceleration'};
+       lo=Math.max(lo,2*c/(1+Math.sqrt(Math.max(0,1-4*c))));
+     }
+     if(law.rpm!=null)cap(1-30/(T*law.rpm),'Shaft rpm');
+     if(x.v!=null)cap(1-pi*e.S/(2*T*x.v),'Piston speed');
+     const k=.03*pi;
+     [k*e.Wc/tr,k*e.Wc/ta,k*e.Wr/ta,k*e.Wr/tr].forEach((v,i)=>{
+       if(v&&x.bounds?.[i]!=null)cap(1-v/x.bounds[i],['CI','CO','RI','RO'][i]);
+     });
+   }
+   return {lo,hi,by,empty:hi<=0||hi<lo-1e-12};
+ }
+ function trial(x,base,law,scope='all',goal='minimum',count=null){
+   const inputs={...x,actuator:law},f=O.frontier(inputs,base,scope),chosen=O.choose(inputs,f,goal,count);
+   const requirements=stats(law,base.events);
+   const designOD=law.screw||law.edge==null||!chosen.point?null:chosen.point.S+2*law.edge;
+   // At fixed H the smallest and largest strokes and every peak considered
+   // here are attained at the admitted flow endpoints. Always include mandatory
+   // duties, including off-grid values and routes outside the coverage scope.
+   let envelope=null;
+   if(chosen.point){
+     const m=B.fitted(inputs,chosen.design,scope,'all').model;
+     const v={min:requirements.min,max:requirements.max,rpm:requirements.peak.rpm,
+       alpha:requirements.angular.alpha,v:requirements.maxV.v,a:requirements.maxA.a};
+     for(const h of C.rates){
+       const row=C.band(m,h);
+       if(!row.count)continue;
+       for(const o of m.motion){
+         v.min=Math.min(v.min,o.K*row.min/h);
+         v.max=Math.max(v.max,o.K*row.max/h);
+         v.v=Math.max(v.v,o.B*row.max);
+         v.a=Math.max(v.a,o.A*row.max*h);
+         if(!law.screw){
+           const T=o.secondsAt60*60/h;
+           v.rpm=Math.max(v.rpm,30*law.W/(pi*T));
+           v.alpha=Math.max(v.alpha,law.A/(T*T));
+         }
+       }
+     }
+     if(law.screw){v.rpm=v.v*60/lead;v.alpha=v.a*2*pi/lead;}
+     envelope=v;
+   }
+   return {inputs,law,base,f,chosen,requirements,envelope,designOD,ramps:window(x,law,base.events)};
+ }
+ function test(t,q,h,mode='all',split='all'){
+   const {inputs,law,chosen}=t;
+   if(!chosen.point)return [];
+   const commandSplit=split==='all'?law.split:split;
+   const events=O.request(inputs,chosen,q,h,mode,commandSplit);
+   return events.map(e=>{
+     const req=stats(law,[e],commandSplit);
+     const forward=Math.max(...req.rows.map(r=>r.forward??0));
+     const back=(law.screw?-1:1)*Math.max(...req.rows.map(r=>Math.abs(r.back??0)));
+     return {...e,forward,back,rows:req.rows.map(r=>({...r,why:e.why||r.why})),peak:req.peak,angular:req.angular};
+   });
+ }
+ return {profile,phase,point,trial,test,demand,stats,lead,matched};
+})();
+if(typeof module==='object'&&module.exports)module.exports=PumpActuator;
+
+/* Study 28. Inputs stay with the current layout. No setpoint is sent to hardware. */
+function PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb}){
+ const A=PumpActuator,O=PumpCapacity;
+ const kinds=['both','screw','disc'],splits=['all','40','50','60'];
+ const names=['screwRpm28','screwAcc28','screwMove28','discRpm28','discAcc28','rmin28','rmax28','edge28','ramp28'];
+ const valid=(k,v)=>typeof v==='string'&&v.length<=380&&(
+   k==='drive28'?kinds.includes(v):k==='timing28'?splits.includes(v):
+   names.includes(k)&&(v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0));
+ const label=k=>k==='screw'?'Leadscrew':'Disc';
+ function controls(y){
+   const entry=(k,t,h='Open')=>field(t,input('env.'+k,y[k]??'',h,'number'));
+   return `<h3>Compare mechanical drives</h3>
+   <div class="twocol">${field('Actuator',select('env.drive28',y.drive28||'both',kinds,
+     ['Compare both','A · Reversing leadscrew','B · Adjustable disc'],'Actuator'))+
+     field('Required move fraction',select('env.timing28',y.timing28||'all',splits,
+     ['All three fractions','40%','50%','60%'],'Sizing timing'))}</div>
+   <details><summary>Actuator settings · shaft limits and pin geometry</summary>
+   <p><b>A · Ooznest TR12×12–2P.</b> Direct coupling, six starts, 2 mm pitch and 12 mm per revolution. The 300 mm stock length does not establish usable carriage travel.</p>
+   <div class="three">${entry('screwMove28','Usable screw stroke (mm)')+entry('screwRpm28','Screw limit (rpm)')+entry('screwAcc28','Screw limit (rad/s²)')}</div>
+   <p><b>B · Adjustable Scotch yoke.</b> The pin stays at one radius for each settled duty. Each half-turn uses two raised-cosine speed ramps. Blank matches the leadscrew peak piston speed. Enter zero for continuous uniform rotation, available in I or III at 50% only.</p>
+   <div class="three">${entry('rmin28','Minimum pin radius (mm)')+entry('rmax28','Maximum pin radius (mm)')+entry('edge28','Pin centre to rim (mm)')+
+   entry('discRpm28','Disc limit (rpm)')+entry('discAcc28','Disc limit (rad/s²)')+entry('ramp28','Each ramp (% of move)','16.2242% · matched peak')}</div>
+   <p>The rim allowance includes the outer pin carriage envelope and edge margin. Check the hub and counterweight separately. Use shaft limits under load. Blank limits stay open.</p></details>
+   <div id="sizing28" aria-live="polite"></div>`;
+ }
+ function clear(){
+   for(const id of ['sizing28','output28']){
+     const elem=document.getElementById(id);if(elem)elem.innerHTML='';
+   }
+ }
+ function run(x,designs,y,save,d){
+   const sizing=document.getElementById('sizing28'),view=document.getElementById('output28');
+   const n=k=>y[k]?.trim()?Number(y[k]):null,choice=y.drive28||'both',split=y.timing28||'all';
+   const goal=y.goal27||'minimum',scope=y.scope27||'all',count=n('count27');
+   const envelopes=[],ramps=[],reports=[],rows=[],details=[],motion=[],bad=[],open=[];
+   const q=n('q25'),h=n('h25'),route=y.mode25||'all',testSplit=y.split25||'all';
+   const raw=[['Study 28',save,d?'Example':'Trial','Kinematic screen only',y.basis24],
+    ['Source','pump.pdf pp. 57, 64–65, 68, 77, 161','TR12×12–2P, direct 12 mm/rev','Concept 01, fixed r per duty'],
+    ['Goal',goal,'Target',count,'Coverage modes',scope,'Required fraction (%)',split,'Actuator',choice],
+    ['Test Q (L/min)',q,'H (bpm)',h,'Route',route,'Test fraction (%)',testSplit],
+    ...names.map(k=>[k,n(k)]),...['rod','t','cc','cr','use','etaC','etaR','travel','floor','v','a','cap','rear','capObs','rearObs','capAxis','rearAxis'].map(k=>[k,x[k]]),
+    ['Units','mm, s, L/min, rpm, rad/s², mm/s, mm/s²','Angles at output shaft','Travel shared, additional screw stroke cap optional'],
+    ['Port limits','CI','CO','RI','RO'],['Peak',...x.bounds]];
+   const records=[],steps=[];
+   const scenario=o=>o.q+' / '+o.h+' · '+o.mode;
+   function record(kind,D,type,row,reason){
+     records.push([kind,D,type,row.q,row.h,row.mode,row.s,row.V,row.S,row.bdc,row.tdc,row.t1,row.t2,row.hold,
+       row.turns,row.radius,row.mean,row.forward,row.back,row.alpha,row.v,row.a,row.arm,row.ci,row.co,row.ri,row.ro,reason||row.why]);
+   }
+   for(const k of choice==='both'?['screw','disc']:[choice]){
+     const name=label(k);
+     try{
+       const law=A.profile(k,{split,stroke:n('screwMove28'),rpm:n(k+'Rpm28'),alpha:n(k+'Acc28'),
+         rmin:n('rmin28'),rmax:n('rmax28'),edge:n('edge28'),ramp:n('ramp28')==null?null:n('ramp28')/100});
+       raw.push([name,'Peak speed factor',law.cv,'Acceleration factor',law.ca,'Ramp fraction',law.b,'Open',...law.missing]);
+       if(law.missing.length)open.push(name+' · '+law.missing.join(', '));
+       for(const b of designs){
+         const t=A.trial(x,b,law,scope,goal,count),{chosen:a,requirements:r,f}=t,p=a.point;
+         const range=law.screw?fmt(r.min/A.lead,3)+'–'+fmt(r.max/A.lead,3)+' rev':fmt(r.inner,3)+'–'+fmt(r.outer,3)+' mm';
+         const worst=r.rows.some(row=>row.why)?null:r.peak;
+         rows.push([fmt(b.D),name,range,fmt(worst?.rpm,1),fmt(worst?r.angular?.alpha:null,1),
+           p?'<b>'+fmt(p.L,3)+'</b>':'—',p?p.n:'—',p?(law.screw?fmt(p.S/A.lead,3)+' rev':fmt(p.S/2,3)+' mm'):'<span class="pill bad">'+eb(a.why)+'</span>']);
+         details.push([fmt(b.D),name,worst?scenario(worst):'—',fmt(worst?r.maxV?.v:null,2),fmt(worst?r.maxA?.a:null,1),
+            fmt(t.designOD,3),fmt(p?.net,2),f.points.at(-1)?.n??'—']);
+         if(t.envelope){
+           const v=t.envelope;
+           envelopes.push([fmt(b.D),name,fmt(v.min,3)+'–'+fmt(v.max,3),
+             fmt(v.rpm,1),fmt(v.alpha,1),fmt(v.v,2),fmt(v.a,1)]);
+           raw.push(['Required rows and covered grid',name,b.D,'Stroke min and max',v.min,v.max,'Peak rpm, rad/s², mm/s, mm/s²',v.rpm,v.alpha,v.v,v.a]);
+         }
+         if(t.ramps){
+           const {lo,hi,by,empty}=t.ramps;
+           const message=empty?'No interval':(lo===0?'Above 0':fmt(lo*100,4))+' to '+fmt(hi*100,4);
+           ramps.push([fmt(b.D),fmt(r.max/r.min,2)+'×',message,by,fmt(law.b*100,4)]);
+           raw.push(['Disc ramp bounds for required rows',b.D,'Lower fraction (zero excluded)',lo,'Upper fraction',hi,'Limit',by,empty?'Empty':'Necessary only']);
+         }
+         reports.push([name,b.D,r.min,r.max,r.inner,r.outer,p?.S,p?.L,p?.n,p?.net,law.screw||!p?null:p.S/2,t.designOD,a.why]);
+         if(b===designs[0]&&k===(choice==='both'?'screw':choice)){
+           const missing=f.missing.concat(y.basis24?.trim()?[]:['Sources']);
+           if(missing.length)open.push('Shared · '+missing.join(', '));
+         }
+         if(save){
+           for(const row of r.rows){
+             const placed=p?O.placement(t.inputs,a,row,String(Math.round(row.s*100))):row;
+             record(name,b.D,'Required',placed,a.why);
+           }
+           for(const z of f.points)steps.push([name,b.D,z.n,z.L,z.S,z.net]);
+         }
+         if(!p)continue;
+         let req;
+         try{req=A.test(t,q,h,route,testSplit);}catch(e){bad.push(e.message);continue;}
+         for(const e of req){
+           const w=e.peak;
+           motion.push([fmt(b.D),name,e.mode,fmt(e.S,3),fmt(e.bdc,3),fmt(e.tdc,3),
+             e.why?'<span class="pill bad">'+eb(e.why)+'</span>':law.screw?fmt(w.turns,3)+' rev':fmt(w.radius,3)+' mm',
+             e.why?'—':fmt(e.forward,1),e.why?'—':fmt(e.back,1),e.why?'—':fmt(w.alpha,1)]);
+           if(save)for(const row of e.rows)record(name,b.D,'Test',row);
+         }
+       }
+     }catch(e){bad.push(name+' · '+e.message);}
+   }
+   const errors=[...new Set(bad)];
+   sizing.innerHTML=(rows.length?table(['ID mm','Actuator','Required range','Peak rpm','rad/s²','L mm','Pairs','Design setting or conflict'],rows):'')+
+     '<p class="fine">Ranges and peaks refer to the required rows only. Each peak may come from a different duty. Ranges are turns per stroke or pin radii. L and the design setting include any extra coverage requested.</p>'+
+     (errors.length?notice(errors.join(' / '),true):'')+
+     (envelopes.length?'<details><summary>Drive requirements for all covered pairs</summary>'+
+      table(['ID mm','Actuator','Stroke range mm','Peak rpm','rad/s²','mm/s','mm/s²'],envelopes)+
+      '<p>Includes the required rows and all grid settings counted above. These are separate peaks. Divide travel by 12 for screw turns or by two for pin radius.</p></details>':'')+
+     '<details><summary>Governing speed case, piston peaks and minimum disc diameter</summary>'+
+     table(['ID mm','Actuator','rpm case Q / H · mode','mm/s','mm/s²','Disc OD mm','Net mL/beat','Max pairs'],details)+
+     '<p>One governing shaft speed case is shown for the required rows. Piston speed and acceleration are separate maxima. OD uses the design radius plus the declared edge allowance on each side. Check inertia, pin reactions, balance and packaging.</p></details>'+
+     (ramps.length?'<details><summary>Disc adjustment range and timing bounds</summary>'+
+      table(['ID mm','Required radius ratio','Possible ramp per end (%)','Upper limit or conflict','Entered ramp (%)'],ramps)+
+      '<p>Ratio is the largest required radius divided by the smallest. Positive ramps must satisfy these shaft speed, shaft acceleration, piston speed and port bounds. Check piston acceleration, travel, packaging and load separately. Zero selects a separate uniform-speed case.</p></details>':'')+
+     notice((d?'Illustration. ':'')+(open.length?'Open limits · '+open.join(' / ')+'. ':'')+'Verify torque, filling, pressure and waveform under load. Mode III requires make-up.');
+   view.innerHTML=motion.length?table(['ID mm','Actuator','Mode','S mm','BDC mm','TDC mm','Setting','Out rpm','Back rpm','rad/s²'],motion)+
+     '<p class="fine">Signed shaft peaks in each direction may occur at different splits. The screw reverses. The disc turns forwards by half a revolution per stroke. Mode II gives two beats per disc revolution, with a hold after each movement. BDC and TDC track the plunger mid-plane from the rod plate.</p>':
+     notice('No test command available. Check sizing and the requested pair above.',true);
+   if(save&&reports.length){
+     raw.push(['Messages',...errors,...open],['Drive','ID','Min required stroke','Max required stroke','Min required radius','Max required radius','Design stroke','L','Pairs','Net mL/beat','Design radius','Disc OD lower bound','Conflict'],
+        ...reports,['Drive','ID','Type','Q','H','Mode','s','mL/beat','S','BDC','TDC','Advance s','Return s','Hold each s','rev/move','Pin r','Mean signed rpm','Out peak rpm','Back peak rpm','Peak rad/s²','Peak mm/s','Peak mm/s²','Max ideal arm mm','CI','CO','RI','RO','Conflict']);
+     csv('Actuators_28_'+save,raw.concat(records,[['Drive','ID','Pairs','Min L','S','Net mL/beat']],steps));
+   }
+ }
+ return {controls,clear,run,valid};
+}
+
 /* Study 27. Keep design targets separate from the independent test request. */
 function PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb}){
  const O=PumpCapacity,C=PumpCombinations;
@@ -11929,14 +12233,14 @@ function PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb}){
     k==='count27'&&v.length<=8&&(v===''||/^\d+$/.test(v)));
  function controls(y){
    return `<h3>Optimise the useful stroke capacity</h3>
-   <p>Keep every sizing row. At each bore choose the shortest cylinder meeting your coverage goal. A pair counts once when it fits every selected mode at all three timing splits.</p>
+   <p>Keep every sizing row. At each bore choose the shortest cylinder meeting your coverage goal. A pair counts once when it fits every selected mode and required timing.</p>
    <div class="three">${field('Goal',select('env.goal27',y.goal27||'minimum',goals,
     ['Required rows only','At least this many pairs','Most pairs, then shortest'],'Capacity goal'))+
     field('Minimum pairs · target only',input('env.count27',y.count27||'','1 to 7191','number')
       .replace('min="0" step="any"','min="1" max="7191" step="1"'))+
     field('Count pairs for',select('env.scope27',y.scope27||'all',modes,
     ['All three modes','I · Single','II · Parallel','III · Transfer'],'Coverage modes'))}</div>
-   <div id="capacity27" aria-live="polite"></div>`;
+   `;
  }
  function clear(){
    for(const id of ['capacity27','motion27']){
@@ -12012,12 +12316,13 @@ function PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb}){
 
 /* Separate multi-duty assumptions from single-duty measured or S08 pulse data. */
 function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
+ const drive28=PumpActuatorView({btn,field,select,input,table,fmt,notice,csv,eb});
  const cap27=PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb});
  const E=PumpEnvelope,P=ValveDuty.ports,letters=['I','II','III','Common'];
  const C=PumpCombinations,modeOptions=['all','I','II','III'],splitOptions=['all','40','50','60'];
  const names=['t26','cap26','rear26','use26','q25','h25','diam24','len24','travel24','floor24','v24','a24','ec24','er24',...P.map(k=>k+'24')];
  const keys=[...names,'mode25','split25','basis24','ids24','cases24','duties26'];
- const valid=(k,v)=>cap27.valid(k,v)||keys.includes(k)&&typeof v==='string'&&v.length<=(['cases24','duties26'].includes(k)?4500:380)&&
+ const valid=(k,v)=>drive28.valid(k,v)||cap27.valid(k,v)||keys.includes(k)&&typeof v==='string'&&v.length<=(['cases24','duties26'].includes(k)?4500:380)&&
     (k!=='mode25'||modeOptions.includes(v))&&(k!=='split25'||splitOptions.includes(v))&&
     (!names.includes(k)||v===''||v.trim()!==''&&Number.isFinite(+v)&&+v>=0);
  const num=v=>v?.trim()?Number(v):null;
@@ -12038,9 +12343,9 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
      const el=input('env.'+k,values[k]??'',t,names.includes(k)?'number':'text');
      return field(t,k==='q25'||k==='h25'?el.replace('step="any"',k==='q25'?'step="0.1"':'step="1"'):el);
    };
-   return `<details id="design24"><summary>Study 27 · Stroke capacity and operating reversals</summary>
+   return `<details id="design24"><summary>Study 28 · Leadscrew and rotating disc</summary>
    <div class="row"><b>${d?'Editable example · illustrative inputs':'Trial bores · no length lock'}</b><span class="push"></span>
-   ${btn('demo24',d?'Return to my inputs':'Try worked example',d)+btn('export27','Capacity · CSV')}</div>
+   ${btn('demo24',d?'Return to my inputs':'Try worked example',d)+btn('export28','Actuators · CSV')}</div>
    <p>Use a candidate bore for each valve layout. The sizing rows set the minimum travel. Add capacity for more combinations below. ${d?'These example duties and dimensions are editable. Returning discards example edits.':'The first row starts from the viewer. Add compatible duties under the same delivery assumptions.'}</p>
    <div class="twocol"><div>
    ${field('Sizing rows · L/min, bpm, optional mode',`<textarea rows="3" maxlength="4500" data-vkey="env.duties26">${eb(values.duties26)}</textarea>`)}
@@ -12051,16 +12356,22 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
    <details><summary>Delivery ratios, drive and installed valve limits</summary>
    <p>${d?'Study 14 example. Valve and drive limits are hypothetical.':'The current Faceplates record supplies both layouts. Sizing overrides stay here.'} Use values valid for the cases and IDs compared. Separate different loads into their own trials. Blank limits stay open.</p>
    ${entry('basis24','Load cases, geometry revisions and source of shared limits')}
-   <div class="three">${entry('ec24','Cap ratio (0–1)')+entry('er24','Rear ratio (0–1)')+entry('travel24','Drive travel (mm)')}</div>
+   <div class="three">${entry('ec24','Cap ratio (0–1)')+entry('er24','Rear ratio (0–1)')+entry('travel24','Shared travel (mm)')}</div>
    <div class="four">${P.map(k=>entry(k+'24',k+' (L/min)')).join('')}</div>
    <div class="three">${entry('floor24','Smallest sweep (mm)')+entry('v24','Speed limit (mm/s)')+entry('a24','Accel. limit (mm/s²)')}</div></details>
    ${cap27.controls(values)}
+   ${drive28.controls(values)}
    <h3>Test a pair on the calculated barrels</h3>
    <p>Changing this request leaves each calculated length unchanged. Use the sizing rows above to change the design target. Top cards describe the viewer’s single case.</p>
    <div class="four">${entry('q25','Flow (L/min)')+entry('h25','Heart rate (bpm)')+
     field('Operating mode',select('env.mode25',values.mode25,modeOptions,['All three','I · Single','II · Parallel','III · Transfer'],'Operating mode'))+
-    field('Move fraction',select('env.split25',values.split25,splitOptions,['All three','40%','50%','60%'],'Move fraction'))}</div>
-   <div id="motion27" aria-live="polite"></div>
+    field('Move fraction',select('env.split25',values.split25,splitOptions,['Design splits','40%','50%','60%'],'Move fraction'))}</div>
+   <div id="output28" aria-live="polite"></div>
+   <details><summary>Study 27 · Reference capacity with quintic piston motion</summary>
+   <div class="row">${btn('export27','Capacity · CSV')}</div>
+   <p>Reference uses all three sizing splits without the Study 28 shaft or pin limits. The default test split here is all three.</p>
+   <div id="capacity27" aria-live="polite"></div>
+   <div id="motion27" aria-live="polite"></div></details>
    <details><summary>Study 26 · Minimum length for the required duties only</summary>
    <div class="row">${btn('export26','Sizing · CSV')}</div>
    <p>The original length calculation and test below use only the sizing rows. Additional coverage from Study 27 is excluded.</p>
@@ -12078,7 +12389,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
    <p>Check signed flow, phase, intended reversal and pressure at the chosen circuit planes. Review alternating beat volume in II and provide make-up in III. Retain a separate allowance for uncertainty, tolerances and load. No result sets eligibility.</p>
    </details>`;
  }
- function sizeBarrels(x,y,save,d,save27){
+ function sizeBarrels(x,y,save,d,save27,save28){
    const target=document.getElementById('results26'),derived=document.getElementById('derived26');
    const B=PumpBarrel;
    try{
@@ -12109,6 +12420,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ['ID','Mode','Q L/min','H bpm','Net mL/beat','Cap mL','Rear mL','III geometric make-up mL','Stroke'],
        ...designs.flatMap(o=>o.events.map(e=>[o.D,e.mode,e.q,e.h,e.V,e.Wc,e.Wr,e.mode==='III'?e.deficit:null,e.S]))];
      if(lengthKnown){
+       drive28.run(trial,designs,y,save28,d);
        cap27.run(trial,designs,y,save27,d);
        map(trial,y,null,d,designs,save?output:null);
      }else document.getElementById('capacity27').innerHTML=notice('Enter the plunger thickness, both gaps and utilisation to calculate capacity. Study 26 below shows the available stroke calculations.');
@@ -12154,7 +12466,8 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ...models.flatMap(m=>C.rates.map(H=>{const r=C.band(m,H);return [m.D,H,r.lo,r.hi,r.min,r.max,r.count,r.lower,r.upper,r.reason];}))]);
    }catch(e){if(output)output.push(['Map unavailable',e.message]);target.innerHTML=notice(eb(e.message),true);}
  }
- function refresh(a,f,d,save,save25=null,save26=null,save27=null){
+ function refresh(a,f,d,save,save25=null,save26=null,save27=null,save28=null){
+   drive28.clear();
    cap27.clear();
    const target=document.getElementById('results24');if(!target)return;
    const target25=document.getElementById('results25');
@@ -12168,8 +12481,9 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
      const x={...base,bores,rod:num(y.diam24),L:num(y.len24),travel:num(y.travel24),
        bounds:P.map(k=>num(y[k+'24'])),etaC:num(y.ec24),etaR:num(y.er24),v:num(y.v24),a:num(y.a24),floor:num(y.floor24)};
      if(!d)for(const k of ['t','cc','cr','ic','ir','use'])x[k]=num(f[k]);
-     sizeBarrels(x,y,save26,d,save27);
+     sizeBarrels(x,y,save26,d,save27,save28);
      if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target26.innerHTML;
+     if(!document.getElementById('sizing28').innerHTML)document.getElementById('sizing28').innerHTML=document.getElementById('capacity27').innerHTML;
      map(x,y,save25,d);
      x.cases=(y.cases24||'').split(/\r?\n/).filter(r=>r.trim()).map(row=>{
        const parts=row.split(/[,\t]/).map(num);
@@ -12203,7 +12517,7 @@ function PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select}){
        ['Common multiplier',opt?.factor,'At ID mm',opt?.lo,opt?.hi],header,...rows,
        ['ID mm','Min mm','Max mm','v mm/s','a mm/s²','Cap N/kPa','CI L/min','CO L/min','RI L/min','RO L/min','II alternating fraction','III max make-up mL','Travel-only max mL/beat'],
        ...r.trials.map(o=>[o.D,o.min,o.max,o.v,o.a,o.area,...o.peaks,o.alt,o.makeup,o.volumeMax])]);
-   }catch(e){target.innerHTML=notice(eb(e.message),true);if(!target25.innerHTML)target25.innerHTML=target.innerHTML;if(!target26.innerHTML)target26.innerHTML=target.innerHTML;if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target.innerHTML;}
+   }catch(e){target.innerHTML=notice(eb(e.message),true);if(!document.getElementById('sizing28').innerHTML)document.getElementById('sizing28').innerHTML=target.innerHTML;if(!target25.innerHTML)target25.innerHTML=target.innerHTML;if(!target26.innerHTML)target26.innerHTML=target.innerHTML;if(!document.getElementById('capacity27').innerHTML)document.getElementById('capacity27').innerHTML=target.innerHTML;}
  }
  return {demo,valid,panel,refresh,probes:lines(E.probes)};
 }
@@ -13176,6 +13490,7 @@ const ValveWorkspace = (() => {
        if(rows.length>4500||rows.split('\n').length>120){tell('Too many rows to append.');return;}
        box.value=rows;edit(box);return;
     }
+    if(cmd==='export28'){env24.refresh(state,envRecord(),!!demo24,null,null,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export27'){env24.refresh(state,envRecord(),!!demo24,null,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export26'){env24.refresh(state,envRecord(),!!demo24,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export25'){env24.refresh(state,envRecord(),!!demo24,null,demo24?'Example':slots[slot]);return;}

@@ -1,14 +1,63 @@
 # V2 piston pump · visual prototype handler
 
-**Study 27 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 28 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
 
+## Leadscrew and rotating disc · Study 28
+
+**Keep one hydraulic requirement and compare two mechanical drives.** Under **Valves → Port duty → Study 28 → Try worked example**, choose both drives or isolate one. Hydraulic Modes I, II and III remain independent of that choice. The assembly, the single-case cards and Study 13 retain their original leadscrew model. This comparison calculates steady repeating commands only.
+
+1. Keep the flow and beat rate paired. Enter candidate IDs, rod OD, plunger and end gaps as in Study 27. Use *Shared travel* for any common physical limit. Delete the example 32 mm if it does not apply. Put an additional screw-only constraint in *Usable screw stroke*. Leave unverified limits blank.
+2. Choose the coverage mode, objective and required timing. Every sizing row retains its specified hydraulic route. The optional grid counts one pair when all selected routes and required timing fractions fit. The sizing objective is solved separately for each actuator and bore. The required volume and travel at any one duty are the same for either drive.
+3. In *Actuator settings*, enter the measured limits at each output shaft, pin centre range and radial edge allowance where available. The latter includes the outer pin carriage envelope and rim material. A blank disc ramp uses the peak-matched calculation below. Enter 0 to test uniform rotation. For that comparison choose only I or III in both the sizing rows and coverage scope, and 50% as the required timing.
+4. Inspect the two sets of extrema. The first table reports the **required rows only**. The expandable table includes all eligible pairs counted on the selected barrel, including stress settings. These are separate maxima at potentially different conditions. A count is not a qualification result.
+5. Test a pair to see commanded reversals, pin radius or screw turns and signed shaft speeds. When several splits are selected the two directional maxima may occur on different splits. **Actuators · CSV** gives individual fractions, motion times, port peaks and stroke thresholds. A conflict suppresses commands. Quantities retained beside a conflict are theoretical demands. **Download study** retains custom settings. The worked example is temporary.
+
+### Common motion requirement
+
+See [pump.pdf](../derivation/pump.pdf) pp. 2, 15–22, 57, 64–65, 68, 77 and 161. Study 27 supplies the net delivery area and the centred positions BDC and TDC. Use S = TDC − BDC in mm. With beat duration P = 60/H in seconds and selected move fraction s, advance takes sP. Return takes (1 − s)P in I and III. In II both moves take sP with a hold of (1 − s)P after each. One complete mechanical cycle spans two beats in II. Move time T below always excludes the hold.
+
+### A · Direct leadscrew
+
+Decision 16 and F2.169–170 give the Ooznest TR12×12–2P screw LS-TR12-12-2P-CTS and flanged brass nut LSRFN-TR12-12-2P-B. Nominal diameter 12 mm, six starts, pitch 2 mm, lead l = 12 mm/rev, coupling 1:1. The revised 300 mm stock is separate from usable travel. Establish the latter from the actual nut, support, fixture and end-stop stack. Leave motor speed limits open pending evidence at load.
+
+With normalised time u from 0 to 1, the piston completes the fraction 10u³ − 15u⁴ + 6u⁵ of a move. Turns per move are ±S/l. Peak speed magnitude is 60 × 1.875 S/(lT) rpm. Peak shaft acceleration is (2π/l)(10/√3) S/T² rad/s². The shaft reverses for return. At fixed delivery ratios, bore and split, doubling H at the same Q halves turns and move duration, so peak rpm stays constant.
+
+### B · Adjustable Scotch yoke
+
+The project concept sheet *PEAR One Way Drives*, p. 1, Concept 01, and *PEAR Drive Speed*, §2, give a pin moving in a transverse slot. *PEAR Eccentric Feasibility*, first input cell, proposed 4–25 mm for an earlier trial. No radius limit is imposed by default. A finite connecting rod would change the waveform and requires the separate Concept 02 model.
+
+Set the pin radius r = S/2 between operating conditions. For disc angle θ measured from BDC, the plunger mid-plane is z = L/2 − r cos θ. Each move advances the disc by π radians. Its cycle mean is H rpm for I and III or H/2 rpm for II. Uniform rotation fits equal non-dwelling half-turns only. Holding the piston stationary at fixed radius requires stopping the disc during each dwell. A motor or transmission has yet to be selected for the disc.
+
+**Proposed speed law for timed movement.** Use a raised-cosine speed ramp over fraction b of each end of a move with 0 < b ≤ 0.5. During the first ramp, ω/ωpeak = [1 − cos(πu/b)]/2. Coast at full speed, then mirror the ramp. Integrating the speed gives π radians with ωpeak = π/[(1 − b)T]. Peak disc speed is 30/[(1 − b)T] rpm and peak angular acceleration is π²/[2b(1 − b)T²] rad/s². A smaller b reduces peak rpm but raises the required angular acceleration. Zero selects a separate constant-speed model.
+
+The peak piston speed is cv S/T where cv = π/[2(1 − b)]. The default b = 1 − 4π/15 ≈ 0.162242 matches the existing 1.875 speed factor. Peak geometric port demands use the corresponding cv times mean flow during each move. Matching this peak does not reproduce the waveform. Forcing an exact quintic piston displacement through the cosine relation would give an unbounded disc acceleration at the ends of the move. The code maximises r(cos θ ω² + sin θ α) over the initial ramp, checks the coast entry and uses symmetry for the remaining motion. At the default setting the piston acceleration factor is approximately 7.91742 compared with 5.77350 for the screw.
+
+**Ramp bounds.** For each mandatory move, a shaft speed limit n gives b ≤ 1 − 30/(nT). A positive acceleration limit α requires b(1 − b) ≥ π²/(2αT²). Piston speed and all active port limits impose further upper bounds through cv. Intersect these bounds over the specified duties. This interval is necessary only. Check the selected fraction separately for piston acceleration, radius, packaging, pressure and load. The disc output diameter must be at least 2(rmax + edge allowance) using the outermost design pin centre. This lower bound omits the envelope of any larger hub, counterweight, motor or guard.
+
+### What the example reveals
+
+With Study 27 inputs, the 80 mm ID and 8 mm rod give 58.152 mm inner length and 27.992 mm design stroke for the three mandatory pairs. In Mode II the pin must span 1.111–13.996 mm. The ratio of required settings is 140/(2,000/180) = 12.6 at fixed effective area. A 4–25 mm adjustment gives only 6.25. Changing bore alone cannot make that proposed range cover both ends. Across all three hydraulic modes the smallest required radius is 1.105 mm. Check access to the centre, radial setting accuracy, the support and balance before choosing this concept.
+
+| Mode II, 40% move | S (mm) | Screw rev/move | Screw peak rpm magnitude | Pin r (mm) | Disc peak rpm |
+|---|---:|---:|---:|---:|---:|
+| 7 L/min, 50 bpm | 27.992 | 2.333 | 546.7 | 13.996 | 74.6 |
+| 5 L/min, 70 bpm | 14.282 | 1.190 | 390.5 | 7.141 | 104.4 |
+| 5 L/min, 120 bpm | 8.331 | 0.694 | 390.5 | 4.165 | 179.0 |
+| 2 L/min, 180 bpm | 2.222 | 0.185 | 156.2 | 1.111 | 268.6 |
+
+For the same axial force F in N, the ideal signed torque contribution is F l/(2π × 1,000) N m at the screw and F r sin θ/1,000 N m at the disc. The CSV reports the largest absolute lever arm in mm. At 5/70 the arms are 1.910 and 7.141 mm. Zero arm at either dead centre does not remove bearing and pin reactions. Add the actual shaft inertia, friction, guide loads, adjustment mechanism, motor and transmission losses at coincident states before drawing conclusions on torque or power.
+
+**Verification and next decision.** Run `node valves/actuator28.test.cjs`. The tests check integrated turns, derivatives, radius limits, speed signs and independent counts on the grid. Run `python3 valves/actuator_report.py OUTPUT_DIR` with NumPy and Matplotlib for independent plot data. Both drives need encoder position, signed flow and pressure measurement at common planes under repeatable loading. In particular check the screw reversal error and the disc inner radius, locks, inertia and dwell. The required adjustment rate between settings remains open. No simulation, actuator procurement or design freeze follows from these calculations.
+
 ## Stroke capacity and operating reversals · Study 27
 
-**Which pairs must the pump deliver, and how much extra travel buys useful flexibility?** Use **Valves → Port duty → Study 27 → Try worked example**. Switch back to enter your own cases. Only the trial settings persist in a saved study. The separate live test defaults to the viewer settings for a new trial.
+Expand **Study 27** for the earlier reference calculation with quintic piston motion and all three sizing fractions. The additional actuator limits apply only to the Study 28 results.
+
+**Which pairs must the pump deliver, and how much extra travel buys useful flexibility?** Use **Valves → Port duty → Study 28 → Try worked example**. Switch back to enter your own cases. Only the trial settings persist in a saved study. The separate live test defaults to the viewer settings for a new trial.
 
 1. Use a working bore D compatible with the installed valves, rod, seal and plunger. Compare several IDs with the same physical rod diameter d where appropriate. Any change in plunger thickness, required gaps, moving parts or load assumptions calls for a separate comparison.
 2. Enter the mandatory combinations as paired values of Q in L/min and H in beats/min. Optionally specify I, II or III on a row. A blank mode requires all three. Include the minimum controllable stroke, drive travel, speed, acceleration and installed port flow limits where known. A blank limit remains open.
@@ -54,7 +103,7 @@ Run `node valves/capacity27.test.cjs` to test the calculation. Run `python3 valv
 
 **Vary the working bore. Calculate the required length for each candidate.** The control order follows [the project derivation, pp. 3, 9 and 15–22](../derivation/pump.pdf), [Decisions 03–07 and the CAD boundary](../DOCKET.md) and [the reference sizing module](../sizing.py). No production dimensions, control settings or physiological load combinations are selected here.
 
-1. Open **Valves → Port duty → Study 27** and expand **Study 26** for the baseline results. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
+1. Open **Valves → Port duty → Study 28** and expand **Study 26** for the baseline results. Enter candidate working IDs in mm and the physical rod OD for this comparison. The bore must eventually accommodate both valve layouts, port access and the plunger assembly. Check those interfaces for each build. Keep the physical valve passage separate from cylinder ID.
 2. List the compatible **sizing duties**, one row for each paired mean pump flow in L/min and heart rate in beats/min. Append I, II or III for a specific route. Omit the route to test all three at that pair. Never combine an independent maximum flow with a minimum rate automatically. A 7 L/min, 40 bpm request is optional. Keep 7 L/min at 180 bpm as the separate high-rate stress check from p. 84.
 3. Supply the assembled plunger thickness and total minimum gaps at the cap and rod ends in mm. Include wet-side protrusions once. The defaults use Faceplates data if available, adding each gap and its intrusion. Enter the travel utilisation limit to calculate the length with reserve. Ratios and end geometry must apply throughout the comparison. Run separate trials when assembly details, fluid, load or measured efficiencies differ. Record their references.
 4. **Test a pair** changes the requested settings on the already sized barrels. It never resizes them. Different mode and timing selections in this check change the map only. The outer viewer has its own case and cards. **Sizing · CSV** exports input conditions, one length per ID, stroke and volume balances, and the range at every whole rate for the selected mode and timing scope. **Download study** saves custom inputs. The worked example is isolated.
@@ -100,7 +149,7 @@ python3 valves/build.py --check
 
 **Vary heart rate and mean flow independently within a reported range.** A request for 7 L/min at 40 bpm remains an optional travel comparison. A design that cannot reach that point can still cover the rest of the agreed duties. Retain 7 L/min at 180 bpm as a separate acceleration and loaded stress check. This clarification supersedes treating every exploratory row as compulsory for bore selection.
 
-Open **Valves → Port duty → Study 27** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
+Open **Valves → Port duty → Study 28** and expand **Study 25** for the supplied-length comparison. Choose **Try worked example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
 
 - Which flow settings are within the entered limits at this rate?
 - Which whole rates permit the requested flow, and which permit every flow from 2 to 7 L/min?
@@ -143,7 +192,7 @@ python3 valves/build.py --check
 
 ## Physiological duty and inverse sizing · Study 24
 
-**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 27 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
+**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 28 → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try worked example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
 
 ### What to agree
 

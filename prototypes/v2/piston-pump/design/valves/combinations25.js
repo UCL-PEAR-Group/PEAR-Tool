@@ -13,6 +13,7 @@ const PumpCombinations=(()=>{
  function setup(x,mode='all',split='all'){
    check(['all','I','II','III'].includes(mode),'Choose a mode or the common range.');
    check(['all','40','50','60'].includes(split),'Choose a movement fraction or all three.');
+   if(split==='all'&&x.actuator)split=x.actuator.split;
    const ms=mode==='all'?[0,1,2]:[modes.indexOf(mode)],ss=split==='all'?splits:[+split/100];
    // Independent of every individual probe row, including any incomplete or failed one.
    const z=E.prepare({...x,cases:ss.map(s=>({q:1,h:60,s}))});
@@ -27,27 +28,32 @@ const PumpCombinations=(()=>{
    for(const [v,k] of z.fixed)if(D<v)hard.push(k+' requires '+v.toFixed(3)+' mm');
    // At Q=1 and H=60, rescale the forward coefficients to S=K Q/H, v=B Q,
    // a=A Q H and port demand=P Q. Each inequality is valid pointwise.
-   const low=[],high=[],motion=[];
+   const low=[],high=[],motion=[],rateLimits=[];
+   const law=z.x.actuator;
+   const cv=law?.cv??1.875,ca=law?.ca??(10/Math.sqrt(3));
    for(const mode of ms)for(const s of ss){
      const event=U.demand({mode,q:1,h:60,s,D,b:d/D,etaC:c,etaR:e});
      const T=Math.min(...event.rows.filter(Boolean).map(o=>o.ms))/1000;
-     const K=event.travel*60,B=1.875*event.travel/T,A=10*event.travel/(Math.sqrt(3)*T*T*60);
+     const K=event.travel*60,B=cv*event.travel/T,A=ca*event.travel/(T*T*60);
      check([K,A,B].every(n=>Number.isFinite(n)&&n>0),'Check working dimensions and delivery ratios.');
      const by=modes[mode]+' · '+Math.round(100*s)+'%';
-     motion.push({K,A,B,by});
+     motion.push({K,A,B,by,...(law?{secondsAt60:T}:{})});
+     if(law)law.constraints({K,A,B,by,mode,s,T,hard,low,high,rateLimits});
      if(l.floor>0)low.push({k:l.floor/K,p:1,key:'Control floor',by});
      if(l.stroke>0)high.push({k:l.stroke/K,p:1,key:'Travel',by});
      if(l.v>0)high.push({k:l.v/B,p:0,key:'Speed',by});
      if(l.a>0)high.push({k:l.a/A,p:-1,key:'Acceleration',by});
      event.rows.forEach((v,i)=>{
-       if(v&&bounds[i]!=null)high.push({k:bounds[i]/v.peak,p:0,key:U.ports[i],by});
+       if(v&&bounds[i]!=null)high.push({k:bounds[i]/(v.peak*(cv/1.875)),p:0,key:U.ports[i],by});
      });
    }
-   return {D,hard,low,high,motion,missing:config.missing};
+   const limit=rateLimits.sort((a,b)=>a.h-b.h)[0];
+   return {D,hard,low,high,motion,missing:config.missing,...(limit?{limit}:{})};
  }
  function band(m,h){
    check(Number.isInteger(h)&&h>=40&&h<=180,'Use a whole heart rate between 40 and 180 bpm.');
    if(m.hard.length)return {h,count:0,reason:m.hard[0]};
+   if(m.limit&&h>m.limit.h+1e-10)return {h,count:0,reason:m.limit.why};
    let lo=2,hi=7,lower='2 L/min target',upper='7 L/min target';
    for(const t of m.low)if(t.k*h>lo){lo=t.k*h;lower=t.key+' · '+t.by;}
    for(const t of m.high){
@@ -63,7 +69,7 @@ const PumpCombinations=(()=>{
    if(m.hard.length)return null;
    // All Q from qmin to qmax fit when the low end clears the floor
    // and the high end clears all upper constraints.
-   let lo=40,hi=180;
+   let lo=40,hi=Math.min(180,m.limit?.h??180);
    for(const t of m.low)hi=Math.min(hi,qmin/t.k);
    for(const t of m.high){
      if(t.p===1)lo=Math.max(lo,qmax/t.k);

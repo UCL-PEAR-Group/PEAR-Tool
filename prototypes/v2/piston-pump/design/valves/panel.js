@@ -966,6 +966,7 @@ const ValveWorkspace = (() => {
        if(rows.length>4500||rows.split('\n').length>120){tell('Too many rows to append.');return;}
        box.value=rows;edit(box);return;
     }
+    if(cmd==='export28'){env24.refresh(state,envRecord(),!!demo24,null,null,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export27'){env24.refresh(state,envRecord(),!!demo24,null,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export26'){env24.refresh(state,envRecord(),!!demo24,null,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export25'){env24.refresh(state,envRecord(),!!demo24,null,demo24?'Example':slots[slot]);return;}

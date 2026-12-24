@@ -14,6 +14,7 @@ const PumpCapacity=(()=>{
  const worstK=m=>Math.max(...m.motion.map(v=>v.K));
  function reason(m,q,h){
    if(m.hard.length)return m.hard[0];
+   if(m.limit&&h>m.limit.h+eps)return m.limit.why;
    for(const t of m.low)if(q+eps<t.k*h)return t.key+' · '+t.by;
    for(const t of m.high)if(q>t.k*h**t.p+eps)return t.key+' · '+t.by;
    return '';

@@ -6,14 +6,14 @@ function PumpCapacityView({btn,field,select,input,table,fmt,notice,csv,eb}){
     k==='count27'&&v.length<=8&&(v===''||/^\d+$/.test(v)));
  function controls(y){
    return `<h3>Optimise the useful stroke capacity</h3>
-   <p>Keep every sizing row. At each bore choose the shortest cylinder meeting your coverage goal. A pair counts once when it fits every selected mode at all three timing splits.</p>
+   <p>Keep every sizing row. At each bore choose the shortest cylinder meeting your coverage goal. A pair counts once when it fits every selected mode and required timing.</p>
    <div class="three">${field('Goal',select('env.goal27',y.goal27||'minimum',goals,
     ['Required rows only','At least this many pairs','Most pairs, then shortest'],'Capacity goal'))+
     field('Minimum pairs · target only',input('env.count27',y.count27||'','1 to 7191','number')
       .replace('min="0" step="any"','min="1" max="7191" step="1"'))+
     field('Count pairs for',select('env.scope27',y.scope27||'all',modes,
     ['All three modes','I · Single','II · Parallel','III · Transfer'],'Coverage modes'))}</div>
-   <div id="capacity27" aria-live="polite"></div>`;
+   `;
  }
  function clear(){
    for(const id of ['capacity27','motion27']){
