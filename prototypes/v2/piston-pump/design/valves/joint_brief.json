@@ -25,8 +25,8 @@
   ],
   [
     "Tightening torque",
-    "Both faces across all load cases, preload changes, joint limits, calibrated torque to tension range and tool error.",
-    "Common per-bolt range and candidate setting (N·m), if feasible.",
+    "Compare assembly with each service case. Supply K bounds, torque basis and uncertainty.",
+    "Controlling case, torque bounds (N·m) and limiting error for each bolt group.",
     "",
     "",
     ""

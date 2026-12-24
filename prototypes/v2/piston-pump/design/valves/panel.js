@@ -954,7 +954,7 @@ const ValveWorkspace = (() => {
     const cmd=el.dataset.v;const n=Number(cmd.match(/\d+$/)?.[0]);message='';
     if(cmd==='brief15'&&!demo15){
        const byFace=face=>work.joints.find(r=>r.key===trialKey()&&r.face===face)||{};
-       joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'));return;
+       joint15.designBrief(slots[slot],byFace('cap'),byFace('rear'),fitRecord());return;
     }
     if(/^lane15_[012]$/.test(cmd)&&!demo15){
        const target=[[3],[4],[6]][n];
@@ -1182,6 +1182,10 @@ const ValveWorkspace = (() => {
     edit(el);
     if(el.tagName==='SELECT'){
        renderPanel(true);
+       if(el.dataset.vkey==='joint.method21'){
+         const spec=host.querySelector('[data-joint-group="6"]');
+         if(spec)spec.open=true;
+       }
        if(el.dataset.vkey==='joint.path20'){
          const spec=host.querySelector('[data-joint-group="3"]');
          if(spec)spec.open=true;

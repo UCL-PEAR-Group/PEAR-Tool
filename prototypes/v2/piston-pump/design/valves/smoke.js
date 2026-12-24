@@ -295,6 +295,17 @@
     await restore({...doc15,jointFace:'left'});check(text().includes('Study unchanged'),'Reject other face');
     check(field('joint.sealBasis').value==='Supply reference R','Seal reference restored');
     press('brief15');check(file.includes('Bolt C')&&file.includes('Trial ring R')&&file.includes('Cap drawing')&&file.includes('Rear drawing')&&!file.includes('Constructed')&&file.trim().split('\n').length===4,'Brief export');
+    // Study 21. Only the active torque method enters the screen and exports.
+    press('lane15_2');set('joint.method21','dial');
+    check(panel.querySelector('[data-joint-group="6"]').open&&!field('joint.err'),'Total torque basis');
+    set('joint.dialErr21',.04);set('joint.runLo21',.01);set('joint.runHi21',.05);
+    set('joint.basis21','Synthetic local evidence');set('joint.close21',300);
+    press('save');const doc21=JSON.parse(file);await restore(doc21);
+    check(field('joint.runLo21').value==='0.01'&&get8('torque21').includes('Open'),'Torque evidence restored');
+    set('joint.method21','net');check(field('joint.err')&&!field('joint.runLo21'),'Hide inactive calibration');
+    press('brief15');check(file.includes('Synthetic local evidence')&&!file.includes('Min running torque'),'No stale calibration');
+    press('export15');check(file.includes('Study 21')&&!file.includes('Min running torque'),'Torque export');
+    await restore(doc15);press('rear15');
     // Study 20. No supplier data. The shared-tie check must not mix loads or builds.
     press('lane15_0');set('joint.path20','blind');check(panel.querySelector('[data-joint-group="3"]').open,'Hardware panel stays open');
     for(const [k,v] of Object.entries({grip:16,thread:14,engage:7,tip20:1,entry20:.5,female20:8,stop20:11,d:5,pitch:.8}))set('joint.'+k,v);
