@@ -102,6 +102,14 @@
     press('row');check(file.includes('M07')&&name.includes('C24_L24'),'Assembly transfer');
     press('page2');check(text().includes('33.11'),'Mode II cap demand');
     press('demo24');
+    const results25=()=>panel.querySelector('#results25').textContent;
+    check(results25().includes('48–180')&&results25().includes('7143'),'Independent combination map');
+    set('env.q25',5);set('env.h25',70);check(results25().includes('71.43'),'Net volume at new pair');
+    set('env.mode25','I');set('env.split25','50');check(results25().includes('Within limits entered'),'Mode and timing change');
+    press('export25');check(name.includes('Combinations_25')&&file.includes('Continuous lower bound')&&file.includes('"80","180"'),'Map CSV');
+    const oldRows25=field('env.cases24').value;
+    set('env.cases24','invalid');check(results25().includes('71.43'),'No dependency on old cases');
+    set('env.cases24',oldRows25);
     const results24=()=>panel.querySelector('#results24').textContent;
     check(results24().includes('86.866 – 96.775')&&results24().includes('0.0830%'),'Inverse duty limits');
     set('env.len24',62.61);check(results24().includes('83.636'),'Axial sensitivity');
@@ -110,8 +118,10 @@
     press('demo24');check(!field('env.diam24').value,'Example edits isolated');
     set('env.diam24',8);set('env.ids24','76,90');press('probes24');
     check(field('env.cases24').value.includes('7, 40, 0.4')&&results24().includes('27.617'),'Custom duty rows');
+    set('env.travel24',32);set('env.h25',65);set('env.q25',4.5);set('env.mode25','III');set('env.split25','60');
     press('save');const study24=JSON.parse(file);
     set('env.diam24',10);await restore(study24);
+    check(field('env.mode25').value==='III'&&field('env.split25').value==='60'&&results25().includes('69.23'),'Map round-trip');
     check(field('env.diam24').value==='8'&&results24().includes('27.617'),'Inverse design restore');
     set('trace','Test only');set('datum.0.0',0);set('datum.0.1',2);set('datum.0.2',1);
     check(text().includes('-33.11')&&text().includes('-1.00'),'Signed margins and measured zeros');

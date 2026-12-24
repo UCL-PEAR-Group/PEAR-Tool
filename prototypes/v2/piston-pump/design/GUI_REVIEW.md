@@ -1,14 +1,59 @@
 # V2 piston pump · visual prototype handler
 
-**Study 24 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
+**Study 25 · 24 December 2026** · [Issue 2](https://github.com/UCL-PEAR-Group/PEAR-Tool/issues/2) · [Viewer](PEAR_GUI_Review.html) · [Jupyter](PEAR_GUI_Review.ipynb) · [Specifications](valves/specifications.json) · [Design docket](../DOCKET.md) · [Earlier matrix](../VALVE_MATRIX.md)
 
 Download the HTML using the raw-file download on GitHub. Open it locally and select **Valves**. Appending `#valves` to the local file URL opens that view directly. The notebook can open it too. WebGL is optional. Follow source links in the standalone viewer if your notebook restricts pop-ups. The section, cycle, assembly and spreadsheet remain available. No controller is connected.
 
 **Save before closing.** Use **Valves → Download study** for the four configurations, pressure records, signed traces, waveforms, drive loads, faceplate and joint records, hydraulic checks, offers, tasks and current pump settings. **Open study** replaces the local draft on confirmation. **Spreadsheet → Save case** stores only the pump settings as before. Keep raw test data outside both files. Do not commit private supplier or operator data to this branch.
 
+## Adjustable flow and heart rate · Study 25
+
+**Vary heart rate and mean flow independently within a reported range.** A request for 7 L/min at 40 bpm remains an optional travel comparison. A design that cannot reach that point can still cover the rest of the agreed duties. Retain 7 L/min at 180 bpm as a separate acceleration and loaded stress check. This clarification supersedes treating every exploratory row as compulsory for bore selection.
+
+Open **Valves → Port duty → Study 25**. Choose **Try Study 14 example** to explore trial bores without changing saved inputs. Set the flow, pulse rate, operating mode and move fraction. The two control inputs in Study 25 are independent of the viewer cards. They are stored with the current build and viewer case for custom trials. The table answers three questions for each ID.
+
+- Which flow settings are within the entered limits at this rate?
+- Which whole rates permit the requested flow, and which permit every flow from 2 to 7 L/min?
+- If the requested point falls outside a limit, which check should be revisited first?
+
+The move fractions are 40%, 50% and 60%. **All three** takes the intersection across the respective choices. Both faceplate layouts remain in place in the single-mode views. Study 24 is now nested below the map for testing several specifically required duties together. Its input rows have no effect on the map. **Combinations · CSV** retains assumptions, limits, requested-pair sweeps and a row for every whole rate and ID. Missing values remain open. The control increments are the existing viewer settings in PEAR_GUI_Review.html, not measured accuracy. The 7,191 pairs are a descriptive count of 141 whole rates times 51 flow settings. The count carries no physiological weighting, probability, acceptance or design-matrix score.
+
+### Analytical construction
+
+At fixed working bore, rod OD, mode, movement fraction and delivery ratios, let Q denote net mean L/min and H denote beats/min. Period is 60/H seconds and mean net volume is 1000Q/H mL per beat. Changing H at fixed Q requires changing the commanded sweep, including the two-beat volume balance in parallel operation. See [the existing duty model](valves/duty.js) and Study 24 for the displacement equations.
+
+[The range solver](valves/combinations25.js) evaluates the forward model once at Q = 1 L/min and H = 60 bpm for normalisation only. For that reference let S₁ be the one-way travel in mm, v₁ and a₁ the peak speed and acceleration in mm/s and mm/s², and pᵢ the peak flow in L/min at active port i. At any rate the demand per unit of mean flow is S₁ × 60/H for travel, v₁ for speed, a₁ × H/60 for acceleration and pᵢ for port flow. This scaling assumes the same quintic shape and timing fractions and constant delivery ratios. It makes the rate dependence explicit.
+
+- The lower edge is the greater of 2 L/min and the smallest controllable sweep divided by the travel per unit flow.
+- The upper edge is the least of 7 L/min and each available ceiling divided by the corresponding demand per unit flow. Port capacities must be supported across the entire installed pulse, flow and rate region. A conflict in fixed geometry removes every pair.
+- Invert those inequalities to give an interval of rates at a specified flow. For a full 2–7 L/min band, evaluate the control floor at 2 and the upper constraints at 7. Round inwards to 0.1 L/min and 1 bpm only after intersection. Unrounded flow bounds remain in the CSV.
+
+### What matters for CAD
+
+The Study 14 illustration keeps the 8 mm rod, 29.655 mm of usable stroke, ideal delivery and hypothetical cap/rod bounds of 33/32.7 L/min. The table gives maximum flow commands under those limits. Each lower edge is 2 L/min because minimum controllable travel is unknown. Speed, acceleration and matched pressure capability also remain open.
+
+| Actual ID | At 40 bpm | At 45 bpm | At 50 bpm | Full range of 2–7 L/min | Settings inside entered limits |
+|---|---:|---:|---:|---|---:|
+| 76 mm | 5.3 | 6.0 | 6.6 | 53–180 bpm | 7,074 |
+| 80 mm | 5.9 | 6.6 | 7.0 | 48–180 bpm | 7,143 |
+| 84 mm | 6.5 | 7.0 | 7.0 | 43–180 bpm | 7,181 |
+| 87 mm | 7.0 | 7.0 | 7.0 | 40–180 bpm | 7,191 |
+
+Holding the other example parameters fixed, changing both delivery ratios to 0.99 limits the 80 mm example to 6.9 L/min at 70 bpm. A separate 3 mm minimum controllable sweep changes its lowest setting at 180 bpm to 2.8 L/min. Those are sensitivity trials. A smaller bore can ease fine stroke control while reducing low-rate, high-flow capability.
+
+For a candidate full range starting at 50 bpm, 7 L/min demands 140 mL/beat. At 180 bpm, 2 L/min demands 11.11 mL/beat. With ideal delivery the 80 mm example needs 2.21–27.99 mm usable sweeps across those duties. The 50 bpm threshold is an illustrative design choice. Carry the measured delivery, valve bounds, commanded stroke and period into matched circuit tests. Pressure, signed waveforms, reversal, make-up in III and beat alternation in II remain independent checks. See PDS_Pump.pdf pp. 1 and 5, [Decision 18](../derivation/extremes-check.md) and Study 24.
+
+Run the commands below from this folder to verify both lookup directions against all 7,191 commands for ten combinations of limits and to recreate the Matplotlib plot and source table.
+
+```sh
+node valves/combinations25.test.cjs
+python3 valves/combinations_report.py /tmp/pear-combinations
+python3 valves/build.py --check
+```
+
 ## Physiological duty and inverse sizing · Study 24
 
-**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try Study 14 example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
+**Choose the required flow–rate pairs before freezing the working bore.** Under **Valves → Port duty → Study 25 → Study 24**, enter rows of mean flow Q in L/min, heart rate H in beats/min and movement fraction s. Include each required timing. Use **Try Study 14 example** to change assumptions in isolation. Return to your inputs to save a custom case with **Download study**. **Envelope · CSV** includes source notes, openings, shared bounds and unrounded trial values. The top cards still describe the current single duty.
 
 ### What to agree
 

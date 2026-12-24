@@ -555,7 +555,7 @@ const ValveWorkspace = (() => {
  const jointRecord=()=>work.joints.find(r=>r.key===trialKey()&&r.face===face15);
  const jointUpdate=(save=null)=>jointPage().refresh(jointRecord()||{},demo15,face15,save,fitRecord(),
    work.joints.find(r=>r.key===trialKey()&&r.face!==face15)||{});
- const env24=PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv});
+ const env24=PumpEnvelopeView({eb,btn,field,input,table,fmt,notice,csv,select});
  let demo24=null;
  const envRecord=()=>demo24||fitRecord()||{};
  const envUpdate=(save=null)=>env24.refresh(state,envRecord(),!!demo24,save);
@@ -966,6 +966,7 @@ const ValveWorkspace = (() => {
        if(rows.length>4500||rows.split('\n').length>120){tell('Too many rows to append.');return;}
        box.value=rows;edit(box);return;
     }
+    if(cmd==='export25'){env24.refresh(state,envRecord(),!!demo24,null,demo24?'Example':slots[slot]);return;}
     if(cmd==='export24'){envUpdate(demo24?'Example':slots[slot]);return;}
     if(cmd==='plan22'&&seatView&&!demo15){
        const key=trialKey(),byFace=id=>work.joints.find(r=>r.key===key&&r.face===id)||{};
@@ -1214,6 +1215,7 @@ const ValveWorkspace = (() => {
     if(!el.dataset.vkey)return;
     edit(el);
     if(el.tagName==='SELECT'){
+       if(el.dataset.vkey.startsWith('env.'))return;
        renderPanel(true);
        if(el.dataset.vkey==='joint.control22'){
          const box=host.querySelector('#prep22');if(box)box.open=true;
