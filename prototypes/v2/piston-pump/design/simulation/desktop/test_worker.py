@@ -94,8 +94,16 @@ class DesktopJobs(unittest.TestCase):
         snapshot.write_bytes(self.original + b" ")
         self.job("run", snapshot, "Snapshot changed")
 
+    def test_replaced_symlink(self):
+        opened, _ = self.job("open", self.source)
+        snapshot = opened/"input.json"
         snapshot.unlink()
-        snapshot.symlink_to(self.source)
+        try:
+            snapshot.symlink_to(self.source)
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest("Windows user lacks permission to create symbolic links")
+            raise
         self.job("run", snapshot, "Snapshot changed")
 
     def test_advisories(self):

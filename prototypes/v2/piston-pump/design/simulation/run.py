@@ -15,6 +15,12 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 BIN = HERE / "build"
 PROGRAMS = ("motion", "elastic", "pipe")
+
+
+def binary(name):
+    return BIN / (name + (".exe" if sys.platform == "win32" else ""))
+
+
 FIELDS = ("bore_mm rod_mm plunger_mm cap_gap_mm rod_gap_mm utilisation design_stroke_mm "
           "length_mm stroke_mm flow_L_min rate_bpm move_fraction disc_ramp").split()
 
@@ -69,7 +75,7 @@ def git(*args):
 
 
 def command(c, n):
-    return [str(BIN/"motion"), c["drive"], c["mode"],
+    return [str(binary("motion")), c["drive"], c["mode"],
             *(str(c[k]/1000) for k in ("bore_mm", "rod_mm", "stroke_mm", "length_mm")),
             *(str(c[k]) for k in ("flow_L_min", "rate_bpm", "move_fraction", "disc_ramp")), str(n)]
 
@@ -122,10 +128,10 @@ def execute(path, folder, features=None, n=1000):
     shortest = move if c["mode"] == "II" else min(move, 1-move)
     if c["disc_ramp"]:
         require(n*shortest*c["disc_ramp"] >= 20, "Increase --intervals to resolve the disc ramp")
-    require(all((BIN/k).is_file() for k in PROGRAMS), "Run make in the simulation directory first")
+    require(all(binary(k).is_file() for k in PROGRAMS), "Build the C++ programs with pear.py setup first")
     for name in PROGRAMS:
-        require((BIN/name).stat().st_mtime_ns >= max((HERE/x).stat().st_mtime_ns
-                for x in ("Makefile", name+".cpp")), "Rebuild the C++ programs with make")
+        require(binary(name).stat().st_mtime_ns >= max((HERE/x).stat().st_mtime_ns
+                for x in ("Makefile", name+".cpp")), "Rebuild with pear.py build")
     folder.mkdir(parents=True, exist_ok=False)
     (folder/"case.json").write_bytes(raw)
     state = git("status", "--porcelain")
@@ -133,9 +139,9 @@ def execute(path, folder, features=None, n=1000):
     meta = dict(schema="PEAR-run-1", created_utc=datetime.now(timezone.utc).isoformat(),
                 revision=git("rev-parse", "HEAD"), dirty=None if state is None else bool(state),
                 platform=platform.platform(), python=sys.version.split()[0],
-                compiler=compiler.read_text().strip() if compiler.exists() else "unrecorded",
+                compiler=compiler.read_text(encoding="utf-8", errors="replace").strip() if compiler.exists() else "unrecorded",
                 packages={k:version(k) for k in ["numpy","matplotlib"]},
-                binary_sha256={k:digest(BIN/k) for k in PROGRAMS},
+                binary_sha256={k:digest(binary(k)) for k in PROGRAMS},
                 source_sha256={p.name:digest(p) for p in HERE.iterdir()
                                if p.suffix in (".py", ".cpp") or p.name=="Makefile"},
                 scope="Prescribed motion and ideal displacement. Independent synthetic verification cases.",
@@ -148,7 +154,7 @@ def execute(path, folder, features=None, n=1000):
     meta["peak_acceleration_relative_change"] = abs(coarse[key]/fine[key]-1)
     require(meta["peak_acceleration_relative_change"] < .005, "Increase --intervals for peak acceleration")
     for name in ("elastic", "pipe"):
-        rows = capture([str(BIN/name)], folder/(name+".csv"))
+        rows = capture([str(binary(name))], folder/(name+".csv"))
         meta["benchmarks"][name] = {k:float(rows[k][-1]) for k in rows.dtype.names}
     if features is not None:
         import cad
@@ -159,7 +165,7 @@ def execute(path, folder, features=None, n=1000):
         meta["cad"] = cad.build(c, read_json(data), folder/"cad")
     from plots import report
     report(folder, c)
-    meta["files_sha256"] = {str(p.relative_to(folder)):digest(p)
+    meta["files_sha256"] = {p.relative_to(folder).as_posix():digest(p)
                              for p in sorted(folder.rglob("*")) if p.is_file()}
     # Write the completion record last. A partial folder never becomes a completed run.
     (folder/"manifest.json").write_text(json.dumps(meta, indent=2, allow_nan=False)+"\n")
@@ -169,7 +175,7 @@ def execute(path, folder, features=None, n=1000):
 def verify(folder):
     m = read_json((folder/"manifest.json").read_bytes())
     require(m["schema"] == "PEAR-run-1", "Unknown run type")
-    files = {str(p.relative_to(folder)):digest(p) for p in folder.rglob("*")
+    files = {p.relative_to(folder).as_posix():digest(p) for p in folder.rglob("*")
              if p.is_file() and p != folder/"manifest.json"}
     require(files == m["files_sha256"], "Changed, missing or additional run files")
     c = read_json((folder/"case.json").read_bytes())

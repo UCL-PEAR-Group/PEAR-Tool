@@ -28,7 +28,7 @@ for (const mode of ['I','II','III']) {
     const row = {...e,...actuator.demand(actuator.profile(drive,{ramp:b}),e,s),b};
     const p = run([drive,mode,bore/1000,x.rod/1000,e.S/1000,L/1000,e.q,e.h,s,b,N]);
     assert.equal(p.status,0,p.stderr);
-    const [header,...lines] = p.stdout.trim().split('\n');
+    const [header,...lines] = p.stdout.trim().split(/\r?\n/);
     assert.equal(header,columns);
     assert.equal(lines.length,(two?2:1)*N+1);
     lines.forEach((line,k)=>{
