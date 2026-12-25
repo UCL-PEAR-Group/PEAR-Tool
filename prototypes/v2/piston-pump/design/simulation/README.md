@@ -2,9 +2,11 @@
 
 Use the existing handler for design decisions. Each run takes one immutable motion case and, optionally, a separate set of CAD features. A successful run establishes numerical consistency of a prescribed command. It cannot establish actual delivery or motor, valve, pressure, seal or stress capability. [Equation map, solver choices and verification plan](ARCHITECTURE.md).
 
+For the optional Qt 6 Quick/QML feasibility preview, see the [desktop plan](desktop/PLAN.md) and [launch instructions](desktop/README.md). The command-line workflow below runs independently of Qt.
+
 ## Local development
 
-Keep work on `prototype/2-v2-pump-handler`. On Ubuntu, use Git, GNU Make, a C++20 compiler with floating-point `from_chars`, a current Node.js LTS and Python 3.12 with venv. The C++ programs depend only on the standard library. The tested build used GCC 14.2, Node 24.24, Python 3.12, NumPy 2.3.5 and Matplotlib 3.10.8 on Debian 13. Ubuntu execution and a fresh environment install remain to be checked. These are direct package pins. Keep this environment separate from the earlier notebooks.
+Keep work on `prototype/2-v2-pump-handler`. On Ubuntu, use Git, GNU Make, a C++20 compiler with floating-point `from_chars`, a current Node.js LTS and Python 3.12 with venv. The C++ programs depend only on the standard library. The tested build used GCC 14.2, Node 24.24, Python 3.12, NumPy 2.3.5 and Matplotlib 3.10.8 on Debian 13. The numerical pins were also installed in a fresh Python 3.12 environment on Debian 13. A fresh CAD install and Ubuntu execution remain to be checked. These are direct package pins. Keep this environment separate from the earlier notebooks.
 
 From the repository root, use
 
@@ -51,7 +53,7 @@ A failed run may leave partial files. Only use folders with a completed and veri
 
 ## External tools
 
-The external fixtures have separate commands. Use a new folder outside the repository for each. In a terminal with the chosen packages installed, inspect the paths first. Load the OpenFOAM environment before launching VS Code if using its task.
+The external fixtures have separate commands. Use a new folder outside the repository for each. Confirm the target Ubuntu release before choosing packages. The first command reports executables on PATH. Check the solver and mesher paths configured in FreeCAD separately. Load the OpenFOAM environment before launching VS Code if using its task.
 
 ```bash
 python3 -B external.py
@@ -62,10 +64,9 @@ python3 -B external.py foam "$HOME/PEAR-results/pipe-001"
 
 These commands copy only the fixture inputs and save their hashes and solver logs. They check for output files. The corresponding verification notes define the numerical checks to perform on the real results before automating further processing. There are no inferred external results in the plots.
 
-
-- **FEA.** Use [PrePoMax 3.0.0](https://prepomax.fs.um.si/downloads/) for the interactive model. Confirm mm, N, s, tonne and MPa before import. Review each solid, datum and interface after importing STEP. Save the native .pmx and export the full model to a CalculiX .inp deck. On Ubuntu 24.04 the packaged [calculix-ccx](https://packages.ubuntu.com/noble/calculix-ccx) is 2.21-1. Keep one recorded solver build for comparisons. Try the [unit patch](ccx/patch.md) first. Read .dat for numbers and .frd in PrePoMax for fields. Keep the legacy APDL parameter files separate even though both have the suffix .inp.
+- **FEA.** Evaluate [FreeCAD FEM with Gmsh](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/FEM_Install.md) first on Linux. Run the [unit patch](ccx/patch.md) with standalone CalculiX, then check the imported fields against the numerical results. Use [CalculiX GraphiX (CGX)](https://www.calculix.de/) as a fallback. Record tool versions and keep the same solver build for comparisons.
+- **STEP review.** Check all five solids, the rear datum and interfaces in mm. Use N and MPa for static analysis, adding s and tonnes for dynamics. Save the native .FCStd file and [export the solver deck](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/FEM_SolverCalculixCxxtools.md) outside the verified run. Keep legacy APDL files separate despite the shared .inp suffix.
 - **CFD.** Select [OpenFOAM Foundation 14](https://openfoam.org/download/14-ubuntu/) for the first Ubuntu runs. Follow that release's setup, load its environment and record `foamVersion` and the installed package revision. Check the path to `blockMesh`, `checkMesh` and `foamRun` before running the [pipe check](foam/README.md). Use ParaView for field inspection. Record the solver version and raw log with every case.
-- **Desktop split.** The [PrePoMax 3.0 manual, pp. 3 and 9–10](https://prepomax.fs.um.si/wp-content/uploads/2026/11/PrePoMax-v3.0.0-manual.pdf) describes Windows as its native platform. Use a Windows desktop or VM for reliable interactive review. Treat Wine as a separate compatibility test. Share job files with Ubuntu. Neither Windows nor PrePoMax is a runtime dependency of the C++ motion code.
 
 The production external solvers have not been run here. The fixture checks and acceptance targets in this directory are numerical verification aids only.
 
