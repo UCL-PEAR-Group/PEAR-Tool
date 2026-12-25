@@ -4,6 +4,14 @@ import math
 import run
 
 
+def coarse_intervals(case):
+    """Keep the reference grid where possible, subject to the existing CLI limits."""
+    for n in range(1000, 50001, 10):
+        if run.ramp_resolved(case, n):
+            return n
+    raise ValueError("Increase the disc ramp. It cannot be resolved at 50,000 intervals per beat.")
+
+
 def propose(parent, mode, flow, bpm, fraction):
     """Return a validated copy and its preview. Never resize an installed barrel."""
     stroke = 0.0
@@ -22,6 +30,7 @@ def propose(parent, mode, flow, bpm, fraction):
                     f"Required stroke {stroke:.3f} mm exceeds the design stroke of {limit:.3f} mm.")
         case["stroke_mm"] = stroke
         run.validate(case)
+        coarse_intervals(case)
     except (ArithmeticError, ValueError) as exc:
         return None, dict(error=str(exc), stroke_mm=stroke if math.isfinite(stroke) else 0.0)
     return case, dict(error="", stroke_mm=stroke)

@@ -12,7 +12,7 @@ Canvas {
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onPaint: {
-        if (!available || !hardware || width < 300 || height < 120) return
+        if (!available || !hardware || !(hardware.length_mm > 0) || width < 300 || height < 120) return
         const ctx = getContext("2d")
         ctx.reset()
         ctx.font = "12px sans-serif"

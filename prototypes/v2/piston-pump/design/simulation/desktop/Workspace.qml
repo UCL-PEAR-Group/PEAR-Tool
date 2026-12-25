@@ -8,6 +8,12 @@ RowLayout {
     required property var studio
     required property var record
     required property int view
+    readonly property var design: studio.design
+    readonly property var draft: design.state
+    readonly property bool editing: view>=3
+    readonly property bool playing: !!controls.item && (controls.item as Playback).playing
+    property int groupIndex: 0
+    property int quick: draft.error ? 0 : 1
     readonly property var c: record["case"]
     readonly property var fine: record.fine || null
     readonly property var point: studio.cursor
@@ -15,7 +21,15 @@ RowLayout {
     readonly property var phases: record.chart ? record.chart.phases : []
     spacing: small ? 12 : 16
 
+    Editor {
+        visible: page.editing
+        Layout.preferredWidth: Math.min(364, Math.max(335,page.width*.26))
+        Layout.fillHeight: true
+        design: page.design; groupIndex: page.groupIndex
+        onPick: index => page.groupIndex=index
+    }
     Inspector {
+        visible: !page.editing
         Layout.preferredWidth: Math.min(326,Math.max(290,page.width*0.225))
         Layout.fillHeight: true
         studio: page.studio; record: page.record
@@ -25,9 +39,37 @@ RowLayout {
         Layout.fillWidth: true; Layout.fillHeight: true
         spacing: page.small ? 10 : 14
         Label {
-            Layout.fillWidth: true; visible: text.length > 0
-            color: "#894115"; text: page.record.advisory; wrapMode: Text.Wrap
+            Layout.fillWidth: true; visible: text.length > 0 && !page.draft.dirty
+            color: "#894115"; wrapMode: Text.Wrap
+            text: [page.record.advisory, page.editing && page.record.default_features && page.record.action==="open"
+                   ? "Motion case only. CAD features start from the project defaults." : "",
+                   !page.fine && page.record.planned_n>1000 ? "Disc ramp requires "+page.record.planned_n+
+                   " coarse intervals per beat." : ""].filter(Boolean).join(" ")
             font.weight: Font.Medium; font.pixelSize: 13
+        }
+        Rectangle {
+            visible: page.editing && (page.draft.dirty || !!page.draft.error || page.draft.issue)
+            Layout.fillWidth: true; implicitHeight: notice.implicitHeight+16
+            color: "#FFF3E2"; radius: 6
+            Label {
+                id: notice
+                x: 14; width: parent.width-28; anchors.verticalCenter: parent.verticalCenter
+                color: "#7D4512"; font.pixelSize: 13; wrapMode: Text.Wrap; textFormat: Text.PlainText
+                text: page.draft.error || (page.draft.issue ? page.draft.message :
+                    (page.draft.incoming ? "Workbook edits received. " : "Draft preview. ")+
+                    "Apply to create a new case. Previous results stay on disk.")
+            }
+        }
+        Sheet {
+            visible: page.view===4
+            design: page.design
+            Layout.fillWidth: true; Layout.fillHeight: true
+            onSelected: group => page.groupIndex=["Cylinder","Plunger","Plates","Duty"].indexOf(group)
+        }
+        Assembly {
+            visible: page.view===3
+            studio: page.studio; record: page.record; moving: page.playing
+            Layout.fillWidth: true; Layout.fillHeight: true
         }
         Rectangle {
             visible: page.view===0
@@ -42,8 +84,11 @@ RowLayout {
                 anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
                 height: page.small ? 42 : 50; anchors.leftMargin: 18; anchors.rightMargin: 18
                 spacing: 12
-                Label {
-                    text: "Cylinder section"; color: "white"; font.pixelSize: 18; font.weight: Font.DemiBold
+                Choices {
+                    objectName: "quick"
+                    options: ["Axial","+ Cutaway","+ Solid"]
+                    current: page.quick; onChosen: index => page.quick=index
+                    implicitHeight: 31; Layout.preferredWidth: 263
                 }
                 Rectangle {
                     implicitWidth: phaseLabel.implicitWidth+20; implicitHeight: 25; radius: 5
@@ -55,7 +100,7 @@ RowLayout {
                 }
                 Item { Layout.fillWidth: true }
                 Label {
-                    text: page.fine ? "Position   "+page.point.z.toFixed(3)+" mm" : "Axial schematic"
+                    text: page.fine ? "Position   "+page.point.z.toFixed(3)+" mm" : (page.quick ? "3D preview" : "Axial schematic")
                     color: page.fine ? "#FFD191" : "#B6C9D3"; font.weight: Font.Medium; font.pixelSize: 14
                 }
                 Rectangle { visible: !!page.fine; width: 1; height: 15; color: "#486778" }
@@ -65,9 +110,21 @@ RowLayout {
                     color: "#91EFE2"; font.weight: Font.Medium; font.pixelSize: 14
                 }
             }
+            SolidView {
+                id: companion
+                objectName: "cycleSolid"
+                visible: page.quick!==0
+                anchors.top: bar.bottom; anchors.bottom: stats.top
+                anchors.right: parent.right; anchors.rightMargin: 1
+                width: visible ? Math.min(parent.width*.37, Math.max(228,height*1.65)) : 0
+                draft: page.draft
+                position: page.fine ? page.point.z : page.c.length_mm/2
+                mode: page.quick===1 ? 1 : 0; moving: page.playing
+            }
             Section {
                 id: section
-                anchors.left: parent.left; anchors.right: parent.right
+                objectName: "cycleSection"
+                anchors.left: parent.left; anchors.right: companion.left
                 anchors.top: bar.bottom; anchors.bottom: stats.top
                 anchors.leftMargin: 1; anchors.rightMargin: 1
                 hardware: page.c; fine: page.fine; position: page.fine ? page.point.z : 0
@@ -98,14 +155,14 @@ RowLayout {
         }
         Loader {
             id: controls
-            active: !!page.fine; visible: active && page.view!==2
+            active: !!page.fine; visible: active && page.view!==2 && page.view!==4 && !page.draft.dirty
             Layout.fillWidth: true; Layout.preferredHeight: page.small ? 58 : 66
             sourceComponent: Playback {
                 studio: page.studio; record: page.record; phases: page.phases; point: page.point
             }
         }
         Loader {
-            active: !!page.fine; visible: active && page.view!==2
+            active: !!page.fine; visible: active && page.view<2
             Layout.fillHeight: true; Layout.fillWidth: true
             Layout.preferredHeight: 335; Layout.minimumHeight: 212
             sourceComponent: Trace {
@@ -118,8 +175,26 @@ RowLayout {
             Layout.fillHeight: true; Layout.fillWidth: true
             sourceComponent: Results { record: page.record }
         }
+        RowLayout {
+            visible: page.view===3
+            Layout.fillWidth: true; spacing: 10
+            Label {
+                Layout.fillWidth: true; wrapMode: Text.Wrap
+                color: "#405E71"; font.pixelSize: 12
+                text: page.design.cadAvailable ? "Illustrative features   ·   STEP exports the five solids at BDC." :
+                    "3D preview available. Enable STEP export with pear.py setup --cad."
+            }
+            SmallButton {
+                visible: !!page.record.has_cad && !page.draft.dirty
+                text: "CAD folder ↗"; onClicked: Qt.openUrlExternally(page.record.runUrl+"/cad")
+            }
+            SmallButton {
+                objectName: "exportCad"; text: "Run + STEP"; enabled: page.design.cadAvailable && !page.draft.dirty && !page.draft.error
+                onClicked: page.studio.calculateCad()
+            }
+        }
         Rectangle {
-            visible: !page.fine
+            visible: !page.fine && page.view===0
             Layout.fillHeight: true; Layout.fillWidth: true; Layout.minimumHeight: 201; Layout.preferredHeight: 260
             radius: 10; color: "white"; border.color: "#D4E1E7"
             Column {

@@ -127,7 +127,8 @@ class DesktopController(unittest.TestCase):
                              stroke_mm=preview["stroke_mm"]))
             self.assertIn("replenishment", ui.record["advisory"])
             job = json.loads((ui.job/"job.json").read_bytes())
-            self.assertEqual(job["parent_snapshot"], dict(path=str(parent), sha256=digest))
+            self.assertEqual(job["parent_snapshot"], dict(path=str(parent), sha256=digest,
+                             features_sha256=run.digest(parent.parent/"features.json")))
             derived = (ui.job/"input.json").read_bytes()
             self.assertEqual((ui.job/"duty.json").read_bytes(), derived)
             ui.calculate()

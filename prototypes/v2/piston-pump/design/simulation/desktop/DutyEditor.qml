@@ -98,7 +98,7 @@ Dialog {
             Label {
                 id: message; anchors.centerIn: parent; width: parent.width-24; wrapMode: Text.Wrap
                 font.weight: Font.Medium; font.pixelSize: 14; color: parent.problem ? "#953E1B" : "#00685E"
-                text: dlg.failed ? "Reopen the case and check the requested duty." : dlg.check.error ||
+                text: dlg.failed ? (dlg.studio.design.state.message || "Reopen the case and check the requested duty.") : dlg.check.error ||
                     "Required stroke   "+dlg.check.stroke_mm.toFixed(3)+" mm     /     Design   "+dlg.hardware.design_stroke_mm.toFixed(3)+" mm"
             }
         }
@@ -107,7 +107,7 @@ Dialog {
             Button { text: "Cancel"; flat: true; onClicked: dlg.close() }
             Button {
                 id: apply
-                objectName: "applyDuty"; text: "Apply as new case"
+                objectName: "applyDuty"; text: dlg.studio.design.state.linked ? "Apply and sync" : "Apply as new case"
                 enabled: !dlg.check.error && !dlg.failed
                 implicitWidth: 159; implicitHeight: 38
                 background: Rectangle { radius: 6; color: apply.enabled ? apply.hovered ? "#005D56" : "#00766B" : "#8BA5AA" }

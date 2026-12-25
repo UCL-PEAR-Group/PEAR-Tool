@@ -14,10 +14,13 @@ from math import isclose, isfinite, pi
 from pathlib import Path
 
 
-def build(case, features, folder: Path):
-    """Export pump.step and five display meshes to an existing empty folder."""
-    if not folder.is_dir() or any(folder.iterdir()):
-        raise ValueError("CAD needs an existing empty output directory")
+FEATURE_KEYS = ("wall_mm", "plate_mm", "port_diameter_mm", "port_offset_mm",
+                "shaft_radial_clearance_mm", "plunger_radial_clearance_mm",
+                "groove_width_mm", "groove_depth_mm", "groove_pitch_mm", "rod_overhang_mm")
+
+
+def dimensions(case, features):
+    """Check CAD inputs and return the assembly dimensions without importing CadQuery."""
     if not isinstance(case, dict) or case.get("mode") not in ("I", "II", "III"):
         raise ValueError("Choose hydraulic mode I, II or III")
 
@@ -34,11 +37,8 @@ def build(case, features, folder: Path):
     D, d, L, S, t, cap_gap, rear_gap, design = read(case, (
         "bore_mm", "rod_mm", "length_mm", "stroke_mm", "plunger_mm",
         "cap_gap_mm", "rod_gap_mm", "design_stroke_mm"))
-    keys = ("wall_mm", "plate_mm", "port_diameter_mm", "port_offset_mm",
-            "shaft_radial_clearance_mm", "plunger_radial_clearance_mm",
-            "groove_width_mm", "groove_depth_mm", "groove_pitch_mm", "rod_overhang_mm")
-    wall, plate, port, offset, shaft_clear, slide_clear, width, depth, pitch, tail = read(features, keys)
-    if set(features) != set(keys):
+    wall, plate, port, offset, shaft_clear, slide_clear, width, depth, pitch, tail = read(features, FEATURE_KEYS)
+    if set(features) != set(FEATURE_KEYS):
         raise ValueError("Unexpected CAD features. Check the parameter names")
     bore, shaft, hole = D / 2, d / 2, port / 2
     outer, gland, piston = bore + wall, shaft + shaft_clear, bore - slide_clear
@@ -52,8 +52,29 @@ def build(case, features, folder: Path):
     if not (piston - depth > shaft and width < pitch and pitch + width < t):
         raise ValueError("Check the rod core, groove depth, inter-groove land and edge lands")
     bdc = (L - S) / 2
+    result = {
+        "bdc_mm": bdc, "tdc_mm": bdc + S, "minimum_end_gap_mm": gap,
+        "rod_length_mm": (L + travel - t) / 2 + plate + tail,
+        "barrel_od_mm": 2 * outer, "plunger_od_mm": 2 * piston,
+    }
+    if not all(isfinite(v) for v in result.values()):
+        raise ValueError("Assembly dimensions exceed the numerical range")
+    return result
+
+
+def build(case, features, folder: Path):
+    """Export pump.step and five display meshes to an existing empty folder."""
+    if not folder.is_dir() or any(folder.iterdir()):
+        raise ValueError("CAD needs an existing empty output directory")
+    dims = dimensions(case, features)
+    bore, shaft = case["bore_mm"] / 2, case["rod_mm"] / 2
+    L, t = case["length_mm"], case["plunger_mm"]
+    outer, piston = dims["barrel_od_mm"] / 2, dims["plunger_od_mm"] / 2
+    plate, hole, offset = features["plate_mm"], features["port_diameter_mm"] / 2, features["port_offset_mm"]
+    gland = shaft + features["shaft_radial_clearance_mm"]
+    width, depth, pitch = features["groove_width_mm"], features["groove_depth_mm"], features["groove_pitch_mm"]
+    bdc, rod_length = dims["bdc_mm"], dims["rod_length_mm"]
     back = bdc - t / 2
-    rod_length = (L + travel - t) / 2 + plate + tail
     rod_z = back - rod_length
 
     import cadquery as cq
@@ -130,9 +151,7 @@ def build(case, features, folder: Path):
                               relative=False) or path.stat().st_size <= 84:
             raise ValueError(f"Could not export mesh for {name}")
     return {
-        "step_solids": len(solids), "bdc_mm": bdc, "tdc_mm": bdc + S,
-        "minimum_end_gap_mm": gap, "rod_length_mm": rod_length,
-        "barrel_od_mm": 2 * outer, "plunger_od_mm": 2 * piston,
+        "step_solids": len(solids), **dims,
         "rear_vents": 2 if case["mode"] == "I" else 0,
         "step_volume_mm3": sum(shape.Volume() for shape in solids),
         **{f"{name}_volume_mm3": part.Volume() for name, part in parts.items()},

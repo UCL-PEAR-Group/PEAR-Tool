@@ -6,8 +6,9 @@ from pathlib import Path
 import subprocess
 import sys
 
+import cad
 import run
-from .duty import plan
+from .duty import coarse_intervals, plan
 
 
 def advisory(case):
@@ -25,7 +26,8 @@ def advisory(case):
     return " ".join(notes)
 
 
-def process(action, source, job, expected_hash=None):
+def process(action, source, job, expected_hash=None, features_path=None,
+            expected_features=None, export_cad=False):
     if action == "run":
         run.require(source.name == "input.json" and not source.is_symlink(),
                     "Snapshot changed. Reopen the case")
@@ -34,7 +36,7 @@ def process(action, source, job, expected_hash=None):
     run.require(not any((p/"manifest.json").exists() for p in (job, *job.parents)),
                 "Keep desktop output outside completed runs")
     run.require(not any((job/name).exists() for name in ("input.json", "result.json", "run",
-                                                        "trace.npy", "chart.png")),
+                                                        "trace.npy", "chart.png", "features.json")),
                 "Use a fresh desktop job directory")
 
     if action == "verify":
@@ -55,15 +57,59 @@ def process(action, source, job, expected_hash=None):
     result = dict(case=case, case_hash=case_hash, advisory=advisory(case), plan=plan(case),
                   geometry=dict(available_mm=free-cc-cr, centred_mm=free-2*max(cc, cr)))
 
+    # The motion contract stays unchanged. Independent geometry travels with it.
+    if action == "verify":
+        manifest = run.verify(folder)
+        if "features.json" in manifest["files_sha256"]:
+            features_path = folder/"features.json"
+    elif action == "run":
+        features_path = source.parent/"features.json"
+    elif features_path is None and source.name in ("input.json", "duty.json"):
+        # Reopening a desktop snapshot also restores its checked feature set.
+        metadata = source.parent/"result.json"
+        if metadata.is_file() and not metadata.is_symlink():
+            opened = run.read_json(metadata.read_bytes())
+            if isinstance(opened, dict) and "features_hash" in opened:
+                run.require(opened.get("case_hash") == case_hash, "Snapshot changed. Reopen the case")
+                features_path = source.parent/"features.json"
+                expected_features = opened["features_hash"]
+    location = features_path or run.HERE/"features.json"
+    run.require(not location.is_symlink(), "Reopen the original geometry file")
+    dimensions = location.read_bytes()
+    feature_hash = hashlib.sha256(dimensions).hexdigest()
+    if expected_features:
+        run.require(feature_hash == expected_features, "Geometry changed. Reopen the case")
+    features = run.read_json(dimensions)
+    run.require(isinstance(features, dict) and set(features) == set(cad.FEATURE_KEYS),
+                "Unexpected geometry inputs")
+    result.update(features=features, features_hash=feature_hash,
+                  default_features=features_path is None)
+    if action == "verify" and result["default_features"]:
+        result["advisory"] = (result["advisory"]+" This run has no recorded CAD features. "
+                              "The preview uses current defaults.").strip()
+    try:
+        result["planned_n"] = coarse_intervals(case)
+    except ValueError as exc:
+        result["planned_n"] = 0
+        result["advisory"] = (result["advisory"]+" "+str(exc)).strip()
     if action == "run":
         opened = run.read_json((source.parent/"result.json").read_bytes())
+        run.require(opened["features_hash"] == feature_hash, "Geometry changed. Reopen the case")
         run.require(opened["case_hash"] == case_hash, "Snapshot changed. Reopen the case")
         # Run the bytes we just checked, never read the original selection again.
         with (job/"input.json").open("xb") as snapshot:
             snapshot.write(raw)
-        run.execute(job/"input.json", folder)
-    if action != "open":
+    with (job/"features.json").open("xb") as snapshot:
+        snapshot.write(dimensions)
+    if action == "run":
+        run.execute(job/"input.json", folder, job/"features.json", n=coarse_intervals(case),
+                    export_cad=export_cad)
         manifest = run.verify(folder)
+    if action != "open":
+        if "features.json" in manifest["files_sha256"]:
+            run.require(manifest["files_sha256"]["features.json"] == feature_hash,
+                        "Geometry changed during inspection. Reopen the run")
+        result["has_cad"] = "cad" in manifest and "cad/pump.step" in manifest["files_sha256"]
         run.require(manifest["files_sha256"]["case.json"] == case_hash,
                     "Case changed during inspection. Reopen the case")
         from .chart import render
@@ -90,9 +136,13 @@ if __name__ == "__main__":
     cli.add_argument("input", type=Path)
     cli.add_argument("job", type=Path)
     cli.add_argument("--expected-hash")
+    cli.add_argument("--features", type=Path)
+    cli.add_argument("--expected-features")
+    cli.add_argument("--cad", action="store_true")
     args = cli.parse_args()
     try:
-        process(args.action, args.input, args.job, args.expected_hash)
+        process(args.action, args.input, args.job, args.expected_hash, args.features,
+                args.expected_features, args.cad)
     except (KeyError, TypeError, IndexError) as error:
         sys.exit(f"Malformed case or run record ({error})")
     except (ValueError, ArithmeticError, OSError, ImportError, subprocess.CalledProcessError) as error:

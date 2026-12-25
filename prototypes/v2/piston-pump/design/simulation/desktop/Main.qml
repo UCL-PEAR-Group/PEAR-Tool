@@ -9,7 +9,11 @@ ApplicationWindow {
     required property var studio
     readonly property var rec: studio.record
     readonly property bool busy: !!rec.busy
-    readonly property bool verified: !!rec.fine
+    readonly property var draft: studio.design.state
+    readonly property bool pending: !!rec["case"] && draft.dirty
+    readonly property bool verified: !!rec.fine && !pending
+    onPendingChanged: if (pending && view<3) view=4
+    readonly property bool narrow: width<1330
     property int view: 0
     width: Math.max(1080,Math.min(1440, Screen.desktopAvailableWidth))
     height: Math.max(720,Math.min(920, Screen.desktopAvailableHeight-55))
@@ -27,7 +31,23 @@ ApplicationWindow {
     palette.base: "#FFFFFF"
     palette.highlight: "#00796D"
     palette.highlightedText: "white"
-    onClosing: close => { close.accepted = !busy }
+    onClosing: close => {
+        close.accepted = !busy && !pending
+        if (pending) leave.open()
+    }
+    Dialog {
+        id: leave
+        anchors.centerIn: parent; modal: true
+        title: "Discard unapplied changes?"
+        standardButtons: Dialog.Discard | Dialog.Cancel
+        onDiscarded: { win.studio.design.discard(); win.close() }
+    }
+    Shortcut { sequence: "Ctrl+1"; enabled: !win.pending && !win.busy; onActivated: win.view=0 }
+    Shortcut { sequence: "Ctrl+2"; enabled: !!win.rec["case"]; onActivated: win.view=3 }
+    Shortcut { sequence: "Ctrl+3"; enabled: !!win.rec["case"]; onActivated: win.view=4 }
+    Shortcut { sequence: "Ctrl+4"; enabled: win.verified; onActivated: win.view=1 }
+    Shortcut { sequence: "Ctrl+5"; enabled: win.verified; onActivated: win.view=2 }
+
 
     FileDialog {
         id: pick
@@ -80,32 +100,33 @@ ApplicationWindow {
                 Glyph { name: "cycle"; ink: "white"; width: 26; height: 26; anchors.centerIn: parent }
             }
             Label { text: "PEAR"; font.pixelSize: 21; font.bold: true; color: "#112F40"; font.letterSpacing: 0.5 }
-            Rectangle { width: 1; height: 21; color: "#CFDCE2"; Layout.leftMargin: 5; Layout.rightMargin: 5 }
-            Label { text: "Piston pump"; color: "#18374B"; font.pixelSize: 15; font.weight: Font.DemiBold }
+            Rectangle { visible: !win.narrow; width: 1; height: 21; color: "#CFDCE2"; Layout.leftMargin: 5; Layout.rightMargin: 5 }
+            Label { visible: !win.narrow; text: "Piston pump"; color: "#18374B"; font.pixelSize: 15; font.weight: Font.DemiBold }
             Rectangle {
                 width: 32; height: 22; color: "#EAF1F5"; radius: 5
                 Label { anchors.centerIn: parent; text: "V2"; color: "#46677B"; font.pixelSize: 12; font.bold: true }
             }
             Item { Layout.fillWidth: true }
             Repeater {
-                model: ["Cycle", "Plots", "Results"]
+                model: ["Cycle","Assembly","Sheet","Plots","Results"]
                 Button {
                     id: tab
                     required property int index
                     required property string modelData
-                    readonly property bool active: win.view===index
+                    readonly property int page: [0,3,4,1,2][index]
+                    readonly property bool active: win.view===page
                     readonly property color ink: !enabled ? "#899BA8" : active ? "#00746B" : "#3F6074"
-                    enabled: win.verified || index===0
-                    Layout.fillHeight: true; implicitWidth: (win.width<1200 ? 92 : 113)
-                    text: modelData; objectName: "view"+index
+                    enabled: !!win.rec["case"] && (page>=3 || (page===0 && !win.pending) || win.verified)
+                    Layout.fillHeight: true; implicitWidth: Math.ceil(tabLabel.implicitWidth)+(win.narrow ? 38 : 55)
+                    text: modelData; objectName: "view"+page
                     Accessible.checkable: true; Accessible.checked: active
-                    onClicked: win.view=index
+                    onClicked: win.view=page
                     contentItem: Item {
                         Row {
                             spacing: 7; anchors.centerIn: parent
-                            Glyph { name: ["cycle","plots","summary"][tab.index]; ink: tab.ink; width: 18; height: 18 }
+                            Glyph { name: ["cycle","assembly","sheet","plots","summary"][tab.index]; ink: tab.ink; width: 18; height: 18 }
                             Label {
-                                text: tab.text; color: tab.ink; font.pixelSize: 14
+                                id: tabLabel; text: tab.text; color: tab.ink; font.pixelSize: 14
                                 font.weight: tab.active ? Font.Bold : Font.Medium
                             }
                         }
@@ -117,13 +138,20 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Tool { text: "Open case"; glyph: "open"; onClicked: pick.open() }
-            Tool { text: "Open run"; onClicked: folder.open() }
-            Tool { text: "Verify"; objectName: "verify"; enabled: win.verified; onClicked: win.studio.verify() }
+            Tool { visible: !win.pending; text: "Open case"; glyph: win.narrow ? "" : "open"; onClicked: pick.open() }
+            Tool { visible: !win.pending; text: "Open run"; onClicked: folder.open() }
+            Tool { visible: !win.pending; text: "Verify"; objectName: "verify"; enabled: win.verified; onClicked: win.studio.verify() }
             Tool {
-                text: win.busy && win.rec.action==="run" ? "Running…" : "Run simulation"
-                glyph: "play"; objectName: "run"; strong: true; enabled: !!win.rec["case"]
+                visible: !win.pending
+                text: win.busy && win.rec.action==="run" ? "Running…" : win.narrow ? "Run" : "Run simulation"
+                glyph: "play"; objectName: "run"; strong: true; enabled: !!win.rec["case"] && !!win.rec.planned_n
                 onClicked: win.studio.calculate()
+            }
+            Tool { visible: win.pending; objectName: "discardDraft"; text: "Discard"; onClicked: win.studio.design.discard() }
+            Tool {
+                visible: win.pending; objectName: "applyDraft"; text: win.draft.linked ? "Apply and sync" : "Apply inputs"
+                strong: true; enabled: !win.draft.error && !(win.draft.linked && win.draft.issue && !win.draft.retry)
+                onClicked: win.studio.applyDesign()
             }
         }
     }
@@ -138,7 +166,7 @@ ApplicationWindow {
             }
             Label {
                 font.pixelSize: 12; font.weight: Font.Medium; color: "#28485B"
-                text: win.busy ? "Working…" : win.verified ? "Motion verified"
+                text: win.busy ? "Working…" : win.pending ? "Unapplied draft" : win.verified ? "Motion verified"
                       : win.rec.error ? "No verified results" : "Case ready"
             }
             Label {
@@ -167,7 +195,8 @@ ApplicationWindow {
             target: win.studio
             function onChanged() {
                 const result = win.studio.record
-                win.view = 0
+                if (win.view<3 || result.error) win.view=0
+                if (result.fine && win.view===4) win.view=3
                 if (result["case"])
                     body.setSource("Workspace.qml", {studio:win.studio, record:result, view:Qt.binding(() => win.view)})
                 else body.source = ""
@@ -182,7 +211,8 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             color: win.rec.error ? "#A83C27" : "#18384A"
             font.pixelSize: 23; font.weight: Font.DemiBold
-            text: win.busy ? (win.rec.action === "open" ? "Checking case…" : win.rec.action === "verify"
+            text: win.rec.exporting && win.busy ? "Generating STEP and verifying the cycle…" :
+                  win.busy ? (win.rec.action === "open" ? "Checking case…" : win.rec.action === "verify"
                   ? "Checking files and motion…" : "Running and verifying the cycle…")
                   : win.rec.error ? (win.rec.action === "open" ? "Case rejected" :
                   win.rec.action === "verify" ? "Verification failed" : "Run failed") : "Open a Study 30 case"

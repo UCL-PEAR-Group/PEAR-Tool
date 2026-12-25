@@ -8,6 +8,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from .controller import Controller, HERE, SIM
+from .rendering import AssemblyProvider
 
 
 def window(controller):
@@ -20,6 +21,7 @@ def window(controller):
             QFontDatabase.addApplicationFont(str(fonts / face))
     QQuickStyle.setStyle("Basic")
     engine = QQmlApplicationEngine()
+    engine.addImageProvider("assembly", AssemblyProvider())
     engine.setInitialProperties({"studio": controller})
     engine.load(QUrl.fromLocalFile(str(HERE/"Main.qml")))
     if not engine.rootObjects():

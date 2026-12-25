@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from PySide6.QtCore import QObject, QPointF, Qt, QUrl, qInstallMessageHandler
+from PySide6.QtCore import QEventLoop, QTimer, QObject, QPointF, Qt, QUrl, qInstallMessageHandler
 from PySide6.QtGui import QFont, QGuiApplication, QRawFont
 from PySide6.QtTest import QTest, QSignalSpy
 
@@ -82,6 +82,66 @@ class DesktopWindow(unittest.TestCase):
             click("previous")
             self.assertEqual(ui.cursor["index"], 0)
 
+            # The 3D scene uses the very same sample and pose as the timeline.
+            click("view3")
+            QTest.qWait(100)
+            orbit = control("orbit")
+            self.assertTrue(orbit.isVisible())
+            self.assertAlmostEqual(orbit.property("position"), ui.cursor["z"])
+            # Let the asynchronous Python image provider acquire the GIL.
+            frame = orbit.findChild(QObject, "solidImage")
+            def await_frame():
+                for _ in range(60):
+                    loop = QEventLoop()
+                    QTimer.singleShot(40, loop.quit)
+                    loop.exec()
+                    if frame.property("progress") == 1 and frame.property("source").toString() == frame.property("target"):
+                        self.assertFalse(frame.property("sourceSize").isEmpty())
+                        return frame.property("target")
+                self.fail("Timed out waiting for the current assembly frame")
+            first = await_frame()
+            click("next")
+            self.assertNotEqual(first, await_frame())
+            self.assertEqual(ui.cursor["index"], 800)
+            self.assertAlmostEqual(orbit.property("position"), ui.cursor["z"])
+            for button, mode in enumerate((1, 0, 2, 3, 4)):
+                click("cut"+str(button))
+                self.assertEqual(orbit.property("mode"), mode)
+                self.assertEqual(orbit.isVisible(), mode != 4)
+            click("cut0")
+            click("rear")
+            self.assertEqual(orbit.property("yaw"), -90)
+            click("zoomIn")
+            self.assertGreater(orbit.property("zoom"), 1)
+            click("home3d")
+            self.assertEqual(orbit.property("zoom"), 1)
+            QTest.keyClick(win, Qt.Key_3, Qt.ControlModifier)
+            QTest.qWait(50)
+            self.assertEqual(win.property("view"), 4)
+
+            def replace_number(name, value):
+                click(name)
+                QTest.keyClick(win, Qt.Key_A, Qt.ControlModifier)
+                for digit in value:
+                    QTest.keyClick(win, digit)
+                    QTest.qWait(30)
+
+            replace_number("sheet-bore_mm", "7")
+            self.assertTrue(ui.design.state["error"])
+            self.assertFalse(control("applyDraft").isEnabled())
+            replace_number("sheet-bore_mm", "76")
+            self.assertEqual(control("form-bore_mm").property("text"), "76")
+            replace_number("form-bore_mm", "78")
+            self.assertEqual(control("sheet-bore_mm").property("text"), "78")
+            self.assertTrue(control("applyDraft").isEnabled())
+            self.assertFalse(control("run").isVisible())
+            self.assertEqual(ui.record["case"]["bore_mm"], 80)
+            click("discardDraft")
+            self.assertEqual(control("sheet-bore_mm").property("text"), "80")
+            self.assertEqual(ui.cursor["index"], 800)
+            click("view0")
+            click("previous")
+
             def check_marker():
                 area, plot = control("chart"), control("trace")
                 x, y = control("timeCursor"), control("valueCursor")
@@ -95,6 +155,17 @@ class DesktopWindow(unittest.TestCase):
             for width, height in ((1080, 720), (1600, 900)):
                 win.resize(width, height)
                 QTest.qWait(100)
+                section = control("cycleSection")
+                self.assertTrue(section.isVisible())
+                self.assertTrue(control("cycleSolid").isVisible())
+                width_pair = section.width()
+                click("quick0")
+                QTest.qWait(40)
+                self.assertGreater(section.width(), width_pair)
+                self.assertFalse(control("cycleSolid").isVisible())
+                click("quick1")
+                QTest.qWait(40)
+                self.assertAlmostEqual(control("cycleSolid").property("position"), ui.cursor["z"])
                 cycle_height = control("chart").height()
                 self.assertGreater(cycle_height, 125)
                 click("chart", .35)

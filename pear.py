@@ -69,11 +69,13 @@ def setup(cad):
 
 def build():
     if not WINDOWS:
-        call("make", "-B", "all")
+        call("make", "-B", "all", "build/assembly.so")
         return
     # The same standalone kernels work in an x64 Visual Studio developer shell.
     BUILD.mkdir(exist_ok=True)
     flags = ["/std:c++20", "/EHsc", "/W4", "/utf-8", "/O2", "/fp:precise"]
+    call("cl", *flags, "/LD", "/Fobuild/assembly.obj", "/Febuild/assembly.dll",
+         "desktop/assembly.cpp", "/link", "/IMPLIB:build/assembly.lib")
     for name in KERNELS:
         result = call("cl", *flags, f"/Fobuild/{name}.obj", f"/Febuild/{name}.exe",
                       name + ".cpp", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -99,7 +101,8 @@ def check(cad):
     call(lint, *sorted((SIM/"desktop").glob("*.qml")))
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
     call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_worker",
-         "desktop.test_controller", "desktop.test_window", env=env)
+         "desktop.test_controller", "desktop.test_window", "desktop.test_parameters",
+         "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
     if cad:
         call(PYTHON, "-B", "test_cad.py")
     with tempfile.TemporaryDirectory(prefix="PEAR check ") as tmp:

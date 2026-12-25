@@ -16,3 +16,8 @@ test: all
 	node ../valves/case30.test.cjs --sample > build/test-case.json
 	cmp build/test-case.json example.json
 	$(PYTHON) -B test_run.py
+
+# Interactive assembly preview. The independent CLI kernels do not need Qt.
+build/assembly.so: desktop/assembly.cpp Makefile
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -std=c++20 -fPIC -shared $< -o $@

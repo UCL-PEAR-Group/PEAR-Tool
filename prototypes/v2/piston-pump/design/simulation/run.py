@@ -43,6 +43,13 @@ def delivery_area_mm2(c):
     return math.pi/4 * (bore**2 - (rod**2/2 if c["mode"] == "II" else 0))
 
 
+def required_length_mm(c):
+    """F2.24, centred minimum internal length at the hardware design stroke."""
+    cc, cr = c["cap_gap_mm"], c["rod_gap_mm"]
+    span = c["design_stroke_mm"]
+    return c["plunger_mm"] + max(span + 2*max(cc, cr), cc + cr + span/c["utilisation"])
+
+
 def validate(c):
     require(isinstance(c, dict) and set(c) == set(FIELDS + ["schema", "source", "drive", "mode"]),
             "Use a PEAR motion case, exported under Study 30")
@@ -55,10 +62,9 @@ def validate(c):
         nonnegative = field in ("cap_gap_mm", "rod_gap_mm", "disc_ramp")
         require(type(v) in (float, int) and math.isfinite(v) and (v >= 0 if nonnegative else v > 0),
                 f"Invalid {field}")
-    bore, rod, t, cc, cr, use, span, length, stroke, flow, rate, split, ramp = (c[k] for k in FIELDS)
+    bore, rod, _, _, _, use, span, length, stroke, flow, rate, split, ramp = (c[k] for k in FIELDS)
     require(rod < bore and stroke <= span + 1e-10 and use < 1, "Check bore, stroke and utilisation")
-    required = t + max(span + 2*max(cc, cr), cc + cr + span/use)
-    require(math.isclose(required, length, rel_tol=1e-9), "Length disagrees with F2.24")
+    require(math.isclose(required_length_mm(c), length, rel_tol=1e-9), "Length disagrees with F2.24")
     require(split in (.4, .5, .6) and ramp <= .5 and (c["drive"] == "disc" or ramp == 0),
             "Check motion law")
     if c["drive"] == "disc" and ramp == 0:
@@ -125,15 +131,19 @@ def reduce_cycle(c, a, n):
                 if c["mode"] == "III" else None)
 
 
-def execute(path, folder, features=None, n=1000):
+def ramp_resolved(c, n):
+    """The shortest ramp must span at least 20 time intervals."""
+    move = c["move_fraction"]
+    shortest = move if c["mode"] == "II" else min(move, 1-move)
+    return not c["disc_ramp"] or n*shortest*c["disc_ramp"] >= 20
+
+
+def execute(path, folder, features=None, n=1000, *, export_cad=True):
     raw = path.read_bytes()
     c = read_json(raw)
     validate(c)
     require(100 <= n <= 50000 and n % 10 == 0, "Use 100–50000 intervals in multiples of ten")
-    move = c["move_fraction"]
-    shortest = move if c["mode"] == "II" else min(move, 1-move)
-    if c["disc_ramp"]:
-        require(n*shortest*c["disc_ramp"] >= 20, "Increase --intervals to resolve the disc ramp")
+    require(ramp_resolved(c, n), "Increase --intervals to resolve the disc ramp")
     require(all(binary(k).is_file() for k in PROGRAMS), "Build the C++ programs with pear.py setup first")
     for name in PROGRAMS:
         require(binary(name).stat().st_mtime_ns >= max((HERE/x).stat().st_mtime_ns
@@ -163,10 +173,12 @@ def execute(path, folder, features=None, n=1000):
         rows = capture([str(binary(name))], folder/(name+".csv"))
         meta["benchmarks"][name] = {k:float(rows[k][-1]) for k in rows.dtype.names}
     if features is not None:
-        import cad
-        meta["packages"].update({k:version(k) for k in ("cadquery","vtk","cadquery-ocp")})
+        # Preserve the desktop geometry even on a motion-only installation.
         data = features.read_bytes()
         (folder/"features.json").write_bytes(data)
+    if features is not None and export_cad:
+        import cad
+        meta["packages"].update({k:version(k) for k in ("cadquery","vtk","cadquery-ocp")})
         (folder/"cad").mkdir()
         meta["cad"] = cad.build(c, read_json(data), folder/"cad")
     from plots import report

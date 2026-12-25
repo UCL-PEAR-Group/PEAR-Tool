@@ -11,6 +11,7 @@ import PySide6
 from PySide6.QtCore import QObject, Property, QProcess, QUrl, Signal, Slot, qVersion
 
 import run
+from .design import Design
 from .duty import propose
 from .series import plot_samples
 
@@ -27,12 +28,17 @@ class Controller(QObject):
         self.root = root.expanduser().resolve()
         self.state = {"busy": False}
         self.sample = {}
+        self._design = Design(self)
         self.trace = None
         self.process = QProcess(self)
         self.process.setWorkingDirectory(str(SIM))
         self.process.setProcessChannelMode(QProcess.MergedChannels)
         self.process.finished.connect(self._finish)
         self.process.errorOccurred.connect(self._error)
+
+    @Property(QObject, constant=True)
+    def design(self):
+        return self._design
 
     @Property("QVariantMap", notify=changed)
     def record(self):
@@ -53,22 +59,29 @@ class Controller(QObject):
 
     @Slot(str, float, float, float, result=bool)
     def applyDuty(self, mode, flow, bpm, fraction):
-        if self.state["busy"] or "case" not in self.state:
+        if self.state["busy"] or "case" not in self.state or self.design.state["dirty"]:
             return False
-        # Derive the command only from the bytes whose digest was checked on open.
+        case, _ = propose(self.state["case"], mode, flow, bpm, fraction)
+        return bool(case) and self._apply(case, self.state["features"])
+
+    @Slot(result=bool)
+    def applyDesign(self):
+        draft = self.design.state
+        if self.state["busy"] or not draft["dirty"] or draft["error"]:
+            return False
+        return self._apply(draft["case"], draft["features"])
+
+    def _apply(self, case, features):
         parent = self.job / "input.json"
         try:
-            if parent.is_symlink() or not parent.is_file():
-                return False
-            raw = parent.read_bytes()
-            if hashlib.sha256(raw).hexdigest() != self.state["case_hash"]:
-                return False
-        except OSError:
+            for path, key in ((parent, "case_hash"), (self.job/"features.json", "features_hash")):
+                if path.is_symlink() or not path.is_file() or run.digest(path) != self.state[key]:
+                    return self.design._status("Snapshot changed. Reopen the original case.", True)
+        except OSError as exc:
+            return self.design._status(str(exc), True)
+        if not self.design.publish(case, features):
             return False
-        case, _ = propose(run.read_json(raw), mode, flow, bpm, fraction)
-        if case is None:
-            return False
-        return self.start("open", parent, duty_case=case)
+        return self.start("open", parent, duty_case=case, dimensions=features)
 
     @Slot(QUrl)
     def openCase(self, url):
@@ -84,24 +97,33 @@ class Controller(QObject):
 
     @Slot()
     def calculate(self):
-        if self.state.get("case"):
+        if self.state.get("case") and not self.design.state["dirty"]:
             self.start("run", self.job/"input.json")
 
     @Slot()
+    def calculateCad(self):
+        if (self.state.get("case") and not self.design.state["dirty"]
+                and not self.design.state["error"] and self.design.cadAvailable):
+            self.start("run", self.job/"input.json", export_cad=True)
+
+    @Slot()
     def verify(self):
-        if self.state.get("run_dir"):
+        if self.state.get("run_dir") and not self.design.state["dirty"]:
             self.start("verify", Path(self.state["run_dir"]), repeat=True)
 
-    def start(self, action, path, repeat=False, *, duty_case=None):
+    def start(self, action, path, repeat=False, *, duty_case=None, dimensions=None, export_cad=False):
         if self.state["busy"]:
             return False
         same_case = action == "run" or repeat
         expected = self.state.get("case_hash") if same_case else None
         name = self.state.get("name") if same_case else path.name
+        self.keep_link = same_case or duty_case is not None
+        expected_features = self.state.get("features_hash") if same_case else None
         if duty_case is not None:
-            parent = dict(path=str(path), sha256=self.state["case_hash"])
+            parent = dict(path=str(path), sha256=self.state["case_hash"],
+                          features_sha256=self.state["features_hash"])
             name = "duty.json"
-        self.state = dict(busy=True, action=action, name=name)
+        self.state = dict(busy=True, action=action, name=name, exporting=export_cad)
         self.trace, self.sample = None, {}
         self.changed.emit()
         self.moved.emit()
@@ -123,13 +145,25 @@ class Controller(QObject):
                     output.write(raw)
                 expected = hashlib.sha256(raw).hexdigest()
             args = ["-B", "-m", "desktop.worker", action, str(path.absolute()), str(self.job)]
+            if dimensions is not None:
+                features_file = self.job/"edited_features.json"
+                encoded = (json.dumps(dimensions, indent=2, allow_nan=False)+"\n").encode()
+                features_file.write_bytes(encoded)
+                expected_features = hashlib.sha256(encoded).hexdigest()
+                args.extend(["--features", str(features_file)])
+            if expected_features:
+                args.extend(["--expected-features", expected_features])
+            if export_cad:
+                args.append("--cad")
             if expected:
                 args.extend(["--expected-hash", expected])
             info = dict(action=action, utc=now.isoformat(), source=str(path.absolute()),
                         python=sys.version, qt=qVersion(), pyside=PySide6.__version__,
                         desktop_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                         for p in sorted(HERE.iterdir())
-                                        if p.suffix in (".py", ".qml")})
+                                        if p.suffix in (".py", ".qml", ".cpp")})
+            if self.keep_link and self.design.digest:
+                info["workbook_sha256"] = self.design.digest
             if duty_case is not None:
                 info["parent_snapshot"] = parent
             (self.job/"job.json").write_text(json.dumps(info, indent=2)+"\n")
@@ -162,6 +196,7 @@ class Controller(QObject):
                 self.trace = trace
                 data["runUrl"] = Path(data["run_dir"]).as_uri()
             self.state.update(data, busy=False)
+            self.design.load(data["case"], data["features"], self.keep_link)
             if self.trace is not None:
                 self.select(0)
             self.changed.emit()

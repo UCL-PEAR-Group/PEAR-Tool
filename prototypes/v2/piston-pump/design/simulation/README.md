@@ -2,7 +2,7 @@
 
 Use the existing handler for design decisions. Each run takes one immutable motion case and, optionally, a separate set of CAD features. A successful run establishes numerical consistency of a prescribed command. It cannot establish actual delivery or motor, valve, pressure, seal or stress capability. [Equation map, solver choices and verification plan](ARCHITECTURE.md).
 
-For the optional Qt 6 Quick/QML feasibility preview, see the [desktop plan](desktop/PLAN.md) and [launch instructions](desktop/README.md). The command-line workflow below runs independently of Qt.
+For the Qt 6 Quick/QML desktop, interactive 3D preview and XLSX input sheet, see the [desktop plan](desktop/PLAN.md) and [launch instructions](desktop/README.md). The command-line workflow below runs independently of Qt.
 
 ## Local development
 
@@ -42,7 +42,7 @@ Omit `--features features.json` to run without CAD and skip both viewer commands
 
 | File | Meaning |
 | --- | --- |
-| case.json, features.json | Original inputs. The second file exists only for CAD. Dimensions are in mm. |
+| case.json, features.json | Original inputs. Desktop runs retain the feature file even without CAD export. CLI runs include it when supplied. Dimensions are in mm. |
 | coarse.csv, cycle.csv | SI samples at two resolutions. Positive z is towards the cap. Positive Qcap and Qrod mean out of each respective chamber. Qout is the ideal external discharge. |
 | elastic.csv, pipe.csv | Five radial meshes each. **Independent, fixed benchmark problems**, identical across pump commands. See [cylinder](cylinder.md) and [pipe](pipe.md). |
 | motion.pdf, refinement.pdf | Matplotlib plots generated from the saved CSV columns. |

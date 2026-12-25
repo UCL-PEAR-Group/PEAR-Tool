@@ -1,2 +1,4 @@
 -r ../requirements.txt
 PySide6-Essentials==6.8.3
+openpyxl==3.1.5
+defusedxml==0.7.1
