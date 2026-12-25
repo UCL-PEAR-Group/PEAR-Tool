@@ -78,7 +78,7 @@ class DesktopController(unittest.TestCase):
             copy = shutil.copytree(folder, Path(tmp)/"existing run")
             ui.openRun(QUrl.fromLocalFile(str(copy)))
             self.settle(ui)
-            self.assertEqual(ui.record["run_dir"], str(copy))
+            self.assertTrue(Path(ui.record["run_dir"]).samefile(copy))
             self.assertEqual(ui.record["case_hash"], digest)
             self.assertEqual((ui.job/"input.json").read_bytes(), original)
             self.assertEqual(run.verify(copy)["motion"][-1], fine)

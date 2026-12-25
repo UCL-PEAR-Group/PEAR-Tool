@@ -4,6 +4,8 @@ The primary development target is an **Arch Linux x86-64 desktop**. Ubuntu and n
 
 Choose the instructions for your machine. Use a new directory if you already have a checkout or the earlier preview ZIP. The GitHub version includes the Qt viewer, so the earlier bundle and its launcher are unnecessary. The first setup needs network access. Run the project as your regular user.
 
+**Verification status.** The clean-clone build and offscreen Qt tests ran on Debian 13 x86-64. Windows x64 desktop wheels resolved in a dependency dry run. Native Arch, Ubuntu and Windows execution still need checking. Run the included checks on each new host before relying on its output.
+
 ## Arch Linux
 
 On an up-to-date graphical installation, install the missing build and Qt runtime libraries. This uses the existing pacman databases. If the system needs an update, do a normal full Arch upgrade first. Avoid refreshing databases alone.

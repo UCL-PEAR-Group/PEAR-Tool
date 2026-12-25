@@ -50,7 +50,7 @@ class DesktopJobs(unittest.TestCase):
         self.source.write_bytes(b"edited after opening")
         job, result = self.job("run", snapshot)
         folder = job/"run"
-        self.assertEqual(result["run_dir"], str(folder))
+        self.assertTrue(Path(result["run_dir"]).samefile(folder))
         self.assertEqual(result["case_hash"], run.digest(snapshot))
         self.assertEqual((folder/"case.json").read_bytes(), self.original)
         fine = result["fine"]
