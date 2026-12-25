@@ -16,7 +16,7 @@ FOAM = ("blockMesh", "checkMesh", "foamRun")
 
 
 def preflight():
-    tools = ("g++","make","node","python3","ccx",*FOAM,"paraview","wine","code")
+    tools = ("g++","make","node","python3","freecad","gmsh","ccx","cgx",*FOAM,"paraview","code")
     return {"system":platform.platform(),"paths":{k:shutil.which(k) for k in tools},
             "WM_PROJECT":os.environ.get("WM_PROJECT"),
             "WM_PROJECT_VERSION":os.environ.get("WM_PROJECT_VERSION")}

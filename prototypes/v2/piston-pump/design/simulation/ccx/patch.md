@@ -1,4 +1,4 @@
-# CalculiX and PrePoMax · first verification
+# CalculiX and FreeCAD FEM · first verification
 
 [patch.inp](patch.inp) is a synthetic constant-strain test for the input deck, axis conventions, force signs and result import. It uses **N, mm and MPa** throughout. One MPa equals one N/mm². A compatible dynamic extension would use seconds and tonnes. This deck is static. All dimensions, stiffnesses and forces are test values.
 
@@ -18,7 +18,13 @@ cat patch.log
 cat patch.dat
 ```
 
-Record the solver version from the log. Review completion and warnings before interpreting the last step. Keep the original input, log and all outputs together. Use PrePoMax to inspect the generated `patch.frd` in mm, N and MPa. Compare signed component values to `patch.dat`. Exaggerating the shape for display must leave the numerical displacement unchanged. Use the original CLI deck for the reference run. If a GUI re-exports the deck, compare its sets, constraints, loads and print requests before solving again.
+Record the solver version from the log. Review completion and warnings before interpreting the last step. Keep the original input, log and all outputs together. Use the original CLI deck for the reference run. This fixture includes its mesh and requires only `ccx`.
+
+## Linux field review
+
+1. Check signed displacements, base reactions and integration-point stresses in `patch.dat` against the targets below.
+2. Open `patch.frd` in FreeCAD FEM, the first Linux candidate. Retain the ASCII output requests `*NODE FILE` and `*EL FILE` for the [text reader](https://github.com/FreeCAD/FreeCAD/blob/main/src/Mod/Fem/feminout/importCcxFrdResults.py). Check node 7 displacement and the uniform axial stress field in mm and MPa. Exaggerating the shape for display must leave the numerical displacement unchanged. Use CalculiX GraphiX (CGX) as a fallback.
+3. [FreeCAD registers .inp for mesh import and .frd for results](https://github.com/FreeCAD/FreeCAD/blob/main/src/Mod/Fem/Init.py). If a GUI exports a new deck, compare the element type, sets, material, constraints, loads and print requests before solving in a separate folder.
 
 ## Expected values
 
@@ -42,5 +48,5 @@ The analytical values were checked independently by assembling the trilinear bri
 ## References
 
 - [CalculiX CrunchiX 2.21 manual](https://www.dhondt.de/ccx_2.21.pdf), §3 units, §5.1 beam deck, figures 57–58 brick numbering and integration, §7 CLI, §7.15 concentrated loads and §§7.97–7.98 nodal output.
-- [PrePoMax](https://prepomax.fs.um.si/) and [supported analyses and elements](https://prepomax.fs.um.si/features/).
-- [Ubuntu 24.04 LTS package record](https://packages.ubuntu.com/noble/calculix-ccx) for the 2.21-1 distribution build.
+- [FreeCAD FEM installation and solver configuration](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/FEM_Install.md).
+- [CalculiX solver and GraphiX pre/post-processor](https://www.calculix.de/).
