@@ -15,6 +15,7 @@ Canvas {
         if (!available || width < 100 || height < 60) return
         const ctx = getContext("2d")
         ctx.reset()
+        ctx.font = "12px sans-serif"
         const L = hardware.length_mm
         const left = Math.round(width * 0.165), right = Math.round(width * 0.91)
         const length = right-left, scale = length/L
@@ -30,7 +31,7 @@ Canvas {
         }
         function mark(text,x,y,c,align) {
             ctx.textAlign = align || "center"; ctx.fillStyle = c
-            ctx.font = '12px "DejaVu Sans"'; ctx.fillText(text,x,y)
+            ctx.fillText(text,x,y)
         }
         function metal(x,y,b,d) {
             block(x,y,b,d,"#607E90")

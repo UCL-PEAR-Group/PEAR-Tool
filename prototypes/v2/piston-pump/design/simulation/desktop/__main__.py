@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtGui import QFontDatabase, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
@@ -11,6 +11,12 @@ from .controller import Controller, HERE, SIM
 
 
 def window(controller):
+    # Some desktop fonts lack the playback and external-link symbols. Use the
+    # plotting dependency's font in this process without installing it system-wide.
+    if not QFontDatabase.hasFamily("DejaVu Sans"):
+        from matplotlib import get_data_path
+        font = Path(get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"
+        QFontDatabase.addApplicationFont(str(font))
     QQuickStyle.setStyle("Basic")
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"studio": controller})

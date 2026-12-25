@@ -2,11 +2,12 @@
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 
-from PySide6.QtCore import QObject, QPointF, Qt, QUrl
-from PySide6.QtGui import QGuiApplication
+from PySide6.QtCore import QObject, QPointF, Qt, QUrl, qInstallMessageHandler
+from PySide6.QtGui import QFont, QGuiApplication, QRawFont
 from PySide6.QtTest import QTest, QSignalSpy
 
 from .__main__ import window
@@ -20,6 +21,19 @@ class DesktopWindow(unittest.TestCase):
         cls.app = QGuiApplication.instance() or QGuiApplication(["test", "-platform", "offscreen"])
 
     def test_inspect_reverify_and_recover(self):
+        # Canvas diagnostics bypass QQmlEngine.warnings, even during playback.
+        canvas_warnings = set()
+
+        def watch_canvas(kind, context, message):
+            if "Context2D:" in message:
+                canvas_warnings.add(message)
+            if previous is not None:
+                previous(kind, context, message)
+            else:
+                print(message, file=sys.stderr)
+
+        previous = qInstallMessageHandler(watch_canvas)
+        self.addCleanup(qInstallMessageHandler, previous)
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             ui = Controller(out/"jobs")
@@ -49,6 +63,9 @@ class DesktopWindow(unittest.TestCase):
             idle()
             self.assertTrue(control("verify").isEnabled())
             self.assertIn("fine", ui.record)
+            symbols = QRawFont.fromFont(QFont("DejaVu Sans"))
+            for glyph in "▶Ⅱ↗":
+                self.assertTrue(symbols.supportsCharacter(ord(glyph)), glyph)
             click("chart", .085+.35*(.974-.085))
             self.assertAlmostEqual(ui.cursor["t"], ui.record["fine"]["cycle_s"]*.35, delta=.002)
             self.assertEqual(ui.cursor["q"], 0.)
@@ -78,3 +95,4 @@ class DesktopWindow(unittest.TestCase):
             self.assertEqual(warnings.count(), 0)
             win.close()
             del engine
+            self.assertFalse(canvas_warnings)
