@@ -86,16 +86,16 @@ Use `python3` on Linux or `py -3.12` on Windows before the following commands.
 | `pear.py setup` | Create or reuse the simulation's Python 3.12 environment, install the pinned direct dependencies, rebuild and run the checks. |
 | `pear.py check` | Rebuild and run the tests without installing packages. |
 | `pear.py build` | Recompile the C++ kernels after source changes. |
-| `pear.py run` | Open the example. Select **Run** to calculate a new cycle. |
+| `pear.py run` | Open the example. Select **Run simulation** to calculate a new cycle. |
 | `pear.py run PATH` | Open an exported Study 30 JSON or an existing run directory. Quote paths containing spaces. |
 | `pear.py setup --cad` | Add optional CadQuery and VTK, then check STEP, meshes and both reversal poses. |
 | `pear.py check --cad` | Repeat the extended tests after CAD dependencies are installed. |
 
 The launcher keeps the environment in `prototypes/v2/piston-pump/design/simulation/.venv`. It never replaces an incompatible environment. A fresh setup writes the installed package versions and compiler information to the ignored simulation `build/` directory. Keep the first setup log for each machine.
 
-**Acceptance.** Look for 18 reference cycles, 4,818 samples, 10 rejected inputs, a matching Study 30 export, three Python integration tests, QML lint, seven desktop tests and a final verified example. The reference Mode II screw case uses 5 L/min at 70 bpm. Expect 14.281671 mm travel, 21.935317 mm BDC and 36.216989 mm TDC. The cap and rear ideal volumes are 71.787509 and 71.069634 mL. These are software regression values.
+**Acceptance.** Look for 18 reference cycles, 4,818 samples, 10 rejected inputs, a matching Study 30 export, three Python integration tests, QML lint, eleven desktop tests and a final verified example. The reference Mode II screw case uses 5 L/min at 70 bpm. Expect 14.281671 mm travel, 21.935317 mm BDC and 36.216989 mm TDC. The cap and rear ideal volumes are 71.787509 and 71.069634 mL. These are software regression values.
 
-Run the GUI in a real desktop session after the offscreen checks. Test the file pickers, playback, monitor scaling and **Open existing run**. Default outputs live in `~/PEAR-results/desktop` under the user home directory. Preserve each run unchanged and keep private bench and supplier data outside Git.
+Run the GUI in a real desktop session after the offscreen checks. Test the file pickers, playback, monitor scaling and **Open run**. Default outputs live in `~/PEAR-results/desktop` under the user home directory. Preserve each run unchanged and keep private bench and supplier data outside Git.
 
 **Updating.** Check `git status --short --branch` and `git rev-parse HEAD` before development. Keep the software checkout on its own branch. Use `git fetch origin` to inspect updates. Do not integrate the research branch until the agreed merge point.
 

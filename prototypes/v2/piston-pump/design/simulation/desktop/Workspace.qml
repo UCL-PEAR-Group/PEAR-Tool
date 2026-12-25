@@ -7,179 +7,166 @@ RowLayout {
     id: page
     required property var studio
     required property var record
+    required property int view
     readonly property var c: record["case"]
     readonly property var fine: record.fine || null
     readonly property var point: studio.cursor
-    readonly property color ink: "#142F41"
-    readonly property color muted: "#516978"
-    spacing: 0
+    readonly property bool small: height < 705
+    readonly property var phases: record.chart ? record.chart.phases : []
+    spacing: small ? 12 : 16
 
-    component Caption: Label {
-        font.pixelSize: 11; font.weight: Font.Bold; font.letterSpacing: 1.4
-        color: "#007467"
-    }
-    component Rule: Rectangle { width: parent.width; height: 1; color: "#E0E7EB" }
-    component Field: RowLayout {
-        required property string label
-        required property string value
-        property bool highlight: false
-        width: parent.width; height: page.height < 700 ? 25 : 29
-        Label {
-            text: parent.label; color: page.muted; font.pixelSize: 13
-            Layout.fillWidth: true; elide: Text.ElideRight
-        }
-        Label {
-            text: parent.value; color: parent.highlight ? "#00776B" : page.ink
-            font.pixelSize: 13; font.weight: Font.DemiBold
-        }
-    }
-    component Metric: Column {
-        required property string label
-        required property string value
-        property color hue: "#F1F6F9"
-        spacing: 4
-        Label { text: parent.label; color: "#B0C6D2"; font.pixelSize: 12 }
-        Label { text: parent.value; color: parent.hue; font.pixelSize: 17; font.weight: Font.DemiBold }
-    }
-    function mm(num) { return Number(num.toFixed(3))+" mm" }
-
-    Rectangle {
-        Layout.fillHeight: true; Layout.preferredWidth: Math.min(305,Math.max(275,page.width*.226))
-        color: "#FFFFFF"
-        Rectangle { width: 1; height: parent.height; color: "#D8E2E7"; anchors.right: parent.right }
-        ScrollView {
-            id: scroll
-            anchors.fill: parent
-            contentWidth: availableWidth
-            clip: true
-            ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
-            Column {
-                x: 22; width: scroll.availableWidth-44
-                topPadding: 21; bottomPadding: 17; spacing: page.height < 700 ? 11 : 15
-                Column {
-                    width: parent.width; spacing: 6
-                    Caption { text: "STUDY 30   /   "+page.c.source.toUpperCase() }
-                    Label {
-                        width: parent.width; text: page.record.name; textFormat: Text.PlainText
-                        elide: Text.ElideMiddle; font.pixelSize: 19; font.weight: Font.DemiBold; color: page.ink
-                    }
-                    Label { text: "Case SHA-256   "+page.record.case_hash.slice(0,12); font.pixelSize: 12; color: page.muted }
-                }
-                Rule {}
-                Column {
-                    width: parent.width; spacing: 2
-                    Caption { text: "OPERATING DUTY"; bottomPadding: 6 }
-                    Field { label: "Mean target"; value: page.c.flow_L_min+" L/min" }
-                    Field { label: "Heart rate"; value: page.c.rate_bpm+" bpm" }
-                    Field { label: "Mode "+page.c.mode; value: ({"I":"Single","II":"Parallel","III":"Rod to cap"})[page.c.mode] }
-                    Field { label: "Drive"; value: page.c.drive === "screw" ? "Leadscrew" : "Adjustable disc" }
-                    Field { label: page.c.mode === "II" ? "Move / hold" : "Advance / return"
-                            value: Math.round(page.c.move_fraction*100)+"% / "+Math.round(100-page.c.move_fraction*100)+"%" }
-                    Field { visible: page.c.drive === "disc"; label: "Ramp fraction"; value: page.c.disc_ramp.toFixed(4) }
-                    Field { label: "Commanded stroke"; value: page.mm(page.c.stroke_mm); highlight: true }
-                }
-                Rule {}
-                Column {
-                    width: parent.width; spacing: 2
-                    Caption { text: "COMMON HARDWARE"; bottomPadding: 6 }
-                    Field { label: "Bore / rod"; value: page.c.bore_mm+" / "+page.c.rod_mm+" mm" }
-                    Field { label: "Plunger thickness"; value: page.mm(page.c.plunger_mm) }
-                    Field { label: "Rear / cap gaps"; value: page.c.rod_gap_mm+" / "+page.c.cap_gap_mm+" mm" }
-                    Field { label: "Internal length"; value: page.mm(page.c.length_mm) }
-                    Field { label: "Total travel"; value: page.mm(page.record.geometry.available_mm) }
-                    Field { label: "Centred limit"; value: page.mm(page.record.geometry.centred_mm) }
-                    Field { label: "Design stroke"; value: page.mm(page.c.design_stroke_mm) }
-                    Field { label: "Utilisation ceiling"; value: Number((page.c.utilisation*100).toFixed(2))+"%" }
-                }
-                Rule {}
-                Label {
-                    width: parent.width; wrapMode: Text.Wrap; font.pixelSize: 12; color: page.muted; lineHeight: 1.24
-                    text: "Prescribed motion only. Pressure, net delivery, motor load and stress remain pending."
-                }
-            }
-        }
+    Inspector {
+        Layout.preferredWidth: Math.min(326,Math.max(290,page.width*0.225))
+        Layout.fillHeight: true
+        studio: page.studio; record: page.record
+        onEditing: if (controls.item) (controls.item as Playback).stop()
     }
     ColumnLayout {
-        Layout.fillWidth: true; Layout.fillHeight: true; Layout.margins: page.height < 700 ? 12 : 20
-        spacing: page.height < 700 ? 10 : 16
+        Layout.fillWidth: true; Layout.fillHeight: true
+        spacing: page.small ? 10 : 14
         Label {
             Layout.fillWidth: true; visible: text.length > 0
-            color: "#814312"; text: page.record.advisory; wrapMode: Text.Wrap
+            color: "#894115"; text: page.record.advisory; wrapMode: Text.Wrap
             font.weight: Font.Medium; font.pixelSize: 13
         }
         Rectangle {
-            id: sectionBox
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.preferredHeight: 330; Layout.minimumHeight: 244
-            Layout.maximumHeight: 405
-            color: "#102B3C"; radius: 12
-            ColumnLayout {
-                anchors.fill: parent; anchors.margins: 17; spacing: 5
-                RowLayout {
-                    Layout.fillWidth: true; spacing: 14
-                    Label { text: "Cylinder section"; font.pixelSize: 18; font.weight: Font.DemiBold; color: "white" }
-                    Label { text: "Axial schematic"; font.pixelSize: 12; color: "#ACC2CE" }
-                    Item { Layout.fillWidth: true }
+            visible: page.view===0
+            Layout.fillWidth: true; Layout.fillHeight: true
+            Layout.preferredHeight: page.fine ? 300 : 410
+            Layout.minimumHeight: 214
+            Layout.maximumHeight: page.fine ? 425 : 485
+            id: stage
+            radius: 10; color: "#102B40"
+            RowLayout {
+                id: bar
+                anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+                height: page.small ? 42 : 50; anchors.leftMargin: 18; anchors.rightMargin: 18
+                spacing: 12
+                Label {
+                    text: "Cylinder section"; color: "white"; font.pixelSize: 18; font.weight: Font.DemiBold
+                }
+                Rectangle {
+                    implicitWidth: phaseLabel.implicitWidth+20; implicitHeight: 25; radius: 5
+                    color: "#22495D"
                     Label {
-                        text: page.fine ? "Position   " + page.point.z.toFixed(3)+" mm" : "Rear plane at 0 mm"
-                        color: "#FFDB9D"; font.weight: Font.DemiBold; font.pixelSize: 14
-                    }
-                    Label {
-                        text: page.fine ? "Ideal outlet   " + page.point.q.toFixed(2)+" L/min" : ""
-                        color: "#E3EBF0"; font.weight: Font.Medium; font.pixelSize: 14
+                        id: phaseLabel; anchors.centerIn: parent; font.pixelSize: 12; font.weight: Font.DemiBold
+                        color: "#B3F4E9"; text: page.fine ? page.point.phase : "Centred preview"
                     }
                 }
-                Section {
-                    Layout.fillWidth: true; Layout.fillHeight: true
-                    hardware: page.c; fine: page.fine; position: page.fine ? page.point.z : 0
+                Item { Layout.fillWidth: true }
+                Label {
+                    text: page.fine ? "Position   "+page.point.z.toFixed(3)+" mm" : "Axial schematic"
+                    color: page.fine ? "#FFD191" : "#B6C9D3"; font.weight: Font.Medium; font.pixelSize: 14
                 }
-                Rectangle { Layout.fillWidth: true; height: 1; color: "#345163" }
-                RowLayout {
-                    Layout.fillWidth: true; Layout.topMargin: 6
-                    Metric { label: "BDC  ·  absolute"; value: page.fine ? page.fine.bdc_mm.toFixed(3)+" mm" : "—"; Layout.fillWidth: true }
-                    Metric { label: "TDC  ·  absolute"; value: page.fine ? page.fine.tdc_mm.toFixed(3)+" mm" : "—"; Layout.fillWidth: true }
-                    Metric { label: "Cap  ·  ideal"; value: page.fine ? page.fine.beat_mL[0].toFixed(3)+" mL" : "—"; Layout.fillWidth: true; hue: "#78E6CB" }
-                    Metric {
-                        label: page.c.mode==="I" ? "Rear chamber" : (page.c.mode==="II" ? "Rear  ·  ideal" : "Make-up deficit")
-                        value: page.c.mode==="I" ? "Vented" : (!page.fine ? "—" : (page.c.mode==="II" ?
-                               page.fine.beat_mL[1] : page.fine.makeup_mL_cycle).toFixed(3)+" mL")
-                        Layout.fillWidth: true; hue: "#78E6CB"
-                    }
+                Rectangle { visible: !!page.fine; width: 1; height: 15; color: "#486778" }
+                Label {
+                    visible: !!page.fine
+                    text: page.fine ? "Ideal outlet   "+page.point.q.toFixed(2)+" L/min" : ""
+                    color: "#91EFE2"; font.weight: Font.Medium; font.pixelSize: 14
                 }
+            }
+            Section {
+                id: section
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.top: bar.bottom; anchors.bottom: stats.top
+                anchors.leftMargin: 1; anchors.rightMargin: 1
+                hardware: page.c; fine: page.fine; position: page.fine ? page.point.z : 0
+            }
+            component Metric: Column {
+                required property string label
+                required property string value
+                Layout.fillWidth: true; Layout.preferredWidth: 1; spacing: 3
+                Label { text: parent.label; color: "#BCD1DF"; font.pixelSize: 12 }
+                Label { text: parent.value; color: "#FFFFFF"; font.pixelSize: page.small ? 15 : 17; font.weight: Font.DemiBold }
+            }
+            RowLayout {
+                id: stats
+                anchors.left: parent.left; anchors.right: parent.right; anchors.bottom: parent.bottom
+                anchors.leftMargin: 19; anchors.rightMargin: 12
+                height: page.small ? 56 : 66; spacing: 8
+                Metric { label: page.fine ? "BDC position" : "Bore diameter"
+                    value: (page.fine ? page.fine.bdc_mm.toFixed(3) : page.c.bore_mm)+" mm" }
+                Metric { label: page.fine ? "TDC position" : "Rod diameter"
+                    value: (page.fine ? page.fine.tdc_mm.toFixed(3) : page.c.rod_mm)+" mm" }
+                Metric { label: page.fine ? "Cap delivery · ideal" : "Internal length"
+                    value: page.fine ? page.fine.beat_mL[0].toFixed(3)+" mL" : page.c.length_mm.toFixed(3)+" mm" }
+                Metric { label: !page.fine ? "Commanded stroke" : page.c.mode==="I" ? "Rear chamber" :
+                        page.c.mode==="II" ? "Rear delivery · ideal" : "Make-up deficit"
+                    value: !page.fine ? page.c.stroke_mm.toFixed(3)+" mm" : page.c.mode==="I" ? "Vented" :
+                           (page.c.mode==="II" ? page.fine.beat_mL[1] : page.fine.makeup_mL_cycle).toFixed(3)+" mL" }
             }
         }
         Loader {
+            id: controls
+            active: !!page.fine; visible: active && page.view!==2
+            Layout.fillWidth: true; Layout.preferredHeight: page.small ? 58 : 66
+            sourceComponent: Playback {
+                studio: page.studio; record: page.record; phases: page.phases; point: page.point
+            }
+        }
+        Loader {
+            active: !!page.fine; visible: active && page.view!==2
             Layout.fillHeight: true; Layout.fillWidth: true
-            Layout.preferredHeight: 370; Layout.minimumHeight: 245
-            sourceComponent: page.fine ? curves : ready
-            Component { id: curves; Trace { studio: page.studio; record: page.record; point: page.point } }
-            Component {
-                id: ready
-                Rectangle {
-                    radius: 12; color: "white"; border.color: "#D8E2E7"
-                    Column {
-                        width: parent.width - 56
-                        anchors.centerIn: parent; spacing: 14
-                        Caption { text: "CALCULATION PLAN" }
-                        Label { text: "One mechanical cycle"; font.pixelSize: 20; font.weight: Font.DemiBold; color: page.ink }
-                        Label {
-                            width: parent.width; color: page.muted; wrapMode: Text.Wrap; lineHeight: 1.2
-                            text: page.c.mode === "II" ? "The cap and rear deliver on alternate beats. Each move ends in a hold. Inspect both pulse volumes before comparing their mean."
-                                  : page.c.mode === "I" ? "The cap delivers once per beat. The rear is vented. The return stroke refills the cap."
-                                  : "The cap delivers once per beat. The return transfers fluid internally and leaves a make-up deficit."
-                        }
-                        Rule {}
-                        Label {
-                            width: parent.width; color: page.muted; wrapMode: Text.Wrap; lineHeight: 1.2
-                            text: "Run computes 1,000 and 2,000 intervals per beat. The verified fine trace drives the section and plot. Each run saves a new record."
-                        }
-                        Label {
-                            color: "#006E65"; font.pixelSize: 12; font.weight: Font.DemiBold
-                            text: "Geometry  F2.17–24     /     Timing  F2.122–131     /     " +
-                                  (page.c.drive === "screw" ? "Leadscrew  F2.138–140, F2.169–170" : "Disc  Study 28")
+            Layout.preferredHeight: 335; Layout.minimumHeight: 212
+            sourceComponent: Trace {
+                studio: page.studio; record: page.record; phases: page.phases; point: page.point
+                onInspecting: if (controls.item) (controls.item as Playback).stop()
+            }
+        }
+        Loader {
+            active: page.view===2 && !!page.fine; visible: active
+            Layout.fillHeight: true; Layout.fillWidth: true
+            sourceComponent: Results { record: page.record }
+        }
+        Rectangle {
+            visible: !page.fine
+            Layout.fillHeight: true; Layout.fillWidth: true; Layout.minimumHeight: 201; Layout.preferredHeight: 260
+            radius: 10; color: "white"; border.color: "#D4E1E7"
+            Column {
+                width: parent.width-56; anchors.centerIn: parent
+                spacing: page.small ? 12 : 18
+                RowLayout {
+                    width: parent.width
+                    Label { text: "Planned cycle"; font.weight: Font.DemiBold; font.pixelSize: 19; color: "#12354B" }
+                    Item { Layout.fillWidth: true }
+                    Label {
+                        text: (page.c.mode==="II" ? "2 beats" : "1 beat")+"    /    "+page.record.plan.seconds.toFixed(3)+" s"
+                        font.weight: Font.DemiBold; color: "#006F66"
+                    }
+                }
+                Label {
+                    width: parent.width; wrapMode: Text.Wrap; color: "#38596C"; lineHeight: 1.25
+                    text: page.c.mode === "II" ? "One mechanical cycle covers two beats. The cap and rod sides deliver in turn, with a hold after each move."
+                        : page.c.mode === "I" ? "One mechanical cycle covers one beat. The rear is vented. The return stroke refills the cap."
+                        : "One mechanical cycle covers one beat. The return transfers fluid internally and leaves a make-up deficit."
+                }
+                RowLayout {
+                    width: parent.width; spacing: 4
+                    Repeater {
+                        model: page.record.plan.phases
+                        Rectangle {
+                            id: interval
+                            required property var modelData
+                            readonly property bool hold: modelData.name.endsWith("hold")
+                            readonly property bool advance: modelData.name==="Advance"
+                            Layout.fillWidth: true; Layout.preferredWidth: 100*modelData.seconds/page.record.plan.seconds
+                            Layout.preferredHeight: page.small ? 61 : 77
+                            color: hold ? "#F1F5F8" : advance ? "#FEF3E6" : "#E3F4F0"; radius: 5
+                            Rectangle {
+                                width: parent.width; height: 4; radius: 2
+                                color: interval.hold ? "#BACDD7" : interval.advance ? "#E9973B" : "#009083"
+                            }
+                            Column {
+                                anchors.centerIn: parent; spacing: 4
+                                Label { text: interval.modelData.name; color: "#15384D"; font.weight: Font.DemiBold; anchors.horizontalCenter: parent.horizontalCenter }
+                                Label { text: interval.modelData.seconds.toFixed(3)+" s"; color: "#445F71"; font.pixelSize: 13; anchors.horizontalCenter: parent.horizontalCenter }
+                            }
                         }
                     }
+                }
+                Label {
+                    text: "Run simulation to inspect prescribed motion and ideal flow. Pressure and loads are outside this model."
+                    width: parent.width; wrapMode: Text.Wrap; color: "#415E71"; font.pixelSize: 13
                 }
             }
         }

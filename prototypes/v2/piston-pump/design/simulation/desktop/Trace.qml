@@ -5,145 +5,158 @@ import QtQuick.Layouts
 
 Rectangle {
     id: pane
+    objectName: "trace"
     required property var studio
     required property var record
     required property var point
-    readonly property var graph: record.chart
-    readonly property real fraction: point.t / record.fine.cycle_s
-    color: "#FFFFFF"
-    border.color: "#D8E2E7"
-    radius: 12
-    property bool playing: false
-    property real started: 0
-    function play() {
-        if (playing) { playing = false; return }
-        if (fraction >= 1) studio.select(0)
-        started = Date.now() - fraction*record.fine.cycle_s*1000
-        playing = true
+    required property var phases
+    signal inspecting()
+    property int selected: 0
+    readonly property string channel: ["q", "z", "speed"][selected]
+    readonly property string unit: ["L/min", "mm", "mm/s"][selected]
+    readonly property color ink: ["#007D75", "#4264BF", "#95509E"][selected]
+    readonly property real duration: record.fine.cycle_s
+    readonly property real value: point[channel] ?? 0
+    readonly property real fraction: (point.t || 0)/duration
+    readonly property bool compact: height < 315
+    readonly property int columns: Math.max(1, Math.round(plot.width * Screen.devicePixelRatio))
+    // Draw the envelope only when the channel or pixel grid changes.
+    readonly property var seriesData: studio.series(channel, columns)
+    readonly property int divisions: Math.max(4, Math.min(12, Math.floor(plot.width/96)))
+    function yPos(v) { return plot.height * (seriesData.hi - v)/(seriesData.hi - seriesData.lo) }
+    function tick(v) {
+        if (v === 0) return "0"
+        if (Math.abs(v) >= 10000 || Math.abs(v) < 0.001) return v.toExponential(1)
+        return String(Number(v.toFixed(5)))
     }
-    function step(by) {
-        playing = false
-        studio.select(point.index + by)
-    }
-    Timer {
-        running: pane.playing
-        interval: 24
-        repeat: true
-        onTriggered: {
-            let f = (Date.now() - pane.started)/(pane.record.fine.cycle_s*1000)
-            pane.studio.seek(f)
-            if (f>=1) pane.playing = false
+    color: "white"; border.color: "#D5E1E7"; radius: 10
+    RowLayout {
+        id: head
+        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.leftMargin: 20; anchors.rightMargin: 16; anchors.topMargin: pane.compact ? 10 : 15
+        spacing: 14
+        Rectangle { width: 4; height: 18; radius: 2; color: pane.ink }
+        Label {
+            text: ["Ideal outlet flow", "Absolute position", "Piston velocity"][pane.selected]
+            font.pixelSize: 17; font.weight: Font.DemiBold; color: "#102F43"
+        }
+        Label {
+            text: pane.value.toFixed(pane.selected === 1 ? 3 : 2) + " " + pane.unit
+            font.pixelSize: 15; font.weight: Font.DemiBold; color: pane.ink
+        }
+        Item { Layout.fillWidth: true }
+        Choices {
+            objectName: "quantity"
+            options: ["Flow", "Position", "Velocity"]; current: pane.selected
+            onChosen: index => pane.selected = index
         }
     }
-    Shortcut { sequence: "Left"; onActivated: pane.step(-1) }
-    Shortcut { sequence: "Right"; onActivated: pane.step(1) }
-    Shortcut { sequence: "Home"; onActivated: pane.step(-pane.graph.count) }
-    Shortcut { sequence: "End"; onActivated: pane.step(pane.graph.count) }
-    component Key: Row {
-        required property string label
-        required property color hue
-        spacing: 7
-        Rectangle { width: 16; height: 3; color: parent.hue; anchors.verticalCenter: parent.verticalCenter }
-        Label { text: parent.label; color: "#324F62"; font.pixelSize: 13; font.weight: Font.Medium }
-    }
-    ColumnLayout {
-        anchors.fill: parent
-        anchors.margins: 17
-        spacing: 4
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 19
-            Label { text: "Cycle traces"; color: "#102D3D"; font.pixelSize: 18; font.weight: Font.DemiBold }
-            Item { Layout.fillWidth: true }
-            Key { label: "Position"; hue: "#00786F" }
-            Key { label: "Ideal outlet flow"; hue: "#6453B7" }
-        }
-        Image {
-            id: plot
-            objectName: "chart"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            Layout.minimumHeight: 120
-            Layout.preferredHeight: 230
-            Layout.preferredWidth: 1
-            fillMode: Image.Stretch
-            source: pane.record.image
-            cache: false
-            asynchronous: true
-            readonly property real xpos: width * (pane.graph.left + pane.fraction*(pane.graph.right-pane.graph.left))
+    Item {
+        id: plot
+        objectName: "chart"
+        anchors.top: head.bottom; anchors.topMargin: pane.compact ? 16 : 24
+        anchors.left: parent.left; anchors.leftMargin: 73
+        anchors.right: parent.right; anchors.rightMargin: 37
+        anchors.bottom: parent.bottom; anchors.bottomMargin: pane.compact ? 49 : 57
+        // All geometry below shares this exact data rectangle, in logical pixels.
+        Repeater {
+            model: pane.phases
             Rectangle {
-                x: plot.xpos - 0.5; y: parent.height*.095
-                height: parent.height*.79; width: 1.5; color: "#163448"
-            }
-            Repeater {
-                model: ["z", "q"]
-                Rectangle {
-                    required property string modelData
-                    readonly property var axis: pane.graph[modelData]
-                    x: plot.xpos - width/2
-                    y: plot.height * (axis.base-axis.span*(pane.point[modelData]-axis.low)/(axis.high-axis.low)) - height/2
-                    width: 11; height: 11; radius: 6
-                    color: modelData === "z" ? "#00786F" : "#6453B7"
-                    border.width: 2; border.color: "white"
-                }
-            }
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.CrossCursor
-                function move(x) {
-                    pane.playing = false
-                    pane.studio.seek((x/plot.width-pane.graph.left)/(pane.graph.right-pane.graph.left))
-                }
-                onPressed: mouse => move(mouse.x)
-                onPositionChanged: mouse => { if (pressed) move(mouse.x) }
+                required property var modelData
+                x: modelData.lo*plot.width
+                width: (modelData.hi-modelData.lo)*plot.width; height: plot.height
+                color: modelData.hold ? "#F0F4F7" : "#FBFDFE"
             }
         }
-        RowLayout {
-            spacing: 12
-            Button {
-                id: play
-                objectName: "play"
-                implicitWidth: 36; implicitHeight: 34
-                Accessible.name: pane.playing ? "Pause playback" : "Play one cycle"
-                contentItem: Text {
-                    text: pane.playing ? "Ⅱ" : "▶"
-                    color: "#FFFFFF"; font.family: "DejaVu Sans"; font.pixelSize: 15
-                    horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                }
-                background: Rectangle {
-                    color: play.hovered ? "#026A66" : "#10364A"; radius: 6
-                    border.color: play.visualFocus ? "#13C8AB" : "transparent"; border.width: 2
-                }
-                onClicked: pane.play()
-            }
-            Label {
-                text: "Time  " + pane.point.t.toFixed(3) + " / " + pane.record.fine.cycle_s.toFixed(3) + " s"
-                font.pixelSize: 13; font.weight: Font.Medium; color: "#203E52"
-                Layout.preferredWidth: 145
-            }
-            Slider {
-                id: scrub
-                objectName: "scrub"
-                Accessible.name: "Cycle time in seconds"
-                Layout.fillWidth: true
-                from: 0; to: pane.record.fine.cycle_s
-                value: pane.point.t
-                stepSize: to/(pane.graph.count-1)
-                onMoved: { pane.playing = false; pane.studio.seek(value/to) }
-                background: Rectangle {
-                    x: scrub.leftPadding; y: scrub.topPadding + scrub.availableHeight/2 - 2
-                    width: scrub.availableWidth; height: 4; radius: 2
-                    color: "#DCE6EB"
-                    Rectangle { width: scrub.visualPosition * parent.width; height: 4; radius: 2; color: "#00877B" }
-                }
-                handle: Rectangle {
-                    x: scrub.leftPadding + scrub.visualPosition * (scrub.availableWidth - width)
-                    y: scrub.topPadding + scrub.availableHeight/2 - height/2
-                    width: 16; height: 16; radius: 8; color: scrub.visualFocus ? "#50D6BC" : "white"
-                    border.color: "#00786F"; border.width: 3
+        Repeater {
+            model: pane.divisions + 1
+            Rectangle {
+                id: vertical
+                required property int index
+                x: Math.round(plot.width * index/pane.divisions)
+                width: 1; height: plot.height; color: "#E3EBEF"
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter; y: plot.height + 7
+                    font.pixelSize: 12; color: "#455E71"
+                    text: (pane.duration * vertical.index/pane.divisions).toFixed(3)
                 }
             }
-            Label { text: pane.point.phase; color: "#405B6B"; font.pixelSize: 13; Layout.preferredWidth: 74; horizontalAlignment: Text.AlignRight }
+        }
+        Repeater {
+            model: pane.seriesData.ticks || []
+            Rectangle {
+                id: horizontal
+                required property real modelData
+                required property int index
+                readonly property bool sparse: plot.height < (pane.seriesData.ticks.length-1)*20
+                y: Math.round(pane.yPos(modelData))
+                height: 1; width: plot.width
+                color: modelData === 0 ? "#95AEBB" : "#DBE5EB"
+                Label {
+                    anchors.right: parent.left; anchors.rightMargin: 9
+                    anchors.verticalCenter: parent.verticalCenter
+                    font.pixelSize: 12; color: "#455E71"
+                    text: pane.tick(horizontal.modelData)
+                    visible: !horizontal.sparse || horizontal.index%2 === 0
+                }
+            }
+        }
+        Label {
+            anchors.centerIn: parent; anchors.horizontalCenterOffset: -plot.width/2 - 54
+            text: pane.unit; color: "#425D71"; font.weight: Font.Medium
+            font.pixelSize: 12; rotation: -90
+        }
+        Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: plot.height + (pane.compact ? 26 : 30)
+            text: "Cycle time (s)"; font.weight: Font.Medium; font.pixelSize: 12; color: "#425D71"
+        }
+        Canvas {
+            id: curve
+            anchors.fill: parent
+            property var dataset: pane.seriesData
+            onDatasetChanged: requestPaint()
+            onHeightChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const g=getContext("2d")
+                g.reset()
+                const a=dataset.xy
+                if (!a || !a.length || width<1 || height<1) return
+                const k=height/(dataset.hi-dataset.lo)
+                const zero=Math.min(height, Math.max(0,dataset.hi*k))
+                g.lineWidth=2.5; g.strokeStyle=pane.ink; g.lineJoin="round"
+                g.beginPath()
+                for (let i=0;i<a.length;i+=2) {
+                    const x=a[i]*width, y=(dataset.hi-a[i+1])*k
+                    if (i===0) g.moveTo(x,y)
+                    else g.lineTo(x,y)
+                }
+                g.stroke()
+                g.lineTo(width,zero); g.lineTo(0,zero); g.closePath()
+                g.fillStyle=pane.ink; g.globalAlpha=0.09; g.fill()
+            }
+        }
+        Rectangle {
+            objectName: "timeCursor"
+            x: pane.fraction*plot.width-width/2; height: plot.height; width: 1.5; color: "#173C51"
+            Rectangle {
+                objectName: "valueCursor"
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: pane.seriesData.xy ? pane.yPos(pane.value)-height/2 : 0
+                width: 12; height: 12; radius: 6; color: "white"
+                border.width: 3; border.color: pane.ink
+            }
+        }
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.CrossCursor
+            function move(x) {
+                pane.inspecting()
+                pane.studio.seek(Math.min(1, Math.max(0, x/width)))
+            }
+            onPressed: mouse => move(mouse.x)
+            onPositionChanged: mouse => { if (pressed) move(mouse.x) }
         }
     }
 }

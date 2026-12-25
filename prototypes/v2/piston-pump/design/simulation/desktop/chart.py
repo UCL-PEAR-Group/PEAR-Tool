@@ -1,7 +1,9 @@
-"""Matplotlib preview and cursor geometry. Use only the verified fine-grid records."""
+"""Matplotlib export and shared phase boundaries. Use only the verified fine-grid records."""
 import numpy as np
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+from .duty import phase_ranges
 
 
 def render(folder, job, case):
@@ -17,16 +19,14 @@ def render(folder, job, case):
     intervals = len(t)-1
     beats = 2 if case["mode"] == "II" else 1
     n = intervals//beats
-    move = round(case["move_fraction"]*n)
-    phases = [(0, move, "Advance"), (move, n, "Return")]
-    if beats == 2:
-        phases = [(0, move, "Advance"), (move, n, "Hold"),
-                  (n, n+move, "Return"), (n+move, intervals, "Hold")]
-
+    phases = phase_ranges(case, n)
     left, right = .085, .974
-    result = dict(left=left, right=right, count=len(t))
-    for column, key, colour, bottom, unit in (
-        (1, "z", "#00786F", .565, "mm"), (2, "q", "#6453B7", .132, "L/min")
+    result = dict(count=len(t), phases=[
+        dict(name=name, start=i, end=j, lo=float(t[i]/t[-1]), hi=float(t[j]/t[-1]), hold=name.endswith("hold"))
+        for i, j, name in phases
+    ])
+    for column, colour, bottom, unit in (
+        (1, "#00786F", .565, "mm"), (2, "#6453B7", .132, "L/min")
     ):
         y = trace[:, column]
         lo, hi = float(y.min()), float(y.max())
@@ -39,17 +39,15 @@ def render(folder, job, case):
         ax.set_ylabel(unit, color=colour, size=9.5, rotation=90, weight="bold", labelpad=8)
         ticks = np.linspace(0, t[-1], 9)
         ax.set_xticks(ticks, [f"{a:.3f}" for a in ticks])
-        ax.tick_params(length=0, labelsize=9, pad=6, colors="#465D70", labelbottom=key=="q")
+        ax.tick_params(length=0, labelsize=9, pad=6, colors="#465D70", labelbottom=column==2)
         ax.grid(axis="y", lw=.65, color="#DFE7EB")
         for start, end, name in phases:
-            if name == "Hold":
+            if name.endswith("hold"):
                 ax.axvspan(t[start], t[end], color="#F1F5F7", zorder=-1)
-            if key == "z":
+            if column == 1:
                 ax.text((t[start]+t[end])/2, 1.10, name, ha="center", va="bottom",
                         color="#51697C", fontsize=9.3, transform=ax.get_xaxis_transform())
         ax.plot(t, y, lw=2.2, color=colour, solid_capstyle="round")
         ax.fill_between(t, lo, y, color=colour, alpha=.06)
-        # Fractions in the final image. Do not infer measurements from plot pixels.
-        result[key] = dict(low=lo, high=hi, base=1-bottom-.32*.09/1.18, span=.32/1.18)
     fig.savefig(job/"chart.png", facecolor="white")
     return result

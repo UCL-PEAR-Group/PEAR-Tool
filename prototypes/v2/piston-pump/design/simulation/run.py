@@ -37,6 +37,12 @@ def read_json(data):
     return json.loads(data, object_pairs_hook=unique)
 
 
+def delivery_area_mm2(c):
+    """F2.10–16, unit delivery per beat. Mode II averages the two wet faces."""
+    bore, rod = c["bore_mm"], c["rod_mm"]
+    return math.pi/4 * (bore**2 - (rod**2/2 if c["mode"] == "II" else 0))
+
+
 def validate(c):
     require(isinstance(c, dict) and set(c) == set(FIELDS + ["schema", "source", "drive", "mode"]),
             "Use a PEAR motion case, exported under Study 30")
@@ -57,7 +63,7 @@ def validate(c):
             "Check motion law")
     if c["drive"] == "disc" and ramp == 0:
         require(c["mode"] != "II" and split == .5, "Uniform disc needs equal moves without dwell")
-    area = math.pi/4 * (bore**2 - (rod**2/2 if c["mode"] == "II" else 0))
+    area = delivery_area_mm2(c)
     require(math.isclose(stroke * area, 1e6 * flow / rate, rel_tol=1e-9),
             "Stroke disagrees with unit delivery")
 

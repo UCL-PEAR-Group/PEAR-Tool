@@ -1,6 +1,6 @@
 import QtQuick
 
-// Axial projection only. No seals, valve states, fluid levels or CAD wall dimensions.
+// Axial projection. The wall, end plates and external rod length are schematic.
 Canvas {
     id: diagram
     required property var hardware
@@ -12,82 +12,149 @@ Canvas {
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     onPaint: {
-        if (!available || width < 100 || height < 60) return
+        if (!available || !hardware || width < 300 || height < 120) return
         const ctx = getContext("2d")
         ctx.reset()
         ctx.font = "12px sans-serif"
+        ctx.textBaseline = "middle"
+
+        // The rod-side inner plane is the origin for every axial coordinate.
         const L = hardware.length_mm
-        const left = Math.round(width * 0.165), right = Math.round(width * 0.91)
+        const left = Math.round(width * .16), right = Math.round(width * .90)
         const length = right-left, scale = length/L
-        const cy = Math.round(height/2), h = Math.round((height-86)/2)
-        const w = Math.max(17, width*0.037), y0 = cy-h, y1 = cy+h
-        const mint = "#51E3C5", pale = "#A5BBCA", ink = "#0D2534"
-        function stroke(x1,y1,x2,y2,c,n) {
+        const cy = Math.round(height/2)
+        const wall = Math.round(Math.min(15, 6 + height*.03))
+        const end = Math.min(46, Math.round(width*.039))
+        const y0 = 29+wall, y1 = 2*cy-y0, h = cy-y0
+        const rod = Math.max(3, h*hardware.rod_mm/hardware.bore_mm)
+        // A centred illustration before the first run carries no result markers.
+        const p = left + (fine ? position*scale : length/2)
+        const b = hardware.plunger_mm*scale, xa = p-b/2, xb = p+b/2
+        const amber = "#FFBC6C", teal = "#71EFDA", pale = "#C3D9E5"
+
+        function line(x1,y1,x2,y2,c,n) {
             ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2)
             ctx.strokeStyle = c; ctx.lineWidth = n || 1; ctx.stroke()
         }
-        function block(x,y,b,d,c) {
-            ctx.fillStyle = c; ctx.fillRect(x,y,b,d)
+        function box(x,y,w,d,c) {
+            ctx.fillStyle = c; ctx.fillRect(x,y,w,d)
         }
-        function mark(text,x,y,c,align) {
-            ctx.textAlign = align || "center"; ctx.fillStyle = c
-            ctx.fillText(text,x,y)
+        function label(s,x,y,c,align) {
+            ctx.textAlign = align || "center"
+            ctx.fillStyle = c; ctx.fillText(s,x,y)
         }
-        function metal(x,y,b,d) {
-            block(x,y,b,d,"#607E90")
-            ctx.save(); ctx.beginPath(); ctx.rect(x,y,b,d); ctx.clip()
-            for (let j=-d; j<b; j+=7)
-                stroke(x+j,y+d,x+j+d,y,"#39576B",1.5)
+        function shade(y,d,stops) {
+            const g = ctx.createLinearGradient(0,y,0,y+d)
+            for (const stop of stops) g.addColorStop(stop[0],stop[1])
+            return g
+        }
+        function cut(x,y,w,d,paint) {
+            box(x,y,w,d,paint)
+            ctx.save()
+            ctx.beginPath(); ctx.rect(x,y,w,d); ctx.clip()
+            ctx.beginPath()
+            for (let i=-d; i<w; i+=8) {
+                ctx.moveTo(x+i,y+d); ctx.lineTo(x+i+d,y)
+            }
+            ctx.lineWidth = 1; ctx.strokeStyle = "#38566D"; ctx.stroke()
             ctx.restore()
-            ctx.strokeStyle="#ABC4D2"; ctx.lineWidth=1.1; ctx.strokeRect(x,y,b,d)
+            line(x,y+.5,x+w,y+.5,"#D0E5EE")
+            line(x,y+d-.5,x+w,y+d-.5,"#365169")
         }
-        for (let x=left%24;x<width;x+=24) stroke(x,0,x,height,"#1A3748",0.7)
-        for (let y=cy%24;y<height;y+=24) stroke(0,y,width,y,"#1A3748",0.7)
-        // Every horizontal position inside the barrel uses the same mm-to-pixel map.
-        block(left,y0,length,h*2,ink)
-        const halfRod = Math.max(3,h*hardware.rod_mm/hardware.bore_mm)
-        for (let y of [y0-10,y1]) metal(left,y,length,10)
-        metal(left-w,y0-15,w,h+15-halfRod)
-        metal(left-w,cy+halfRod,w,h+15-halfRod)
-        metal(right,y0-15,w,2*h+30)
+
+        // Fine grid and longitudinal centre line behind the moving assembly.
+        for (let x=left%26; x<width; x+=26) line(x+.5,0,x+.5,height,"#17374C")
+        for (let y=cy%26; y<height; y+=26) line(0,y+.5,width,y+.5,"#17374C")
+        const vented = hardware.mode === "I"
+        box(left,y0,xa-left,2*h,shade(y0,2*h,[
+            [0,"#102738"],[.5,vented ? "#19364A" : "#23455C"],[1,"#102738"]]))
+        box(xb,y0,right-xb,2*h,shade(y0,2*h,[
+            [0,"#0F303D"],[.5,"#17505A"],[1,"#0F303D"]]))
+        ctx.setLineDash([14,5,3,5])
+        line(left,cy+.5,right,cy+.5,"#598193")
+        ctx.setLineDash([])
+
+        // The rod translates by the identical amount as the plunger.
+        const start = width*.04 + (fine ? p - (left + fine.tdc_mm*scale) : 0)
+        box(start,cy-rod,xa-start,2*rod,shade(cy-rod,2*rod,[
+            [0,"#53809A"],[.12,"#B3CFDB"],[.34,"#F3FBFF"],
+            [.58,"#A6C0D1"],[.85,"#5C8199"],[1,"#A7C2D1"]]))
+        line(start,cy-rod,start,cy+rod,"#D5E8EF",1.5)
+
+        // Highlight the plunger faces inside their scaled boundaries.
+        const lip = Math.min(6,b*.09)
+        box(xa,y0,b,2*h,shade(y0,2*h,[
+            [0,"#166C71"],[.08,"#329E9A"],[.26,"#72DFCC"],
+            [.46,"#4CC7B6"],[.79,"#24928B"],[.96,"#126A71"],[1,"#259284"]]))
+        box(xa,y0,lip,2*h,"rgba(217,255,243,.42)")
+        box(xb-lip,y0,lip,2*h,"rgba(3,52,65,.4)")
+        if (b>7) {
+            line(xa+.5,y0,xa+.5,y1,"#BAFFF1")
+            line(xb-.5,y0,xb-.5,y1,"#A4F9E8")
+            line(xa+lip,y0,xa+lip,y1,"#23948B")
+            line(xb-lip,y0,xb-lip,y1,"#7BD8C4")
+        }
+
+        const steel = [[0,"#DAE9F0"],[.2,"#93AFC0"],[.65,"#5C7B92"],[1,"#385B74"]]
+        cut(left,y0-wall,length,wall,shade(y0-wall,wall,steel))
+        cut(left,y1,length,wall,shade(y1,wall,steel))
+        const top = y0-wall-5, bottom = y1+wall+5
+        const plate = shade(top,bottom-top,[
+            [0,"#89AABD"],[.24,"#A8C1CF"],[.72,"#658CA2"],[1,"#4D718A"]])
+        function endPlate(x,y,d,rear) {
+            cut(x,y,end,d,plate)
+            const outer = rear ? x : x+end-4
+            box(outer,y,4,d,shade(y,d,steel))
+            line(x+.5,y,x+.5,y+d,"#C5DDE8")
+            line(x+end-.5,y,x+end-.5,y+d,"#C5DDE8")
+        }
+        endPlate(left-end,top,cy-rod-top,true)
+        endPlate(left-end,cy+rod,bottom-cy-rod,true)
+        endPlate(right,top,bottom-top,false)
+
+        const sideY = cy-(h+rod)/2
+        if (xa-left>84 && h-rod>=20)
+            label(vented ? "Vented" : "Rod side",(left+xa)/2,sideY,pale)
+        if (right-xb>78 && h>22)
+            label("Cap side",(xb+right)/2,h-rod>=20 ? sideY : cy-h/2,"#A9ECE1")
+
+        // Reversals are read directly from the verified summary. The marker
+        // follows the selected row, including both stationary intervals.
         if (fine) {
-            const p = left+position*scale, bdc = left+fine.bdc_mm*scale
-            const tdc = left+fine.tdc_mm*scale, b = hardware.plunger_mm*scale
-            const xa = p-b/2, xb = p+b/2
-            block(left,y0,xa-left,2*h,hardware.mode==="I" ? "#152F40" : "#143D49")
-            block(xb,y0,right-xb,2*h,"#12464C")
-            let rod = ctx.createLinearGradient(0,cy-halfRod,0,cy+halfRod)
-            rod.addColorStop(0,"#8DA6BD"); rod.addColorStop(.37,"#F3F9FB")
-            rod.addColorStop(1,"#819FB2")
-            // Rod length outside the chamber is illustrative. Keep its end outside the rear plate.
-            const start = p - (left + length/2 + hardware.design_stroke_mm*scale/2) + width*.03
-            block(start,cy-halfRod,xa-start,halfRod*2,rod)
-            const piston = ctx.createLinearGradient(0,y0,0,y1)
-            piston.addColorStop(0,"#319C99"); piston.addColorStop(.24,"#68D7C0")
-            piston.addColorStop(.50,"#46C4B0"); piston.addColorStop(1,"#238D88")
-            block(xa,y0,b,2*h,piston)
-            ctx.strokeStyle="#95FFDF"; ctx.strokeRect(xa,y0,b,2*h)
-            stroke(xa+2,y0,xa+2,y1,"#CDF6E8",2)
-            stroke(xb-2,y0,xb-2,y1,"#2B776F",2)
-            ctx.setLineDash([6,5])
-            for (let x of [bdc,tdc]) stroke(x,y0-24,x,y1+10,"#D8E3EB",1.1)
-            ctx.setLineDash([])
-            mark("BDC",bdc-5,y0-23,"#E2EFF4","right")
-            mark("TDC",tdc+5,y0-23,"#E2EFF4","left")
-            stroke(bdc,y0-19,tdc,y0-19,pale)
-            stroke(p,y0-11,p,y1+15,"#FFCF7D",2)
-            ctx.beginPath(); ctx.moveTo(p,y1+12); ctx.lineTo(p-5,y1+20); ctx.lineTo(p+5,y1+20)
-            ctx.closePath(); ctx.fillStyle="#FFCF7D"; ctx.fill()
-            mark("z",p,y1+33,"#FFDC9F")
-            if (xa-left>83) mark(hardware.mode==="I" ? "Vented" : "Rear",(left+xa)/2,cy-h*.43,pale)
-            if (right-xb>74) mark("Cap",(xb+right)/2,cy-h*.43,pale)
-        } else {
-            mark("Run the case to inspect the recorded stroke",(left+right)/2,cy+4,pale)
+            const a = left+fine.bdc_mm*scale, z = left+fine.tdc_mm*scale
+            line(a,11.5,z,11.5,pale)
+            for (const x of [a,z]) {
+                line(x,6,x,21,pale)
+                ctx.setLineDash([4,4])
+                line(x,22,x,y1+wall,"rgba(232,247,255,.72)")
+                ctx.setLineDash([])
+            }
+            label("BDC",a-7,11,"#D8EAF2","right")
+            label("TDC",z+7,11,"#D8EAF2","left")
+            line(p,y0-wall,p,y1+wall,amber,2)
+            const tip = y1+wall+1
+            ctx.beginPath(); ctx.moveTo(p,tip)
+            ctx.lineTo(p-5,tip+7); ctx.lineTo(p+5,tip+7)
+            ctx.closePath(); ctx.fillStyle = amber; ctx.fill()
         }
-        mark("0 mm",left,y1+33,"#C4D8E2","right")
-        mark(L.toFixed(3)+" mm",right,y1+33,"#C4D8E2","right")
-        stroke(left,y1+11,left,y1+20,pale)
-        stroke(right,y1+11,right,y1+20,pale)
-        mark("+z  →",right,y0-23,mint)
+
+        // Fixed end datums and a metric ruler with a readable tick interval.
+        const unit = Math.pow(10,Math.floor(Math.log10(70/scale)))
+        const step = [1,2,5,10].find(k => k*unit*scale >= 70)*unit
+        const base = y1+wall+9
+        line(left,base+.5,right,base+.5,"#5F879C")
+        for (let i=1; i*step/2<L; ++i) {
+            const x = left+i*step/2*scale
+            line(x,base,x,base+(i%2 ? 3 : 6),"#89AAB9")
+            if (!(i%2) && x<right-58)
+                label(String(Number((i*step/2).toPrecision(4))),x,base+12,pale)
+        }
+        for (const x of [left,right]) line(x,base-3,x,base+5,pale)
+        label("0 mm",left,base+11,pale)
+        label(L.toFixed(3)+" mm",right,base+11,pale)
+        label("+z",left-end-39,11,teal,"right")
+        line(left-end-32,11.5,left-end,11.5,teal,1.5)
+        line(left-end-6,7.5,left-end,11.5,teal,1.5)
+        line(left-end-6,15.5,left-end,11.5,teal,1.5)
     }
 }

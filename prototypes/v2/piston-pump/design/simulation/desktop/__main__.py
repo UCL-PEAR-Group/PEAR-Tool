@@ -15,8 +15,9 @@ def window(controller):
     # plotting dependency's font in this process without installing it system-wide.
     if not QFontDatabase.hasFamily("DejaVu Sans"):
         from matplotlib import get_data_path
-        font = Path(get_data_path()) / "fonts" / "ttf" / "DejaVuSans.ttf"
-        QFontDatabase.addApplicationFont(str(font))
+        fonts = Path(get_data_path()) / "fonts" / "ttf"
+        for face in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"):
+            QFontDatabase.addApplicationFont(str(fonts / face))
     QQuickStyle.setStyle("Basic")
     engine = QQmlApplicationEngine()
     engine.setInitialProperties({"studio": controller})

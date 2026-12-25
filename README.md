@@ -6,7 +6,7 @@ Predicting Endovascular Aneurysm Repair (PEAR) · UCL MECH0073
 
 [Clone and set up on Arch Linux, Ubuntu or Windows](SETUP.md) · [Desktop workflow](prototypes/v2/piston-pump/design/simulation/desktop/README.md) · [Equation map](prototypes/v2/piston-pump/design/simulation/desktop/PLAN.md)
 
-This branch contains the Study 30 Qt Quick desktop viewer, C++20 motion kernels, Python plotting and optional parametric CAD. The [original browser handler](prototypes/v2/piston-pump/design/GUI_REVIEW.md) remains the study editor.
+This branch contains the Study 30 Qt Quick desktop simulator, C++20 motion kernels, Python plotting and optional parametric CAD. The [original browser handler](prototypes/v2/piston-pump/design/GUI_REVIEW.md) remains the full study editor. The desktop can edit duty and timing on fixed hardware.
 
 After installing the [prerequisites](SETUP.md), run these commands in the checkout root.
 

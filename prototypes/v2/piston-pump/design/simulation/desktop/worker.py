@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 import run
+from .duty import plan
 
 
 def advisory(case):
@@ -51,7 +52,7 @@ def process(action, source, job, expected_hash=None):
     # GUI_REVIEW.md, Study 27. Unequal gaps reduce the centred geometric limit.
     free = case["length_mm"] - case["plunger_mm"]
     cc, cr = case["cap_gap_mm"], case["rod_gap_mm"]
-    result = dict(case=case, case_hash=case_hash, advisory=advisory(case),
+    result = dict(case=case, case_hash=case_hash, advisory=advisory(case), plan=plan(case),
                   geometry=dict(available_mm=free-cc-cr, centred_mm=free-2*max(cc, cr)))
 
     if action == "run":

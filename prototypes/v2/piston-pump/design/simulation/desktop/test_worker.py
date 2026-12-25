@@ -10,7 +10,42 @@ import unittest
 import numpy as np
 
 import run
+from .series import plot_samples
 from .worker import advisory, process
+
+
+class DisplaySeries(unittest.TestCase):
+    def test_units_time_and_axes(self):
+        # Time in s, position in mm, ideal flow in L/min, signed velocity in m/s.
+        trace = np.array([[0, 21.9, 0, 0], [.5, 31, 23.6, .078],
+                          [1.5, 36.2, 7, -.043], [2, 21.9, 0, 0]])
+        for channel, values in (("z", [21.9, 31, 36.2, 21.9]), ("q", [0, 23.6, 7, 0]),
+                                ("speed", [0, 78, -43, 0])):
+            with self.subTest(channel=channel):
+                plot = plot_samples(trace, channel, 640)
+                x, y = np.reshape(plot["xy"], (-1, 2)).T
+                np.testing.assert_array_equal(x, [0, .25, .75, 1])
+                np.testing.assert_allclose(y, values)
+                self.assertLessEqual(plot["lo"], min(values))
+                self.assertGreaterEqual(plot["hi"], max(values))
+                self.assertEqual((plot["ticks"][0], plot["ticks"][-1]), (plot["lo"], plot["hi"]))
+                self.assertGreater(plot["step"], 0)
+                np.testing.assert_allclose(np.diff(plot["ticks"]), plot["step"])
+                if channel == "q":
+                    self.assertEqual(plot["lo"], 0)
+
+    def test_large_trace_keeps_local_extrema_in_time_order(self):
+        # Four columns. Adjacent extrema swap order, followed by a flat hold.
+        trace = np.zeros((200_001, 4))
+        trace[:, 0] = np.linspace(0, 2, len(trace))
+        trace[:, 1] = 30
+        trace[[101, 102, 51_000, 51_001, 199_999], 1] = [39, 21, 27, 32, 37]
+        trace.flags.writeable = False
+        plot = plot_samples(trace, "z", 4)
+        expected = [0, 101, 102, 51_000, 51_001, 100_000, 150_000, 199_999, 200_000]
+        x, y = np.reshape(plot["xy"], (-1, 2)).T
+        np.testing.assert_array_equal(x, trace[expected, 0] / 2)
+        np.testing.assert_array_equal(y, trace[expected, 1])
 
 
 class DesktopJobs(unittest.TestCase):
