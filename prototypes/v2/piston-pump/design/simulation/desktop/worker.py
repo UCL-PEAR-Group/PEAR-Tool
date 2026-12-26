@@ -8,6 +8,7 @@ import sys
 
 import cad
 import run
+from . import parts
 from .duty import coarse_intervals, plan
 
 
@@ -27,7 +28,7 @@ def advisory(case):
 
 
 def process(action, source, job, expected_hash=None, features_path=None,
-            expected_features=None, export_cad=False):
+            expected_features=None, export_cad=False, components_path=None, expected_components=None):
     if action == "run":
         run.require(source.name == "input.json" and not source.is_symlink(),
                     "Snapshot changed. Reopen the case")
@@ -36,7 +37,7 @@ def process(action, source, job, expected_hash=None, features_path=None,
     run.require(not any((p/"manifest.json").exists() for p in (job, *job.parents)),
                 "Keep desktop output outside completed runs")
     run.require(not any((job/name).exists() for name in ("input.json", "result.json", "run",
-                                                        "trace.npy", "chart.png", "features.json")),
+                                                        "trace.npy", "chart.png", "features.json", "components.json")),
                 "Use a fresh desktop job directory")
 
     if action == "verify":
@@ -60,10 +61,13 @@ def process(action, source, job, expected_hash=None, features_path=None,
     # The motion contract stays unchanged. Independent geometry travels with it.
     if action == "verify":
         manifest = run.verify(folder)
+        if "components.json" in manifest["files_sha256"]:
+            components_path = folder/"components.json"
         if "features.json" in manifest["files_sha256"]:
             features_path = folder/"features.json"
     elif action == "run":
         features_path = source.parent/"features.json"
+        components_path = source.parent/"components.json"
     elif features_path is None and source.name in ("input.json", "duty.json"):
         # Reopening a desktop snapshot also restores its checked feature set.
         metadata = source.parent/"result.json"
@@ -73,6 +77,9 @@ def process(action, source, job, expected_hash=None, features_path=None,
                 run.require(opened.get("case_hash") == case_hash, "Snapshot changed. Reopen the case")
                 features_path = source.parent/"features.json"
                 expected_features = opened["features_hash"]
+                if "components_hash" in opened:
+                    components_path = source.parent/"components.json"
+                    expected_components = opened["components_hash"]
     location = features_path or run.HERE/"features.json"
     run.require(not location.is_symlink(), "Reopen the original geometry file")
     dimensions = location.read_bytes()
@@ -84,6 +91,24 @@ def process(action, source, job, expected_hash=None, features_path=None,
                 "Unexpected geometry inputs")
     result.update(features=features, features_hash=feature_hash,
                   default_features=features_path is None)
+    if components_path is None:
+        # Older jobs and standalone motion cases have no material or tolerance data.
+        spec = parts.blank()
+        drawing = (json.dumps(dict(schema="PEAR-components-1", fields=spec), indent=2)+"\n").encode()
+    else:
+        run.require(not components_path.is_symlink(), "Reopen the original component file")
+        drawing = components_path.read_bytes()
+    components_hash = hashlib.sha256(drawing).hexdigest()
+    if expected_components:
+        run.require(components_hash == expected_components, "Component specifications changed. Reopen the case")
+    if components_path is not None:
+        document = run.read_json(drawing)
+        run.require(set(document) == {"schema", "fields"} and document["schema"] == "PEAR-components-1",
+                    "Unknown component specifications")
+        spec = parts.validate(document["fields"])
+        if any(spec.values()):
+            parts.evaluate(spec, case, features, cad.dimensions(case, features))
+    result.update(components=spec, components_hash=components_hash)
     if action == "verify" and result["default_features"]:
         result["advisory"] = (result["advisory"]+" This run has no recorded CAD features. "
                               "The preview uses current defaults.").strip()
@@ -94,18 +119,24 @@ def process(action, source, job, expected_hash=None, features_path=None,
         result["advisory"] = (result["advisory"]+" "+str(exc)).strip()
     if action == "run":
         opened = run.read_json((source.parent/"result.json").read_bytes())
+        run.require(opened["components_hash"] == components_hash, "Component specifications changed. Reopen the case")
         run.require(opened["features_hash"] == feature_hash, "Geometry changed. Reopen the case")
         run.require(opened["case_hash"] == case_hash, "Snapshot changed. Reopen the case")
         # Run the bytes we just checked, never read the original selection again.
         with (job/"input.json").open("xb") as snapshot:
             snapshot.write(raw)
+    with (job/"components.json").open("xb") as snapshot:
+        snapshot.write(drawing)
     with (job/"features.json").open("xb") as snapshot:
         snapshot.write(dimensions)
     if action == "run":
         run.execute(job/"input.json", folder, job/"features.json", n=coarse_intervals(case),
-                    export_cad=export_cad)
+                    export_cad=export_cad, components=drawing)
         manifest = run.verify(folder)
     if action != "open":
+        if "components.json" in manifest["files_sha256"]:
+            run.require(manifest["files_sha256"]["components.json"] == components_hash,
+                        "Component specifications changed during inspection. Reopen the run")
         if "features.json" in manifest["files_sha256"]:
             run.require(manifest["files_sha256"]["features.json"] == feature_hash,
                         "Geometry changed during inspection. Reopen the run")
@@ -138,11 +169,13 @@ if __name__ == "__main__":
     cli.add_argument("--expected-hash")
     cli.add_argument("--features", type=Path)
     cli.add_argument("--expected-features")
+    cli.add_argument("--components", type=Path)
+    cli.add_argument("--expected-components")
     cli.add_argument("--cad", action="store_true")
     args = cli.parse_args()
     try:
         process(args.action, args.input, args.job, args.expected_hash, args.features,
-                args.expected_features, args.cad)
+                args.expected_features, args.cad, args.components, args.expected_components)
     except (KeyError, TypeError, IndexError) as error:
         sys.exit(f"Malformed case or run record ({error})")
     except (ValueError, ArithmeticError, OSError, ImportError, subprocess.CalledProcessError) as error:

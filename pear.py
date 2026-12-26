@@ -102,7 +102,7 @@ def check(cad):
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
     call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_worker",
          "desktop.test_controller", "desktop.test_window", "desktop.test_parameters",
-         "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
+         "desktop.test_parts", "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
     if cad:
         call(PYTHON, "-B", "test_cad.py")
     with tempfile.TemporaryDirectory(prefix="PEAR check ") as tmp:

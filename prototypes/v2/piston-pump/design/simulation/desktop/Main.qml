@@ -190,6 +190,10 @@ ApplicationWindow {
     }
     Loader {
         id: body
+        Connections {
+            target: body.item
+            function onInspect() { win.view=3 }
+        }
         anchors.fill: parent; anchors.margins: win.height<810 ? 12 : 18
         Connections {
             target: win.studio

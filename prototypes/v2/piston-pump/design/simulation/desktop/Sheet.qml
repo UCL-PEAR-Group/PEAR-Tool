@@ -8,7 +8,10 @@ Rectangle {
     id: sheet
     required property var design
     readonly property var draft: design.state
-    property bool calculated: false
+    property int tab: 0
+    readonly property bool calculated: tab===1
+    readonly property bool partsTab: tab===2
+    onPartsTabChanged: if (partsTab && !design.selection) design.selectPart(1)
     signal selected(string group)
     readonly property bool compact: width<905
     color: "white"; border.color: "#D3E0E7"; radius: 10
@@ -59,19 +62,24 @@ Rectangle {
             Layout.fillWidth: true
             Choices {
                 objectName: "sheetTab"
-                options: ["Raw inputs", "Calculated"]
-                current: sheet.calculated ? 1 : 0; Layout.preferredWidth: 215
-                onChosen: index => sheet.calculated=index===1
+                options: ["Raw inputs", "Calculated", "Components"]
+                current: sheet.tab; Layout.preferredWidth: 333
+                onChosen: index => sheet.tab=index
             }
             Label {
                 Layout.fillWidth: true; Layout.leftMargin: 8; wrapMode: Text.Wrap
                 textFormat: Text.PlainText; font.pixelSize: 12
                 color: sheet.draft.issue ? "#993412" : "#486678"
-                text: sheet.draft.message || (sheet.calculated ? "Read-only values from the current draft." :
+                text: sheet.draft.message || (sheet.partsTab ? "Enter signed deviations in mm. Blank pairs are unspecified." : sheet.calculated ? "Read-only values from the current draft." :
                       "Edit blue cells or use the parameter panel. Apply to save a new case.")
             }
         }
+        PartsSheet {
+            visible: sheet.partsTab; design: sheet.design
+            Layout.fillWidth: true; Layout.fillHeight: true
+        }
         Rectangle {
+            visible: !sheet.partsTab
             Layout.fillWidth: true; Layout.fillHeight: true; border.color: "#CFDFE7"; radius: 5; clip: true
             color: "#F6F9FA"
             Rectangle {
@@ -128,7 +136,7 @@ Rectangle {
                                     visible: sheet.calculated; font.pixelSize: 14; font.weight: Font.DemiBold
                                     Layout.preferredWidth: 157; color: "#006F65"
                                     horizontalAlignment: Text.AlignRight; rightPadding: 10
-                                    text: !visible || sheet.draft.error ? "—" : Number(sheet.draft.derived[row.modelData.key]).toFixed(6)
+                                    text: !visible || sheet.draft.geometryError ? "—" : Number(sheet.draft.derived[row.modelData.key]).toFixed(6)
                                 }
                                 Label {
                                     id: meaning; text: row.modelData.note; Layout.fillWidth: true
@@ -143,7 +151,8 @@ Rectangle {
         Label {
             Layout.fillWidth: true; font.pixelSize: 12; color: "#476678"
             textFormat: Text.PlainText; elide: Text.ElideMiddle
-            text: sheet.draft.linked ? "Linked   /   "+sheet.draft.filename+"    ·    Apply and sync writes back to the workbook." :
+            text: sheet.partsTab ? "Components    ·    Both plates share nominal dimensions. Each part has its own material and limits." :
+                  sheet.draft.linked ? "Linked   /   "+sheet.draft.filename+"    ·    Apply and sync writes back to the workbook." :
                   "Local draft    ·    "+sheet.design.fields.length+" inputs    /    "+sheet.design.calculated.length+" calculated    ·    New XLSX creates a linked workbook."
         }
     }

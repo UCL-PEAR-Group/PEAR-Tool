@@ -138,7 +138,7 @@ def ramp_resolved(c, n):
     return not c["disc_ramp"] or n*shortest*c["disc_ramp"] >= 20
 
 
-def execute(path, folder, features=None, n=1000, *, export_cad=True):
+def execute(path, folder, features=None, n=1000, *, export_cad=True, components=None):
     raw = path.read_bytes()
     c = read_json(raw)
     validate(c)
@@ -176,6 +176,9 @@ def execute(path, folder, features=None, n=1000, *, export_cad=True):
         # Preserve the desktop geometry even on a motion-only installation.
         data = features.read_bytes()
         (folder/"features.json").write_bytes(data)
+    if components is not None:
+        # Keep the checked drawing specifications separate from motion and nominal CAD.
+        (folder/"components.json").write_bytes(components)
     if features is not None and export_cad:
         import cad
         meta["packages"].update({k:version(k) for k in ("cadquery","vtk","cadquery-ocp")})

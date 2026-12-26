@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
 
-from . import workbook
+from . import parts, rendering, workbook
 from .parameters import DERIVED, FIELDS, resolve
 from .rendering import dimensions_key
 
@@ -22,6 +22,7 @@ def display(raw):
 
 class Design(QObject):
     changed = Signal()
+    selectionChanged = Signal()
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -29,10 +30,47 @@ class Design(QObject):
         self.message = ""
         self.retry = self.problem = self.local = self.incoming = False
         self.parent_case = self.raw = self.base = {}
+        self._selection = 0
+        self.spec_base = parts.blank()
+        self.spec = self.spec_base.copy()
         self.snapshot = dict(dirty=False, error="", linked=False, raw={}, derived={}, key="")
         self.watch = QTimer(self)
         self.watch.setInterval(1200)
         self.watch.timeout.connect(self.poll)
+
+    @Property("QVariantList", constant=True)
+    def components(self):
+        return parts.PARTS
+
+    @Property("QVariantList", constant=True)
+    def materials(self):
+        return parts.MATERIALS
+
+    @Property(int, notify=selectionChanged)
+    def selection(self):
+        return self._selection
+
+    @Slot(int)
+    def selectPart(self, part_id):
+        if 0 <= part_id <= len(parts.PARTS) and part_id != self._selection:
+            self._selection = part_id
+            self.selectionChanged.emit()
+
+    @Slot(QUrl, float, float, result=int)
+    def pickPart(self, frame, u, v):
+        """Use the exact camera, geometry and pose of the displayed frame."""
+        if (frame.scheme() != "image" or frame.host() != "assembly"
+                or not (0 <= u < 1 and 0 <= v < 1)):
+            return 0
+        try:
+            key, w, h, z, yaw, pitch, zoom, mode, _ = frame.path().lstrip("/").split("/")
+            w, h = int(w), int(h)
+            if key != self.snapshot["key"]:
+                return 0
+            return rendering.pick(key, w, h, float(z), float(yaw), float(pitch),
+                                  float(zoom), int(mode), int(w*u), int(h*v))
+        except (ValueError, OSError, AttributeError):
+            return 0
 
     @Property("QVariantList", constant=True)
     def fields(self):
@@ -50,14 +88,20 @@ class Design(QObject):
     def state(self):
         return self.snapshot
 
-    def load(self, case, features, keep_link=False):
+    def load(self, case, features, keep_link=False, spec=None):
         if not keep_link:
             self.disconnect_file()
+            self.selectPart(0)
+        self.spec_base = parts.blank() if spec is None else parts.validate(spec)
+        self.spec = self.spec_base.copy()
         self.parent_case = case
         self.base = display(values(case, features))
         self.raw = self.base.copy()
         self.local = self.incoming = False
         self.recompute()
+
+    def modified(self):
+        return self.raw != self.base or self.spec != self.spec_base
 
     def recompute(self):
         error, key, derived, case, features = "", "", {}, {}, {}
@@ -66,8 +110,19 @@ class Design(QObject):
             key = dimensions_key(case, features)
         except ValueError as exc:
             error = str(exc)
-        self.snapshot = dict(raw=self.raw.copy(), original=self.base, case=case, features=features,
-                             key=key, derived=derived, error=error, dirty=self.raw != self.base or self.incoming,
+        # Incomplete deviations block Apply but do not hide valid nominal geometry.
+        geometry_error = error
+        rows, fits = {}, []
+        if not geometry_error:
+            try:
+                rows, fits = parts.evaluate(self.spec, case, features, derived)
+            except ValueError as exc:
+                error = str(exc)
+                rows, _ = parts.evaluate(parts.blank(), case, features, derived)
+        self.snapshot = dict(spec=self.spec.copy(), originalSpec=self.spec_base,
+                             geometryError=geometry_error, dimensions=rows, fits=fits,
+                             raw=self.raw.copy(), original=self.base, case=case, features=features,
+                             key=key, derived=derived, error=error, dirty=self.modified() or self.incoming,
                              linked=bool(self.path), filename=self.path.name if self.path else "",
                              url=self.path.as_uri() if self.path else "", issue=self.problem, retry=self.retry,
                              message=self.message, incoming=self.incoming)
@@ -75,9 +130,10 @@ class Design(QObject):
 
     @Slot(str, str)
     def edit(self, key, text):
-        if key in self.raw and self.raw[key] != text:
-            self.raw[key] = text
-            self.local = self.raw != self.base or self.incoming
+        fields = self.spec if key in self.spec else self.raw
+        if key in fields and fields[key] != text:
+            fields[key] = text
+            self.local = self.modified() or self.incoming
             self.recompute()
 
     @Slot()
@@ -86,6 +142,7 @@ class Design(QObject):
         if self.incoming:
             self.disconnect_file()
         self.raw = self.base.copy()
+        self.spec = self.spec_base.copy()
         self.local = False
         if not self.problem:
             self.message = ""
@@ -119,7 +176,7 @@ class Design(QObject):
         try:
             s = self.snapshot
             digest = workbook.create(path, values(s["case"], s["features"]), s["derived"],
-                                     self.parent_case["source"])
+                                     self.parent_case["source"], spec=self.spec)
             self.path, self.digest = path, digest
             self.stamp = self._stamp()
             self.watch.start()
@@ -135,15 +192,19 @@ class Design(QObject):
 
     def _receive(self, path):
         try:
-            data, source, digest = workbook.read(path)
+            data, source, digest, spec = workbook.read(path, include_parts=True)
             if source != self.parent_case["source"]:
                 raise ValueError("Open a case with the same example or trial source first.")
             self.path, self.digest = path, digest
             self.stamp = self._stamp()
             self.raw = display(data)
+            # A legacy sheet has no component fields. Preserve the applied specifications.
+            self.spec = self.spec_base.copy() if spec is None else spec
             self.local = False
-            self.incoming = self.raw != self.base
+            self.incoming = self.modified()
             self.watch.start()
+            if spec is None:
+                return self._status("Legacy workbook. Apply and sync will add the Components sheet.")
             return self._status("Workbook edits loaded. Review and apply the draft."
                                 if self.incoming else "Workbook linked. Inputs match the case.")
         except (OSError, ValueError) as exc:
@@ -175,7 +236,8 @@ class Design(QObject):
         try:
             raw = values(case, features)
             _, _, derived = resolve(case, raw)
-            self.digest = workbook.write(self.path, raw, derived, case["source"], self.digest)
+            self.digest = workbook.write(self.path, raw, derived, case["source"], self.digest,
+                                         spec=parts.validate(self.spec))
             self.stamp = self._stamp()
             self.local = self.incoming = self.retry = self.problem = False
             self.message = "Workbook updated."

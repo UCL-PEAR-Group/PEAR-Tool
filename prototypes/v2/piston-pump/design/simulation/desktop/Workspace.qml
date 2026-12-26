@@ -12,6 +12,10 @@ RowLayout {
     readonly property var draft: design.state
     readonly property bool editing: view>=3
     readonly property bool playing: !!controls.item && (controls.item as Playback).playing
+    signal inspect()
+    readonly property bool partOpen: design.selection>0 && (view===3 || (view===4 && sheet.partsTab))
+    readonly property string fitNotice: draft.fits.filter(f=>f.low!=null && f.low<=0).map(
+        f=>f.label+(f.high<0 ? " always has interference." : f.low<0 ? " may have interference." : " may reach zero clearance.")).join(" ")
     property int groupIndex: 0
     property int quick: draft.error ? 0 : 1
     readonly property var c: record["case"]
@@ -21,8 +25,18 @@ RowLayout {
     readonly property var phases: record.chart ? record.chart.phases : []
     spacing: small ? 12 : 16
 
+    PartPanel {
+        visible: page.partOpen
+        Layout.preferredWidth: Math.min(390, Math.max(342,page.width*.27))
+        Layout.fillHeight: true
+        design: page.design
+        onDismissed: {
+            page.design.selectPart(0)
+            if(page.view===4) sheet.tab=0
+        }
+    }
     Editor {
-        visible: page.editing
+        visible: page.editing && !page.partOpen
         Layout.preferredWidth: Math.min(364, Math.max(335,page.width*.26))
         Layout.fillHeight: true
         design: page.design; groupIndex: page.groupIndex
@@ -41,7 +55,7 @@ RowLayout {
         Label {
             Layout.fillWidth: true; visible: text.length > 0 && !page.draft.dirty
             color: "#894115"; wrapMode: Text.Wrap
-            text: [page.record.advisory, page.editing && page.record.default_features && page.record.action==="open"
+            text: [page.record.advisory, page.fitNotice, page.editing && page.record.default_features && page.record.action==="open"
                    ? "Motion case only. CAD features start from the project defaults." : "",
                    !page.fine && page.record.planned_n>1000 ? "Disc ramp requires "+page.record.planned_n+
                    " coarse intervals per beat." : ""].filter(Boolean).join(" ")
@@ -57,10 +71,11 @@ RowLayout {
                 color: "#7D4512"; font.pixelSize: 13; wrapMode: Text.Wrap; textFormat: Text.PlainText
                 text: page.draft.error || (page.draft.issue ? page.draft.message :
                     (page.draft.incoming ? "Workbook edits received. " : "Draft preview. ")+
-                    "Apply to create a new case. Previous results stay on disk.")
+                    (page.fitNotice || "Apply to create a new case. Previous results stay on disk."))
             }
         }
         Sheet {
+            id: sheet
             visible: page.view===4
             design: page.design
             Layout.fillWidth: true; Layout.fillHeight: true
@@ -117,7 +132,13 @@ RowLayout {
                 anchors.top: bar.bottom; anchors.bottom: stats.top
                 anchors.right: parent.right; anchors.rightMargin: 1
                 width: visible ? Math.min(parent.width*.37, Math.max(228,height*1.65)) : 0
-                draft: page.draft
+                draft: page.draft; design: page.design
+                onPicked: number => {
+                    if(number) {
+                        page.design.selectPart(number)
+                        page.inspect()
+                    }
+                }
                 position: page.fine ? page.point.z : page.c.length_mm/2
                 mode: page.quick===1 ? 1 : 0; moving: page.playing
             }

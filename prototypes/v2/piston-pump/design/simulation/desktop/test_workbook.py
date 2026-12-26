@@ -10,7 +10,7 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 
 import run
-from . import workbook
+from . import parts, workbook
 from .parameters import FIELDS, resolve
 
 
@@ -58,6 +58,63 @@ class WorkbookTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "completed runs"):
             workbook.write(self.path, self.raw, self.derived, "example", self.digest)
         self.assertEqual(self.path.read_bytes(), saved)
+
+    def test_components_and_legacy_upgrade(self):
+        self.assertIsNone(workbook.read(self.path, include_parts=True)[3])
+        spec = dict(parts.blank(), rear_material="PVC-U", cap_material="Acrylic (PMMA)",
+                    rear_plate_mm_lo="-0.12345678901234566", rear_plate_mm_hi="0")
+        digest = workbook.write(self.path, self.raw, self.derived, "example", self.digest, spec=spec)
+        self.assertEqual(workbook.read(self.path), (self.raw, "example", digest))
+        self.assertEqual(workbook.read(self.path, include_parts=True)[3], parts.validate(spec))
+        book = load_workbook(self.path)
+        sheet = book["Components"]
+        self.assertTrue(sheet.protection.sheet)
+        for col in "ABCDEFG":
+            self.assertEqual(sheet[col+"6"].protection.locked, col not in "BEF")
+        self.assertEqual(sheet["G6"].value, "barrel_bore_mm")
+        self.assertEqual(sheet["D6"].value, self.raw["bore_mm"])
+        sheet["D6"] = -999  # Ignored nominal. Always recompute from Inputs.
+        sheet["B6"], sheet["E6"], sheet["F6"] = "Custom grade 1", 0, 0.025
+        book["Inputs"]["D12"] = 82
+        book.save(self.path)
+        raw, source, digest, imported = workbook.read(self.path, include_parts=True)
+        self.assertEqual(raw["bore_mm"], 82)
+        expected = dict(spec, barrel_material="Custom grade 1", barrel_bore_mm_lo="0",
+                        barrel_bore_mm_hi="0.025")
+        self.assertEqual(imported, parts.validate(expected))
+        # Even a write by an old caller preserves component data.
+        derived = resolve(self.parent, raw)[2]
+        workbook.write(self.path, raw, derived, source, digest)
+        self.assertEqual(workbook.read(self.path, include_parts=True)[3], imported)
+        self.assertEqual(load_workbook(self.path)["Components"]["D6"].value, 82)
+
+    def test_components_reject_inconsistent_workbooks(self):
+        path = self.path.with_name("Assembly.xlsx")
+        workbook.create(path, self.raw, self.derived, "example", spec=parts.blank())
+        original = path.read_bytes()
+        self.assertEqual(workbook.read(path, include_parts=True)[3], parts.blank())
+        for address, value in (("B6", "=3+4"), ("B6", "@unsafe"), ("E6", 0), ("F6", True),
+                               ("G6", "rear_plate_mm"), ("D6", "=A1"), ("C6", "Wrong field"),
+                               ("E3", "trial"), ("E5", "Lower dev. (in)")):
+            with self.subTest(cell=address):
+                path.write_bytes(original)
+                book = load_workbook(path)
+                book["Components"][address] = value
+                book.save(path)
+                with self.assertRaises(ValueError):
+                    workbook.read(path)
+        path.write_bytes(original)
+        book = load_workbook(path)
+        del book["Components"]
+        book.save(path)
+        with self.assertRaisesRegex(ValueError, "version"):
+            workbook.read(path)
+        path.write_bytes(original)
+        for change in (dict(rod_material="=1+2"), dict(rod_rod_mm_lo="0.4", rod_rod_mm_hi="0.1")):
+            with self.assertRaises(ValueError):
+                workbook.write(path, self.raw, self.derived, "example", sha256(original).hexdigest(),
+                               spec=dict(parts.blank(), **change))
+            self.assertEqual(path.read_bytes(), original)
 
     def test_concurrent_external_save(self):
         encode = workbook._encode

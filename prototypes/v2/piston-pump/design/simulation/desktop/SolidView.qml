@@ -5,6 +5,9 @@ import QtQuick.Controls
 Item {
     id: scene
     required property var draft
+    required property var design
+    property int highlighted: 0
+    signal picked(int partId)
     required property real position
     required property int mode
     property real yaw: -30
@@ -45,24 +48,43 @@ Item {
         visible: source.toString().length>0
         readonly property string target: scene.visible && width>1 && height>1 && scene.draft.key && scene.mode>=0 && scene.mode<4
             ? "image://assembly/"+scene.draft.key+"/"+Math.round(width*scene.density)+"/"+
-              Math.round(height*scene.density)+"/"+scene.position+"/"+scene.yaw+"/"+scene.pitch+"/"+scene.zoom+"/"+scene.mode : ""
+              Math.round(height*scene.density)+"/"+scene.position+"/"+scene.yaw+"/"+scene.pitch+"/"+scene.zoom+"/"+scene.mode+"/"+scene.highlighted : ""
         // At most one asynchronous frame in flight. Always pick up the latest pose.
         function updateFrame() {
             if (!target || status!==Image.Loading)
                 source=target
         }
         onTargetChanged: Qt.callLater(updateFrame)
-        onStatusChanged: if ((status===Image.Ready || status===Image.Error) && source.toString()!==target) Qt.callLater(updateFrame)
+        property url displayed
+        onStatusChanged: {
+            if (status===Image.Ready) displayed=source
+            if (status===Image.Null || status===Image.Error) displayed=""
+            if ((status===Image.Ready || status===Image.Error) && source.toString()!==target)
+                Qt.callLater(updateFrame)
+        }
     }
     MouseArea {
         id: orbit
         anchors.fill: parent
         property real px
         property real py
-        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-        onPressed: event => { px=event.x; py=event.y }
+        property bool dragging: false
+        property url frame
+        cursorShape: dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        onPressed: event => {
+            px=event.x; py=event.y; dragging=false
+            frame=model.displayed
+        }
+        onReleased: event => {
+            if (!dragging && frame.toString())
+                scene.picked(scene.design.pickPart(frame,px/width,py/height))
+            dragging=false
+        }
+        onCanceled: dragging=false
         onPositionChanged: event => {
             if (!pressed) return
+            if (!dragging && Math.hypot(event.x-px,event.y-py)<4) return
+            dragging=true
             scene.yaw=(scene.yaw+(event.x-px)*0.48+540)%360-180
             scene.pitch=Math.max(-85,Math.min(85,scene.pitch-(event.y-py)*.48))
             px=event.x; py=event.y
@@ -74,6 +96,6 @@ Item {
         anchors.centerIn: parent; width: parent.width-64; horizontalAlignment: Text.AlignHCenter
         color: "#FADAA9"; wrapMode: Text.Wrap; textFormat: Text.PlainText
         visible: !!text
-        text: scene.draft.error || (model.status===Image.Error ? "3D view unavailable. Run python3 pear.py setup and reopen the app." : "")
+        text: scene.draft.geometryError || (model.status===Image.Error ? "3D view unavailable. Run python3 pear.py setup and reopen the app." : "")
     }
 }

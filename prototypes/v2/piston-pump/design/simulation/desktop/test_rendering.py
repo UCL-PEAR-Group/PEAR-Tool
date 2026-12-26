@@ -6,7 +6,7 @@ import numpy as np
 
 import cad
 import run
-from .rendering import dimensions_key, render
+from .rendering import dimensions_key, pick, render
 
 
 class AssemblyRendering(unittest.TestCase):
@@ -16,8 +16,8 @@ class AssemblyRendering(unittest.TestCase):
         self.key = dimensions_key(self.case, self.features)
         self.dims = cad.dimensions(self.case, self.features)
 
-    def frame(self, mode, yaw, pitch=0, *, key=None, pose="bdc_mm"):
-        image = render(key or self.key, 540, 300, self.dims[pose], yaw, pitch, 1, mode)
+    def frame(self, mode, yaw, pitch=0, *, key=None, pose="bdc_mm", selected=0):
+        image = render(key or self.key, 540, 300, self.dims[pose], yaw, pitch, 1, mode, selected)
         pixels = np.frombuffer(image.constBits(), np.uint8).reshape(300, 540, 4).copy()
         alpha = pixels[:, :, 3]
         self.assertTrue((alpha == 255).any())
@@ -45,3 +45,34 @@ class AssemblyRendering(unittest.TestCase):
         for i, value in [(0, "1,2"), (1, 0), (2, 2049), (3, float("nan")), (6, 0), (7, 4)]:
             with self.subTest(index=i, value=value), self.assertRaises(ValueError):
                 render(*args[:i], value, *args[i+1:])
+        with self.assertRaises(ValueError):
+            render(*args, selected=6)
+
+    def test_selection_uses_visible_surfaces(self):
+        def at(x, y, mode=0, yaw=0, pose="bdc_mm"):
+            return pick(self.key, 540, 300, self.dims[pose], yaw, 0, 1, mode, x, y)
+
+        # Same pixel, first occluded by the wall and then exposed by the cut.
+        self.assertEqual(at(300, 150), 1)
+        self.assertEqual([at(x, 150, 1) for x in (293, 300, 318)], [4, 4, 4])
+        self.assertEqual(at(300, 150, 1, pose="tdc_mm"), 5)
+        # At either end the plunger is visible through the ports. Only the
+        # rear plate exposes the rod at the centre.
+        for yaw, plate, centre in [(-90, 2, 5), (90, 3, 3)]:
+            self.assertEqual(at(270, 150, yaw=yaw), centre)
+            self.assertEqual(at(220, 150, yaw=yaw), plate)
+            self.assertEqual(at(270, 90, yaw=yaw), 4)
+        self.assertEqual(at(-1, 150), 0)
+        self.assertEqual(at(0, 0), 0)
+
+    def test_exploded_highlight_matches_pick(self):
+        # At BDC each isolated component crosses the horizontal centreline.
+        xs = (32, 125, 220, 380, 507)
+        parts = [pick(self.key, 540, 300, self.dims["bdc_mm"], 0, 0, 1, 2, x, 150) for x in xs]
+        self.assertEqual(parts, [2, 5, 4, 1, 3])
+        baseline = self.frame(2, 0)
+        for part in parts:
+            highlighted = self.frame(2, 0, selected=part)
+            np.testing.assert_array_equal(highlighted[:, :, 3], baseline[:, :, 3])
+            changed = (highlighted[150, xs] != baseline[150, xs]).any(axis=1)
+            self.assertEqual(changed.tolist(), [i == part for i in parts])

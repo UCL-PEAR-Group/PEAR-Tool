@@ -13,7 +13,7 @@ from PySide6.QtTest import QSignalSpy
 
 import run
 from .controller import Controller
-from . import workbook
+from . import parts, workbook
 
 
 class DesignWorkflow(unittest.TestCase):
@@ -119,6 +119,77 @@ class DesignWorkflow(unittest.TestCase):
         self.settle("Changed, missing or additional")
         self.assertEqual(run.verify(folder), expected)
 
+    def test_component_specifications_survive_motion_run(self):
+        ui, draft = self.ui, self.design
+        parent, nominal = ui.job, draft.state
+        self.assertEqual(nominal["spec"], parts.blank())
+        draft.selectPart(4)
+        self.assertFalse(draft.state["dirty"])
+        draft.edit("plunger_material", "Acetal (POM)")
+        draft.edit("plunger_plunger_od_mm_lo", "-0.05")
+        self.assertTrue(draft.state["error"])
+        self.assertFalse(ui.applyDesign())
+        self.assertEqual(draft.state["key"], nominal["key"])
+        draft.edit("plunger_plunger_od_mm_hi", "+0.02")
+        draft.edit("barrel_bore_mm_lo", "0")
+        draft.edit("barrel_bore_mm_hi", "+0.1")
+        self.assertFalse(draft.state["error"])
+        expected = parts.validate(draft.state["spec"])
+        self.assertEqual(ui.record["components"], parts.blank())
+        self.assertTrue(ui.applyDesign())
+        self.settle()
+        self.assertEqual(draft.selection, 4)
+        self.assertEqual(ui.record["components"], expected)
+        for key in ("case", "features", "derived", "key"):
+            self.assertEqual(draft.state[key], nominal[key])
+        metadata = json.loads((ui.job / "job.json").read_bytes())["parent_snapshot"]
+        self.assertEqual(metadata["components_sha256"], run.digest(parent / "components.json"))
+        self.assertNotEqual(metadata["components_sha256"], ui.record["components_hash"])
+        ui.openCase(QUrl.fromLocalFile(str(ui.job / "input.json")))
+        self.settle()
+        self.assertEqual(draft.state["spec"], expected)
+        ui.calculate()
+        self.settle()
+        folder = Path(ui.record["run_dir"])
+        manifest = run.verify(folder)
+        self.assertNotIn("cad", manifest)
+        self.assertEqual(manifest["files_sha256"]["components.json"], ui.record["components_hash"])
+        document = json.loads((folder / "components.json").read_bytes())
+        self.assertEqual(document, dict(schema="PEAR-components-1", fields=expected))
+
+        # A legacy CLI run has no drawing file. The same command must give an
+        # identical motion history and must not inherit the previous material.
+        legacy = self.root / "motion only"
+        run.execute(parent / "input.json", legacy)
+        self.assertEqual(run.digest(legacy / "cycle.csv"), run.digest(folder / "cycle.csv"))
+        ui.openRun(QUrl.fromLocalFile(str(legacy)))
+        self.settle()
+        self.assertEqual(draft.state["spec"], parts.blank())
+        self.assertFalse((legacy / "components.json").exists())
+        ui.openRun(QUrl.fromLocalFile(str(folder)))
+        self.settle()
+        self.assertEqual(draft.state["spec"], expected)
+        piston = draft.state["fits"][0]
+        self.assertAlmostEqual(piston["low"], .28)
+        self.assertAlmostEqual(piston["high"], .45)
+        copy = shutil.copytree(folder, self.root / "changed material")
+        (copy / "components.json").write_bytes(b"{}")
+        ui.openRun(QUrl.fromLocalFile(str(copy)))
+        self.settle("Changed, missing or additional")
+        self.assertEqual(run.verify(folder), manifest)
+
+    def test_modified_component_snapshot_blocks_apply_and_run(self):
+        parent = self.ui.job
+        self.design.edit("rod_material", "Stainless steel 316L")
+        with (parent / "components.json").open("ab") as stream:
+            stream.write(b" ")
+        self.assertFalse(self.ui.applyDesign())
+        self.assertEqual(self.ui.job, parent)
+        self.design.discard()
+        self.assertEqual(self.design.state["spec"], parts.blank())
+        self.ui.calculate()
+        self.settle("Component specifications changed")
+
     def test_disc_resolution(self):
         self.design.edit("drive", "disc")
         self.design.edit("disc_ramp", "0.0001")
@@ -146,6 +217,45 @@ class DesignWorkflow(unittest.TestCase):
         self.design.discard()
         self.ui.calculate()
         self.settle("Geometry changed")
+
+    def test_linked_components_and_legacy_upgrade(self):
+        ui, draft = self.ui, self.design
+        self.assertTrue(draft.create(QUrl.fromLocalFile(str(self.book))))
+        xlsx = load_workbook(self.book)
+        sheet = xlsx["Components"]
+        row = next(c.row for c in sheet["G"] if c.value == "barrel_bore_mm")
+        sheet.cell(row, 2).value = "Acrylic (PMMA)"
+        sheet.cell(row, 5).value = 0
+        sheet.cell(row, 6).value = .1
+        xlsx.save(self.book)
+        xlsx.close()
+        changed = self.book.stat().st_mtime + 4
+        os.utime(self.book, (changed, changed))
+        draft.poll()
+        self.assertTrue(draft.state["incoming"])
+        self.assertEqual(draft.state["raw"], draft.state["original"])
+        self.assertEqual(draft.state["spec"]["barrel_material"], "Acrylic (PMMA)")
+        self.assertEqual(ui.record["components"], parts.blank())
+        draft.edit("plunger_material", "PEEK")
+        self.assertTrue(ui.applyDesign())
+        self.settle()
+        raw, source, digest, spec = workbook.read(self.book, include_parts=True)
+        self.assertEqual(spec, ui.record["components"])
+        self.assertEqual(spec["barrel_bore_mm_hi"], "0.1")
+        self.assertEqual(spec["plunger_material"], "PEEK")
+        self.assertEqual(digest, draft.digest)
+
+        # A two-sheet workbook must not clear previously specified components.
+        draft.unlink()
+        old = self.root / "Legacy.xlsx"
+        workbook.create(old, raw, draft.state["derived"], source)
+        self.assertIsNone(workbook.read(old, include_parts=True)[3])
+        self.assertTrue(draft.link(QUrl.fromLocalFile(str(old))))
+        self.assertEqual(draft.state["spec"], spec)
+        draft.edit("wall_mm", "6")
+        self.assertTrue(ui.applyDesign())
+        self.settle()
+        self.assertEqual(workbook.read(old, include_parts=True)[3], spec)
 
     def test_workbook_sync_and_conflict(self):
         ui, draft = self.ui, self.design

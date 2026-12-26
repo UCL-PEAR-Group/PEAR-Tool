@@ -42,6 +42,7 @@ Omit `--features features.json` to run without CAD and skip both viewer commands
 
 | File | Meaning |
 | --- | --- |
+| components.json | Desktop drawing metadata with five independent materials and paired size deviations in mm. Omitted from older and CLI-only runs. |
 | case.json, features.json | Original inputs. Desktop runs retain the feature file even without CAD export. CLI runs include it when supplied. Dimensions are in mm. |
 | coarse.csv, cycle.csv | SI samples at two resolutions. Positive z is towards the cap. Positive Qcap and Qrod mean out of each respective chamber. Qout is the ideal external discharge. |
 | elastic.csv, pipe.csv | Five radial meshes each. **Independent, fixed benchmark problems**, identical across pump commands. See [cylinder](cylinder.md) and [pipe](pipe.md). |

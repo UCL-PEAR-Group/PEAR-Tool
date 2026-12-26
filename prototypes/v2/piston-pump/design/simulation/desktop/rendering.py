@@ -23,22 +23,41 @@ def dimensions_key(case, features):
 @lru_cache(maxsize=1)
 def renderer():
     library = C.CDLL(str(LIBRARY))
-    draw = library.pear_render
-    draw.argtypes = [C.c_void_p, C.c_int, C.c_int, C.POINTER(C.c_double),
-                     C.c_double, C.c_double, C.c_double, C.c_double, C.c_int]
-    draw.restype = C.c_int
-    return draw
+    view = [C.c_int, C.c_int, C.POINTER(C.c_double),
+            C.c_double, C.c_double, C.c_double, C.c_double, C.c_int]
+    library.pear_render_selection.argtypes = [C.c_void_p, *view, C.c_int]
+    library.pear_render_selection.restype = C.c_int
+    library.pear_pick.argtypes = [*view, C.c_int, C.c_int]
+    library.pear_pick.restype = C.c_int
+    return library
 
 
-def render(key, width, height, z, yaw, pitch, zoom, mode):
+def _view(key, width, height, z, yaw, pitch, zoom, mode):
     dims = [float(v) for v in key.split(",")]
     if (len(dims) != len(KEYS) or not all(math.isfinite(v) for v in (*dims,z,yaw,pitch,zoom))
-            or not 0 <= mode <= 3 or not 0 < width <= 3072 or not 0 < height <= 2048):
+            or zoom <= 0 or not 0 <= mode <= 3 or not 0 < width <= 3072 or not 0 < height <= 2048):
         raise ValueError("Invalid assembly view")
+    return width, height, (C.c_double * len(dims))(*dims), z, yaw, pitch, zoom, mode
+
+
+def pick(key, width, height, z, yaw, pitch, zoom, mode, x, y):
+    """Visible component at a frame pixel, measured from the top left. Zero is background."""
+    view = _view(key, width, height, z, yaw, pitch, zoom, mode)
+    if not (0 <= x < width and 0 <= y < height):
+        return 0
+    part = renderer().pear_pick(*view, int(x), int(y))
+    if part < 0:
+        raise ValueError("Invalid assembly geometry")
+    return part
+
+
+def render(key, width, height, z, yaw, pitch, zoom, mode, selected=0):
+    view = _view(key, width, height, z, yaw, pitch, zoom, mode)
+    if not 0 <= selected <= 5:
+        raise ValueError("Unknown assembly component")
     image = QImage(width, height, QImage.Format_RGBA8888)
     buffer = (C.c_ubyte * image.sizeInBytes()).from_buffer(image.bits())
-    parameters = (C.c_double * len(dims))(*dims)
-    if renderer()(buffer, width, height, parameters, z, yaw, pitch, zoom, mode):
+    if renderer().pear_render_selection(buffer, *view, selected):
         raise ValueError("Invalid assembly geometry")
     return image
 
@@ -50,8 +69,9 @@ class AssemblyProvider(QQuickImageProvider):
 
     def requestImage(self, identifier, size, requested_size):
         try:
-            key, w, h, z, yaw, pitch, zoom, mode = identifier.split("/")
-            image = render(key, int(w), int(h), float(z), float(yaw), float(pitch), float(zoom), int(mode))
+            key, w, h, z, yaw, pitch, zoom, mode, *selection = identifier.split("/", 8)
+            image = render(key, int(w), int(h), float(z), float(yaw), float(pitch), float(zoom),
+                           int(mode), int(selection[0]) if selection else 0)
         except (ValueError, OSError, AttributeError):
             return QImage()  # Qt reports Image.Error and the view explains how to rebuild.
         size.setWidth(image.width())

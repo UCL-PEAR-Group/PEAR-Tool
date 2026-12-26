@@ -22,18 +22,38 @@ Use **Ctrl+1** for Cycle, **Ctrl+2** for Assembly, **Ctrl+3** for Sheet, **Ctrl+
 - **Apply inputs** creates a new case. **Discard** restores the previous case. While a draft is pending, the previous run stays on disk and its plots are hidden. After applying, select **Run simulation** to recompute.
 - The preview uses the same dimensions as the optional CadQuery export. The 3D renderer draws analytic surfaces directly. It does not load a STEP mesh. **Run + STEP** requires `pear.py setup --cad` and writes five solids at commanded BDC plus display meshes. Threads, seal solids, joint details and loads are outside this model. The ports and grooves are illustrative.
 
-**Restoring geometry.** A standalone Study 30 export supplies the motion case. Additional CAD dimensions start from [features.json](../features.json). Opening an applied desktop job's `input.json` or `duty.json` with its intact `result.json` and `features.json` restores both checked snapshots. For completed runs, use **Open run** on the folder. A warning identifies legacy runs that lack the feature file.
+**Restoring geometry.** A standalone Study 30 export supplies the motion case. Additional CAD dimensions start from [features.json](../features.json). Opening an applied desktop job's `input.json` or `duty.json` with its intact `result.json`, `features.json` and `components.json` restores the checked snapshots. Jobs predating component records open with materials and tolerances unassigned. For completed runs, use **Open run** on the folder. A warning identifies legacy runs that lack the feature file.
+
+## Select a component
+
+Click a visible surface in the 3D preview in **Cycle** or **Assembly**. In Assembly the selected part turns gold. Drag to rotate, or use **Exploded** to reach a hidden part. The five part buttons also work without picking a surface. Click the background or **All inputs** to return to the grouped parameters. Selecting a part leaves the draft and playback sample unchanged.
+
+| Part | Dimensions you can adjust | Manufactured sizes with individual tolerances |
+| --- | --- | --- |
+| Barrel | Bore, wall, design stroke, utilisation and end clearances | Bore, outside diameter and length |
+| Rear plate | Plate thickness, port diameter, port offset and shaft radial clearance | Rod opening, thickness, outside diameter, port diameter and offset |
+| Cap plate | Plate thickness, port diameter and offset | Thickness, outside diameter, port diameter and offset |
+| Plunger | Thickness, radial clearance, groove width, depth and pitch | Outside diameter, thickness, groove width, depth and pitch |
+| Rod | Diameter and overhang | Diameter and length |
+
+**Dimensions** edits the same inputs as the raw sheet. Some nominal sizes follow other dimensions. Both plate diameters follow the barrel outside diameter. Both plates share thickness and port geometry. Each plate keeps its own material and deviations. The plunger outside diameter follows the bore and radial clearance. The rear plate opening follows the rod diameter and shaft clearance.
+
+**Material or grade** accepts a suggested name or up to 80 characters of plain text. All materials start unassigned. The names are drawing records only. No material properties, compatibility, structural response or manufacturing suitability are inferred. Gold indicates selection. The preview and STEP export use nominal dimensions. STEP import is a future step.
+
+**Tolerances** accepts lower and upper deviations from nominal in mm. For a symmetric 0.02 mm tolerance enter `-0.02` and `0.02`. For a unilateral interval enter both bounds, including any explicit zero. Leave both blank when the tolerance is unknown. Entering a partial pair, reversing the bounds or allowing a non-positive size blocks Apply.
+
+For a bore and plunger or a rear opening and rod, specify both mating diameter ranges to see the worst-case **diametral** clearance. A negative minimum flags possible interference. The two coloured bands use the same diameter scale. The fit check considers independent size limits only. Form, runout, misalignment, temperature, seal compression and elastic deflection remain outside its scope. It does not change the nominal geometry or exclude a nominal motion run.
 
 ## Link raw inputs
 
-The native **Sheet** grid and the parameter panel share one draft. Their edits appear immediately in both views. **Raw inputs** holds 23 values. **Calculated** shows nine read-only dimensions. Definitions, units and row numbers correspond to the workbook.
+The native **Sheet** grid and the parameter panel share one draft. Their edits appear immediately in both views. **Raw inputs** holds 23 values. **Calculated** shows nine read-only dimensions. **Components** shows the five material records and 19 pairs of signed deviations. The minimum and maximum sizes update locally while typing. Definitions, units and row numbers correspond to the workbook.
 
 1. Start with an applied case. Select **New XLSX** to create and link a new workbook outside completed runs. **Link XLSX** reconnects an existing PEAR workbook with the same example or trial source. Opening another case ends the connection.
-2. Use **Open file** or open the workbook in a spreadsheet editor. Change only the blue cells in `Inputs!D6:D28` and save. PEAR checks the file every 1.2 seconds when idle. **Reload** reads it on demand. External saves enter the draft for review. They never launch a run.
-3. Check the dimensions and any warnings. Close the spreadsheet editor before writing back, especially on Windows. **Apply and sync** saves the raw inputs and recalculated **Derived** values to the workbook and creates a new case. Reopen the file in the editor to see the saved values. The workbook contains values only. Calculated cells are ignored on import.
+2. Use **Open file** or open the workbook in a spreadsheet editor. Edit the blue cells in `Inputs!D6:D28` or **Components** and save. Components uses column B for material or grade, D for read-only nominal sizes and E/F for lower and upper deviations in mm. PEAR checks the file every 1.2 seconds when idle. **Reload** reads it on demand. External saves enter the draft for review. They never launch a run.
+3. Check the dimensions and any warnings. Close the spreadsheet editor before writing back, especially on Windows. **Apply and sync** saves the raw inputs, component specifications and recalculated **Derived** values to the workbook and creates a new case. Reopen the file in the editor to see the saved values. The workbook contains values only. Calculated cells are ignored on import.
 4. If both copies changed, **Reload** replaces local edits after confirmation. **Unlink** keeps the local draft and leaves the workbook untouched. Discarding an incoming draft disconnects its workbook. To retain both versions, unlink, apply locally, then choose **New XLSX** with another filename.
 
-Keep the PEAR template intact. The link accepts local, values-only .xlsx files up to 2 MiB with the two expected sheets. Headers, keys, units and source are checked. Formulas, macros and external links are rejected. An input that would lose precision at 15 significant digits is stored as decimal text. The app preserves the full value. A link covers saved files on disk. Unsaved edits in another program are invisible to PEAR.
+Keep the PEAR template intact. The link accepts local, values-only .xlsx files up to 2 MiB with the two original sheets or the new three-sheet format. Linking an older two-sheet workbook preserves the current component records. The next **Apply and sync** adds **Components**. Keep a copy before upgrading if an older application also needs the workbook. Headers, keys, units and source are checked. Formulas, macros and external links are rejected. An input that would lose precision at 15 significant digits is stored as decimal text. The app preserves the full value. A link covers saved files on disk. Unsaved edits in another program are invisible to PEAR.
 
 ## Inspect a result
 
@@ -45,6 +65,6 @@ Keep the PEAR template intact. The link accepts local, values-only .xlsx files u
 
 Run `python3 pear.py check` from the repository root on Linux or `py -3.12 pear.py check` on Windows. The automated checks exercise geometry and motion snapshots, changed input detection, workbook conflicts, 3D projection, draft edits, verified traces, resizing, channel switching, phase navigation, playback, verification and error recovery. On Linux run `QT_SCALE_FACTOR=1.5 python3 pear.py check` to include fractional scaling. Native file dialogues, desktop file associations, compositor behaviour and GPU rendering still require a real desktop session.
 
-By default, each operation has a new directory under `~/PEAR-results/desktop`. Pass `--results DIRECTORY` to the launcher for a different writable location outside the checkout and completed runs. **Job files** opens the working folder with the input, execution log, job metadata and any chart cache. An edited case retains the original example or trial provenance and records its parent path, motion and feature hashes and any linked workbook digest in its own `job.json`. The next run records that input path. Preserve both jobs when tracing a derived case. **Run folder** opens the verified output. Failed jobs retain diagnostic files.
+By default, each operation has a new directory under `~/PEAR-results/desktop`. Pass `--results DIRECTORY` to the launcher for a different writable location outside the checkout and completed runs. **Job files** opens the working folder with the input, execution log, job metadata and any chart cache. An edited case retains the original example or trial provenance and records its parent path, motion, feature and component hashes and any linked workbook digest in its own `job.json`. The next run records that input path. Preserve both jobs when tracing a derived case. **Run folder** opens the verified output. Failed jobs retain diagnostic files.
 
 See the [architecture and equation map](PLAN.md) for the scope of the numerical checks.

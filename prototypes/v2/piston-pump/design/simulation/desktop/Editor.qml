@@ -85,7 +85,7 @@ Rectangle {
                     Label { text: row.modelData.label; Layout.fillWidth: true; font.pixelSize: 13; color: "#36566C" }
                     Label {
                         color: "#006C65"; font.pixelSize: 13; font.weight: Font.DemiBold
-                        text: editor.draft.error ? "—" : (editor.draft.derived[row.modelData.key] ?? 0).toFixed(3)+" mm"
+                        text: editor.draft.geometryError ? "—" : (editor.draft.derived[row.modelData.key] ?? 0).toFixed(3)+" mm"
                     }
                 }
             }

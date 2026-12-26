@@ -11,6 +11,7 @@ import PySide6
 from PySide6.QtCore import QObject, Property, QProcess, QUrl, Signal, Slot, qVersion
 
 import run
+from . import parts
 from .design import Design
 from .duty import propose
 from .series import plot_samples
@@ -74,14 +75,16 @@ class Controller(QObject):
     def _apply(self, case, features):
         parent = self.job / "input.json"
         try:
-            for path, key in ((parent, "case_hash"), (self.job/"features.json", "features_hash")):
+            for path, key in ((parent, "case_hash"), (self.job/"features.json", "features_hash"),
+                              (self.job/"components.json", "components_hash")):
                 if path.is_symlink() or not path.is_file() or run.digest(path) != self.state[key]:
                     return self.design._status("Snapshot changed. Reopen the original case.", True)
         except OSError as exc:
             return self.design._status(str(exc), True)
+        spec = parts.validate(self.design.spec)
         if not self.design.publish(case, features):
             return False
-        return self.start("open", parent, duty_case=case, dimensions=features)
+        return self.start("open", parent, duty_case=case, dimensions=features, spec=spec)
 
     @Slot(QUrl)
     def openCase(self, url):
@@ -111,7 +114,7 @@ class Controller(QObject):
         if self.state.get("run_dir") and not self.design.state["dirty"]:
             self.start("verify", Path(self.state["run_dir"]), repeat=True)
 
-    def start(self, action, path, repeat=False, *, duty_case=None, dimensions=None, export_cad=False):
+    def start(self, action, path, repeat=False, *, duty_case=None, dimensions=None, spec=None, export_cad=False):
         if self.state["busy"]:
             return False
         same_case = action == "run" or repeat
@@ -119,9 +122,11 @@ class Controller(QObject):
         name = self.state.get("name") if same_case else path.name
         self.keep_link = same_case or duty_case is not None
         expected_features = self.state.get("features_hash") if same_case else None
+        expected_components = self.state.get("components_hash") if same_case else None
         if duty_case is not None:
             parent = dict(path=str(path), sha256=self.state["case_hash"],
-                          features_sha256=self.state["features_hash"])
+                          features_sha256=self.state["features_hash"],
+                          components_sha256=self.state["components_hash"])
             name = "duty.json"
         self.state = dict(busy=True, action=action, name=name, exporting=export_cad)
         self.trace, self.sample = None, {}
@@ -151,6 +156,14 @@ class Controller(QObject):
                 features_file.write_bytes(encoded)
                 expected_features = hashlib.sha256(encoded).hexdigest()
                 args.extend(["--features", str(features_file)])
+            if spec is not None:
+                spec_file = self.job/"edited_components.json"
+                encoded = (json.dumps(dict(schema="PEAR-components-1", fields=spec), indent=2)+"\n").encode()
+                spec_file.write_bytes(encoded)
+                expected_components = hashlib.sha256(encoded).hexdigest()
+                args.extend(["--components", str(spec_file)])
+            if expected_components:
+                args.extend(["--expected-components", expected_components])
             if expected_features:
                 args.extend(["--expected-features", expected_features])
             if export_cad:
@@ -196,7 +209,7 @@ class Controller(QObject):
                 self.trace = trace
                 data["runUrl"] = Path(data["run_dir"]).as_uri()
             self.state.update(data, busy=False)
-            self.design.load(data["case"], data["features"], self.keep_link)
+            self.design.load(data["case"], data["features"], self.keep_link, data["components"])
             if self.trace is not None:
                 self.select(0)
             self.changed.emit()

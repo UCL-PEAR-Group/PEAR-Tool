@@ -26,10 +26,19 @@ struct Range {
 
 enum Material { Steel, Plate, Copper, Recess, Chrome };
 enum Surface { Lip, End, Cut, Inside };
+// Stable picker IDs. The two plates are distinct and all groove spans belong
+// to the same plunger. Display finishes are independent of material records.
+enum Component { Background=0, Barrel=1, Rear=2, Cap=3, Plunger=4, Rod=5 };
 struct Solid {
     Material metal;
     double r, low, high;
     bool rear;
+
+    Component component() const {
+        if (metal==Steel) return Barrel;
+        if (metal==Plate) return rear ? Rear : Cap;
+        return metal==Chrome ? Rod : Plunger;
+    }
 };
 
 struct Scene {
@@ -41,6 +50,11 @@ struct Scene {
     int count = 0;
     Range across, vertical;
     double pixel;
+
+    Vec start(int w, int h) const {
+        return right*(across.centre()-pixel*(w-1)*.5)
+             + up*(vertical.centre()+pixel*(h-1)*.5);
+    }
 
     void add(Material metal, double r, double low, double high, double excursion=0, bool rear=false) {
         parts[count++] = {metal,r,low,high,rear};
@@ -178,7 +192,7 @@ struct Ray {
 // Display colours do not specify engineering materials. A studio light rig
 // fixed to the camera gives a stable highlight at every pose.
 // Bands, contact shadows and the edge glints are shading only, never extra parts.
-Vec shade(const Ray& ray) {
+Vec shade(const Ray& ray, int selected) {
     const Scene& s=ray.s;
     const auto& hit=ray.hit;
     const auto& part=*hit.part;
@@ -188,7 +202,8 @@ Vec shade(const Ray& ray) {
     const bool plate=part.metal==Plate;
     const bool gold=part.metal==Copper || part.metal==Recess;
     const bool rod=part.metal==Chrome;
-    const Vec metal = gold ? Vec{237,130,36} : plate ? Vec{31,137,148}
+    const bool active=selected && part.component()==selected;
+    const Vec metal = active ? Vec{255,209,77} : gold ? Vec{237,130,36} : plate ? Vec{31,137,148}
                            : rod ? Vec{184,211,226} : Vec{159,192,210};
     const Vec white{255,248,239};
     const double edge = std::max(.005*s.outerRadius,.85*s.pixel);
@@ -204,7 +219,7 @@ Vec shade(const Ray& ray) {
             const double land=std::min(outside,std::min(p.z-part.low,part.high-p.z));
             const double hatch = ((p.z+p.x)*.18/s.pixel);
             const double stripe = std::max(0.,1-6*std::abs(hatch-std::floor(hatch)-.5));
-            const Vec tint = plate ? Vec{120,208,203} : Vec{197,218,227};
+            const Vec tint = active ? Vec{255,225,135} : plate ? Vec{120,208,203} : Vec{197,218,227};
             return tint*(.92+.06*p.x/r-.23*stripe)+white*(.32*sat(1-land/edge));
         }
         const double u=p.x/r, v=p.y/r;
@@ -245,12 +260,12 @@ Vec shade(const Ray& ray) {
         }
         if (part.metal==Recess) { lighting*=.49; sheen*=.48; }
     }
+    if (active) lighting=.19+.93*lighting;
     return metal*lighting+white*sheen;
 }
 
-void render(const Scene& s, unsigned char* out, int w, int h) {
-    const Vec start = s.right*(s.across.centre()-s.pixel*(w-1)*.5)
-                     + s.up*(s.vertical.centre()+s.pixel*(h-1)*.5);
+void render(const Scene& s, unsigned char* out, int w, int h, int selected) {
+    const Vec start = s.start(w,h);
     const Vec dx = s.right*s.pixel, dy = s.up*(-s.pixel);
     const auto rowBytes = static_cast<std::ptrdiff_t>(w)*4;
     auto channel=[](double v){ return static_cast<unsigned char>(std::clamp(v+.5,0.,255.)); };
@@ -267,7 +282,7 @@ void render(const Scene& s, unsigned char* out, int w, int h) {
             const Ray ray(s,row+dx*i);
             unsigned char tag=0;
             if (ray.hit.part) {
-                rgb(pixel,shade(ray));
+                rgb(pixel,shade(ray,selected));
                 tag=static_cast<unsigned char>(1+4*(ray.hit.part-s.parts.data())+ray.hit.face);
             } else {
                 pixel[0]=pixel[1]=pixel[2]=0;
@@ -297,12 +312,21 @@ void render(const Scene& s, unsigned char* out, int w, int h) {
             int hits=0;
             for (const auto delta : taps) {
                 const Ray ray(s,here+delta);
-                if (ray.hit.part) { sum=sum+shade(ray); ++hits; }
+                if (ray.hit.part) { sum=sum+shade(ray,selected); ++hits; }
             }
             rgb(pixel,hits ? sum*(1./hits) : Vec{});
             pixel[3]=static_cast<unsigned char>((255*hits+2)/4);
         }
     }
+}
+
+bool valid(int width, int height, const double* p, double z, double yaw, double pitch,
+           double zoom, int mode) {
+    if (!p || width<=0 || height<=0 || mode<0 || mode>3
+        || !std::isfinite(z) || !std::isfinite(yaw) || !std::isfinite(pitch)
+        || !(zoom>0) || !std::isfinite(zoom)) return false;
+    for (int i=0; i<15; ++i) if (!std::isfinite(p[i]) || !(p[i]>0)) return false;
+    return true;
 }
 } // namespace
 
@@ -315,15 +339,32 @@ void render(const Scene& s, unsigned char* out, int w, int h) {
 // RGBA8888, tightly packed rows. p = bore, rod, length, plunger, design stroke,
 // wall, plate, port diameter, port offset, shaft clearance, plunger clearance,
 // groove width/depth/pitch and overhang. Angles in degrees. Zero faces +Y.
+extern "C" PEAR_EXPORT int pear_render_selection(unsigned char* rgba, int width, int height,
+                                                const double* p, double z, double yaw, double pitch,
+                                                double zoom, int mode, int selected) {
+    if (!rgba || selected<Background || selected>Rod ||
+        !valid(width,height,p,z,yaw,pitch,zoom,mode)) return 1;
+    Scene s(width,height,p,z,yaw,pitch,zoom,mode);
+    if (!std::isfinite(s.pixel) || s.pixel<=0) return 1;
+    render(s,rgba,width,height,selected);
+    return 0;
+}
+
 extern "C" PEAR_EXPORT int pear_render(unsigned char* rgba, int width, int height,
                                       const double* p, double z, double yaw, double pitch,
                                       double zoom, int mode) {
-    if (!rgba || !p || width<=0 || height<=0 || mode<0 || mode>3
-        || !std::isfinite(z) || !std::isfinite(yaw) || !std::isfinite(pitch)
-        || !(zoom>0) || !std::isfinite(zoom)) return 1;
-    for (int i=0; i<15; ++i) if (!std::isfinite(p[i]) || !(p[i]>0)) return 1;
-    Scene s(width,height,p,z,yaw,pitch,zoom,mode);
-    if (!std::isfinite(s.pixel) || s.pixel<=0) return 1;
-    render(s,rgba,width,height);
-    return 0;
+    return pear_render_selection(rgba,width,height,p,z,yaw,pitch,zoom,mode,Background);
+}
+
+// One centre ray of the displayed pixel, with the same occlusion, section
+// plane, pose and through-holes as the image. No image cache or colour test.
+extern "C" PEAR_EXPORT int pear_pick(int width, int height, const double* p, double z,
+                                    double yaw, double pitch, double zoom, int mode, int x, int y) {
+    if (!valid(width,height,p,z,yaw,pitch,zoom,mode)) return -1;
+    if (x<0 || x>=width || y<0 || y>=height) return Background;
+    const Scene s(width,height,p,z,yaw,pitch,zoom,mode);
+    if (!std::isfinite(s.pixel) || s.pixel<=0) return -1;
+    const Vec point = s.start(width,height)+s.up*(-s.pixel)*y+s.right*s.pixel*x;
+    const Ray ray(s,point);
+    return ray.hit.part ? ray.hit.part->component() : Background;
 }
