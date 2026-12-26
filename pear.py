@@ -69,13 +69,14 @@ def setup(cad):
 
 def build():
     if not WINDOWS:
-        call("make", "-B", "all", "build/assembly.so")
+        call("make", "-B", "all", "build/assembly.so", "build/mesh.so")
         return
     # The same standalone kernels work in an x64 Visual Studio developer shell.
     BUILD.mkdir(exist_ok=True)
     flags = ["/std:c++20", "/EHsc", "/W4", "/utf-8", "/O2", "/fp:precise"]
-    call("cl", *flags, "/LD", "/Fobuild/assembly.obj", "/Febuild/assembly.dll",
-         "desktop/assembly.cpp", "/link", "/IMPLIB:build/assembly.lib")
+    for name in ("assembly", "mesh"):
+        call("cl", *flags, "/LD", f"/Fobuild/{name}.obj", f"/Febuild/{name}.dll",
+             f"desktop/{name}.cpp", "/link", f"/IMPLIB:build/{name}.lib")
     for name in KERNELS:
         result = call("cl", *flags, f"/Fobuild/{name}.obj", f"/Febuild/{name}.exe",
                       name + ".cpp", stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -103,9 +104,12 @@ def check(cad):
     call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_worker",
          "desktop.test_actuation", "desktop.test_controller", "desktop.test_window",
          "desktop.test_drive_window", "desktop.test_parameters",
+         "desktop.test_manufacturing", "desktop.test_mesh", "desktop.test_shop",
          "desktop.test_parts", "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
     if cad:
         call(PYTHON, "-B", "test_cad.py")
+        call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_step_geometry",
+             "desktop.test_step_window", env=env)
     with tempfile.TemporaryDirectory(prefix="PEAR check ") as tmp:
         folder = Path(tmp)/"example"
         extra = ["--features", "features.json"] if cad else []
@@ -146,7 +150,7 @@ def main():
                                                            help="Include optional CAD and VTK")
     sub.add_parser("build", help="Rebuild only the C++ programs")
     sub.add_parser("doctor", help="Show tool paths, environment and Git status")
-    launch = sub.add_parser("run", help="Launch the GUI with an optional case or run directory")
+    launch = sub.add_parser("run", help="Launch the GUI with a case, run directory, STEP file or saved manufacturing plan")
     launch.add_argument("input", nargs="?", type=Path)
     launch.add_argument("--results", type=Path)
     args = cli.parse_args()

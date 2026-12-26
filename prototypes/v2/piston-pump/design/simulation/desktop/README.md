@@ -4,6 +4,10 @@ Start with the [platform setup guide](../../../../../../SETUP.md) for Arch Linux
 
 This Qt Quick application examines one Study 30 motion case at a time. The [original handler](../../GUI_REVIEW.md) remains available for the full design study, including hardware sizing, valve research and case export. Preserve the full study separately. One motion case cannot reconstruct it.
 
+## Plan a machining route
+
+After `python3 pear.py setup --cad`, choose **Manufacture**. Drop a STEP model or select **Use pump**. Choose a solid, route and setup axis. Add your stock and workshop limits, then review the proposed tools and save the plan. See [Machining plans](MANUFACTURING.md) for the assumptions, example and verification checks.
+
 ## Run a case
 
 1. Choose **Open case** for a Study 30 export or start with the supplied [example](../example.json). The centred plunger is an illustration before calculation. The planned cycle shows the command timing.
@@ -14,13 +18,13 @@ This Qt Quick application examines one Study 30 motion case at a time. The [orig
 
 ## Edit the assembly
 
-Use **Ctrl+1** for Cycle, **Ctrl+2** for Assembly, **Ctrl+3** for Sheet, **Ctrl+4** for Plots, **Ctrl+5** for Results and **Ctrl+6** for Drive. Plots and Results require a verified run.
+Use **Ctrl+1** for Cycle, **Ctrl+2** for Assembly, **Ctrl+3** for Sheet, **Ctrl+4** for Plots, **Ctrl+5** for Results, **Ctrl+6** for Drive and **Ctrl+7** for Manufacture. Plots and Results require a verified run.
 
 - **Cutaway** sections the housing to expose the piston. **Solid** shows the outside. **Exploded** separates the five parts with illustrative spacing. **Piston** isolates the rod and plunger. **Axial** shows the dimensioned schematic.
 - Use the [3D mouse controls](#navigate-in-3d) in all inspection views. **Side**, **Rod end** and **Cap end** give orthographic views. **Cycle** pairs the axial schematic with a synchronised 3D cutaway above the graph. Choose **+ Solid** to see the exterior or **Axial** to expand the schematic.
 - Select **Cylinder**, **Plunger**, **Plates** or **Duty**. Dimensions are in mm. Shaft and plunger clearances are radial. Groove pitch is centre to centre. Enter ratios as fractions, e.g. 0.9 for 90%. Calculated dimensions update as you edit. A valid draft shows a centred preview. Play or scrub an applied, verified case for the recorded motion.
 - **Apply inputs** creates a new case. **Discard** restores the previous case. While a draft is pending, the previous run stays on disk and its plots are hidden. After applying, select **Run simulation** to recompute.
-- The preview uses the same dimensions as the optional CadQuery export. The 3D renderer draws analytic surfaces directly. It does not load a STEP mesh. **Run + STEP** requires `pear.py setup --cad` and writes five solids at commanded BDC plus display meshes. Threads, seal solids, joint details and loads are outside this model. The ports and grooves are illustrative.
+- The preview uses the same dimensions as the optional CadQuery export. The Assembly and Drive views draw analytic surfaces directly. Imported meshes have their own Manufacture view. **Run + STEP** requires `pear.py setup --cad` and writes five solids at commanded BDC plus display meshes. Threads, seal solids, joint details and loads are outside this model. The ports and grooves are illustrative.
 
 **Restoring geometry.** A standalone Study 30 export supplies the motion case. Additional CAD dimensions start from [features.json](../features.json). Opening an applied desktop job's `input.json` or `duty.json` with its intact `result.json`, `features.json` and `components.json` restores the checked snapshots. Jobs predating component records open with materials and tolerances unassigned. For completed runs, use **Open run** on the folder. A warning identifies legacy runs that lack the feature file.
 
@@ -59,7 +63,7 @@ Click a visible surface in the 3D preview in **Cycle** or **Assembly**. In Assem
 
 **Dimensions** edits the same inputs as the raw sheet. Some nominal sizes follow other dimensions. Both plate diameters follow the barrel outside diameter. Both plates share thickness and port geometry. Each plate keeps its own material and deviations. The plunger outside diameter follows the bore and radial clearance. The rear plate opening follows the rod diameter and shaft clearance.
 
-**Material or grade** accepts a suggested name or up to 80 characters of plain text. All materials start unassigned. The names are drawing records only. No material properties, compatibility, structural response or manufacturing suitability are inferred. Gold indicates selection. The preview and STEP export use nominal dimensions. STEP import is a future step.
+**Material or grade** accepts a suggested name or up to 80 characters of plain text. All materials start unassigned. The names are drawing records only. No material properties, compatibility, structural response or manufacturing suitability are inferred. Gold indicates selection. The preview and STEP export use nominal dimensions. In Manufacture, **Use pump** copies material names once. Subsequent stock edits stay in the machining plan.
 
 **Tolerances** accepts lower and upper deviations from nominal in mm. For a symmetric 0.02 mm tolerance enter `-0.02` and `0.02`. For a unilateral interval enter both bounds, including any explicit zero. Leave both blank when the tolerance is unknown. Entering a partial pair, reversing the bounds or allowing a non-positive size blocks Apply.
 

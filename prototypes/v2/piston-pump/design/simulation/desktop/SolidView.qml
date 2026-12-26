@@ -10,6 +10,8 @@ Item {
     signal picked(int partId)
     required property real position
     required property int mode
+    property bool imported: false
+    property var blank: [0]
     property int drive: 0
     property real shaftAngle: 0
     readonly property real stroke: drive ? (draft.derived.stroke_mm || 0) : 0
@@ -17,6 +19,8 @@ Item {
     property vector3d across: Qt.vector3d(0,0,1)
     property vector3d vertical: Qt.vector3d(1,0,0)
     readonly property real yaw: Math.atan2(-across.y,across.z)*180/Math.PI
+    // Keep single-precision Qt camera vectors local even for remote STEP datums.
+    property var origin: [0,0,0]
     property vector3d centre
     property vector3d modelCentre
     property vector3d pivot
@@ -40,12 +44,16 @@ Item {
         fit()
     }
     function home() {
-        if (drive) camera(-18,14)
+        if (imported) camera(40,28)
+        else if (drive) camera(-18,14)
         else camera(mode===2 ? -19 : -30,mode===2 ? 15 : 18)
     }
-    function vector(point) { return Qt.vector3d(point[0],point[1],point[2]) }
+    function vector(point) {
+        return Qt.vector3d(point[0]-origin[0],point[1]-origin[1],point[2]-origin[2])
+    }
     function freeze(hit) {
         if (!span && hit.span) {
+            if (imported) origin=hit.target
             centre=vector(hit.target)
             modelCentre=centre
             span=hit.span
@@ -79,7 +87,7 @@ Item {
     onModeChanged: home()
     onDriveChanged: home()
     readonly property string geometryKey: draft.key
-    onGeometryKeyChanged: fit()
+    onGeometryKeyChanged: if (imported) home(); else fit()
     Keys.onPressed: event => {
         if (event.key===Qt.Key_F && !event.modifiers) { fit(); event.accepted=true }
         if (event.key===Qt.Key_Escape) { pinned=false; event.accepted=true }
@@ -109,11 +117,14 @@ Item {
         retainWhileLoading: true
         smooth: true
         visible: source.toString().length>0
+        readonly property string axes: [scene.across.x,scene.across.y,scene.across.z,
+            scene.vertical.x,scene.vertical.y,scene.vertical.z,scene.centre.x+scene.origin[0],
+            scene.centre.y+scene.origin[1],scene.centre.z+scene.origin[2],scene.span].join(",")
+        readonly property string pixels: Math.round(width*scene.density)+"/"+Math.round(height*scene.density)
         readonly property string target: scene.visible && width>1 && height>1 && scene.draft.key && scene.mode>=0 && scene.mode<4
-            ? "image://assembly/"+scene.draft.key+"/"+Math.round(width*scene.density)+"/"+
-              Math.round(height*scene.density)+"/"+scene.position+"/"+scene.zoom+"/"+scene.mode+"/"+scene.highlighted+"/"+
-              [scene.drive,scene.stroke,scene.shaftAngle,scene.across.x,scene.across.y,scene.across.z,
-               scene.vertical.x,scene.vertical.y,scene.vertical.z,scene.centre.x,scene.centre.y,scene.centre.z,scene.span].join(",") : ""
+            ? (scene.imported ? "image://mesh/"+scene.draft.key+"/"+pixels+"/"+scene.zoom+"/"+axes+"/"+scene.blank.join(",")
+              : "image://assembly/"+scene.draft.key+"/"+pixels+"/"+scene.position+"/"+scene.zoom+"/"+scene.mode+"/"+scene.highlighted+
+                "/"+[scene.drive,scene.stroke,scene.shaftAngle].join(",")+","+axes) : ""
         // At most one asynchronous frame in flight. Always pick up the latest pose.
         function updateFrame() {
             if (!target || status!==Image.Loading)

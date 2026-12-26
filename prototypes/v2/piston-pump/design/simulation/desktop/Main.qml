@@ -7,20 +7,23 @@ import QtQuick.Dialogs
 ApplicationWindow {
     id: win
     required property var studio
+    required property var shop
+    readonly property bool making: view===6
+    readonly property var work: shop.state
     readonly property var rec: studio.record
     readonly property bool busy: !!rec.busy
     readonly property var draft: studio.design.state
     readonly property bool pending: !!rec["case"] && draft.dirty
     readonly property bool verified: !!rec.fine && !pending
     onPendingChanged: if (pending && view<3) view=4
-    readonly property bool narrow: width<1420
+    readonly property bool narrow: width<1520
     property int view: 0
     width: Math.max(1080,Math.min(1440, Screen.desktopAvailableWidth))
     height: Math.max(720,Math.min(920, Screen.desktopAvailableHeight-55))
     minimumWidth: 1080; minimumHeight: 720
     visible: true
     color: "#EDF2F6"
-    title: "PEAR V2  ·  Pump motion"
+    title: making ? "PEAR V2  ·  Manufacturing" : "PEAR V2  ·  Pump motion"
     font.family: Qt.fontFamilies().includes("Inter") ? "Inter" : "DejaVu Sans"
     font.pixelSize: 14
     palette.window: "#FFFFFF"
@@ -32,15 +35,15 @@ ApplicationWindow {
     palette.highlight: "#00796D"
     palette.highlightedText: "white"
     onClosing: close => {
-        close.accepted = !busy && !pending
-        if (pending) leave.open()
+        close.accepted = !busy && !work.busy && !pending && !work.dirty
+        if (!busy && !work.busy && (pending || work.dirty)) leave.open()
     }
     Dialog {
         id: leave
         anchors.centerIn: parent; modal: true
-        title: "Discard unapplied changes?"
+        title: win.work.dirty ? "Discard unsaved plans and any pump edits?" : "Discard unapplied changes?"
         standardButtons: Dialog.Discard | Dialog.Cancel
-        onDiscarded: { win.studio.design.discard(); win.close() }
+        onDiscarded: { if (win.pending) win.studio.design.discard(); win.shop.abandon(); win.close() }
     }
     Shortcut { sequence: "Ctrl+1"; enabled: !win.pending && !win.busy; onActivated: win.view=0 }
     Shortcut { sequence: "Ctrl+2"; enabled: !!win.rec["case"]; onActivated: win.view=3 }
@@ -50,6 +53,8 @@ ApplicationWindow {
 
 
     Shortcut { sequence: "Ctrl+6"; enabled: !!win.rec["case"]; onActivated: win.view=5 }
+
+    Shortcut { sequence: "Ctrl+7"; onActivated: win.view=6 }
 
     FileDialog {
         id: pick
@@ -110,23 +115,23 @@ ApplicationWindow {
             }
             Item { Layout.fillWidth: true }
             Repeater {
-                model: ["Cycle","Assembly","Drive","Sheet","Plots","Results"]
+                model: ["Cycle","Assembly","Drive","Manufacture","Sheet","Plots","Results"]
                 Button {
                     id: tab
                     required property int index
                     required property string modelData
-                    readonly property int page: [0,3,5,4,1,2][index]
+                    readonly property int page: [0,3,5,6,4,1,2][index]
                     readonly property bool active: win.view===page
                     readonly property color ink: !enabled ? "#899BA8" : active ? "#00746B" : "#3F6074"
-                    enabled: !!win.rec["case"] && (page>=3 || (page===0 && !win.pending) || win.verified)
-                    Layout.fillHeight: true; implicitWidth: Math.ceil(tabLabel.implicitWidth)+(win.width<1180 ? 15 : win.narrow ? 39 : 50)
+                    enabled: page===6 || !!win.rec["case"] && (page>=3 || (page===0 && !win.pending) || win.verified)
+                    Layout.fillHeight: true; implicitWidth: Math.ceil(tabLabel.implicitWidth)+(win.width<1290 ? 11 : win.narrow ? 36 : 48)
                     text: modelData; objectName: "view"+page
                     Accessible.checkable: true; Accessible.checked: active
                     onClicked: win.view=page
                     contentItem: Item {
                         Row {
                             spacing: 7; anchors.centerIn: parent
-                            Glyph { visible: win.width>=1180; name: ["cycle","assembly","drive","sheet","plots","summary"][tab.index]; ink: tab.ink; width: 18; height: 18 }
+                            Glyph { visible: win.width>=1290; name: ["cycle","assembly","drive","manufacture","sheet","plots","summary"][tab.index]; ink: tab.ink; width: 18; height: 18 }
                             Label {
                                 id: tabLabel; text: tab.text; color: tab.ink; font.pixelSize: 14
                                 font.weight: tab.active ? Font.Bold : Font.Medium
@@ -140,18 +145,32 @@ ApplicationWindow {
                 }
             }
             Item { Layout.fillWidth: true }
-            Tool { visible: !win.pending; text: "Open case"; glyph: win.narrow ? "" : "open"; onClicked: pick.open() }
-            Tool { visible: !win.pending; text: "Open run"; onClicked: folder.open() }
-            Tool { visible: !win.pending; text: "Verify"; objectName: "verify"; enabled: win.verified; onClicked: win.studio.verify() }
             Tool {
-                visible: !win.pending
+                visible: win.making; text: "Import STEP"; glyph: win.narrow ? "" : "open"
+                enabled: !win.work.busy && win.shop.available; onClicked: shopPage.browse()
+            }
+            Tool {
+                visible: win.making; text: "Use pump"; objectName: "usePump"
+                enabled: !win.work.busy && !!win.draft.key && !win.draft.error && !win.busy && win.shop.available
+                onClicked: shopPage.replace("pump","")
+            }
+            Tool {
+                visible: win.making; text: "Save plan"; objectName: "savePlan"; strong: true
+                enabled: !win.work.busy && win.work.loaded && !win.work.invalid
+                onClicked: win.shop.save()
+            }
+            Tool { visible: !win.making && !win.pending; text: "Open case"; glyph: win.narrow ? "" : "open"; onClicked: pick.open() }
+            Tool { visible: !win.making && !win.pending; text: "Open run"; onClicked: folder.open() }
+            Tool { visible: !win.making && !win.pending; text: "Verify"; objectName: "verify"; enabled: win.verified; onClicked: win.studio.verify() }
+            Tool {
+                visible: !win.making && !win.pending
                 text: win.busy && win.rec.action==="run" ? "Running…" : win.narrow ? "Run" : "Run simulation"
                 glyph: "play"; objectName: "run"; strong: true; enabled: !!win.rec["case"] && !!win.rec.planned_n
                 onClicked: win.studio.calculate()
             }
-            Tool { visible: win.pending; objectName: "discardDraft"; text: "Discard"; onClicked: win.studio.design.discard() }
+            Tool { visible: !win.making && win.pending; objectName: "discardDraft"; text: "Discard"; onClicked: win.studio.design.discard() }
             Tool {
-                visible: win.pending; objectName: "applyDraft"; text: win.draft.linked ? "Apply and sync" : "Apply inputs"
+                visible: !win.making && win.pending; objectName: "applyDraft"; text: win.draft.linked ? "Apply and sync" : "Apply inputs"
                 strong: true; enabled: !win.draft.error && !(win.draft.linked && win.draft.issue && !win.draft.retry)
                 onClicked: win.studio.applyDesign()
             }
@@ -161,6 +180,7 @@ ApplicationWindow {
         height: 34; color: "white"
         Rectangle { width: parent.width; height: 1; color: "#D6E2E7" }
         RowLayout {
+            visible: !win.making
             anchors.fill: parent; anchors.leftMargin: 24; anchors.rightMargin: 17; spacing: 10
             Rectangle {
                 width: 8; height: 8; radius: 4
@@ -189,9 +209,31 @@ ApplicationWindow {
             Tool { text: "Job files ↗"; flatStyle: true; visible: !!win.rec.jobUrl; onClicked: Qt.openUrlExternally(win.rec.jobUrl) }
             Tool { text: "Run folder ↗"; flatStyle: true; visible: win.verified; onClicked: Qt.openUrlExternally(win.rec.runUrl) }
         }
+        RowLayout {
+            visible: win.making
+            anchors.fill: parent; anchors.leftMargin: 20; anchors.rightMargin: 18; spacing: 12
+            Label {
+                Layout.fillWidth: true; textFormat: Text.PlainText; elide: Text.ElideMiddle
+                font.pixelSize: 12; color: "#35566A"
+                text: win.work.busy ? "Inspecting STEP…" : win.work.message ||
+                      (win.work.loaded ? (win.work.dirty ? "Unsaved changes   /   " : "")+
+                      "Local STEP   /   "+win.work.filename+"   /   SHA-256   "+win.work.source.slice(0,12) :
+                      "Local files only   /   Independent of the motion case")
+            }
+            Tool { text: "Workshop PDF ↗"; flatStyle: true; visible: !!win.work.report; onClicked: Qt.openUrlExternally(win.work.report) }
+            Tool { text: "Plan folder ↗"; flatStyle: true; visible: !!win.work.folder; onClicked: Qt.openUrlExternally(win.work.folder) }
+        }
+    }
+    Manufacture {
+        id: shopPage
+        visible: win.making
+        anchors.fill: parent; anchors.margins: win.height<810 ? 12 : 18
+        shop: win.shop
+        canUsePump: !!win.draft.key && !win.draft.error && !win.busy
     }
     Loader {
         id: body
+        visible: !win.making
         Connections {
             target: body.item
             function onInspect() { win.view=3 }
@@ -201,7 +243,7 @@ ApplicationWindow {
             target: win.studio
             function onChanged() {
                 const result = win.studio.record
-                if (win.view<3 || result.error) win.view=0
+                if (!win.making && (win.view<3 || result.error)) win.view=0
                 if (result.fine && win.view===4) win.view=3
                 if (result["case"])
                     body.setSource("Workspace.qml", {studio:win.studio, record:result, view:Qt.binding(() => win.view)})
@@ -210,7 +252,7 @@ ApplicationWindow {
         }
     }
     Column {
-        visible: body.status !== Loader.Ready
+        visible: !win.making && body.status !== Loader.Ready
         anchors.centerIn: parent; width: 630; spacing: 15
         BusyIndicator { visible: win.busy; running: visible; anchors.horizontalCenter: parent.horizontalCenter }
         Label {

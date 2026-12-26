@@ -1,0 +1,155 @@
+"""Exercise the optional STEP workflow with the real CAD process and Qt scene."""
+import json
+import os
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+from PySide6.QtCore import QEventLoop, QTimer, QPointF, Qt, QUrl
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtTest import QTest, QSignalSpy
+
+from .__main__ import window
+from .controller import Controller
+
+
+class StepWindow(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault("QT_QUICK_BACKEND", "software")
+        cls.app = QGuiApplication.instance() or QGuiApplication(["step", "-platform", "offscreen"])
+
+    def test_import_plan_and_reopen(self):
+        with tempfile.TemporaryDirectory(prefix="PEAR machining ") as root:
+            ui = Controller(Path(root))
+            engine = window(ui)
+            win = engine.rootObjects()[0]
+            win.resize(1080, 720)
+            shop = win.property("shop")
+            warnings = QSignalSpy(engine.warnings)
+
+            def item(name, required=True):
+                def find(node):
+                    if not node.isVisible():
+                        return None
+                    if node.objectName() == name:
+                        return node
+                    for child in node.childItems():
+                        match = find(child)
+                        if match:
+                            return match
+                result = find(win.contentItem())
+                if required:
+                    self.assertIsNotNone(result, name)
+                return result
+
+            def click(name):
+                control = item(name)
+                p = control.mapToScene(QPointF(control.width()/2, control.height()/2))
+                QTest.mouseClick(win, Qt.LeftButton, Qt.NoModifier, p.toPoint())
+                QTest.qWait(45)
+
+            def wait_for(condition, seconds):
+                for _ in range(seconds*20):
+                    loop = QEventLoop()
+                    QTimer.singleShot(50, loop.quit)
+                    loop.exec()
+                    if condition():
+                        return
+                self.fail("Timed out waiting for STEP job or scene")
+
+            def loaded():
+                wait_for(lambda: not shop.state["busy"], 90)
+                self.assertFalse(shop.state["error"], shop.state["error"])
+                wait_for(lambda: item("solidImage", False) is not None, 5)
+                frame = item("solidImage")
+                wait_for(lambda: frame.property("displayed").toString() == frame.property("target")
+                         and not frame.property("sourceSize").isEmpty(), 10)
+
+            def enter(name, text):
+                click("stock-"+name)
+                QTest.keyClick(win, Qt.Key_A, Qt.ControlModifier)
+                for ch in text:
+                    QTest.keyClick(win, ord(ch))
+                QTest.qWait(40)
+                self.assertEqual(shop.state["values"][name], text)
+
+            try:
+                ui.example()
+                wait_for(lambda: not ui.record["busy"], 30)
+                self.assertNotIn("error", ui.record)
+                original = json.dumps(ui.record, sort_keys=True)
+                click("view6")
+                ui.design.edit("rod_material", "Stainless steel 316L")
+                click("usePump")
+                loaded()
+                self.assertEqual(len(shop.state["parts"]), 5)
+                shop.select(shop.state["parts"].index("Rod"))
+                self.assertEqual(item("stockGrade").property("displayText"), "Stainless steel 316L")
+                self.assertEqual(shop.state["values"]["density"], "")
+                ui.design.discard()
+                rear = shop.state["parts"].index("Rear plate")
+                shop.select(rear)
+                loaded()
+                self.assertEqual(item("solidPicker").property("currentIndex"), rear)
+                self.assertEqual(len(shop.state["result"]["holes"]), 3)
+                click("route1")
+                self.assertEqual(shop.state["result"]["status"], "blocked")
+                click("route0")
+                click("setupAxis0")
+                self.assertEqual(shop.state["values"]["axis"], "X")
+                click("setupAxis2")
+                click("route2")
+                self.assertEqual(shop.state["result"]["status"], "review")
+                enter("stock_diameter", "0")
+                self.assertTrue(shop.state["invalid"])
+                enter("stock_diameter", "85")
+                self.assertEqual(shop.state["result"]["status"], "blocked")
+                enter("stock_diameter", "100")
+                enter("grip", "8")
+                self.assertAlmostEqual(shop.state["result"]["required"]["length"], 18)
+                item("stockGrade").forceActiveFocus()
+                QTest.keyClick(win, Qt.Key_Down)
+                QTest.qWait(45)
+                self.assertEqual(shop.state["values"]["material"], "Aluminium 6082")
+                self.assertGreater(shop.state["result"]["mass_kg"], 0)
+                click("showBlank")
+                self.assertFalse(item("showBlank").property("checked"))
+                click("reviewPage1")
+                shop.select((rear+1) % 5)
+                self.assertEqual(item("stock-grip").property("text"), "0")
+                shop.select(rear)
+                self.assertEqual(item("stock-grip").property("text"), "8")
+                click("savePlan")
+                self.assertFalse(shop.state["error"], shop.state["error"])
+                folder = Path(QUrl(shop.state["folder"]).toLocalFile())
+                for filename in ("workshop.pdf", "cut-list.csv", "source.step", "PEAR-plan.json"):
+                    self.assertGreater((folder/filename).stat().st_size, 0)
+                source_hash = shop.state["source"]
+                other = Path(root)/"another part.StP"
+                shutil.copyfile(folder/"source.step", other)
+                shop.openFile(QUrl.fromLocalFile(str(other)))
+                loaded()
+                self.assertEqual(shop.state["source"], source_hash)
+                self.assertEqual(shop.state["values"]["grip"], "0")
+                plan = QUrl.fromLocalFile(str(folder/"PEAR-plan.json"))
+                shop.openFile(plan)
+                loaded()
+                self.assertEqual(shop.state["selected"], rear)
+                self.assertEqual(shop.state["values"]["grip"], "8")
+                self.assertEqual(item("stockGrade").property("currentText"), "Aluminium 6082")
+                self.assertFalse(shop.state["dirty"])
+                with (folder/"source.step").open("ab") as stream:
+                    stream.write(b" ")
+                shop.openFile(plan)
+                wait_for(lambda: not shop.state["busy"], 60)
+                self.assertIn("does not match", shop.state["error"])
+                self.assertEqual(shop.state["values"]["grip"], "8")
+                self.assertEqual(json.dumps(ui.record, sort_keys=True), original)
+                self.assertEqual(warnings.count(), 0)
+            finally:
+                ui.design.discard()
+                shop.abandon()
+                win.close()
+                del win, engine

@@ -21,3 +21,6 @@ test: all
 build/assembly.so: desktop/assembly.cpp desktop/drive.hpp Makefile
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) -std=c++20 -pthread -fPIC -shared $< -o $@
+build/mesh.so: desktop/mesh.cpp Makefile
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -std=c++20 -fPIC -shared $< -o $@

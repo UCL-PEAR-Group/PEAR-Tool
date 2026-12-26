@@ -1,0 +1,262 @@
+"""Per-solid machining plans. STEP imports and estimates never mutate motion runs."""
+from datetime import datetime, timezone
+from importlib.util import find_spec
+from pathlib import Path
+import sys
+import tempfile
+
+from PySide6.QtCore import QObject, Property, QProcess, QTimer, QUrl, Signal, Slot
+
+import run
+from . import manufacturing, mesh, step_job
+
+# Supplier examples for gross mass only. No strength, compatibility or stock
+# availability is implied. Values in kg/m³ = supplier g/cm³ × 1000.
+GRADES = {
+    "Aluminium 6082": (2710, "Hydro · EN AW-6082 extrusions",
+        "https://www.hydro.com/Document/Index?id=7824&name=Hydro+EN+AW+6082.PDF"),
+    "Stainless 316/316L": (8000, "Alleima · Sanmac 316/316L bar",
+        "https://www.alleima.com/technical-center/material-datasheets/bar-and-hollow-bar/bar/sanmac-316316l/"),
+    "Acetal (POM-C)": (1410, "Ensinger · TECAFORM AH natural",
+        "https://www.ensingerplastics.com/en-gb/shapes/acetal-tecaform-ah-natural"),
+    "PEEK": (1310, "Ensinger · TECAPEEK natural",
+        "https://www.ensingerplastics.com/en/shapes/tecapeek-natural"),
+    "Cast acrylic (PMMA)": (1190, "Perspex · cast acrylic sheet",
+        "https://www.perspex.co.uk/Perspex/media/General/technical-library/Typical%20Physical%20Properties/Perspex-Acrylic-Typical-Physical-Properties.pdf"),
+}
+
+
+def reference(settings):
+    found = GRADES.get(settings["material"])
+    if found and settings["density"] == str(found[0]):
+        return dict(label=found[1], url=found[2])
+    return dict(label="User density" if settings["density"] else "Density not specified", url="")
+
+
+def stock_frame(part, result):
+    """SolidView uses the same global STEP frame as the measured geometry."""
+    options = result["inputs"]
+    axis = options["axis"]
+    i = "XYZ".index(axis)
+    centre = result["centre_mm"]
+    dims = result["dimensions"]
+    if options["process"] == "mill":
+        sizes = dict(zip(result["axes"], (dims["u"], dims["v"], dims["length"])))
+        return [1, *centre, *(sizes[letter] for letter in "XYZ")]
+    return [2, *centre, i, dims["diameter"], dims["length"]]
+
+
+def initial(part, grade=""):
+    """Choose a starting setup, never silently change it as the user edits."""
+    values = manufacturing.defaults()
+    if grade:
+        values["material"] = grade
+        if grade in GRADES:
+            values["density"] = str(GRADES[grade][0])
+    turning = part["turning"]
+    for axis in ("Z", "X", "Y"):
+        if turning[axis]["coaxial"] and turning[axis]["outer_diameters_mm"]:
+            return dict(values, process="turn", axis=axis)
+    for axis in ("Z", "X", "Y"):
+        if turning[axis]["outer_diameters_mm"] and turning[axis]["non_axial_faces"]:
+            return dict(values, process="turn_mill", axis=axis)
+    return values
+
+
+def validate_settings(info):
+    grades = info.get("drawing_grades", {})
+    groups = info.get("restored", [initial(p, grades.get(p["name"], "")) for p in info["parts"]])
+    for settings, part in zip(groups, info["parts"], strict=True):
+        if (not isinstance(settings, dict) or settings.keys() != manufacturing.defaults().keys()
+                or not all(isinstance(v, str) and len(v) <= 80 and v.isprintable() for v in settings.values())
+                or not isinstance(part["name"], str) or len(part["name"]) > 256 or not part["name"].isprintable()):
+            raise ValueError("Unexpected manufacturing fields or part name.")
+        manufacturing.plan(part, settings)
+    return groups
+
+
+class Shop(QObject):
+    changed = Signal()
+
+    def __init__(self, root, parent=None):
+        super().__init__(parent)
+        self.root = root / "manufacturing"
+        self.meshes = mesh.MeshProvider()
+        self.process = QProcess(self)
+        self.process.setWorkingDirectory(str(run.HERE))
+        self.process.setProcessChannelMode(QProcess.MergedChannels)
+        self.process.finished.connect(self._finish)
+        self.process.errorOccurred.connect(self._failed_start)
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self._timeout)
+        self.info, self.settings, self.tokens = {}, [], []
+        self.index = 0
+        self.snapshot = dict(busy=False, dirty=False, error="", message="", loaded=False,
+                             parts=[], selected=0, part={}, values={}, result={}, stock=[0],
+                             token="", invalid="", folder="", report="", ref={})
+
+    @Property("QVariantMap", notify=changed)
+    def state(self):
+        return self.snapshot
+
+    @Property(bool, constant=True)
+    def available(self):
+        return find_spec("cadquery") is not None and find_spec("OCP") is not None
+
+    @Property("QVariantList", constant=True)
+    def grades(self):
+        return list(GRADES)
+
+    @Slot(QUrl, float, float, result="QVariantMap")
+    def inspectFrame(self, frame, u, v):
+        return self.meshes.inspectFrame(frame, u, v)
+
+    def _update(self, **values):
+        self.snapshot.update(values)
+        self.changed.emit()
+
+    @Slot(QUrl)
+    def openFile(self, url):
+        if not url.isLocalFile():
+            self._update(error="Select a local STEP file or saved plan.")
+            return
+        self._start(source=Path(url.toLocalFile()).absolute())
+
+    @Slot()
+    def usePump(self):
+        draft = self.parent().design.state
+        if not draft.get("key") or draft["error"]:
+            self._update(error="Resolve the pump inputs before generating its STEP model.")
+            return
+        self._start(pump=dict(case=draft["case"], features=draft["features"], spec=draft["spec"],
+                              draft=draft["dirty"]))
+
+    def _start(self, source=None, pump=None):
+        if self.snapshot["busy"]:
+            return
+        if not self.available:
+            self._update(error="STEP import requires the optional CAD packages. Run pear.py setup --cad.")
+            return
+        try:
+            if any((d/"manifest.json").exists() for d in (self.root, *self.root.parents)):
+                raise ValueError("Use a results location outside completed runs.")
+            self.root.mkdir(parents=True, exist_ok=True)
+            prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
+            self.pending = Path(tempfile.mkdtemp(dir=self.root, prefix=prefix))
+            args = ["-B", "-m", "desktop.step_job", str(self.pending)]
+            if pump is not None:
+                step_job.write_json(self.pending/"pump.json", pump)
+            else:
+                args.append(str(source))
+            self.process.setStandardOutputFile(str(self.pending/"import.log"))
+            self.interrupted = ""
+            self._update(busy=True, error="", message="")
+            self.timer.start(180_000)
+            self.process.start(sys.executable, args)
+        except (OSError, ValueError) as exc:
+            self._update(error=str(exc), busy=False)
+
+    def _failed_start(self, error):
+        if error == QProcess.FailedToStart:
+            self.timer.stop()
+            self._update(error=self.process.errorString(), busy=False)
+
+    def _timeout(self):
+        self.interrupted = "STEP import exceeded three minutes. Try exporting a single part."
+        self.process.kill()
+
+    @Slot()
+    def cancel(self):
+        if self.snapshot["busy"]:
+            self.interrupted = "STEP import cancelled."
+            self.process.kill()
+
+    def _finish(self, code, status):
+        self.timer.stop()
+        try:
+            if self.interrupted:
+                raise ValueError(self.interrupted)
+            if code or status != QProcess.NormalExit:
+                path = self.pending/"error.json"
+                reason = run.read_json(path.read_bytes())["error"] if path.exists() else "CAD reader stopped."
+                raise ValueError(f"Import failed. {reason}")
+            info = run.read_json((self.pending/"geometry.json").read_bytes())
+            settings = validate_settings(info)
+            index = info.get("selected", 0)
+            if type(index) is not int or not 0 <= index < len(settings):
+                raise ValueError("Invalid saved selection.")
+            self.meshes.clear()
+            self.tokens = [self.meshes.register(self.pending/f"part-{i}.npy", p["mesh_sha256"])
+                           for i, p in enumerate(info["parts"])]
+            self.info, self.settings, self.index, self.folder = info, settings, index, self.pending
+            self._refresh(busy=False, loaded=True, dirty=False, error="", report="",
+                          parts=[p["name"] for p in info["parts"]], filename=info["filename"],
+                          source=info["source_sha256"], folder=self.folder.as_uri(),
+                          message="Plan recalculated from STEP." if "restored" in info else "")
+        except (ValueError, KeyError, IndexError, TypeError, OSError, OverflowError) as exc:
+            self._update(busy=False, error=str(exc), message="")
+
+    def _refresh(self, **status):
+        part, values = self.info["parts"][self.index], self.settings[self.index]
+        try:
+            result = manufacturing.plan(part, values)
+            stock = stock_frame(part, result)
+            invalid = ""
+        except (ValueError, OverflowError) as exc:
+            result, stock, invalid = {}, [0], str(exc)
+        self._update(selected=self.index, part=part, token=self.tokens[self.index],
+                     values=values.copy(), result=result, stock=stock, invalid=invalid,
+                     ref=reference(values), **status)
+
+    @Slot(int)
+    def select(self, index):
+        if not self.snapshot["busy"] and 0 <= index < len(self.settings):
+            self.index = index
+            self._refresh(error="")
+
+    @Slot(str, str)
+    def edit(self, key, text):
+        if self.snapshot["busy"] or not self.settings:
+            return
+        values = self.settings[self.index]
+        if key not in values or values[key] == text:
+            return
+        if key == "material":
+            values["density"] = str(GRADES[text][0]) if text in GRADES else ""
+            values["price"] = ""
+        values[key] = text
+        self._refresh(dirty=True, error="", message="", report="", folder=self.folder.as_uri())
+
+    @Slot()
+    def save(self):
+        if self.snapshot["busy"] or not self.info:
+            return
+        from .shop_report import export_plan
+        try:
+            items = []
+            for i, (part, settings) in enumerate(zip(self.info["parts"], self.settings, strict=True)):
+                try:
+                    assessment = manufacturing.plan(part, settings)
+                except ValueError:
+                    self.select(i)
+                    raise
+                items.append(dict(name=part["name"], geometry_sha256=part["geometry_sha256"],
+                                  settings=settings, density_source=reference(settings),
+                                  part=part, assessment=assessment))
+            parent = self.folder
+            if (parent/"source.step").is_symlink() or run.digest(parent/"source.step") != self.info["source_sha256"]:
+                raise ValueError("The STEP snapshot changed. Import the original again.")
+            metadata = {k:self.info[k] for k in ("filename", "source_sha256", "revision", "packages", "sources", "units")}
+            record = dict(metadata, schema=step_job.PLAN_SCHEMA, selected=self.index, items=items,
+                          saved_utc=datetime.now(timezone.utc).isoformat())
+            directory = export_plan(parent, record)
+            self._update(dirty=False, error="", message="Saved PDF, cut list, STEP and plan.",
+                         report=(directory/"workshop.pdf").as_uri(), folder=directory.as_uri())
+        except (OSError, ValueError, OverflowError, RuntimeError) as exc:
+            self._update(error=str(exc), message="")
+
+    @Slot()
+    def abandon(self):
+        # Used only when the window is closing after explicit discard.
+        self._update(dirty=False)

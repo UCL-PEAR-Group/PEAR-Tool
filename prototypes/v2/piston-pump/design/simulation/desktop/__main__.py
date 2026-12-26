@@ -1,4 +1,4 @@
-"""Inspect an exported Study 30 motion command or an existing run directory."""
+"""Open a motion case, completed run, STEP model or PEAR manufacturing plan."""
 import argparse
 from pathlib import Path
 
@@ -9,6 +9,7 @@ from PySide6.QtQuickControls2 import QQuickStyle
 
 from .controller import Controller, HERE, SIM
 from .rendering import AssemblyProvider
+from .shop import Shop
 
 
 def window(controller):
@@ -23,7 +24,9 @@ def window(controller):
         QQuickStyle.setStyle("Basic")
     engine = QQmlApplicationEngine()
     engine.addImageProvider("assembly", AssemblyProvider())
-    engine.setInitialProperties({"studio": controller})
+    shop = Shop(controller.root, controller)
+    engine.addImageProvider("mesh", shop.meshes)
+    engine.setInitialProperties({"studio": controller, "shop": shop})
     engine.load(QUrl.fromLocalFile(str(HERE/"Main.qml")))
     if not engine.rootObjects():
         raise SystemExit("Cannot load the PEAR desktop interface")
@@ -39,7 +42,13 @@ def main():
     controller = Controller(args.results)
     engine = window(controller)
     path = args.input.expanduser()
-    controller.start("verify" if path.is_dir() else "open", path)
+    if path.suffix.lower() in (".step", ".stp") or path.name == "PEAR-plan.json":
+        win = engine.rootObjects()[0]
+        win.setProperty("view", 6)
+        win.property("shop").openFile(QUrl.fromLocalFile(str(path.absolute())))
+        controller.example()
+    else:
+        controller.start("verify" if path.is_dir() else "open", path)
     status = app.exec()
     del engine
     return status

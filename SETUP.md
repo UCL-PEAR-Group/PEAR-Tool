@@ -1,6 +1,6 @@
 # PEAR V2 desktop setup
 
-The primary development target is an **Arch Linux x86-64 desktop**. Ubuntu and native Windows x64 use the same launcher, Qt Quick files and C++20 source. The software branch is `prototype/2-v2-pump-handler`. The desktop covers prescribed motion and ideal displacement only. It has no hardware connection.
+The primary development target is an **Arch Linux x86-64 desktop**. Ubuntu and native Windows x64 use the same launcher, Qt Quick files and C++20 source. The software branch is `prototype/2-v2-pump-handler`. The simulation covers prescribed motion and ideal displacement. An independent workspace screens STEP parts for machining. It has no hardware connection.
 
 Choose the instructions for your machine. Use a new directory if you already have a checkout or the earlier preview ZIP. The GitHub version includes the Qt viewer, so the earlier bundle and its launcher are unnecessary. The first setup needs network access. Run the project as your regular user.
 
@@ -28,7 +28,7 @@ python3 pear.py run
 
 In a later terminal, enter the checkout and use `python3 pear.py run`. No environment activation is required.
 
-For an existing software checkout, close the app, confirm the branch and update it in place. Rebuild the C++ renderer before launching the new camera and Drive tab. If the Qt and workbook packages are already installed, use `python3 pear.py check` in place of `python3 pear.py setup` below.
+For an existing software checkout, close the app, confirm the branch and update it in place. Rebuild both C++ renderers before launching this version. If the Qt and workbook packages are already installed, use `python3 pear.py check` in place of `python3 pear.py setup` below.
 
 ```bash
 cd ~/PEAR-V2
@@ -38,7 +38,7 @@ python3 pear.py setup
 python3 pear.py run
 ```
 
-The standard setup includes the pump, both 3D drives and the linked XLSX sheet. On all platforms use **Drive** (Ctrl+6) to switch actuator. The optional STEP file contains only the five pump components. For STEP export, use `python3 pear.py setup --cad` in place of the standard setup. The native grid works without an office package. Excel or LibreOffice Calc can edit the workbook. See the [desktop workflow](prototypes/v2/piston-pump/design/simulation/desktop/README.md) for sync and conflict handling.
+The standard setup includes the pump, both 3D drives and the linked XLSX sheet. On all platforms use **Drive** (Ctrl+6) to switch actuator. The pump export contains the five nominal pump components. To enable both STEP import and export, run `python3 pear.py setup --cad` in place of the standard setup. Open **Manufacture** (Ctrl+7) to import a model or use the current pump. See [machining plans](prototypes/v2/piston-pump/design/simulation/desktop/MANUFACTURING.md) for controls and limitations. The native grid works without an office package. Excel or LibreOffice Calc can edit the workbook. See the [desktop workflow](prototypes/v2/piston-pump/design/simulation/desktop/README.md) for sync and conflict handling.
 
 For a Qt platform plugin error, check `python3 pear.py doctor` first. Use a graphical terminal in the desktop session. If the shell exports system Qt plugin paths, try a clean launch with `env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH python3 pear.py run`. To diagnose platform selection, try one of the following for that launch only.
 
@@ -86,7 +86,7 @@ py -3.12 pear.py setup
 py -3.12 pear.py run
 ```
 
-After setup, `py -3.12 pear.py run` also works as the launch command from PowerShell in that directory. No Bash, Make, WSL or PowerShell activation script is required for the native build. If Windows denies symlink creation, the symlink-specific test is skipped. The byte-change test still runs. No administrator access is required for the test suite.
+For STEP import, machining plans and export, use `py -3.12 pear.py setup --cad` in the developer prompt. After setup, `py -3.12 pear.py run` also works as the launch command from PowerShell in that directory. No Bash, Make, WSL or PowerShell activation script is required for the native build. If Windows denies symlink creation, the symlink-specific test is skipped. The byte-change test still runs. No administrator access is required for the test suite.
 
 ## Working in the checkout
 
@@ -99,8 +99,8 @@ Use `python3` on Linux or `py -3.12` on Windows before the following commands.
 | `pear.py check` | Rebuild and run the tests without installing packages. |
 | `pear.py build` | Recompile the C++ kernels and assembly renderer after source changes. |
 | `pear.py run` | Open the example. Select **Run simulation** to calculate a new cycle. |
-| `pear.py run PATH` | Open an exported Study 30 JSON or an existing run directory. Quote paths containing spaces. |
-| `pear.py setup --cad` | Add optional CadQuery and VTK, then check STEP, meshes and both reversal poses. |
+| `pear.py run PATH` | Open a Study 30 JSON or run directory. With CAD installed, open a .step, .stp or PEAR-plan.json. Quote paths containing spaces. |
+| `pear.py setup --cad` | Add optional CadQuery and VTK, then check STEP import, planning, save/reopen, meshes and both reversal poses. |
 | `pear.py check --cad` | Repeat the extended tests after CAD dependencies are installed. |
 
 The launcher keeps the environment in `prototypes/v2/piston-pump/design/simulation/.venv`. It never replaces an incompatible environment. A fresh setup writes the installed package versions and compiler information to the ignored simulation `build/` directory. Keep the first setup log for each machine.
