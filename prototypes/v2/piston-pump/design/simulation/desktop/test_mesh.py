@@ -1,14 +1,16 @@
 """Verify the STEP preview with a two-plane fixture, without a CAD runtime."""
+import ctypes as C
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 from PySide6.QtCore import QSize, QUrl
 
-from .mesh import MeshProvider, tessellate
+from .mesh import LIBRARY, MeshProvider, _renderer, tessellate
 
 
 class StepMesh(TestCase):
@@ -67,6 +69,70 @@ class StepMesh(TestCase):
                 # Top stock edge is visible but the probe passes through it.
                 self.assertGreater(self.render(frame).pixelColor(150, 16).red(), 230)
                 self.assertEqual(self.probe(frame, .5, 16/201)["part"], 0)
+
+    def test_tube_and_marker_layer_order_without_refitting(self):
+        # Fixed 50 pixels per mm. See the tube end-on, each marker rim
+        # coinciding with one of the stock rings.
+        view = "0,0,1,1,0,0,100000000,3,0,4.02"
+        stock = "2,100000000,3,0,1,3,2"
+        bar = self.frame(stock, view)
+        tube = self.frame(stock+",2", view)
+        marker = "/1,100000000,3,0,1,3,2,2"
+        self.assertEqual(self.render(bar), self.render(bar+"/0"))
+        self.assertLess(self.render(bar).pixelColor(150, 50).red(), 200)
+        amber = self.render(tube)
+        feature = self.render(tube+marker)
+        for y in (25, 50):
+            self.assertGreater(amber.pixelColor(150, y).red(), 230)
+            self.assertEqual(feature.pixelColor(150, y).getRgb()[:3], (22, 255, 212))
+            self.assertEqual(self.probe(bar, .5, y/201), self.probe(tube+marker, .5, y/201))
+        # An outlying annotation cannot alter the automatic fit either.
+        self.assertEqual(self.probe(self.frame(stock)),
+                         self.probe(self.frame(stock+",2")+"/1,100000000,3,0,1,90,95,90"))
+
+    def test_conical_negative_and_positive_end_radii(self):
+        frame = self.frame(view="0,0,1,1,0,0,100000000,3,0,4.02")
+        cone = self.render(frame+"/1,100000000,3,0,2,2,2,1")
+        # Z is screen right. Negative Z carries the larger diameter.
+        self.assertEqual(cone.pixelColor(100, 60).green(), 255)
+        self.assertEqual(cone.pixelColor(200, 60).alpha(), 0)
+        self.assertEqual(cone.pixelColor(200, 80).green(), 255)
+        cylinder = self.render(frame+"/1,100000000,3,0,2,2,2,2")
+        self.assertEqual(cylinder.pixelColor(200, 60).green(), 255)
+        # Cylinder sides connect the two rings. A cone uses only its true rims.
+        self.assertGreater(cylinder.pixelColor(150, 50).green(), cone.pixelColor(150, 50).green())
+
+    def test_feature_rims_fade_behind_the_part(self):
+        frame = self.frame(view="0,0,1,1,0,0,100000000,3,0,4.02")
+        part = self.render(frame)
+        hidden = self.render(frame+"/1,100000000,1,0,1,1,1,0.6")
+        front = self.render(frame+"/1,100000000,6,0,1,1,1,0.6")
+        for y in (75, 85):
+            self.assertLess(part.pixelColor(150, y).green(), hidden.pixelColor(150, y).green())
+            self.assertLess(hidden.pixelColor(150, y).green(), front.pixelColor(150, y).green())
+
+    def test_invalid_overlay_is_rejected_before_native_rendering(self):
+        for stock in ("2,0,0,0,0,5,4,0", "2,0,0,0,1,5,4,5", "2,0,0,0,2,5,4,6",
+                      "1,0,0,0,1,5,4,2", "2,0,0,0,1,5,4,nan"):
+            self.assertEqual(self.probe(self.frame(stock)), {})
+        for marker in ("", "0/0", "1,0,0,0,0,2,1", "2,0,0,0,1,2,1,1", "1,0,0,0,3,2,1,1",
+                       "1,0,0,0,1,0,1,2", "1,0,0,0,0,1,-2,1", "1,0,0,0,0,1,2,inf"):
+            frame = self.frame()+"/"+marker
+            with self.subTest(marker=marker):
+                self.assertEqual(self.probe(frame), {})
+                self.assertTrue(self.provider.requestImage(frame, QSize(), QSize()).isNull())
+
+    def test_old_renderer_reads_only_the_legacy_stock(self):
+        # Model an installation which updated Python but has not rebuilt C++ yet.
+        stock = self.frame("2,100000000,3,0,1,6,8")
+        reference = self.render(stock)
+        old = SimpleNamespace(pear_mesh=C.CDLL(str(LIBRARY)).pear_mesh)
+        _renderer.cache_clear()
+        self.addCleanup(_renderer.cache_clear)
+        with patch.object(C, "CDLL", return_value=old), self.assertWarnsRegex(RuntimeWarning, "pear.py build"):
+            frame = stock+",2/1,100000000,3,0,1,3,2,2"
+            self.assertEqual(self.render(frame), reference)
+            self.assertEqual(self.probe(frame)["point"], [100000000, 4, 0])
 
     def test_cache_and_input_validation(self):
         for frame in (self.frame("2,0,0,0,-1,1,1"), self.frame(view="0,0,1,0,0,1,0,0,0,0"),

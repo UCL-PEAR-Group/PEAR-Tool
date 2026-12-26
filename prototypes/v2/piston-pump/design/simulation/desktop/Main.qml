@@ -156,7 +156,7 @@ ApplicationWindow {
             }
             Tool {
                 visible: win.making; text: "Save plan"; objectName: "savePlan"; strong: true
-                enabled: !win.work.busy && win.work.loaded && !win.work.invalid
+                enabled: !win.work.busy && win.work.loaded && !win.work.invalid && !win.work.featureError
                 onClicked: win.shop.save()
             }
             Tool { visible: !win.making && !win.pending; text: "Open case"; glyph: win.narrow ? "" : "open"; onClicked: pick.open() }

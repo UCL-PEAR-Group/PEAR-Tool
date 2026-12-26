@@ -9,6 +9,8 @@ Rectangle {
     readonly property var raw: shop.state.values
     readonly property bool mill: raw.process==="mill"
     readonly property bool turn: raw.process==="turn"
+    readonly property var tube: shop.state.result.tube || ({})
+    readonly property bool hollow: shop.state.featureInputs.stock_mode==="tube"
     readonly property string u: raw.axis==="X" ? "Y" : "X"
     readonly property string v: raw.axis==="Z" ? "Y" : "Z"
     readonly property bool small: height<680
@@ -96,6 +98,22 @@ Rectangle {
                 width: scroll.availableWidth-6; spacing: panel.small ? 7 : 10
                 ColumnLayout {
                     visible: panel.tab===0; Layout.fillWidth: true; spacing: panel.small ? 7 : 10
+                    Choices {
+                        objectName: "stockForm"; Layout.fillWidth: true
+                        visible: !!panel.tube.eligible || panel.hollow
+                        options: ["Solid bar","Tube"]; current: panel.hollow ? 1 : 0
+                        onChosen: i => panel.shop.featureEdit(0,"stock_mode",i ? "tube" : "solid")
+                    }
+                    ColumnLayout {
+                        visible: panel.hollow; Layout.fillWidth: true; spacing: 7
+                        FeatureField { shop: panel.shop; title: "Tube ID / mm"; field: "tube_id"; hint: "Enter ID" }
+                        FeatureField { shop: panel.shop; title: "Bore allowance / side"; field: "inside_allowance" }
+                        Caption {
+                            text: panel.tube.summary || ""
+                            color: panel.shop.state.result.status==="blocked" ? "#9D3420" : "#00685D"
+                            font.weight: Font.DemiBold
+                        }
+                    }
                     SectionTitle { text: "ALLOWANCES   /   mm" }
                     Entry { title: panel.mill ? "Per side" : "Radial"; keyName: "allowance" }
                     Entry { title: "Per end"; keyName: "end" }

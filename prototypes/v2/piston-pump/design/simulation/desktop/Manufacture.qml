@@ -106,8 +106,9 @@ Item {
                     shop: page.shop; Layout.fillHeight: true
                     Layout.preferredWidth: Math.max(287,Math.min(345,page.width*.25))
                 }
-                ShopPreview { shop: page.shop; Layout.fillWidth: true; Layout.fillHeight: true }
+                ShopPreview { shop: page.shop; selectedFeature: review.selectedFeature; Layout.fillWidth: true; Layout.fillHeight: true }
                 ShopReview {
+                    id: review
                     shop: page.shop; Layout.fillHeight: true
                     Layout.preferredWidth: Math.max(306,Math.min(390,page.width*.275))
                 }

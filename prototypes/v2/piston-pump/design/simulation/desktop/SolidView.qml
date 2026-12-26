@@ -12,6 +12,7 @@ Item {
     required property int mode
     property bool imported: false
     property var blank: [0]
+    property var marker: [0]
     property int drive: 0
     property real shaftAngle: 0
     readonly property real stroke: drive ? (draft.derived.stroke_mm || 0) : 0
@@ -122,7 +123,7 @@ Item {
             scene.centre.y+scene.origin[1],scene.centre.z+scene.origin[2],scene.span].join(",")
         readonly property string pixels: Math.round(width*scene.density)+"/"+Math.round(height*scene.density)
         readonly property string target: scene.visible && width>1 && height>1 && scene.draft.key && scene.mode>=0 && scene.mode<4
-            ? (scene.imported ? "image://mesh/"+scene.draft.key+"/"+pixels+"/"+scene.zoom+"/"+axes+"/"+scene.blank.join(",")
+            ? (scene.imported ? "image://mesh/"+scene.draft.key+"/"+pixels+"/"+scene.zoom+"/"+axes+"/"+scene.blank.join(",")+"/"+scene.marker.join(",")
               : "image://assembly/"+scene.draft.key+"/"+pixels+"/"+scene.position+"/"+scene.zoom+"/"+scene.mode+"/"+scene.highlighted+
                 "/"+[scene.drive,scene.stroke,scene.shaftAngle].join(",")+","+axes) : ""
         // At most one asynchronous frame in flight. Always pick up the latest pose.

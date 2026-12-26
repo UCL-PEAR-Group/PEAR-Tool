@@ -8,7 +8,7 @@ import tempfile
 from PySide6.QtCore import QObject, Property, QProcess, QTimer, QUrl, Signal, Slot
 
 import run
-from . import machine_presets, manufacturing, mesh, step_job, workshops
+from . import feature_plan, machine_presets, manufacturing, mesh, step_job, workshops
 
 # Supplier examples for gross mass only. No strength, compatibility or stock
 # availability is implied. Values in kg/m³ = supplier g/cm³ × 1000.
@@ -43,7 +43,11 @@ def stock_frame(part, result):
     if options["process"] == "mill":
         sizes = dict(zip(result["axes"], (dims["u"], dims["v"], dims["length"])))
         return [1, *centre, *(sizes[letter] for letter in "XYZ")]
-    return [2, *centre, i, dims["diameter"], dims["length"]]
+    frame = [2, *centre, i, dims["diameter"], dims["length"]]
+    tube = result.get("tube", {})
+    if tube.get("selected") and tube.get("wall_mm"):
+        frame.append(tube["id_mm"])
+    return frame
 
 
 def initial(part, grade=""):
@@ -93,10 +97,12 @@ class Shop(QObject):
         self.info, self.settings, self.tokens = {}, [], []
         self.index = 0
         self.books, self.presets, self.scope = [], [], None
+        self.feature_inputs = []
         self.snapshot = dict(busy=False, dirty=False, error="", message="", loaded=False,
                              parts=[], selected=0, part={}, values={}, result={}, stock=[0],
                              token="", invalid="", folder="", report="", ref={},
-                             site="manual", setup={}, comparison=[], presets=[])
+                             site="manual", setup={}, comparison=[], presets=[], featureInputs={},
+                             featureError="")
 
     @Property("QVariantMap", notify=changed)
     def state(self):
@@ -109,6 +115,10 @@ class Shop(QObject):
     @Property("QVariantList", constant=True)
     def grades(self):
         return list(GRADES)
+
+    @Property("QVariantList", constant=True)
+    def taps(self):
+        return list(feature_plan.TAPS)
 
     @Slot(QUrl, float, float, result="QVariantMap")
     def inspectFrame(self, frame, u, v):
@@ -190,13 +200,20 @@ class Shop(QObject):
                 raise ValueError("Invalid workshop inputs.")
             for book, values in zip(books, settings, strict=True):
                 workshops.validate(book, values)
+            features = info.get("feature_inputs", [feature_plan.defaults() for _ in settings])
+            if not isinstance(features, list):
+                raise ValueError("Invalid feature input records.")
+            for part, raw, book, values in zip(info["parts"], features, books, settings, strict=True):
+                feature_plan.validate(part, raw)
+                if "feature_inputs" in info:
+                    self._checked(part, values, book, raw)
             index = info.get("selected", 0)
             if type(index) is not int or not 0 <= index < len(settings):
                 raise ValueError("Invalid saved selection.")
             self.meshes.clear()
             self.tokens = [self.meshes.register(self.pending/f"part-{i}.npy", p["mesh_sha256"])
                            for i, p in enumerate(info["parts"])]
-            self.books, self.scope = books, None
+            self.books, self.scope, self.feature_inputs = books, None, features
             self.info, self.settings, self.index, self.folder = info, settings, index, self.pending
             self._refresh(busy=False, loaded=True, dirty=False, error="", report="",
                           parts=[p["name"] for p in info["parts"]], filename=info["filename"],
@@ -217,16 +234,19 @@ class Shop(QObject):
                 self.presets = []
                 status["error"] = "Cannot read local machine setups. Check the results directory."
         try:
-            result = workshops.assess(part, values, book)
+            result = workshops.assess(part, values, book, features=self.feature_inputs[self.index])
             stock = stock_frame(part, result)
             invalid = ""
         except (ValueError, OverflowError) as exc:
             result, stock, invalid = {}, [0], str(exc)
         self._update(selected=self.index, part=part, token=self.tokens[self.index],
                      values=values.copy(), result=result, stock=stock, invalid=invalid,
+                     featureInputs=self.feature_inputs[self.index],
+                     featureError=next(iter(result.get("feature_errors", [])), ""),
                      ref=reference(values), site=book["site"],
                      setup=workshops.details(book["site"], workshops.current(book, values), values["process"]),
-                     comparison=workshops.compare(part, values, book), presets=[p["label"] for p in self.presets],
+                     comparison=workshops.compare(part, values, book, self.feature_inputs[self.index]),
+                     presets=[p["label"] for p in self.presets],
                      **status)
 
     @Slot(int)
@@ -251,6 +271,8 @@ class Shop(QObject):
         self._edited()
 
     def _can_leave_limits(self):
+        if not self._can_leave_features():
+            return False
         # A typo must stay visible in its originating setup until corrected.
         try:
             for k in workshops.LIMITS:
@@ -277,6 +299,60 @@ class Shop(QObject):
             values["density"] = str(GRADES[text][0]) if text in GRADES else ""
             values["price"] = ""
         workshops.change(self.books[self.index], values, key, text)
+        self._edited()
+
+    @staticmethod
+    def _checked(part, settings, book, raw):
+        result = workshops.assess(part, settings, book, features=raw)
+        if result["feature_errors"]:
+            raise ValueError(result["feature_errors"][0])
+        return result
+
+    def _can_leave_features(self):
+        try:
+            feature_plan.validate(self.snapshot["part"], self.feature_inputs[self.index])
+        except ValueError as exc:
+            self._update(error=f"{exc} Correct the feature or blank entry before switching.")
+            return False
+        return True
+
+    @Slot(int, str, str)
+    def featureEdit(self, number, field, text):
+        """Number is one-based for drawing callouts and zero for stock or setup."""
+        if self.snapshot["busy"] or not self.feature_inputs:
+            return
+        if not text.isprintable() or len(text)>80:
+            self._update(error="Use up to 80 plain characters.")
+            return
+        profile, book, values = self.feature_inputs[self.index], self.books[self.index], self.settings[self.index]
+        tool = field in feature_plan.TOOLS
+        if number:
+            if number < 1 or number > len(self.snapshot["part"]["bores"]) or field not in feature_plan.CALL:
+                return
+            if ((field == "role" and text not in feature_plan.ROLES)
+                    or (field == "tap" and text and text not in feature_plan.TAPS)
+                    or (field == "fit" and text not in ("check", "clearance", "interference"))):
+                return
+            target = profile["bores"].setdefault(str(number), feature_plan.CALL.copy())
+        elif tool:
+            name = feature_plan.scope(book["site"], values)
+            target = profile["tools"].setdefault(name, dict.fromkeys(feature_plan.TOOLS, ""))
+        elif field in ("stock_mode", "drawing", "tube_id", "inside_allowance"):
+            if field == "stock_mode" and text not in ("solid", "tube"):
+                return
+            target = profile
+        else:
+            return
+        if target[field] == text:
+            return
+        if field in ("role", "stock_mode") and not self._can_leave_features():
+            return
+        target[field] = text
+        # A shared part change affects both workshops. A proposed cutter only
+        # affects its own site, orientation and process.
+        for key, record in book["records"].items():
+            if key != "manual" and (not tool or key == workshops.key(book["site"], values)):
+                record.update(dict.fromkeys(workshops.CHECKS, "unknown"))
         self._edited()
 
     @Slot(str, str)
@@ -313,7 +389,8 @@ class Shop(QObject):
         name = workshops.key(book["site"], values)
         book["records"][name] = workshops.blank() | self.presets[index]["values"]
         workshops.switch(book, values, book["site"])
-        self._edited("Loaded machine limits. Recheck the job with the workshop.")
+        self.feature_inputs[self.index]["tools"].pop(name, None)
+        self._edited("Loaded limits. Re-enter feature tools and confirm job checks for this machine.")
 
     @Slot()
     def save(self):
@@ -326,12 +403,15 @@ class Shop(QObject):
                 try:
                     book = self.books[i]
                     workshops.validate(book, settings)
-                    assessment = workshops.assess(part, settings, book)
+                    raw = self.feature_inputs[i]
+                    feature_plan.validate(part, raw)
+                    assessment = self._checked(part, settings, book, raw)
                 except ValueError:
                     self.select(i)
                     raise
                 items.append(dict(name=part["name"], geometry_sha256=part["geometry_sha256"],
-                                  settings=settings, workshop_inputs=book, density_source=reference(settings),
+                                  settings=settings, workshop_inputs=book, feature_inputs=raw,
+                                  density_source=reference(settings),
                                   part=part, assessment=assessment))
             parent = self.folder
             if (parent/"source.step").is_symlink() or run.digest(parent/"source.step") != self.info["source_sha256"]:
@@ -340,7 +420,7 @@ class Shop(QObject):
             record = dict(metadata, schema=step_job.PLAN_SCHEMA, selected=self.index, items=items,
                           saved_utc=datetime.now(timezone.utc).isoformat())
             directory = export_plan(parent, record)
-            self._update(dirty=False, error="", message="Saved PDF, cut list, STEP and plan.",
+            self._update(dirty=False, error="", message="Saved PDF, feature list, cut list, STEP and plan.",
                          report=(directory/"workshop.pdf").as_uri(), folder=directory.as_uri())
         except (OSError, ValueError, OverflowError, RuntimeError) as exc:
             self._update(error=str(exc), message="")

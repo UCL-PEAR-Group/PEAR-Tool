@@ -6,6 +6,7 @@ import QtQuick.Layouts
 ColumnLayout {
     id: pane
     required property var shop
+    required property var selectedFeature
     readonly property var work: shop.state
     readonly property var part: work.part
     readonly property var raw: work.values
@@ -47,6 +48,7 @@ ColumnLayout {
                     anchors.fill: parent
                     imported: true; draft: ({key:pane.work.token, geometryError:""})
                     design: pane.shop; mode: 0; position: 0
+                    marker: pane.selectedFeature.marker || [0]
                     blank: stock.checked ? pane.work.stock : [0]
                 }
                 Orientation { viewport: scene; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: 4 }
@@ -55,6 +57,12 @@ ColumnLayout {
                     visible: stock.checked && !pane.work.invalid
                     Rectangle { width: 17; height: 2; color: "#FFBF57"; y: 7 }
                     Label { text: "Stock envelope"; color: "#FFD07B"; font.pixelSize: 12 }
+                }
+                Row {
+                    x: 14; y: stock.checked ? 36 : 15; spacing: 7
+                    visible: scene.marker[0]===1
+                    Rectangle { width: 17; height: 2; color: "#42EACF"; y: 7 }
+                    Label { text: "Feature "+(pane.selectedFeature.id || ""); color: "#73F2D9"; font.pixelSize: 12 }
                 }
                 Row {
                     anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.margins: 10; spacing: 5

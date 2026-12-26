@@ -13,6 +13,7 @@ Rectangle {
     readonly property color accent: blocked || !!work.invalid ? "#A73824" : matched ? "#00736B" : "#885009"
     readonly property bool small: height<680
     property int tab: 0
+    readonly property var selectedFeature: tab===2 ? inspector.feature : ({})
     onTabChanged: scroll.contentItem.contentY=0
     radius: 10; color: "white"; border.color: "#D4E1E7"
     function mass(kg) {
@@ -52,8 +53,18 @@ Rectangle {
             }
         }
         Note { visible: !!card.work.invalid; color: card.accent; text: card.work.invalid }
+        Choices {
+            objectName: "reviewPage"; Layout.fillWidth: true
+            options: ["Checks","Tools","Features "+(card.r.features || []).length]
+            current: card.tab; onChosen: i => card.tab=i
+        }
+        Note { text: card.work.featureError; visible: !!text; color: "#A73824" }
+        FeatureInspector {
+            id: inspector; visible: card.tab===2 && !card.work.invalid
+            shop: card.shop; Layout.fillWidth: true; Layout.fillHeight: true
+        }
         ColumnLayout {
-            visible: !card.work.invalid; Layout.fillWidth: true; Layout.fillHeight: true
+            visible: card.tab!==2 && !card.work.invalid; Layout.fillWidth: true; Layout.fillHeight: true
             spacing: card.small ? 8 : 11
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 4
@@ -62,15 +73,18 @@ Rectangle {
                 Note { text: "Selected stock   "+(card.r.stock || ""); visible: card.r.minimum!==card.r.stock }
             }
             Rule {}
+            Line {
+                visible: card.r.tube?.saved_pct!=null
+                title: "Solid bar equivalent"; reading: card.mass(card.r.tube?.solid_mass_kg)
+            }
+            Line {
+                visible: card.r.tube?.saved_pct!=null
+                title: "Volume saved"; reading: (card.r.tube?.saved_pct || 0).toFixed(1)+"%"
+            }
             Line { title: "Blank mass"; reading: card.mass(card.r.mass_kg) }
             Line { title: "Finished mass"; reading: card.mass(card.r.part_kg) }
             Line { title: "Material retained"; reading: card.r.utilisation_pct==null ? "—" : card.r.utilisation_pct.toFixed(1)+"%" }
             Line { title: "Material cost"; reading: card.r.cost_gbp==null ? "—" : "£"+card.r.cost_gbp.toFixed(2) }
-            Choices {
-                objectName: "reviewPage"; Layout.fillWidth: true
-                options: ["Checks","Tools","Bores ("+(card.work.part.bores || []).length+")"]
-                current: card.tab; onChosen: i => card.tab=i
-            }
             ScrollView {
                 id: scroll
                 Layout.fillWidth: true; Layout.fillHeight: true; clip: true
@@ -112,20 +126,6 @@ Rectangle {
                             model: card.r.operations || []
                             Note { required property string modelData; required property int index; text: (index+1)+".  "+modelData }
                         }
-                    }
-                    ColumnLayout {
-                        visible: card.tab===2; Layout.fillWidth: true; spacing: 9
-                        Repeater {
-                            model: card.r.holes || []
-                            ColumnLayout {
-                                required property var modelData; required property int index; Layout.fillWidth: true; spacing: 4
-                                Topic { text: "Bore "+(parent.index+1) }
-                                Note { text: parent.modelData.detail }
-                                Note { text: "XYZ centre in mm   "+parent.modelData.centre_mm.map(x=>Number(x.toFixed(3))).join(", "); font.pixelSize: 12 }
-                                Rule {}
-                            }
-                        }
-                        Note { text: "Only complete cylindrical walls are listed. Check interrupted surfaces, threads, approach and breakout against the drawing." }
                     }
                 }
             }

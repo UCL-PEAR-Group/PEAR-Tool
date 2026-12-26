@@ -19,6 +19,8 @@ _LABELS = {
     "density": "density", "price": "price per kg",
 }
 _NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+DRILL_UNKNOWN = "Enter the largest available drill diameter in mm."
+DRILL_OVERSIZE = "Some bores exceed the drill limit. Verify an alternative boring tool."
 _EPS_MM = 1e-6   # Ignore geometric kernel round-off, never drawing tolerance.
 
 
@@ -246,7 +248,7 @@ def _bores(part, inputs, axis, blockers, notes, tools, operations):
     if reach is None:
         notes.append("Enter available bore reach from one face in mm.")
     if drill is None:
-        notes.append("Enter the largest available drill diameter in mm.")
+        notes.append(DRILL_UNKNOWN)
     secondary = set()
     spindle = part["turning"][axis]["centre_mm"]
     index_axis = "XYZ".index(axis)
@@ -259,6 +261,7 @@ def _bores(part, inputs, axis, blockers, notes, tools, operations):
         kind, direction = bore["kind"], bore["axis"]
         radial = math.hypot(*(x-c for j, (x, c) in enumerate(zip(bore["centre_mm"], spindle))
                               if j != index_axis))
+        conflict = ""
         if direction != axis:
             secondary.add(direction)
         if direction != axis or radial > _EPS_MM:
@@ -278,12 +281,14 @@ def _bores(part, inputs, axis, blockers, notes, tools, operations):
                 action += ". Check machining from both ends"
                 notes.append(f"Bore {index} exceeds one-sided reach. Verify opposed access and alignment.")
             elif kind in ("blind", "through"):
-                blockers.append(f"Bore {index} has a {_mm(length)} mm land. Reach is only {reach:g} mm"
-                                + (" per side." if kind == "through" else "."))
+                conflict = f"Reach is only {reach:g} mm" + (" per side." if kind == "through" else ".")
+                blockers.append(f"Bore {index} has a {_mm(length)} mm land. " + conflict)
             else:
                 notes.append(f"Bore {index} exceeds one-sided reach. Confirm its entry and exit faces.")
         detail = f"Ø{d:.8g} mm · {direction} · {kind} · {length:.8g} mm land. {action}."
-        holes.append(dict(**bore, detail=detail))
+        if inputs["process"] == "turn" and (direction != axis or radial > _EPS_MM):
+            conflict = (conflict + " Off-axis bore requires milling or live tooling.").strip()
+        holes.append(dict(**bore, detail=detail, conflict=conflict))
     if off_axis and inputs["process"] == "turn":
         feature = "1 bore off the spindle axis requires" if off_axis == 1 else f"{off_axis} bores off the spindle axis require"
         blockers.append(feature + " milling or live tooling.")
@@ -292,20 +297,24 @@ def _bores(part, inputs, axis, blockers, notes, tools, operations):
     if unknown:
         notes.append("Confirm whether unidentified bore ends are open, stepped or enclosed.")
     if oversized:
-        notes.append("Some bores exceed the drill limit. Verify an alternative boring tool.")
+        notes.append(DRILL_OVERSIZE)
+    tools.insert(0, drill_schedule(holes))
+    tools.append(dict(name="Boring or finishing tools",
+                      detail="Check bar clearance, size tolerance, finish and any drawing callouts for threads."))
+    operations.append("Confirm entry faces, machine the bore features and inspect diameters and alignment.")
+    return holes
+
+
+def drill_schedule(holes):
     counts = Counter(f"{b['diameter_mm']:.8g}" for b in holes)
     sizes = sorted(counts, key=float)
     schedule = ", ".join(f"{counts[d]} × Ø{d}" for d in sizes[:6])
     if len(sizes) > 6:
         schedule += f" and {len(sizes)-6} more sizes"
     longest = max(b["length_mm"] for b in holes)
-    tools.insert(0, dict(name="Spotting and drilling tools",
+    return dict(name="Spotting and drilling tools",
                          detail=f"Finished bores in mm · {schedule}. Longest land {longest:.8g} mm. "
-                                "Check pilot size, finishing allowance and exit travel."))
-    tools.append(dict(name="Boring or finishing tools",
-                      detail="Check bar clearance, size tolerance, finish and any drawing callouts for threads."))
-    operations.append("Confirm entry faces, machine the bore features and inspect diameters and alignment.")
-    return holes
+                                "Check pilot size, finishing allowance and exit travel.")
 
 
 def plan(part, inputs):

@@ -147,9 +147,12 @@ struct Frame {
         }
     }
 
-    // Amber blank edges fade where the finished part occludes them. These
-    // strokes never write depth and never become selectable model surfaces.
-    void line(Vec a, Vec b) const {
+    // Neither overlay writes depth. A turquoise feature rim remains visible
+    // behind the part, but is fainter than the segment facing the viewer.
+    void line(Vec a, Vec b, bool feature=false) const {
+        constexpr int amber[]={255,191,87}, turquoise[]={22,255,212};
+        const int* colour=feature ? turquoise : amber;
+        const double thickness=feature ? 1.85 : 1.25;
         a=camera.screen(a); b=camera.screen(b);
         const bool vertical=std::abs(b.y-a.y)>std::abs(b.x-a.x);
         if (vertical) { std::swap(a.x,a.y); std::swap(b.x,b.y); }
@@ -165,13 +168,13 @@ struct Frame {
             const int centre=static_cast<int>(std::round(at.y));
             for (int y=std::max(0,centre-2); y<=std::min(minor-1,centre+2); ++y) {
                 const int i=vertical ? x*width+y : y*width+x;
-                const double opacity=(at.z>=depth[i]-.5 ? .95 : .24)
-                    *std::clamp(1.25-std::abs(y-at.y)*scale,0.,1.);
+                const bool visible=at.z>=depth[i]-.5;
+                const double opacity=(feature ? (visible ? 1. : .43) : (visible ? .95 : .24))
+                    *std::clamp(thickness-std::abs(y-at.y)*scale,0.,1.);
                 if (!opacity) continue;
                 Byte* pixel=rgba+4*i;
                 const double weight=(1-opacity)*pixel[3]/255.;
                 const double alpha=opacity+weight;
-                constexpr int colour[]={255,191,87};
                 for (int channel=0; channel<3; ++channel)
                     pixel[channel]=byte((opacity*colour[channel]+weight*pixel[channel])/alpha);
                 pixel[3]=byte(alpha*255);
@@ -179,7 +182,33 @@ struct Frame {
         }
     }
 
-    void blank(const double* s) const {
+    void rims(const double* s, double low, double high, bool feature) const {
+        const int i=static_cast<int>(s[4]);
+        const Vec c=read3(s+1), d=axes[i]*(s[6]/2);
+        const Vec a=axes[(i+1)%3], b=axes[(i+2)%3];
+        // Keep the projected chord error small even when zooming into a port.
+        const double pixels=.5*std::max(low,high)*camera.pixels;
+        const int segments=static_cast<int>(std::clamp(8*std::sqrt(pixels),48.,1024.));
+        // Link the two rims of a selected cylindrical land along its silhouette.
+        // This distinguishes a hidden exit ring from another candidate hole.
+        if (feature && low==high) {
+            const Vec normal=cross(camera.eye,axes[i]);
+            if (dot(normal,normal)>1.e-12) for (double r : {low/2,-low/2}) {
+                const Vec offset=c+unit(normal)*r;
+                line(offset-d,offset+d,true);
+            }
+        }
+        Vec prev=a;
+        for (int j=1; j<=segments; ++j) {
+            const double theta=2*std::numbers::pi*j/segments;
+            const Vec next=a*std::cos(theta)+b*std::sin(theta);
+            line(c-d+prev*(low/2),c-d+next*(low/2),feature);
+            line(c+d+prev*(high/2),c+d+next*(high/2),feature);
+            prev=next;
+        }
+    }
+
+    void blank(const double* s, double inside) const {
         const Vec c=read3(s+1);
         if (s[0]==1) {
             for (int i=0; i<3; ++i) {
@@ -193,21 +222,14 @@ struct Frame {
         } else if (s[0]==2) {
             const int i=static_cast<int>(s[4]);
             const double radius=s[5]/2;
-            const Vec d=axes[i]*(s[6]/2), a=axes[(i+1)%3]*radius, b=axes[(i+2)%3]*radius;
+            const Vec d=axes[i]*(s[6]/2);
             const Vec normal=cross(camera.eye,axes[i]);
             if (dot(normal,normal)>1.e-12) for (double r : {radius,-radius}) {
                 const Vec offset=c+unit(normal)*r;
                 line(offset-d,offset+d);
             }
-            Vec prev=a;
-            constexpr int segments=240;
-            for (int j=1; j<=segments; ++j) {
-                const double theta=2*std::numbers::pi*j/segments;
-                const Vec next=a*std::cos(theta)+b*std::sin(theta);
-                line(c-d+prev,c-d+next);
-                line(c+d+prev,c+d+next);
-                prev=next;
-            }
+            rims(s,s[5],s[5],false);
+            if (inside>0) rims(s,inside,inside,false);
         }
     }
 };
@@ -220,9 +242,9 @@ struct Frame {
 #endif
 
 // mesh.py validates counts, finite doubles and camera axes. No Qt/OpenGL context.
-extern "C" PEAR_EXPORT int pear_mesh(const double* mesh, int count, int w, int h, double zoom,
-                                    const double* view, const double* stock, Byte* rgba,
-                                    int px, int py, double* out) {
+static int render(const double* mesh, int count, int w, int h, double zoom,
+                  const double* view, const double* stock, Byte* rgba, int px, int py,
+                  double* out, double inside, const double* marker) {
     if (!mesh || !view || !stock || count<=0 || w<=0 || h<=0 || (!rgba && !out)) return -1;
     const Camera camera(w,h,zoom,view,mesh,count,stock);
     if (!std::isfinite(camera.pixels) || camera.pixels<=0 || camera.pixels>1e18) return -1;
@@ -232,7 +254,8 @@ extern "C" PEAR_EXPORT int pear_mesh(const double* mesh, int count, int w, int h
         for (int i=0; i<count; ++i) frame.triangle(mesh+18*i);
         if (rgba) {
             frame.outline();
-            frame.blank(stock);
+            frame.blank(stock,inside);
+            if (marker && marker[0]==1) frame.rims(marker,marker[5],marker[7],true);
             return 0;
         }
         out[0]=camera.target.x; out[1]=camera.target.y; out[2]=camera.target.z; out[3]=camera.span;
@@ -244,4 +267,19 @@ extern "C" PEAR_EXPORT int pear_mesh(const double* mesh, int count, int w, int h
     } catch (const std::bad_alloc&) {
         return -1;
     }
+}
+
+// Keep the original seven-double ABI safe for older desktop clients.
+extern "C" PEAR_EXPORT int pear_mesh(const double* mesh, int count, int w, int h, double zoom,
+                                    const double* view, const double* stock, Byte* rgba,
+                                    int px, int py, double* out) {
+    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,0,nullptr);
+}
+
+// The extended client supplies eight stock doubles followed by eight marker doubles.
+extern "C" PEAR_EXPORT int pear_mesh_overlay(const double* mesh, int count, int w, int h, double zoom,
+                                            const double* view, const double* stock, Byte* rgba,
+                                            int px, int py, double* out) {
+    if (!stock) return -1;
+    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,stock[7],stock+8);
 }

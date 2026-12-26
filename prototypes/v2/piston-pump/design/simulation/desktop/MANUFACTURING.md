@@ -23,13 +23,46 @@ python3 pear.py run
 3. Leave each available stock dimension empty to use its calculated value, or enter actual stock and check the amber outline. Use a conservative available size after supplier tolerances. **Hide blank** removes the outline only.
 4. In **Machine limits** (or **Limits** at a UCL workshop), use the working envelope remaining after clamps, chuck, toolholder and access clearances. The combined route checks the full initial blank on both machines, using the shorter usable length. Supply available one-sided reach and the largest drill where relevant. These values belong to this solid. Recheck them after changing route or axis.
 5. Choose a grade or enter a custom one. No grade is inferred from external geometry. The five density presets link to supplier data in [shop.py](shop.py). Only an exact preset name supplies a density. Check the actual product, condition and stock form. Overriding density replaces the source label. Changing grade clears the previous price. Cost needs both density in kg/m³ and a quote in £/kg.
-6. Review **Checks**, **Tools** and **Bores**. Read each tool suggestion with the feature dimensions and proposed sequence. Finished diameters are drawing targets. Choose pilot, boring, reaming and threading operations according to the drawing and available equipment.
+6. Review **Checks**, **Tools** and **Features**. Read each tool suggestion with the feature dimensions and proposed sequence. Finished diameters are drawing targets. Choose pilot, boring, reaming and threading operations according to the drawing and available equipment.
 
 | Result | Meaning |
 | --- | --- |
 | Outside selected limits | A recognised feature, blank size or entered capacity conflicts with this setup. Read the reason and reconsider the route, stock or machine. |
 | Review required | An input or geometry check remains unresolved. Examples include missing machine limits, an uncertain bore end or a second fixture. |
 | Fits stated limits | The implemented checks found no conflict with the supplied inputs. Tool access, tolerances, workholding and the actual process still require review. |
+
+## Inspect machining features
+
+Open **Features** and use the list or arrows to step through the measurements. The list is for the selected solid and setup. IDs label bore walls (B), possible external grooves (G), recesses (R) and internal corners (C). Different walls and recesses can describe a single hole. Do not count these rows as separate fasteners or drilling operations.
+
+The cyan outlines locate principal-axis cylindrical walls, grooves and recesses at their measured extents, including hidden edges. Inclined features and partial corner arcs have coordinates only. Coordinates are in the original STEP frame in mm. A recess uses the junction with its smaller wall. A corner uses the cylinder axis at mid-height. For grooves, select the matching spindle axis before inspecting the shoulders.
+
+[Recognition](step_features.py) uses the measured surfaces, shared edges and support planes. It checks the outer opening of a stepped bore or cone before reporting a counterbore or countersink candidate. A conical entry could be a chamfer. An internal step does not establish a seating face for a fastener. Intersected, interrupted, free-form and modelled helical features can be missed. A warning indicates truncation beyond 256 recesses, 256 corners or 16 distinct inclined support directions per solid. Check the original CAD even when the list is empty.
+
+### Drawing requirements and tools
+
+**Bore function from drawing** starts unassigned. Select **Fluid port**, **Internal thread** or **Bearing seat** only with a drawing or an explicit design assumption. Give the part drawing and revision. One reference covers the entire solid. Neither the pitch nor the intended fit follows from a nominal cylinder. A threaded port can be checked as an internal thread. Review the sealing geometry separately.
+
+[Feature checks](feature_plan.py) use mm for lengths, degrees for angles and dimensionless length ratios. Tool inputs apply to all corresponding features on the selected solid, at that workshop, on that route and axis. Clear a field if its value is unknown. Re-enter tooling after loading different machine limits. A changed callout or stock input resets the job confirmations at both UCL sites. A changed cutter resets them only for its current UCL setup.
+
+| Check | Interpretation and limits |
+| --- | --- |
+| Bore and port | L/D divides cylindrical land length L by modelled diameter D. The review uses the guide pilot for an assigned tap. A ratio of 10 or greater, or exceeding the entered tool ratio, prompts discussion of reach and chip removal. The ratio alone does not reject a part. Check actual cutting depth including approach and breakout. Verify connector clearance, burrs and sealing faces for a port. |
+| Cutting tap | Choose a nominal size and pitch. Compare the model with the major diameter and guide pilot. A major-diameter representation may be cosmetic. Resolve mismatches against the drawing. For a blind flat floor, the required tip depth equals full thread length + axial tap lead + bottom clearance + drill point height. All four inputs are required for that check. A deeper tip conflicts with the model. Confirm bottom wall and tool geometry independently. |
+| Bearing seat | Enter absolute minimum and maximum bore and bearing outside diameters. Worst-case diametral clearance ranges from the smallest bore minus largest bearing to the largest bore minus smallest bearing. Strict clearance requires a positive lower bound. Strict interference requires a negative upper bound. A zero limit requires review. Reject a required fit that is not guaranteed or a recorded process band wider than the permitted bore interval. These checks exclude temperature, deformation, measurement uncertainty and form errors. |
+| External groove | Compare insert width with land width and radial reach with shoulder-to-floor depth. A narrower insert requires an indexing check. Confirm radii, finish, toolholder clearance and gland design separately. Geometry alone cannot qualify an O-ring seal. |
+| Recess | Compare counterbore cutter diameter with recess diameter, or countersink included angle with the cone. Check interpolation for a smaller cutter. A larger counterbore cutter or different included angle conflicts with the selected approach. |
+| Concave corner | For side milling parallel to the axis of an identified tangent cylindrical fillet, twice its radius is a geometric upper bound on end mill diameter. Allow additional space for the path and cutter engagement. Equality does not establish a viable cut. |
+
+Reference inputs reviewed on 26 December 2026 include the [VÖLKEL metric cutting-tap table](https://voelkel.com/en/product-info/instructions-for-use/tap-drill-size-chart) for selected M3–M12 threads and the [UNISIG deep-hole reference](https://unisig.com/wp-content/uploads/2016/08/UNISIG-Deep-Hole-Drilling-Technical-Reference.pdf) for the 10-diameter review trigger. The tap table excludes forming and pipe taps. Consult the actual tool supplier for tolerances, material and application. Sandvik Coromant describes [boring](https://www.sandvik.coromant.com/en-gb/knowledge/boring) and [milling inside corners](https://www.sandvik.coromant.com/en-gb/knowledge/milling/milling-inside-corners). These references provide no evidence of current UCL tooling or achieved tolerances.
+
+### Compare tube and bar
+
+For the supplied pump, select **Barrel → Turn → Z → Blank → Tube**. [Tube stock](tube_stock.py) requires one complete outside cylinder and one concentric full-length through bore, with matching volume. Enter the supplied inside diameter (ID) and radial clean-up per side. The maximum ID equals finished bore diameter minus twice the clean-up, using the smaller pilot instead of the bore if a cutting tap requires it. A thread without a selected pilot keeps the comparison pending. An excessive ID blocks this blank. Missing or incompatible sizes withhold the tube estimate.
+
+For example, a nominal Ø80 mm bore and 1 mm per side permit an ID up to 78 mm. With Ø92 mm outside diameter (OD) and a trial ID of 76 mm, a tube uses 68.2% less volume than the same length of solid bar. The calculation uses 100 × (ID / OD)². A tube blank has volume π × (OD² − ID²) × length / 4 in mm³. This comparison holds density and price per kg constant. Check supplier tolerances, concentricity, holding, finish, availability and actual quotes before ordering.
+
+Select **Plunger → Turn → Z → Features** to inspect two groove candidates. For a 3 mm wide groove of 1.5 mm radial depth, entering a 4 mm insert demonstrates a tool conflict. Entering a 2 mm insert with 2.5 mm reach leaves indexing and drawing checks open. These are illustrative inputs only.
 
 ## Compare UCL workshops
 
@@ -70,7 +103,7 @@ The [reader](step_geometry.py) measures the original STEP boundary representatio
 | Retained material in % | 100 × solid volume / blank volume, withheld for undersized or unresolved stock |
 | Gross material cost in £ | Blank mass in kg × supplied price in £/kg |
 
-The spindle line uses a recognised outer cylinder where available. Unresolved geometry can require a conservative box envelope. A smaller round blank may then fit, subject to a separate radial check. Stock estimates assume a single solid block or bar per occurrence. No nesting, tube-stock optimisation, catalogue rounding, scrap credit, machining time or tooling cost is included.
+The spindle line uses a recognised outer cylinder where available. Unresolved geometry can require a conservative box envelope. A smaller round blank may then fit, subject to a separate radial check. Stock estimates assume one block, bar or eligible tube per occurrence. No nesting, stock optimisation, catalogue rounding, scrap credit, machining time or tooling cost is included.
 
 The reader identifies complete cylindrical bore walls, external lands and possible grooves between shoulders. Bore land length excludes approach, tip and breakout. An off-axis bore conflicts with simple turning. A combination route still needs a fixture check. The geometry checks do not resolve all pockets, threads, enclosed voids, undercuts or tool collisions. No feeds, speeds, G-code, material compatibility or tolerance capability are certified. Nominal STEP geometry does not replace the drawing. No STEP motion, loads or solver results are inferred.
 
@@ -83,8 +116,9 @@ For the supplied pump rear plate, the nominal diameter is 90 mm and thickness is
 - `source.step` is the preserved STEP snapshot.
 - `PEAR-plan.json` stores the selected site and alternative site inputs for each solid, measurements, caveats, density sources, checksums, software revision and package versions.
 - `cut-list.csv` contains selected workshops, reported checks, usable limits, sources, unrounded per-solid quantities and status for spreadsheet review. It is an export only.
-- `workshop.pdf` summarises the route, assumptions, tools, bores and review items for each solid.
+- `features.csv` lists measured features, coordinates, IDs, active drawing inputs, tool checks and reasons. Join to the cut list by solid number and geometry digest within the same plan. Keep full precision in the CSV and plan for checking displayed values.
+- `workshop.pdf` summarises the route, assumptions, tools and feature review for each solid.
 
-Plans now use `PEAR-manufacture-2`. Version 1 opens under **Custom**, preserving its original limits without attributing them to UCL. Reopen **PEAR-plan.json** through **Import STEP**. PEAR checks the neighbouring snapshot, repeats the geometry measurements, compares the ordered part records and recalculates the assessments from the saved settings. An incompatible geometry change requires fresh review. The checks detect differences from a saved record and cannot authenticate its author. Keep original plans unchanged. Use **Plan folder** to locate the latest saved copy.
+Plans use `PEAR-manufacture-3`. Version 2 restores workshop data. Earlier versions begin with solid stock, unassigned bore roles and no feature tool inputs. Version 1 opens under **Custom**, preserving its original limits without attributing them to UCL. Reopen **PEAR-plan.json** through **Import STEP**. PEAR checks the neighbouring snapshot, repeats the geometry measurements, compares the ordered part records, regenerates derived features separately from the original geometry digest and recalculates the assessments from the saved settings. An incompatible geometry change requires fresh review. The checks detect differences from a saved record and cannot authenticate its author. Keep original plans unchanged. Use **Plan folder** to locate the latest saved copy.
 
-Run `python3 pear.py check --cad` after changes. [Geometry tests](test_step_geometry.py), [planner tests](test_manufacturing.py), [rendering tests](test_mesh.py), [persistence tests](test_shop.py), [workshop checks](test_workshops.py), [preset isolation](test_machine_presets.py), [exports](test_workshop_report.py) and the [Qt workflow](test_step_window.py) cover the calculation and file boundaries. Workshop trials and inspection of manufactured parts remain separate validation work.
+Run `python3 pear.py check --cad` after changes. [Geometry tests](test_step_geometry.py), [planner tests](test_manufacturing.py), [feature geometry](test_step_features.py), [callouts](test_feature_plan.py), [tube comparisons](test_tube_stock.py), [feature exports](test_feature_export.py), [rendering tests](test_mesh.py), [persistence tests](test_shop.py), [workshop checks](test_workshops.py), [preset isolation](test_machine_presets.py), [exports](test_workshop_report.py) and the [Qt workflow](test_step_window.py) cover the calculation and file boundaries. Workshop trials and inspection of manufactured parts remain separate validation work.

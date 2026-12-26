@@ -13,6 +13,7 @@ from pathlib import Path
 from secrets import token_hex
 import sys
 from threading import Lock
+import warnings
 
 import numpy as np
 from PySide6.QtGui import QImage
@@ -76,34 +77,50 @@ def _load(path, digest):
 def _renderer():
     library = C.CDLL(str(LIBRARY))
     doubles = C.POINTER(C.c_double)
-    library.pear_mesh.argtypes = [doubles, C.c_int, C.c_int, C.c_int, C.c_double, doubles,
-                                  doubles, C.c_void_p, C.c_int, C.c_int, doubles]
-    library.pear_mesh.restype = C.c_int
-    return library
+    # Older renderers accept the same pointer and read its first seven doubles.
+    # Preserve the part, outer blank, camera and picking until the next rebuild.
+    draw = getattr(library, "pear_mesh_overlay", None)
+    if draw is None:
+        warnings.warn("STEP markers and tube IDs require a new renderer. "
+                      "Close PEAR, run pear.py build and restart.", RuntimeWarning)
+        draw = library.pear_mesh
+    draw.argtypes = [doubles, C.c_int, C.c_int, C.c_int, C.c_double, doubles,
+                     doubles, C.c_void_p, C.c_int, C.c_int, doubles]
+    draw.restype = C.c_int
+    return draw
 
 
 def _parse(identifier):
-    # image://mesh/token/width/height/zoom/rightXYZ,upXYZ,targetXYZ,span/stock
+    # image://mesh/token/width/height/zoom/rightXYZ,upXYZ,targetXYZ,span/stock[/marker]
     # A zero span fits both the selected part and its displayed blank.
-    key, w, h, zoom, camera, stock = identifier.split("/")
+    key, w, h, zoom, camera, stock = identifier.split("/", 5)
+    stock, sep, marker = stock.partition("/")
+    marker = list(map(float, marker.split(","))) if sep else [0.]
     w, h, zoom = int(w), int(h), float(zoom)
     camera = list(map(float, camera.split(",")))
     stock = list(map(float, stock.split(",")))
     if (not 0 < w <= 3072 or not 0 < h <= 2048 or not 1e-6 <= zoom <= 100
-            or len(camera) != 10 or not all(abs(x) <= 1e15 for x in camera+stock)
+            or len(camera) != 10 or not all(abs(x) <= 1e15 for x in camera+stock+marker)
             or (camera[9] != 0 and camera[9] < 1e-12)):
         raise ValueError("Invalid camera")
     right, up = camera[:3], camera[3:6]
     if (abs(math.hypot(*right)-1) > 1e-5 or abs(math.hypot(*up)-1) > 1e-5
             or abs(sum(a*b for a, b in zip(right, up))) > 1e-5):
         raise ValueError("Invalid camera axes")
-    # Blank in world mm: [0], [1,centreXYZ,sizeXYZ], or
-    # [2,centreXYZ,axis,diameter,length], with X/Y/Z encoded as 0/1/2.
-    if stock != [0] and (len(stock) != 7 or not (
-            (stock[0] == 1 and min(stock[4:]) > 0) or
-            (stock[0] == 2 and stock[4] in (0, 1, 2) and min(stock[5:]) > 0))):
+    # World mm. Block [1,centreXYZ,sizeXYZ], round [2,centreXYZ,axis,OD,length,optional ID].
+    # The marker stores diameters at the negative and positive ends of the chosen axis.
+    block = len(stock) == 7 and stock[0] == 1 and min(stock[4:]) > 0
+    cylinder = (len(stock) in (7, 8) and stock[0] == 2 and stock[4] in (0, 1, 2)
+                and min(stock[5:]) > 0 and (len(stock) == 7 or stock[7] < stock[5]))
+    if stock != [0] and not (block or cylinder):
         raise ValueError("Invalid blank")
-    return key, w, h, zoom, (C.c_double * 10)(*camera), (C.c_double * 7)(*stock)
+    if marker != [0] and not (len(marker) == 8 and marker[0] == 1
+                              and marker[4] in (0, 1, 2) and min(marker[5:]) > 0):
+        raise ValueError("Invalid feature marker")
+    overlay = (C.c_double * 16)()
+    overlay[:len(stock)] = stock
+    overlay[8:8+len(marker)] = marker
+    return key, w, h, zoom, (C.c_double * 10)(*camera), overlay
 
 
 class MeshProvider(QQuickImageProvider):
@@ -143,7 +160,7 @@ class MeshProvider(QQuickImageProvider):
             image = QImage(*params[:2], QImage.Format_RGBA8888)
             pixel = (C.c_ubyte * image.sizeInBytes()).from_buffer(image.bits())
             ptr = mesh.ctypes.data_as(C.POINTER(C.c_double))
-            if _renderer().pear_mesh(ptr, len(mesh), *params, pixel, 0, 0, None) < 0:
+            if _renderer()(ptr, len(mesh), *params, pixel, 0, 0, None) < 0:
                 return QImage()
         except (ValueError, OSError, AttributeError, KeyError, EOFError, OverflowError):
             return QImage()
@@ -159,7 +176,7 @@ class MeshProvider(QQuickImageProvider):
             mesh, params = self._view(frame.path().lstrip("/"))
             ptr = mesh.ctypes.data_as(C.POINTER(C.c_double))
             out = (C.c_double * 7)()
-            part = _renderer().pear_mesh(ptr, len(mesh), *params, None,
+            part = _renderer()(ptr, len(mesh), *params, None,
                                          int(u*params[0]), int(v*params[1]), out)
         except (ValueError, OSError, AttributeError, KeyError, EOFError, OverflowError):
             return {}

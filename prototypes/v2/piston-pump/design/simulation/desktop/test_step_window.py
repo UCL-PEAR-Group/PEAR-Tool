@@ -89,11 +89,27 @@ class StepWindow(unittest.TestCase):
                 self.assertEqual(item("stockGrade").property("displayText"), "Stainless steel 316L")
                 self.assertEqual(shop.state["values"]["density"], "")
                 ui.design.discard()
+                shop.select(shop.state["parts"].index("Barrel"))
+                loaded()
+                click("stockForm1")
+                shop.featureEdit(0, "tube_id", "76")
+                self.assertAlmostEqual(shop.state["result"]["tube"]["max_id_mm"], 78)
+                self.assertEqual(shop.state["stock"][-1], 76)
                 rear = shop.state["parts"].index("Rear plate")
                 shop.select(rear)
                 loaded()
                 self.assertEqual(item("solidPicker").property("currentIndex"), rear)
                 self.assertEqual(len(shop.state["result"]["holes"]), 3)
+                click("reviewPage2")
+                item("boreRole").forceActiveFocus()
+                QTest.keyClick(win, Qt.Key_Down)
+                QTest.qWait(50)
+                self.assertEqual(shop.state["result"]["features"][0]["role"], "port")
+                marker = item("solidImage").property("target").split("/")[-1]
+                self.assertTrue(marker.startswith("1,"), marker)
+                click("nextFeature")
+                self.assertNotEqual(item("solidImage").property("target").split("/")[-1], marker)
+                click("reviewPage0")
                 click("route1")
                 self.assertEqual(shop.state["result"]["status"], "blocked")
                 click("route0")
@@ -145,14 +161,18 @@ class StepWindow(unittest.TestCase):
                 click("saveSetup")
                 self.assertTrue(shop.state["presets"])
                 shop.editWorkshop("tools", "yes")
+                shop.featureEdit(0, "ld", "5")
+                self.assertEqual(shop.state["setup"]["tools"], "unknown")
+                shop.editWorkshop("tools", "yes")
                 shop.loadMachine(0)
+                self.assertEqual(shop.state["result"]["tool_inputs"]["ld"], "")
                 self.assertEqual(shop.state["setup"]["tools"], "unknown")
                 shop.editWorkshop("access", "no")
                 self.assertEqual(shop.state["result"]["status"], "blocked")
                 click("savePlan")
                 self.assertFalse(shop.state["error"], shop.state["error"])
                 folder = Path(QUrl(shop.state["folder"]).toLocalFile())
-                for filename in ("workshop.pdf", "cut-list.csv", "source.step", "PEAR-plan.json"):
+                for filename in ("workshop.pdf", "cut-list.csv", "source.step", "PEAR-plan.json", "features.csv"):
                     self.assertGreater((folder/filename).stat().st_size, 0)
                 source_hash = shop.state["source"]
                 other = Path(root)/"another part.StP"
@@ -173,6 +193,20 @@ class StepWindow(unittest.TestCase):
                 self.assertEqual(shop.state["values"]["grip"], "8")
                 self.assertEqual(item("stockGrade").property("currentText"), "Aluminium 6082")
                 self.assertFalse(shop.state["dirty"])
+                self.assertEqual(shop.state["featureInputs"]["bores"]["1"]["role"], "port")
+                barrel_index = shop.state["parts"].index("Barrel")
+                self.assertEqual(shop.feature_inputs[barrel_index]["tube_id"], "76")
+                # Version 2 stores workshops without drawing callouts.
+                previous = json.loads((folder/"PEAR-plan.json").read_text(encoding="utf-8"))
+                previous["schema"] = "PEAR-manufacture-2"
+                for row in previous["items"]:
+                    del row["feature_inputs"]
+                old = folder/"previous.json"
+                old.write_text(json.dumps(previous), encoding="utf-8")
+                shop.openFile(QUrl.fromLocalFile(str(old)))
+                loaded()
+                self.assertEqual(shop.state["site"], "mechspace")
+                self.assertEqual(shop.state["featureInputs"]["bores"], {})
                 # Version 1 stored unassigned limits. It must reopen as a custom setup.
                 legacy = json.loads((folder/"PEAR-plan.json").read_text(encoding="utf-8"))
                 legacy["schema"] = "PEAR-manufacture-1"
