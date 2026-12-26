@@ -8,7 +8,7 @@ import tempfile
 from PySide6.QtCore import QObject, Property, QProcess, QTimer, QUrl, Signal, Slot
 
 import run
-from . import manufacturing, mesh, step_job
+from . import machine_presets, manufacturing, mesh, step_job, workshops
 
 # Supplier examples for gross mass only. No strength, compatibility or stock
 # availability is implied. Values in kg/m³ = supplier g/cm³ × 1000.
@@ -92,9 +92,11 @@ class Shop(QObject):
         self.timer.timeout.connect(self._timeout)
         self.info, self.settings, self.tokens = {}, [], []
         self.index = 0
+        self.books, self.presets, self.scope = [], [], None
         self.snapshot = dict(busy=False, dirty=False, error="", message="", loaded=False,
                              parts=[], selected=0, part={}, values={}, result={}, stock=[0],
-                             token="", invalid="", folder="", report="", ref={})
+                             token="", invalid="", folder="", report="", ref={},
+                             site="manual", setup={}, comparison=[], presets=[])
 
     @Property("QVariantMap", notify=changed)
     def state(self):
@@ -183,12 +185,18 @@ class Shop(QObject):
                 raise ValueError(f"Import failed. {reason}")
             info = run.read_json((self.pending/"geometry.json").read_bytes())
             settings = validate_settings(info)
+            books = info.get("books", [workshops.new(v) for v in settings])
+            if not isinstance(books, list):
+                raise ValueError("Invalid workshop inputs.")
+            for book, values in zip(books, settings, strict=True):
+                workshops.validate(book, values)
             index = info.get("selected", 0)
             if type(index) is not int or not 0 <= index < len(settings):
                 raise ValueError("Invalid saved selection.")
             self.meshes.clear()
             self.tokens = [self.meshes.register(self.pending/f"part-{i}.npy", p["mesh_sha256"])
                            for i, p in enumerate(info["parts"])]
+            self.books, self.scope = books, None
             self.info, self.settings, self.index, self.folder = info, settings, index, self.pending
             self._refresh(busy=False, loaded=True, dirty=False, error="", report="",
                           parts=[p["name"] for p in info["parts"]], filename=info["filename"],
@@ -199,21 +207,58 @@ class Shop(QObject):
 
     def _refresh(self, **status):
         part, values = self.info["parts"][self.index], self.settings[self.index]
+        book = self.books[self.index]
+        scope = (book["site"], values["process"], values["axis"])
+        if scope != self.scope:
+            self.scope = scope
+            try:
+                self.presets = machine_presets.options(self.root, *scope)
+            except OSError:
+                self.presets = []
+                status["error"] = "Cannot read local machine setups. Check the results directory."
         try:
-            result = manufacturing.plan(part, values)
+            result = workshops.assess(part, values, book)
             stock = stock_frame(part, result)
             invalid = ""
         except (ValueError, OverflowError) as exc:
             result, stock, invalid = {}, [0], str(exc)
         self._update(selected=self.index, part=part, token=self.tokens[self.index],
                      values=values.copy(), result=result, stock=stock, invalid=invalid,
-                     ref=reference(values), **status)
+                     ref=reference(values), site=book["site"],
+                     setup=workshops.details(book["site"], workshops.current(book, values), values["process"]),
+                     comparison=workshops.compare(part, values, book), presets=[p["label"] for p in self.presets],
+                     **status)
 
     @Slot(int)
     def select(self, index):
         if not self.snapshot["busy"] and 0 <= index < len(self.settings):
             self.index = index
             self._refresh(error="")
+
+    def _edited(self, message=""):
+        self._refresh(dirty=True, error="", message=message, report="", folder=self.folder.as_uri())
+
+    @Slot(str)
+    def setWorkshop(self, site):
+        if self.snapshot["busy"] or not self.settings or site not in workshops.SITES:
+            return
+        book = self.books[self.index]
+        if site == book["site"]:
+            return
+        if not self._can_leave_limits():
+            return
+        workshops.switch(book, self.settings[self.index], site)
+        self._edited()
+
+    def _can_leave_limits(self):
+        # A typo must stay visible in its originating setup until corrected.
+        try:
+            for k in workshops.LIMITS:
+                manufacturing._number(self.settings[self.index][k], k.replace("_", " "))
+        except ValueError as exc:
+            self._update(error=f"{exc} Correct the Limits tab first.")
+            return False
+        return True
 
     @Slot(str, str)
     def edit(self, key, text):
@@ -222,11 +267,53 @@ class Shop(QObject):
         values = self.settings[self.index]
         if key not in values or values[key] == text:
             return
+        if key in ("axis", "process"):
+            if not self._can_leave_limits():
+                return
+            if ((key == "axis" and text not in ("X", "Y", "Z")) or
+                    (key == "process" and text not in ("mill", "turn", "turn_mill"))):
+                return
         if key == "material":
             values["density"] = str(GRADES[text][0]) if text in GRADES else ""
             values["price"] = ""
-        values[key] = text
-        self._refresh(dirty=True, error="", message="", report="", folder=self.folder.as_uri())
+        workshops.change(self.books[self.index], values, key, text)
+        self._edited()
+
+    @Slot(str, str)
+    def editWorkshop(self, key, text):
+        if (self.snapshot["busy"] or not self.settings or self.snapshot["site"] == "manual"
+                or key not in (*workshops.CHECKS, "machine", "evidence")):
+            return
+        if len(text) > 80 or not text.isprintable():
+            self._update(error="Use up to 80 plain characters.")
+            return
+        try:
+            if workshops.change(self.books[self.index], self.settings[self.index], key, text):
+                self._edited()
+        except ValueError as exc:
+            self._update(error=str(exc))
+
+    @Slot()
+    def saveMachine(self):
+        if self.snapshot["busy"] or not self.settings or self.snapshot["site"] == "manual":
+            return
+        try:
+            setup = workshops.current(self.books[self.index], self.settings[self.index])
+            machine_presets.save(self.root, *self.scope, setup)
+            self.scope = None
+            self._refresh(message="Machine limits saved locally. Job checks stay with this part.", error="")
+        except (OSError, ValueError) as exc:
+            self._update(error=str(exc))
+
+    @Slot(int)
+    def loadMachine(self, index):
+        if self.snapshot["busy"] or not 0 <= index < len(self.presets):
+            return
+        book, values = self.books[self.index], self.settings[self.index]
+        name = workshops.key(book["site"], values)
+        book["records"][name] = workshops.blank() | self.presets[index]["values"]
+        workshops.switch(book, values, book["site"])
+        self._edited("Loaded machine limits. Recheck the job with the workshop.")
 
     @Slot()
     def save(self):
@@ -237,12 +324,14 @@ class Shop(QObject):
             items = []
             for i, (part, settings) in enumerate(zip(self.info["parts"], self.settings, strict=True)):
                 try:
-                    assessment = manufacturing.plan(part, settings)
+                    book = self.books[i]
+                    workshops.validate(book, settings)
+                    assessment = workshops.assess(part, settings, book)
                 except ValueError:
                     self.select(i)
                     raise
                 items.append(dict(name=part["name"], geometry_sha256=part["geometry_sha256"],
-                                  settings=settings, density_source=reference(settings),
+                                  settings=settings, workshop_inputs=book, density_source=reference(settings),
                                   part=part, assessment=assessment))
             parent = self.folder
             if (parent/"source.step").is_symlink() or run.digest(parent/"source.step") != self.info["source_sha256"]:

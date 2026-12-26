@@ -8,12 +8,13 @@ from PySide6.QtCore import QFile, QIODevice, QMarginsF, QRectF, Qt
 from PySide6.QtGui import (QColor, QFont, QFontDatabase, QGuiApplication, QPageSize,
                            QPainter, QPdfWriter, QTextOption)
 
-from . import step_job
+from . import step_job, workshops
 
 
 _ROUTES = {"mill": "Milling", "turn": "Turning", "turn_mill": "Turning + milling"}
 _INK, _MUTED, _BLUE = "#132e45", "#445e71", "#006876"
 _STATUS = {"blocked": "#ad3020", "review": "#8d4a00", "screened": _BLUE}
+_BODY_TOP, _BODY_BOTTOM = 109, 744
 
 
 def _cell(value):
@@ -42,6 +43,16 @@ def _cut_list(path, items):
                        removed_mm3=result["removed_mm3"], utilisation_pct=result["utilisation_pct"],
                        part_kg=result["part_kg"], stock_kg=result["mass_kg"], cost_gbp=result["cost_gbp"],
                        geometry_sha256=item["geometry_sha256"])
+            # Append the same columns for manual setups and both UCL sites. Use
+            # planner inputs so a limit from an inactive process stays empty.
+            site = result.get("workshop", {})
+            row.update(workshop_id=site.get("id", "manual"), workshop_name=site.get("name"),
+                       workshop_location=site.get("location"), machine=site.get("machine"),
+                       evidence=site.get("evidence"), access=site.get("access"), tools=site.get("tools"),
+                       stock_check=site.get("stock_check"), workshop_guidance=site.get("guidance"),
+                       workshop_source=site.get("source"), workshop_reviewed=site.get("reviewed"))
+            for key in workshops.LIMITS:
+                row[f"{key}_mm"] = inputs[key]
             if i == 1:
                 writer.writerow(row)
             writer.writerow(map(_cell, row.values()))
@@ -76,6 +87,15 @@ def _sections(item):
                                  f"    Utilisation {_num(result['utilisation_pct'], '%')}"),
         ("Gross stock cost", f"{amount}    ·    Price {_num(opts['price'], ' GBP/kg')}"),
     ]
+    site = result.get("workshop", {})
+    if site.get("id", "manual") != "manual":
+        checks = f"Access {site['access']}     Tooling {site['tools']}     Grade and stock {site['stock_check']}"
+        yield f"Workshop    /    {site['name']}    ·    {site['location']}", [
+            ("Machine or setup", site["machine"].strip() or "Selection pending"),
+            ("Basis for limits", site["evidence"].strip() or "No supporting reference recorded"),
+            ("User record", checks),
+            ("Next step", site["guidance"]),
+        ]
     limits = []
     if opts["process"] != "turn":
         limits += [(f"U ({u})", "u"), (f"V ({v})", "v")]
@@ -136,9 +156,9 @@ class _Report:
         self._line(249, 773, 310, f"{r['saved_utc'][:19]} UTC    /    Revision {rev}", 8, _MUTED, right=True)
         self._line(36, 787, 523, "STEP SHA-256      " + r["source_sha256"], 8, _MUTED)
         self._line(36, 800, 523, "Solid SHA-256      " + item["geometry_sha256"], 8, _MUTED)
-        self.y = 109
+        self.y = _BODY_TOP
 
-    def _row(self, heading, first, key, value):
+    def _measure(self, key, value):
         cells = ([(40, 128, key, True), (177, 378, value, False)] if key
                  else [(40, 515, value, False)])
         height = 0
@@ -146,27 +166,46 @@ class _Report:
             self._font(9, bold)
             box = self.p.boundingRect(QRectF(x, 0, width, 600), text, self.wrap)
             height = max(height, box.height())
-        if self.y + (25 if first else 0) + height + 4 > 744:
+        return height, cells, _STATUS.get(key.lower(), _INK)
+
+    def _row(self, heading, first, height, cells, ink):
+        if self.y + (self.band if first else 0) + height + self.gap > _BODY_BOTTOM:
             self._new_page()
             if not first:
                 heading += "    /    continued"
             first = True
         if first:
-            self.p.fillRect(QRectF(36, self.y+3, 523, 18), QColor("#e6f1f2"))
-            self._line(40, self.y+2, 515, heading, 10, _BLUE, True)
-            self.y += 25
+            top = self.y + (self.band-18)/2
+            self.p.fillRect(QRectF(36, top, 523, 18), QColor("#e6f1f2"))
+            self._line(40, top-1, 515, heading, 10, _BLUE, True)
+            self.y += self.band
+        self.p.setPen(QColor(ink))
         for x, width, text, bold in cells:
             self._font(9, bold)
-            self.p.setPen(QColor(_STATUS.get(key.lower(), _INK)))
             self.p.drawText(QRectF(x, self.y, width, height+2), text, self.wrap)
-        self.y += height + 4
+        self.y += height + self.gap
 
     def render(self):
         for self.index, self.item in enumerate(self.record["items"], 1):
             self._new_page()
-            for heading, rows in _sections(self.item):
-                for index, (key, value) in enumerate(rows):
-                    self._row(heading, index == 0, key, value)
+            sections = [(heading, [self._measure(k, v) for k, v in rows])
+                        for heading, rows in _sections(self.item) if rows]
+            # Preserve the text size. Narrow the vertical gaps only when a
+            # small adjustment keeps the complete review on a single page.
+            nrows = sum(len(rows) for _, rows in sections)
+            used = sum(h for _, rows in sections for h, _, _ in rows) + 19*len(sections)
+            gap = (_BODY_BOTTOM-self.y-used-1)/(nrows + 1.5*len(sections))
+            self.gap = min(4., gap) if gap >= 1.25 else 4.
+            self.band = 19 + 1.5*self.gap
+            for i, (heading, rows) in enumerate(sections):
+                # Keep the final tooling list and limitations together on a
+                # continuation page rather than orphaning the last paragraph.
+                if i == len(sections)-2:
+                    tail = 2*self.band + sum(h+self.gap for _, group in sections[i:] for h, _, _ in group)
+                    if tail <= _BODY_BOTTOM-_BODY_TOP and self.y + tail > _BODY_BOTTOM:
+                        self._new_page()
+                for index, row in enumerate(rows):
+                    self._row(heading, index == 0, *row)
 
 
 def _workshop(path, record):

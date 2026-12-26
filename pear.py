@@ -104,6 +104,7 @@ def check(cad):
     call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_worker",
          "desktop.test_actuation", "desktop.test_controller", "desktop.test_window",
          "desktop.test_drive_window", "desktop.test_parameters",
+         "desktop.test_workshops", "desktop.test_workshop_report", "desktop.test_machine_presets",
          "desktop.test_manufacturing", "desktop.test_mesh", "desktop.test_shop",
          "desktop.test_parts", "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
     if cad:

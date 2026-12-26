@@ -6,7 +6,7 @@ This Qt Quick application examines one Study 30 motion case at a time. The [orig
 
 ## Plan a machining route
 
-After `python3 pear.py setup --cad`, choose **Manufacture**. Drop a STEP model or select **Use pump**. Choose a solid, route and setup axis. Add your stock and workshop limits, then review the proposed tools and save the plan. See [Machining plans](MANUFACTURING.md) for the assumptions, example and verification checks.
+After `python3 pear.py setup --cad`, choose **Manufacture**. Drop a STEP model or select **Use pump**. Choose a solid, route and setup axis. Add your stock and use **Compare sites** to assess MechSpace and Roberts G13. Enter working limits, check tooling and save the plan. **Custom** retains an independent setup. See [Machining plans](MANUFACTURING.md) for the assumptions, example and verification checks.
 
 ## Run a case
 

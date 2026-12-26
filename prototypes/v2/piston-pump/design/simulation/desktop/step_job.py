@@ -12,7 +12,8 @@ MAX_BYTES = 100 * 1024 * 1024
 MAX_PLAN_BYTES = 32 * 1024 * 1024
 MAX_PARTS = 128
 MAX_TOTAL_TRIANGLES = 2_000_000
-PLAN_SCHEMA = "PEAR-manufacture-1"
+LEGACY_SCHEMA = "PEAR-manufacture-1"
+PLAN_SCHEMA = "PEAR-manufacture-2"
 
 
 def write_json(path, data):
@@ -54,7 +55,7 @@ def prepare(folder, source=None):
         if not source.is_file() or source.stat().st_size > MAX_PLAN_BYTES:
             raise ValueError("Choose a saved PEAR plan.")
         previous = run.read_json(source.read_bytes())
-        if not isinstance(previous, dict) or previous.get("schema") != PLAN_SCHEMA:
+        if not isinstance(previous, dict) or previous.get("schema") not in (LEGACY_SCHEMA, PLAN_SCHEMA):
             raise ValueError("Choose a PEAR manufacturing plan or a STEP model.")
         source = source.with_name("source.step")
         if source.is_symlink():
@@ -110,12 +111,15 @@ def prepare(folder, source=None):
                 revision=run.git("rev-parse", "HEAD"),
                 packages={k:version(k) for k in ("cadquery", "cadquery-ocp", "numpy", "PySide6-Essentials")},
                 sources={p:run.digest(here/p) for p in ("step_job.py", "step_geometry.py", "mesh.py", "mesh.cpp",
-                                                       "manufacturing.py", "shop.py", "shop_report.py") if (here/p).is_file()})
+                                                       "manufacturing.py", "shop.py", "shop_report.py",
+                                                       "workshops.py", "machine_presets.py") if (here/p).is_file()})
     if from_pump:
         info["drawing_grades"] = grades
         info["sources"]["cad.py"] = run.digest(here.parent/"cad.py")
     if previous is not None:
         info.update(restored=[item["settings"] for item in previous["items"]], selected=previous["selected"])
+        if previous["schema"] == PLAN_SCHEMA:
+            info.update(books=[item["workshop_inputs"] for item in saved])
     write_json(folder/"geometry.json", info)
 
 
