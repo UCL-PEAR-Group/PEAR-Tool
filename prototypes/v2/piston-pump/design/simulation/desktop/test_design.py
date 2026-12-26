@@ -1,5 +1,6 @@
 """Exercise linked design drafts, immutable inputs and real motion-only runs."""
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -33,7 +34,6 @@ class DesignWorkflow(unittest.TestCase):
 
     def tearDown(self):
         self.design.watch.stop()
-        self.ui.trace = None  # Release the memory-mapped trace before Windows cleanup.
 
     def settle(self, error=None):
         self.assertTrue(self.ui.record["busy"])
@@ -189,6 +189,65 @@ class DesignWorkflow(unittest.TestCase):
         self.assertEqual(self.design.state["spec"], parts.blank())
         self.ui.calculate()
         self.settle("Component specifications changed")
+
+    def test_drive_change_is_atomic_and_draft_local(self):
+        ui, draft = self.ui, self.design
+        screw = draft.state["case"]
+        changes = QSignalSpy(draft.changed)
+        draft.edit("drive", "disc")
+        self.assertEqual(changes.count(), 1)
+        self.assertFalse(draft.state["error"])
+        matched = draft.state["case"]["disc_ramp"]
+        self.assertAlmostEqual(math.pi / (2 * (1 - matched)), 1.875)
+        self.assertEqual(draft.state["case"], dict(screw, drive="disc", disc_ramp=matched))
+        self.assertEqual(ui.record["case"], screw)
+        draft.edit("disc_ramp", "0.2100")
+        draft.edit("drive", "screw")
+        self.assertEqual(draft.state["case"], screw)
+        self.assertFalse(draft.state["dirty"])
+        draft.edit("drive", "disc")
+        self.assertEqual(draft.state["raw"]["disc_ramp"], "0.2100")
+        draft.discard()
+        draft.edit("drive", "disc")
+        self.assertEqual(draft.state["case"]["disc_ramp"], matched)
+        draft.edit("disc_ramp", "0.31")
+        draft.edit("drive", "screw")
+        ui.example()
+        self.settle()
+        draft.edit("drive", "disc")
+        self.assertEqual(draft.state["case"]["disc_ramp"], matched)
+
+    def test_drive_changes_preserve_workbook_inputs(self):
+        ui, draft = self.ui, self.design
+        self.assertTrue(draft.create(QUrl.fromLocalFile(str(self.book))))
+        draft.edit("drive", "disc")
+        matched = draft.state["case"]["disc_ramp"]
+        draft.edit("disc_ramp", ".2")
+        draft.edit("drive", "screw")
+        self.external_edit("bore_mm", 82)
+        draft.edit("drive", "disc")
+        self.assertEqual(draft.state["case"]["disc_ramp"], matched)
+        self.assertTrue(draft.reload())
+        # An external drive-only change retains the supplied zero, even
+        # where the selected duty requires ramps. Apply must remain blocked.
+        self.external_edit("drive", "disc")
+        self.assertEqual(draft.state["raw"]["disc_ramp"], "0")
+        self.assertIn("Uniform disc", draft.state["error"])
+        self.assertFalse(ui.applyDesign())
+        self.external_edit("mode", "I")
+        self.external_edit("move_fraction", .5)
+        self.assertFalse(draft.state["error"])
+        draft.edit("drive", "screw")
+        draft.edit("drive", "disc")
+        self.assertEqual(draft.state["case"]["disc_ramp"], 0)
+        draft.edit("disc_ramp", ".25")
+        self.assertEqual(workbook.read(self.book)[0]["disc_ramp"], 0)
+        self.assertTrue(ui.applyDesign())
+        self.settle()
+        self.assertEqual(workbook.read(self.book)[0]["disc_ramp"], .25)
+        draft.edit("drive", "screw")
+        draft.edit("drive", "disc")
+        self.assertFalse(draft.state["dirty"])
 
     def test_disc_resolution(self):
         self.design.edit("drive", "disc")

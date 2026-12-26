@@ -3,6 +3,8 @@
 // This display has no influence on simulation, CAD export or solver meshes.
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <thread>
 #include <cmath>
 #include <cstddef>
 #include <numbers>
@@ -41,19 +43,25 @@ struct Solid {
     }
 };
 
+#include "drive.hpp"
+
+double innerProduct(Vec a, Vec b) { return a.x*b.x+a.y*b.y+a.z*b.z; }
+
 struct Scene {
+    Drive drive;
+    Vec target;
     Vec eye, right, up;
     double radial2, invRadial2, invZ;
     double bore, shaft, gland, port, offset, outerRadius, plungerBack, plungerFront;
     bool section, exploded;
     std::array<Solid,9> parts{};
     int count = 0;
-    Range across, vertical;
+    Range across, vertical, depth;
     double pixel;
 
     Vec start(int w, int h) const {
-        return right*(across.centre()-pixel*(w-1)*.5)
-             + up*(vertical.centre()+pixel*(h-1)*.5);
+        return right*(innerProduct(right,target)-pixel*(w-1)*.5)
+             + up*(innerProduct(up,target)+pixel*(h-1)*.5);
     }
 
     void add(Material metal, double r, double low, double high, double excursion=0, bool rear=false) {
@@ -67,14 +75,13 @@ struct Scene {
         };
         include(across,right);
         include(vertical,up);
+        include(depth,eye);
     }
 
-    Scene(int w, int h, const double* p, double z, double yaw, double pitch, double zoom, int mode) {
-        const double a = yaw*std::numbers::pi/180., b = pitch*std::numbers::pi/180.;
-        const double ca = std::cos(a), sa = std::sin(a), cb = std::cos(b), sb = std::sin(b);
-        eye = {sb,cb*ca,cb*sa};
-        right = {0,-sa,ca};
-        up = {cb,-sb*ca,-sb*sa};
+    Scene(int w, int h, const double* p, double z, double zoom, int mode, const double* v) {
+        right = {v[3],v[4],v[5]};
+        up = {v[6],v[7],v[8]};
+        eye = {right.y*up.z-right.z*up.y,right.z*up.x-right.x*up.z,right.x*up.y-right.y*up.x};
         radial2 = square(eye.x)+square(eye.y);
         invRadial2 = radial2 < eps*eps ? 0 : 1./radial2;
         invZ = std::abs(eye.z)<eps ? 0 : 1./eye.z;
@@ -108,7 +115,21 @@ struct Scene {
             parts[i].low += z-length/2;
             parts[i].high += z-length/2;
         }
-        pixel = std::max((across.hi-across.lo)/w,(vertical.hi-vertical.lo)/h)/(.90*zoom);
+        if (v[0]) {
+            drive.build(static_cast<int>(v[0]),rodBack,stroke,v[1],shaft,v[2],z-length/2);
+            drive.include(across,right);
+            drive.include(vertical,up);
+            drive.include(depth,eye);
+        }
+        // A fitted view follows design edits. During a gesture lock the scale
+        // and world target, independent of projection and render resolution.
+        if (v[12]>0) {
+            target = {v[9],v[10],v[11]};
+            pixel = v[12]/(h*zoom);
+        } else {
+            target = right*across.centre()+up*vertical.centre()+eye*depth.centre();
+            pixel = std::max((across.hi-across.lo)/w,(vertical.hi-vertical.lo)/h)/(.90*zoom);
+        }
     }
 };
 
@@ -264,7 +285,25 @@ Vec shade(const Ray& ray, int selected) {
     return metal*lighting+white*sheen;
 }
 
-void render(const Scene& s, unsigned char* out, int w, int h, int selected) {
+// The visible surface determines both edge smoothing and the 3D orbit pivot.
+struct Sample {
+    Vec colour{};
+    double t;
+    int tag=0, part=Background;
+    Sample(const Scene& s, Vec point, int selected) {
+        const Ray ray(s,point);
+        t=ray.hit.t;
+        if (s.drive.count && s.drive.trace(point,s.eye,s.pixel,t,colour,tag)) {
+            part=6;  // display-only drive, outside the pump component register
+        } else if (ray.hit.part) {
+            part=ray.hit.part->component();
+            colour=shade(ray,selected);
+            tag=1+4*static_cast<int>(ray.hit.part-s.parts.data())+ray.hit.face;
+        }
+    }
+};
+
+void renderBand(const Scene& s, unsigned char* out, int w, int h, int selected, int first, int last) {
     const Vec start = s.start(w,h);
     const Vec dx = s.right*s.pixel, dy = s.up*(-s.pixel);
     const auto rowBytes = static_cast<std::ptrdiff_t>(w)*4;
@@ -275,31 +314,36 @@ void render(const Scene& s, unsigned char* out, int w, int h, int selected) {
     // Temporarily use the alpha byte for the visible solid + face ID. Flag
     // discontinuities on both sides so only silhouettes and seams cost extra rays.
     constexpr unsigned char edge=128;
-    for (int j=0; j<h; ++j) {
+    for (int j=first; j<last; ++j) {
         const Vec row = start+dy*j;
         unsigned char* pixel = out+rowBytes*j;
         for (int i=0; i<w; ++i, pixel+=4) {
-            const Ray ray(s,row+dx*i);
-            unsigned char tag=0;
-            if (ray.hit.part) {
-                rgb(pixel,shade(ray,selected));
-                tag=static_cast<unsigned char>(1+4*(ray.hit.part-s.parts.data())+ray.hit.face);
-            } else {
-                pixel[0]=pixel[1]=pixel[2]=0;
-            }
+            const Sample sample(s,row+dx*i,selected);
+            rgb(pixel,sample.colour);
+            const auto tag=static_cast<unsigned char>(sample.tag);
             pixel[3]=tag;
             if (i && (pixel[-1] & ~edge)!=tag) {
                 pixel[-1]|=edge; pixel[3]|=edge;
             }
-            if (j && (pixel[3-rowBytes] & ~edge)!=tag) {
+            if (j>first && (pixel[3-rowBytes] & ~edge)!=tag) {
                 pixel[3-rowBytes]|=edge; pixel[3]|=edge;
             }
         }
     }
+    // Re-sample the adjacent silhouette at band boundaries. Each thread
+    // exclusively owns its output rows, including the temporary edge flags.
+    auto seam=[&](int j,int other) {
+        auto* pixel=out+rowBytes*j;
+        const Vec row=start+dy*other;
+        for (int i=0; i<w; ++i,pixel+=4)
+            if ((pixel[3] & ~edge)!=Sample(s,row+dx*i,selected).tag) pixel[3]|=edge;
+    };
+    if (first) seam(first,first-1);
+    if (last<h) seam(last-1,last);
     // Rotated four-sample pattern. Average covered samples in straight-alpha RGB.
     const Vec a=dx*.375+dy*.125, b=dy*.375+dx*(-.125);
     const Vec taps[]={a,b,a*(-1),b*(-1)};
-    for (int j=0; j<h; ++j) {
+    for (int j=first; j<last; ++j) {
         const Vec row = start+dy*j;
         unsigned char* pixel = out+rowBytes*j;
         for (int i=0; i<w; ++i, pixel+=4) {
@@ -311,8 +355,8 @@ void render(const Scene& s, unsigned char* out, int w, int h, int selected) {
             Vec sum{};
             int hits=0;
             for (const auto delta : taps) {
-                const Ray ray(s,here+delta);
-                if (ray.hit.part) { sum=sum+shade(ray,selected); ++hits; }
+                const Sample sample(s,here+delta,selected);
+                if (sample.part) { sum=sum+sample.colour; ++hits; }
             }
             rgb(pixel,hits ? sum*(1./hits) : Vec{});
             pixel[3]=static_cast<unsigned char>((255*hits+2)/4);
@@ -320,13 +364,34 @@ void render(const Scene& s, unsigned char* out, int w, int h, int selected) {
     }
 }
 
-bool valid(int width, int height, const double* p, double z, double yaw, double pitch,
-           double zoom, int mode) {
-    if (!p || width<=0 || height<=0 || mode<0 || mode>3
-        || !std::isfinite(z) || !std::isfinite(yaw) || !std::isfinite(pitch)
+void render(const Scene& s, unsigned char* out, int w, int h, int selected) {
+    // Leave capacity for the Qt event loop. Avoid thread overhead for thumbnails.
+    const unsigned lanes=w*h<100000 ? 1 : std::clamp(std::thread::hardware_concurrency(),1u,4u);
+    if (lanes==1) return renderBand(s,out,w,h,selected,0,h);
+    constexpr int rows=32;
+    std::atomic<int> next{0};
+    auto draw=[&] {
+        while (true) {
+            const int first=next.fetch_add(rows,std::memory_order_relaxed);
+            if (first>=h) return;
+            renderBand(s,out,w,h,selected,first,std::min(h,first+rows));
+        }
+    };
+    std::array<std::jthread,3> helpers;
+    try {
+        for (unsigned i=1; i<lanes; ++i) helpers[i-1]=std::jthread(draw);
+    } catch (const std::system_error&) {
+        // Resource-limited desktops can finish all remaining bands here.
+    }
+    draw();
+}   // Join all helpers before Qt takes ownership of the frame.
+
+bool valid(int w, int h, const double* p, double z, double zoom, int mode, const double* v) {
+    if (!p || !v || w<=0 || h<=0 || mode<0 || mode>3 || !std::isfinite(z)
         || !(zoom>0) || !std::isfinite(zoom)) return false;
     for (int i=0; i<15; ++i) if (!std::isfinite(p[i]) || !(p[i]>0)) return false;
-    return true;
+    for (int i=0; i<13; ++i) if (!std::isfinite(v[i])) return false;
+    return v[12]>=0 && (!v[0] || (mode<=1 && (v[0]==1 || v[0]==2) && v[1]>0));
 }
 } // namespace
 
@@ -336,35 +401,29 @@ bool valid(int width, int height, const double* p, double z, double yaw, double 
 #define PEAR_EXPORT
 #endif
 
-// RGBA8888, tightly packed rows. p = bore, rod, length, plunger, design stroke,
-// wall, plate, port diameter, port offset, shaft clearance, plunger clearance,
-// groove width/depth/pitch and overhang. Angles in degrees. Zero faces +Y.
-extern "C" PEAR_EXPORT int pear_render_selection(unsigned char* rgba, int width, int height,
-                                                const double* p, double z, double yaw, double pitch,
-                                                double zoom, int mode, int selected) {
-    if (!rgba || selected<Background || selected>Rod ||
-        !valid(width,height,p,z,yaw,pitch,zoom,mode)) return 1;
-    Scene s(width,height,p,z,yaw,pitch,zoom,mode);
+// p follows rendering.KEYS. v = drive, commanded stroke (mm), angle (rad),
+// unit right and up vectors, world target (mm), unzoomed height (mm, 0 = fit).
+extern "C" PEAR_EXPORT int pear_frame(unsigned char* rgba, int w, int h, const double* p,
+                                      double z, double zoom, int mode, const double* v, int selected) {
+    if (!rgba || selected<Background || selected>Rod || !valid(w,h,p,z,zoom,mode,v)) return 1;
+    const Scene s(w,h,p,z,zoom,mode,v);
     if (!std::isfinite(s.pixel) || s.pixel<=0) return 1;
-    render(s,rgba,width,height,selected);
+    render(s,rgba,w,h,selected);
     return 0;
 }
 
-extern "C" PEAR_EXPORT int pear_render(unsigned char* rgba, int width, int height,
-                                      const double* p, double z, double yaw, double pitch,
-                                      double zoom, int mode) {
-    return pear_render_selection(rgba,width,height,p,z,yaw,pitch,zoom,mode,Background);
-}
-
-// One centre ray of the displayed pixel, with the same occlusion, section
-// plane, pose and through-holes as the image. No image cache or colour test.
-extern "C" PEAR_EXPORT int pear_pick(int width, int height, const double* p, double z,
-                                    double yaw, double pitch, double zoom, int mode, int x, int y) {
-    if (!valid(width,height,p,z,yaw,pitch,zoom,mode)) return -1;
-    if (x<0 || x>=width || y<0 || y>=height) return Background;
-    const Scene s(width,height,p,z,yaw,pitch,zoom,mode);
+extern "C" PEAR_EXPORT int pear_inspect(int w, int h, const double* p, double z, double zoom,
+                                        int mode, const double* v, int x, int y, double* out) {
+    if (!out || !valid(w,h,p,z,zoom,mode,v)) return -1;
+    const Scene s(w,h,p,z,zoom,mode,v);
     if (!std::isfinite(s.pixel) || s.pixel<=0) return -1;
-    const Vec point = s.start(width,height)+s.up*(-s.pixel)*y+s.right*s.pixel*x;
-    const Ray ray(s,point);
-    return ray.hit.part ? ray.hit.part->component() : Background;
+    out[0]=s.target.x; out[1]=s.target.y; out[2]=s.target.z; out[3]=s.pixel*h*zoom;
+    if (x<0 || x>=w || y<0 || y>=h) return Background;
+    const Vec point=s.start(w,h)+s.up*(-s.pixel)*y+s.right*s.pixel*x;
+    const Sample sample(s,point,Background);
+    if (sample.part) {
+        const Vec hit=point+s.eye*sample.t;
+        out[4]=hit.x; out[5]=hit.y; out[6]=hit.z;
+    }
+    return sample.part;
 }

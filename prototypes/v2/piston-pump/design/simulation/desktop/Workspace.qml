@@ -13,7 +13,8 @@ RowLayout {
     readonly property bool editing: view>=3
     readonly property bool playing: !!controls.item && (controls.item as Playback).playing
     signal inspect()
-    readonly property bool partOpen: design.selection>0 && (view===3 || (view===4 && sheet.partsTab))
+    readonly property bool driveView: view===5
+    readonly property bool partOpen: design.selection>0 && (driveView || view===3 || (view===4 && sheet.partsTab))
     readonly property string fitNotice: draft.fits.filter(f=>f.low!=null && f.low<=0).map(
         f=>f.label+(f.high<0 ? " always has interference." : f.low<0 ? " may have interference." : " may reach zero clearance.")).join(" ")
     property int groupIndex: 0
@@ -35,8 +36,15 @@ RowLayout {
             if(page.view===4) sheet.tab=0
         }
     }
+    DrivePanel {
+        visible: page.driveView && !page.partOpen
+        Layout.preferredWidth: Math.min(385, Math.max(340,page.width*.265))
+        Layout.fillHeight: true
+        studio: page.studio; record: page.record
+        onInspecting: if (controls.item) (controls.item as Playback).stop()
+    }
     Editor {
-        visible: page.editing && !page.partOpen
+        visible: page.editing && !page.partOpen && !page.driveView
         Layout.preferredWidth: Math.min(364, Math.max(335,page.width*.26))
         Layout.fillHeight: true
         design: page.design; groupIndex: page.groupIndex
@@ -82,7 +90,9 @@ RowLayout {
             onSelected: group => page.groupIndex=["Cylinder","Plunger","Plates","Duty"].indexOf(group)
         }
         Assembly {
-            visible: page.view===3
+            visible: page.view===3 || page.driveView
+            driveView: page.driveView
+            onInspecting: if (controls.item) (controls.item as Playback).stop()
             studio: page.studio; record: page.record; moving: page.playing
             Layout.fillWidth: true; Layout.fillHeight: true
         }

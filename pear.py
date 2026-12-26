@@ -101,7 +101,8 @@ def check(cad):
     call(lint, *sorted((SIM/"desktop").glob("*.qml")))
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software")
     call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_worker",
-         "desktop.test_controller", "desktop.test_window", "desktop.test_parameters",
+         "desktop.test_actuation", "desktop.test_controller", "desktop.test_window",
+         "desktop.test_drive_window", "desktop.test_parameters",
          "desktop.test_parts", "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
     if cad:
         call(PYTHON, "-B", "test_cad.py")

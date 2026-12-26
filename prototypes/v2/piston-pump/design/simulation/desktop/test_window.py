@@ -137,6 +137,47 @@ class DesktopWindow(unittest.TestCase):
             self.assertEqual(ui.design.selection, 4)
             self.assertNotEqual(orbit.property("yaw"), -30)
             click("home3d")
+            await_frame()
+
+            # The picked plunger point stays under the cursor through a pole
+            # crossing and cursor-centred zoom. Pan translates it in pixels.
+            marker = orbit.findChild(QObject, "pivotMark")
+
+            def pivot():
+                return marker.mapToScene(QPointF(marker.width()/2, marker.height()/2))
+
+            def middle_drag(dx, dy, modifiers=Qt.NoModifier):
+                end = start + QPointF(dx, dy).toPoint()
+                QTest.mousePress(win, Qt.MiddleButton, modifiers, start)
+                QTest.mouseMove(win, end)
+                QTest.mouseRelease(win, Qt.MiddleButton, modifiers, end)
+
+            QTest.mouseClick(win, Qt.MiddleButton, Qt.NoModifier, start)
+            self.assertTrue(marker.isVisible())
+            anchor = pivot()
+            self.assertLess((anchor - start).manhattanLength(), 1.5)
+            middle_drag(0, orbit.height()*.54)
+            self.assertLess(orbit.property("vertical").x(), 0)
+            self.assertLess((pivot() - anchor).manhattanLength(), .01)
+            await_frame()
+            # QTest's wheel helper takes native screen pixels.
+            QTest.wheelEvent(win, QPointF(start)*win.devicePixelRatio(), QPointF(0, 120).toPoint())
+            zoom = orbit.property("zoom")
+            self.assertGreater(zoom, 1)
+            middle_drag(0, -35, Qt.ShiftModifier)
+            self.assertGreater(orbit.property("zoom"), zoom)
+            self.assertLess((pivot() - start).manhattanLength(), 2)
+            before = pivot()
+            middle_drag(30, 18, Qt.ControlModifier)
+            self.assertLess((pivot() - before - QPointF(30, 18)).manhattanLength(), .01)
+            QTest.keyClick(win, Qt.Key_Escape)
+            self.assertFalse(marker.isVisible())
+            QTest.keyClick(win, Qt.Key_F)
+            self.assertEqual(orbit.property("zoom"), 1)
+            self.assertEqual(orbit.property("span"), 0)
+            self.assertLess(orbit.property("vertical").x(), 0)
+            self.assertEqual(ui.design.selection, 4)
+            click("home3d")
             replace_number("component-groove_width_mm", "3.2")
             self.assertEqual(ui.design.state["features"]["groove_width_mm"], 3.2)
             click("chooseMaterial")

@@ -28,7 +28,7 @@ python3 pear.py run
 
 In a later terminal, enter the checkout and use `python3 pear.py run`. No environment activation is required.
 
-For an existing software checkout, close the app, confirm the branch and update it in place. The new C++ assembly renderer and workbook support need a fresh setup. Your existing Python 3.12 environment can be reused.
+For an existing software checkout, close the app, confirm the branch and update it in place. Rebuild the C++ renderer before launching the new camera and Drive tab. If the Qt and workbook packages are already installed, use `python3 pear.py check` in place of `python3 pear.py setup` below.
 
 ```bash
 cd ~/PEAR-V2
@@ -38,7 +38,7 @@ python3 pear.py setup
 python3 pear.py run
 ```
 
-The standard setup includes the 3D preview and the linked XLSX sheet. For STEP export, use `python3 pear.py setup --cad` in place of the standard setup. The native grid works without an office package. Excel or LibreOffice Calc can edit the workbook. See the [desktop workflow](prototypes/v2/piston-pump/design/simulation/desktop/README.md) for sync and conflict handling.
+The standard setup includes the pump, both 3D drives and the linked XLSX sheet. On all platforms use **Drive** (Ctrl+6) to switch actuator. The optional STEP file contains only the five pump components. For STEP export, use `python3 pear.py setup --cad` in place of the standard setup. The native grid works without an office package. Excel or LibreOffice Calc can edit the workbook. See the [desktop workflow](prototypes/v2/piston-pump/design/simulation/desktop/README.md) for sync and conflict handling.
 
 For a Qt platform plugin error, check `python3 pear.py doctor` first. Use a graphical terminal in the desktop session. If the shell exports system Qt plugin paths, try a clean launch with `env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH python3 pear.py run`. To diagnose platform selection, try one of the following for that launch only.
 
@@ -105,7 +105,7 @@ Use `python3` on Linux or `py -3.12` on Windows before the following commands.
 
 The launcher keeps the environment in `prototypes/v2/piston-pump/design/simulation/.venv`. It never replaces an incompatible environment. A fresh setup writes the installed package versions and compiler information to the ignored simulation `build/` directory. Keep the first setup log for each machine.
 
-**Acceptance.** Look for 18 reference cycles, 4,818 samples, 10 rejected inputs, a matching Study 30 export, three Python integration tests, QML lint, desktop tests covering the renderer, input grid, workbooks and GUI and a final verified example. The reference Mode II screw case uses 5 L/min at 70 bpm. Expect 14.281671 mm travel, 21.935317 mm BDC and 36.216989 mm TDC. The cap and rear ideal volumes are 71.787509 and 71.069634 mL. These are software regression values.
+**Acceptance.** Look for 18 reference cycles, 4,818 samples, 10 rejected inputs, a matching Study 30 export, three Python integration tests, QML lint, desktop tests covering both drives, camera gestures, the renderer, input grid, workbooks and GUI and a final verified example. The reference Mode II screw case uses 5 L/min at 70 bpm. Expect 14.281671 mm travel, 21.935317 mm BDC and 36.216989 mm TDC. The cap and rear ideal volumes are 71.787509 and 71.069634 mL. These are software regression values.
 
 Run the GUI in a real desktop session after the offscreen checks. Test the file pickers, playback, monitor scaling and **Open run**. Default outputs live in `~/PEAR-results/desktop` under the user home directory. Preserve each run unchanged and keep private bench and supplier data outside Git.
 

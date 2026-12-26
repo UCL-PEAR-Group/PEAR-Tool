@@ -14,15 +14,36 @@ This Qt Quick application examines one Study 30 motion case at a time. The [orig
 
 ## Edit the assembly
 
-Use **Ctrl+1** for Cycle, **Ctrl+2** for Assembly, **Ctrl+3** for Sheet, **Ctrl+4** for Plots and **Ctrl+5** for Results. Plots and Results require a verified run.
+Use **Ctrl+1** for Cycle, **Ctrl+2** for Assembly, **Ctrl+3** for Sheet, **Ctrl+4** for Plots, **Ctrl+5** for Results and **Ctrl+6** for Drive. Plots and Results require a verified run.
 
 - **Cutaway** sections the housing to expose the piston. **Solid** shows the outside. **Exploded** separates the five parts with illustrative spacing. **Piston** isolates the rod and plunger. **Axial** shows the dimensioned schematic.
-- In 3D, drag to orbit, use the wheel or **−** and **+** to zoom, and double-click or use **Reset** to return home. **Side**, **Rod end** and **Cap end** give orthographic views. **Cycle** pairs the axial schematic with a synchronised 3D cutaway above the graph. Choose **+ Solid** to see the exterior or **Axial** to expand the schematic.
+- Use the [3D mouse controls](#navigate-in-3d) in all inspection views. **Side**, **Rod end** and **Cap end** give orthographic views. **Cycle** pairs the axial schematic with a synchronised 3D cutaway above the graph. Choose **+ Solid** to see the exterior or **Axial** to expand the schematic.
 - Select **Cylinder**, **Plunger**, **Plates** or **Duty**. Dimensions are in mm. Shaft and plunger clearances are radial. Groove pitch is centre to centre. Enter ratios as fractions, e.g. 0.9 for 90%. Calculated dimensions update as you edit. A valid draft shows a centred preview. Play or scrub an applied, verified case for the recorded motion.
 - **Apply inputs** creates a new case. **Discard** restores the previous case. While a draft is pending, the previous run stays on disk and its plots are hidden. After applying, select **Run simulation** to recompute.
 - The preview uses the same dimensions as the optional CadQuery export. The 3D renderer draws analytic surfaces directly. It does not load a STEP mesh. **Run + STEP** requires `pear.py setup --cad` and writes five solids at commanded BDC plus display meshes. Threads, seal solids, joint details and loads are outside this model. The ports and grooves are illustrative.
 
 **Restoring geometry.** A standalone Study 30 export supplies the motion case. Additional CAD dimensions start from [features.json](../features.json). Opening an applied desktop job's `input.json` or `duty.json` with its intact `result.json`, `features.json` and `components.json` restores the checked snapshots. Jobs predating component records open with materials and tolerances unassigned. For completed runs, use **Open run** on the folder. A warning identifies legacy runs that lack the feature file.
+
+## Navigate in 3D
+
+| Action | Control |
+| --- | --- |
+| Rotate freely | Hold the middle button and drag. Left drag also works. Both poles are accessible. |
+| Set a pivot | Middle-click the visible surface. A ring marks the fixed point in space, even during playback. Middle-click the background or press Esc to release it. |
+| Pan | Ctrl + middle drag |
+| Zoom | Scroll at the point of interest or use Shift + middle drag. The − and + buttons zoom about the centre. |
+| Fit without changing direction | Double-click the middle button, use **Fit** or press F with the 3D view focused. |
+| Align an axis | In Assembly or Drive click X, Y or Z in the orientation triad. Click again for the opposite view. Z runs from the rod towards the cap. |
+| Restore the initial view | Double-click the left button or choose **Reset**. |
+
+## Inspect a drive
+
+1. Choose **Drive** and select **Leadscrew** or **Disc**. The selection changes the shared Duty and Sheet inputs. Switching preserves the operating point and pump dimensions. Preview bottom dead centre (BDC), mid advance, top dead centre (TDC) and mid return before running. These four poses have no simulated time or speed.
+2. For a disc the default ramp matches the leadscrew's peak piston speed for the same stroke and move time. Edit **Ramp fraction** to set the fraction of a move spent accelerating and again decelerating. Zero requires equal move times and no hold. Switching back to the screw sets the ramp to zero. The previous disc entry is remembered within this draft. Workbook values are checked as supplied.
+3. Choose **Apply inputs** (or **Apply and sync** with a linked workbook) after a change, then **Run simulation**. Use the four pose buttons, drag the signed rpm plot or play the cycle. Each uses the same recorded sample as the pump. Click a pump surface to edit it and click the actuator or **Drive** beneath the view to return to shaft data.
+4. Compare the midpoints. At 5 L/min and 70 bpm in the supplied Mode II example the 14.282 mm stroke needs 1.1901 screw turns per stroke or a 7.141 mm pin radius. The screw reaches +390.51 and −390.51 rpm. With the matched ramp the disc reaches +104.45 rpm in both moves. These are commanded output speeds.
+
+The scene shows a direct TR12×12 screw, moving nut and carriage, or a disc with a pin running across a Scotch yoke. The [motion and display assumptions](PLAN.md#actuator-display) distinguish the prescribed motion from the illustrative supports, motor and coupling. STEP export continues to cover the pump alone.
 
 ## Select a component
 
@@ -58,7 +79,7 @@ Keep the PEAR template intact. The link accepts local, values-only .xlsx files u
 ## Inspect a result
 
 - **Cycle** pairs the section with a phase timeline and one time trace. Play once or repeat at 0.25×, 0.5×, 1× or 2×. The buttons beside Play jump to phase boundaries. Left and Right step individual samples. Home and End jump to the cycle boundaries.
-- **Plots** expands the graph. Choose Flow, Position or Velocity and drag on the graph or timeline. The marker always uses the nearest full-resolution sample. Shaded intervals mark holds. Position is absolute displacement from the rear inner plane, positive towards the cap. Velocity is signed. The axial scale inside the barrel is linear. Vertical dimensions, wall thickness, end plates and external rod length are schematic. For geometry inspection use the [CAD workflow](../README.md).
+- **Plots** expands the graph. Choose Flow, Position, Velocity or Shaft and drag on the graph or timeline. The marker always uses the nearest full-resolution sample. Shaded intervals mark holds. Position is absolute displacement from the rear inner plane, positive towards the cap. Velocity is signed. The axial scale inside the barrel is linear. Vertical dimensions, wall thickness, end plates and external rod length are schematic. For geometry inspection use the [CAD workflow](../README.md).
 - **Results** reports ideal mean flow, sampled peaks, grid sizes, residuals, revision, environment and equation references. **Motion PDF** opens the Matplotlib report. This is prescribed motion with unit delivery. Actual delivery, pressure, motor load and stresses require separate evidence. Mode III needs replenishment.
 
 ## Reproducibility

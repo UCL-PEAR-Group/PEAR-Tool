@@ -1,27 +1,45 @@
 """Matplotlib export and shared phase boundaries. Use only the verified fine-grid records."""
-import numpy as np
-from matplotlib.figure import Figure
-from matplotlib.backends.backend_agg import FigureCanvasAgg
+import hashlib
+from io import BytesIO
 
+import numpy as np
+
+from .actuation import shaft_samples
 from .duty import phase_ranges
 
 
+def load_trace(path, chart):
+    """Keep one immutable snapshot in the UI, independent of later file edits."""
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != chart["trace_sha256"]:
+        raise ValueError("Display trace changed. Verify the run again.")
+    trace = np.load(BytesIO(raw), allow_pickle=False)
+    if trace.shape != (chart["count"], 7) or trace.dtype != np.float64 or not np.isfinite(trace).all():
+        raise ValueError("Invalid display trace")
+    trace.flags.writeable = False
+    return trace
+
+
 def render(folder, job, case):
+    from matplotlib.figure import Figure
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
     data = np.genfromtxt(folder/"cycle.csv", names=True, delimiter=",")
     t, z, v, q = (data[k] for k in ("time_s", "z_m", "v_m_s", "Qout_m3_s"))
+    beats = 2 if case["mode"] == "II" else 1
+    phases = phase_ranges(case, (len(t)-1)//beats)
     # Display units only. z_m is absolute, referenced to the inner rear plane.
-    trace = np.column_stack((t, 1000*z, 60000*q, v))
+    trace = np.column_stack((t, 1000*z, 60000*q, v, *shaft_samples(case, data, phases)))
     if not np.isfinite(trace).all():
         raise ValueError("Non-finite recorded sample")
-    np.save(job/"trace.npy", trace, allow_pickle=False)
+    buffer = BytesIO()
+    np.save(buffer, trace, allow_pickle=False)
+    raw = buffer.getvalue()
+    (job/"trace.npy").write_bytes(raw)
     fig = Figure(figsize=(10, 2.52), dpi=180)
     FigureCanvasAgg(fig)
-    intervals = len(t)-1
-    beats = 2 if case["mode"] == "II" else 1
-    n = intervals//beats
-    phases = phase_ranges(case, n)
     left, right = .085, .974
-    result = dict(count=len(t), phases=[
+    result = dict(count=len(t), trace_sha256=hashlib.sha256(raw).hexdigest(), phases=[
         dict(name=name, start=i, end=j, lo=float(t[i]/t[-1]), hi=float(t[j]/t[-1]), hold=name.endswith("hold"))
         for i, j, name in phases
     ])

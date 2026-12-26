@@ -22,6 +22,9 @@ Canvas {
         function dot(x,y) { g.beginPath(); g.arc(x,y,2.3,0,Math.PI*2); g.stroke() }
         switch (name) {
         case "assembly": line(12,2,22,7,22,17,12,22,2,17,2,7,12,2); line(2,7,12,12,22,7); line(12,12,12,22); break
+        case "drive":
+            g.beginPath(); g.arc(10,12,8,0,Math.PI*2); g.stroke()
+            dot(12,9); line(14.3,9,22,9,22,15,19,15); break
         case "sheet": g.strokeRect(2,3,20,18); line(2,9,22,9); line(2,15,22,15); line(9,9,9,21); break
         case "cycle": line(1,12,6,12,10,3,14,21,18,12,23,12); break
         case "plots": line(3,3,3,21,22,21); line(6,16,11,9,15,13,21,5); break

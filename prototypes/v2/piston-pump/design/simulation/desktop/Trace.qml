@@ -12,9 +12,9 @@ Rectangle {
     required property var phases
     signal inspecting()
     property int selected: 0
-    readonly property string channel: ["q", "z", "speed"][selected]
-    readonly property string unit: ["L/min", "mm", "mm/s"][selected]
-    readonly property color ink: ["#007D75", "#4264BF", "#95509E"][selected]
+    readonly property string channel: ["q", "z", "speed", "rpm"][selected]
+    readonly property string unit: ["L/min", "mm", "mm/s", "rpm"][selected]
+    readonly property color ink: ["#007D75", "#4264BF", "#95509E", "#AD5515"][selected]
     readonly property real duration: record.fine.cycle_s
     readonly property real value: point[channel] ?? 0
     readonly property real fraction: (point.t || 0)/duration
@@ -37,7 +37,7 @@ Rectangle {
         spacing: 14
         Rectangle { width: 4; height: 18; radius: 2; color: pane.ink }
         Label {
-            text: ["Ideal outlet flow", "Absolute position", "Piston velocity"][pane.selected]
+            text: ["Ideal outlet flow", "Absolute position", "Piston velocity", "Shaft speed"][pane.selected]
             font.pixelSize: 17; font.weight: Font.DemiBold; color: "#102F43"
         }
         Label {
@@ -47,7 +47,8 @@ Rectangle {
         Item { Layout.fillWidth: true }
         Choices {
             objectName: "quantity"
-            options: ["Flow", "Position", "Velocity"]; current: pane.selected
+            implicitWidth: Math.min(355,pane.width*.45)
+            options: ["Flow", "Position", "Velocity", "Shaft"]; current: pane.selected
             onChosen: index => pane.selected = index
         }
     }
@@ -111,52 +112,10 @@ Rectangle {
             y: plot.height + (pane.compact ? 26 : 30)
             text: "Cycle time (s)"; font.weight: Font.Medium; font.pixelSize: 12; color: "#425D71"
         }
-        Canvas {
-            id: curve
+        Profile {
             anchors.fill: parent
-            property var dataset: pane.seriesData
-            onDatasetChanged: requestPaint()
-            onHeightChanged: requestPaint()
-            onWidthChanged: requestPaint()
-            onPaint: {
-                const g=getContext("2d")
-                g.reset()
-                const a=dataset.xy
-                if (!a || !a.length || width<1 || height<1) return
-                const k=height/(dataset.hi-dataset.lo)
-                const zero=Math.min(height, Math.max(0,dataset.hi*k))
-                g.lineWidth=2.5; g.strokeStyle=pane.ink; g.lineJoin="round"
-                g.beginPath()
-                for (let i=0;i<a.length;i+=2) {
-                    const x=a[i]*width, y=(dataset.hi-a[i+1])*k
-                    if (i===0) g.moveTo(x,y)
-                    else g.lineTo(x,y)
-                }
-                g.stroke()
-                g.lineTo(width,zero); g.lineTo(0,zero); g.closePath()
-                g.fillStyle=pane.ink; g.globalAlpha=0.09; g.fill()
-            }
-        }
-        Rectangle {
-            objectName: "timeCursor"
-            x: pane.fraction*plot.width-width/2; height: plot.height; width: 1.5; color: "#173C51"
-            Rectangle {
-                objectName: "valueCursor"
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: pane.seriesData.xy ? pane.yPos(pane.value)-height/2 : 0
-                width: 12; height: 12; radius: 6; color: "white"
-                border.width: 3; border.color: pane.ink
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.CrossCursor
-            function move(x) {
-                pane.inspecting()
-                pane.studio.seek(Math.min(1, Math.max(0, x/width)))
-            }
-            onPressed: mouse => move(mouse.x)
-            onPositionChanged: mouse => { if (pressed) move(mouse.x) }
+            dataset: pane.seriesData; fraction: pane.fraction; value: pane.value; ink: pane.ink
+            onScrub: f => { pane.inspecting(); pane.studio.seek(f) }
         }
     }
 }

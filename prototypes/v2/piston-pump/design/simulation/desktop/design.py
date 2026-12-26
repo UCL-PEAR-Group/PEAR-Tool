@@ -1,5 +1,6 @@
 """One draft for the quick editors, input grid, assembly and local workbook."""
 from importlib.util import find_spec
+from math import pi
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Property, QTimer, QUrl, Signal, Slot
@@ -56,21 +57,18 @@ class Design(QObject):
             self._selection = part_id
             self.selectionChanged.emit()
 
-    @Slot(QUrl, float, float, result=int)
-    def pickPart(self, frame, u, v):
-        """Use the exact camera, geometry and pose of the displayed frame."""
-        if (frame.scheme() != "image" or frame.host() != "assembly"
-                or not (0 <= u < 1 and 0 <= v < 1)):
-            return 0
+    @Slot(QUrl, float, float, result="QVariantMap")
+    def inspectFrame(self, frame, u, v):
+        """Only query a frame that belongs to the current nominal assembly."""
+        if frame.scheme() != "image" or frame.host() != "assembly" or not (0 <= u < 1 and 0 <= v < 1):
+            return {}
         try:
-            key, w, h, z, yaw, pitch, zoom, mode, _ = frame.path().lstrip("/").split("/")
-            w, h = int(w), int(h)
-            if key != self.snapshot["key"]:
-                return 0
-            return rendering.pick(key, w, h, float(z), float(yaw), float(pitch),
-                                  float(zoom), int(mode), int(w*u), int(h*v))
+            args, _, camera = rendering.decode(frame.path().lstrip("/"))
+            if args[0] != self.snapshot["key"]:
+                return {}
+            return rendering.inspect(*args, int(args[1]*u), int(args[2]*v), camera)
         except (ValueError, OSError, AttributeError):
-            return 0
+            return {}
 
     @Property("QVariantList", constant=True)
     def fields(self):
@@ -88,6 +86,12 @@ class Design(QObject):
     def state(self):
         return self.snapshot
 
+    def _reset_inputs(self, raw):
+        self.raw = raw.copy()
+        # Study 28, actuator28.js: match the quintic screw's peak piston speed.
+        # This fallback belongs to this draft only. Imported inputs stay verbatim.
+        self._disc_ramp = str(1 - 4 * pi / 15)
+
     def load(self, case, features, keep_link=False, spec=None):
         if not keep_link:
             self.disconnect_file()
@@ -96,7 +100,7 @@ class Design(QObject):
         self.spec = self.spec_base.copy()
         self.parent_case = case
         self.base = display(values(case, features))
-        self.raw = self.base.copy()
+        self._reset_inputs(self.base)
         self.local = self.incoming = False
         self.recompute()
 
@@ -132,6 +136,13 @@ class Design(QObject):
     def edit(self, key, text):
         fields = self.spec if key in self.spec else self.raw
         if key in fields and fields[key] != text:
+            # Change both fields in one update. Preserve explicit ramp edits,
+            # including zero for a uniform disc and incomplete text for review.
+            if key == "drive" and text == "screw":
+                self._disc_ramp = fields["disc_ramp"]
+                fields["disc_ramp"] = "0"
+            elif key == "drive" and text == "disc" and fields["disc_ramp"] == "0":
+                fields["disc_ramp"] = self._disc_ramp
             fields[key] = text
             self.local = self.modified() or self.incoming
             self.recompute()
@@ -141,7 +152,7 @@ class Design(QObject):
         # Discarding an imported draft must not later overwrite that workbook.
         if self.incoming:
             self.disconnect_file()
-        self.raw = self.base.copy()
+        self._reset_inputs(self.base)
         self.spec = self.spec_base.copy()
         self.local = False
         if not self.problem:
@@ -197,7 +208,7 @@ class Design(QObject):
                 raise ValueError("Open a case with the same example or trial source first.")
             self.path, self.digest = path, digest
             self.stamp = self._stamp()
-            self.raw = display(data)
+            self._reset_inputs(display(data))
             # A legacy sheet has no component fields. Preserve the applied specifications.
             self.spec = self.spec_base.copy() if spec is None else spec
             self.local = False

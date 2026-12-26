@@ -13,7 +13,7 @@ ApplicationWindow {
     readonly property bool pending: !!rec["case"] && draft.dirty
     readonly property bool verified: !!rec.fine && !pending
     onPendingChanged: if (pending && view<3) view=4
-    readonly property bool narrow: width<1330
+    readonly property bool narrow: width<1420
     property int view: 0
     width: Math.max(1080,Math.min(1440, Screen.desktopAvailableWidth))
     height: Math.max(720,Math.min(920, Screen.desktopAvailableHeight-55))
@@ -48,6 +48,8 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+4"; enabled: win.verified; onActivated: win.view=1 }
     Shortcut { sequence: "Ctrl+5"; enabled: win.verified; onActivated: win.view=2 }
 
+
+    Shortcut { sequence: "Ctrl+6"; enabled: !!win.rec["case"]; onActivated: win.view=5 }
 
     FileDialog {
         id: pick
@@ -108,23 +110,23 @@ ApplicationWindow {
             }
             Item { Layout.fillWidth: true }
             Repeater {
-                model: ["Cycle","Assembly","Sheet","Plots","Results"]
+                model: ["Cycle","Assembly","Drive","Sheet","Plots","Results"]
                 Button {
                     id: tab
                     required property int index
                     required property string modelData
-                    readonly property int page: [0,3,4,1,2][index]
+                    readonly property int page: [0,3,5,4,1,2][index]
                     readonly property bool active: win.view===page
                     readonly property color ink: !enabled ? "#899BA8" : active ? "#00746B" : "#3F6074"
                     enabled: !!win.rec["case"] && (page>=3 || (page===0 && !win.pending) || win.verified)
-                    Layout.fillHeight: true; implicitWidth: Math.ceil(tabLabel.implicitWidth)+(win.narrow ? 38 : 55)
+                    Layout.fillHeight: true; implicitWidth: Math.ceil(tabLabel.implicitWidth)+(win.width<1180 ? 15 : win.narrow ? 39 : 50)
                     text: modelData; objectName: "view"+page
                     Accessible.checkable: true; Accessible.checked: active
                     onClicked: win.view=page
                     contentItem: Item {
                         Row {
                             spacing: 7; anchors.centerIn: parent
-                            Glyph { name: ["cycle","assembly","sheet","plots","summary"][tab.index]; ink: tab.ink; width: 18; height: 18 }
+                            Glyph { visible: win.width>=1180; name: ["cycle","assembly","drive","sheet","plots","summary"][tab.index]; ink: tab.ink; width: 18; height: 18 }
                             Label {
                                 id: tabLabel; text: tab.text; color: tab.ink; font.pixelSize: 14
                                 font.weight: tab.active ? Font.Bold : Font.Medium

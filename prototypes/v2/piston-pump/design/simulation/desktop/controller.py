@@ -174,7 +174,7 @@ class Controller(QObject):
                         python=sys.version, qt=qVersion(), pyside=PySide6.__version__,
                         desktop_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                                         for p in sorted(HERE.iterdir())
-                                        if p.suffix in (".py", ".qml", ".cpp")})
+                                        if p.suffix in (".py", ".qml", ".cpp", ".hpp")})
             if self.keep_link and self.design.digest:
                 info["workbook_sha256"] = self.design.digest
             if duty_case is not None:
@@ -203,10 +203,8 @@ class Controller(QObject):
                 return
             data = json.loads((self.job/"result.json").read_bytes())
             if "run_dir" in data:
-                trace = np.load(self.job/"trace.npy", mmap_mode="r", allow_pickle=False)
-                if trace.shape != (data["chart"]["count"], 4):
-                    raise ValueError("Unexpected display trace size")
-                self.trace = trace
+                from .chart import load_trace
+                self.trace = load_trace(self.job/"trace.npy", data["chart"])
                 data["runUrl"] = Path(data["run_dir"]).as_uri()
             self.state.update(data, busy=False)
             self.design.load(data["case"], data["features"], self.keep_link, data["components"])
@@ -221,10 +219,11 @@ class Controller(QObject):
         if self.trace is None:
             return
         i = max(0, min(index, len(self.trace)-1))
-        t, z, q, v = map(float, self.trace[i])
+        t, z, q, v, angle, rpm, alpha = map(float, self.trace[i])
         phases = self.state["chart"]["phases"]
         phase = next((p["name"] for p in phases if i < p["end"]), phases[-1]["name"])
-        self.sample = dict(index=i, t=t, z=z, q=q, speed=1000*v, phase=phase)
+        self.sample = dict(index=i, t=t, z=z, q=q, speed=1000*v, phase=phase,
+                           angleRad=angle, rpm=rpm, alpha=alpha)
         self.moved.emit()
 
     @Slot(float)

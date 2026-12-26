@@ -18,6 +18,6 @@ test: all
 	$(PYTHON) -B test_run.py
 
 # Interactive assembly preview. The independent CLI kernels do not need Qt.
-build/assembly.so: desktop/assembly.cpp Makefile
+build/assembly.so: desktop/assembly.cpp desktop/drive.hpp Makefile
 	mkdir -p build
-	$(CXX) $(CXXFLAGS) -std=c++20 -fPIC -shared $< -o $@
+	$(CXX) $(CXXFLAGS) -std=c++20 -pthread -fPIC -shared $< -o $@

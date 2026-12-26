@@ -21,7 +21,7 @@ def _envelope(t, y, width):
 
 def plot_samples(trace, channel, width):
     """Return normalised time, physical ordinate pairs and labelled axis limits."""
-    column, factor = {"z": (1, 1), "q": (2, 1), "speed": (3, 1000)}[channel]
+    column, factor = {"z": (1, 1), "q": (2, 1), "speed": (3, 1000), "rpm": (5, 1)}[channel]
     t, y = trace[:, 0], trace[:, column] * factor
     low, high = float(y.min()), float(y.max())
     span = high - low

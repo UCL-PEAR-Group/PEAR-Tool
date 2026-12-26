@@ -19,7 +19,8 @@ def window(controller):
         fonts = Path(get_data_path()) / "fonts" / "ttf"
         for face in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"):
             QFontDatabase.addApplicationFont(str(fonts / face))
-    QQuickStyle.setStyle("Basic")
+    if QQuickStyle.name() != "Basic":
+        QQuickStyle.setStyle("Basic")
     engine = QQmlApplicationEngine()
     engine.addImageProvider("assembly", AssemblyProvider())
     engine.setInitialProperties({"studio": controller})

@@ -10,17 +10,18 @@ import unittest
 import numpy as np
 
 import run
+from .chart import load_trace
 from .series import plot_samples
 from .worker import advisory, process
 
 
 class DisplaySeries(unittest.TestCase):
     def test_units_time_and_axes(self):
-        # Time in s, position in mm, ideal flow in L/min, signed velocity in m/s.
-        trace = np.array([[0, 21.9, 0, 0], [.5, 31, 23.6, .078],
-                          [1.5, 36.2, 7, -.043], [2, 21.9, 0, 0]])
+        # Time, position, flow, velocity, shaft angle, rpm and angular acceleration.
+        trace = np.array([[0, 21.9, 0, 0, 0, 0, 0], [.5, 31, 23.6, .078, 4, 390, 0],
+                          [1.5, 36.2, 7, -.043, 7, -215, 3], [2, 21.9, 0, 0, 0, 0, 0]])
         for channel, values in (("z", [21.9, 31, 36.2, 21.9]), ("q", [0, 23.6, 7, 0]),
-                                ("speed", [0, 78, -43, 0])):
+                                ("speed", [0, 78, -43, 0]), ("rpm", [0, 390, -215, 0])):
             with self.subTest(channel=channel):
                 plot = plot_samples(trace, channel, 640)
                 x, y = np.reshape(plot["xy"], (-1, 2)).T
@@ -98,12 +99,22 @@ class DesktopJobs(unittest.TestCase):
         review, reopened = self.job("verify", folder)
         self.assertEqual(reopened["fine"], fine)
         data = np.genfromtxt(folder/"cycle.csv", names=True, delimiter=",")
+        turns = 1000 * (data["z_m"] - data["z_m"][0]) / 12
         expected = np.column_stack((data["time_s"], 1000*data["z_m"],
-                                    60000*data["Qout_m3_s"], data["v_m_s"]))
-        for location in (job, review):
+                                    60000*data["Qout_m3_s"], data["v_m_s"],
+                                    2*np.pi*turns, data["omega_rad_s"]*30/np.pi,
+                                    data["alpha_rad_s2"]))
+        for location, record in ((job, result), (review, reopened)):
             self.assertEqual((location/"input.json").read_bytes(), self.original)
             self.assertTrue((location/"chart.png").is_file())
-            np.testing.assert_array_equal(np.load(location/"trace.npy"), expected)
+            trace = load_trace(location/"trace.npy", record["chart"])
+            self.assertFalse(trace.flags.writeable)
+            np.testing.assert_array_equal(trace[:, :4], expected[:, :4])
+            np.testing.assert_allclose(trace[:, 4:], expected[:, 4:], rtol=1e-14)
+        (review/"trace.npy").write_bytes(b"edited after loading")
+        np.testing.assert_array_equal(trace[:, :4], expected[:, :4])
+        with self.assertRaisesRegex(ValueError, "Display trace changed"):
+            load_trace(review/"trace.npy", reopened["chart"])
         with self.assertRaisesRegex(ValueError, "outside completed runs"):
             process("verify", folder, folder)
         copy = shutil.copytree(folder, self.root/"altered")
