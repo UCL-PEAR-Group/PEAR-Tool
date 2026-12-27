@@ -6,7 +6,7 @@ This Qt Quick application examines one Study 30 motion case at a time. The [orig
 
 ## Plan a machining route
 
-After `python3 pear.py setup --cad`, choose **Manufacture**. Drop a STEP model or select **Use pump**. Choose a solid, route and setup axis. Review **Features** to inspect bore walls, grooves, recesses and corners. Assign threads or bearing fits from a drawing. For a straight cylindrical barrel compare solid bar with tube in **Blank**. Add your stock and use **Compare sites** to assess MechSpace and Roberts G13. Enter working limits, check tooling and save the plan. **Custom** retains an independent setup. See [Machining plans](MANUFACTURING.md) for the assumptions, example and verification checks.
+After `python3 pear.py setup --cad`, choose **Manufacture**. Drop a STEP model or select **Use pump**. Choose a solid, route and setup axis. Review **Features** to inspect bore walls, grooves, recesses and corners. Assign threads or bearing fits from a drawing. For a straight cylindrical barrel compare solid bar with tube in **Blank**. Use **Access** to compare entry sides and test a cutter, shank and holder against one solid and an optional fixture box. Add your stock and use **Compare sites** to assess MechSpace and Roberts G13. Enter working limits, check tooling and save the plan. **Custom** retains an independent setup. See [Machining plans](MANUFACTURING.md) for the assumptions, example and verification checks.
 
 ## Run a case
 

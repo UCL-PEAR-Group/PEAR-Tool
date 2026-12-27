@@ -7,6 +7,7 @@ ColumnLayout {
     id: pane
     required property var shop
     required property var selectedFeature
+    required property var overlay
     readonly property var work: shop.state
     readonly property var part: work.part
     readonly property var raw: work.values
@@ -48,6 +49,7 @@ ColumnLayout {
                     anchors.fill: parent
                     imported: true; draft: ({key:pane.work.token, geometryError:""})
                     design: pane.shop; mode: 0; position: 0
+                    access: pane.overlay
                     marker: pane.selectedFeature.marker || [0]
                     blank: stock.checked ? pane.work.stock : [0]
                 }
@@ -63,6 +65,20 @@ ColumnLayout {
                     visible: scene.marker[0]===1
                     Rectangle { width: 17; height: 2; color: "#42EACF"; y: 7 }
                     Label { text: "Feature "+(pane.selectedFeature.id || ""); color: "#73F2D9"; font.pixelSize: 12 }
+                }
+                Column {
+                    x: 14; y: stock.checked ? 57 : 36; spacing: 6
+                    visible: scene.access[0]===1
+                    Row {
+                        spacing: 7
+                        Rectangle { width: 17; height: 2; color: "#C598FF"; y: 7 }
+                        Label { text: "Tool at depth"; color: "#DDC5FF"; font.pixelSize: 12 }
+                    }
+                    Row {
+                        visible: scene.access.length===18; spacing: 7
+                        Rectangle { width: 17; height: 2; color: "#FF826D"; y: 7 }
+                        Label { text: "Fixture"; color: "#FFAC98"; font.pixelSize: 12 }
+                    }
                 }
                 Row {
                     anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.margins: 10; spacing: 5

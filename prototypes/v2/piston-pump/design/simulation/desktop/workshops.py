@@ -3,7 +3,7 @@
 The published machine references are deliberately separate from usable limits.
 Only an entered setup supplies measurements for manufacturing.plan.
 """
-from . import feature_plan, manufacturing
+from . import access_plan, feature_plan, manufacturing
 
 REVIEWED = "2026-12-26"
 LIMITS = tuple(k for k in manufacturing.defaults() if k.startswith("limit_"))
@@ -121,7 +121,7 @@ def details(site, setup, process):
     return fields
 
 
-def assess(part, settings, book, site=None, features=None):
+def assess(part, settings, book, site=None, features=None, access=None, sweeps=None):
     """Identical part and blank at each site. Recompute using only that site's inputs."""
     site = site or book["site"]
     setup = current(book, settings, site)
@@ -129,6 +129,8 @@ def assess(part, settings, book, site=None, features=None):
     result = manufacturing.plan(part, raw)
     if features is not None:
         result = feature_plan.apply(part, result, features, site)
+        if "access" in part:
+            access_plan.apply(part, result, site, access or {}, sweeps or {})
     result["workshop"] = details(site, setup, raw["process"])
     if site == "manual":
         return result
@@ -149,11 +151,11 @@ def assess(part, settings, book, site=None, features=None):
     return result
 
 
-def compare(part, settings, book, features=None):
+def compare(part, settings, book, features=None, access=None, sweeps=None):
     rows = []
     for site in UCL:
         try:
-            result = assess(part, settings, book, site, features)
+            result = assess(part, settings, book, site, features, access, sweeps)
             rows.append(dict(site=result["workshop"], status=result["status"], title=result["title"],
                              blockers=result["blockers"], notes=result["notes"]))
         except ValueError as exc:

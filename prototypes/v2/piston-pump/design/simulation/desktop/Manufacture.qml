@@ -66,13 +66,13 @@ Item {
                 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter; font.pixelSize: 26; font.weight: Font.DemiBold
-                    text: page.state.busy ? "Inspecting STEP solids…" : "Plan a machining route"
+                    text: page.state.checking ? "Testing approach to B"+page.state.checking+"…" : page.state.busy ? "Inspecting STEP solids…" : "Plan a machining route"
                     color: "white"
                 }
                 Label {
                     width: parent.width; horizontalAlignment: Text.AlignHCenter
                     color: "#C7DCE7"; lineHeight: 1.35; font.pixelSize: 15; wrapMode: Text.Wrap
-                    text: page.state.busy ? "Checking geometry and preparing the 3D view locally."
+                    text: page.state.checking ? "Sweeping the tool assembly against the STEP solid and any clamp box." : page.state.busy ? "Checking geometry and preparing the 3D view locally."
                         : !page.shop.available ? "Install the optional CAD packages with python3 pear.py setup --cad, then reopen PEAR."
                         : "Drop a STEP file here to check the stock, machining limits and tools for each solid. You can also use the current pump geometry."
                 }
@@ -87,7 +87,7 @@ Item {
                         dark: true; visible: !page.state.busy; enabled: page.canUsePump
                         text: "Use current pump"; onClicked: page.replace("pump","")
                     }
-                    SmallButton { dark: true; visible: page.state.busy; text: "Cancel import"; onClicked: page.shop.cancel() }
+                    SmallButton { dark: true; visible: page.state.busy; text: page.state.checking ? "Cancel test" : "Cancel import"; onClicked: page.shop.cancel() }
                 }
                 Label {
                     visible: !page.state.busy && page.shop.available
@@ -106,7 +106,7 @@ Item {
                     shop: page.shop; Layout.fillHeight: true
                     Layout.preferredWidth: Math.max(287,Math.min(345,page.width*.25))
                 }
-                ShopPreview { shop: page.shop; selectedFeature: review.selectedFeature; Layout.fillWidth: true; Layout.fillHeight: true }
+                ShopPreview { shop: page.shop; selectedFeature: review.selectedFeature; overlay: review.overlay; Layout.fillWidth: true; Layout.fillHeight: true }
                 ShopReview {
                     id: review
                     shop: page.shop; Layout.fillHeight: true

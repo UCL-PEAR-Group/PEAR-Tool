@@ -77,13 +77,15 @@ def _load(path, digest):
 def _renderer():
     library = C.CDLL(str(LIBRARY))
     doubles = C.POINTER(C.c_double)
-    # Older renderers accept the same pointer and read its first seven doubles.
-    # Preserve the part, outer blank, camera and picking until the next rebuild.
-    draw = getattr(library, "pear_mesh_overlay", None)
+    # Older renderers accept the same pointer and read its first 7 or 16 doubles.
+    draw = getattr(library, "pear_mesh_access", None)
     if draw is None:
-        warnings.warn("STEP markers and tube IDs require a new renderer. "
-                      "Close PEAR, run pear.py build and restart.", RuntimeWarning)
-        draw = library.pear_mesh
+        draw = getattr(library, "pear_mesh_overlay", None)
+        missing = "Tool and fixture outlines" if draw else "Tool, fixture, marker and tube outlines"
+        warnings.warn(f"{missing} require a new renderer. Close PEAR, run pear.py build and restart.",
+                      RuntimeWarning)
+        if draw is None:
+            draw = library.pear_mesh
     draw.argtypes = [doubles, C.c_int, C.c_int, C.c_int, C.c_double, doubles,
                      doubles, C.c_void_p, C.c_int, C.c_int, doubles]
     draw.restype = C.c_int
@@ -91,16 +93,18 @@ def _renderer():
 
 
 def _parse(identifier):
-    # image://mesh/token/width/height/zoom/rightXYZ,upXYZ,targetXYZ,span/stock[/marker]
-    # A zero span fits both the selected part and its displayed blank.
+    # image://mesh/token/width/height/zoom/rightXYZ,upXYZ,targetXYZ,span/stock[/marker[/access]]
+    # A zero span fits the selected part, blank, tool and fixture.
     key, w, h, zoom, camera, stock = identifier.split("/", 5)
-    stock, sep, marker = stock.partition("/")
+    stock, sep, tail = stock.partition("/")
+    marker, extra, access = tail.partition("/")
     marker = list(map(float, marker.split(","))) if sep else [0.]
+    access = list(map(float, access.split(","))) if extra else [0.]
     w, h, zoom = int(w), int(h), float(zoom)
     camera = list(map(float, camera.split(",")))
     stock = list(map(float, stock.split(",")))
     if (not 0 < w <= 3072 or not 0 < h <= 2048 or not 1e-6 <= zoom <= 100
-            or len(camera) != 10 or not all(abs(x) <= 1e15 for x in camera+stock+marker)
+            or len(camera) != 10 or not all(abs(x) <= 1e15 for x in camera+stock+marker+access)
             or (camera[9] != 0 and camera[9] < 1e-12)):
         raise ValueError("Invalid camera")
     right, up = camera[:3], camera[3:6]
@@ -117,9 +121,18 @@ def _parse(identifier):
     if marker != [0] and not (len(marker) == 8 and marker[0] == 1
                               and marker[4] in (0, 1, 2) and min(marker[5:]) > 0):
         raise ValueError("Invalid feature marker")
-    overlay = (C.c_double * 16)()
+    # Access [1,tipXYZ,axis,sign,cutterOD,flute,shankOD,projection,holderOD,
+    #         holderLength, optional fixtureMinXYZ,fixtureMaxXYZ].
+    if access != [0]:
+        if (len(access) not in (12, 18) or access[0] != 1 or access[4] not in (0, 1, 2)
+                or access[5] not in (-1, 1) or min(access[6:12]) <= 0 or access[7] > access[9]):
+            raise ValueError("Invalid tool envelope")
+        if len(access) == 18 and any(access[i] >= access[i+3] for i in range(12, 15)):
+            raise ValueError("Invalid fixture bounds")
+    overlay = (C.c_double * 34)()
     overlay[:len(stock)] = stock
     overlay[8:8+len(marker)] = marker
+    overlay[16:16+len(access)] = access
     return key, w, h, zoom, (C.c_double * 10)(*camera), overlay
 
 

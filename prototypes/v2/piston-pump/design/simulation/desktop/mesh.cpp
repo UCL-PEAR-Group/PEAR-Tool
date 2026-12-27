@@ -1,5 +1,5 @@
 // Headless STEP preview. Orthographic Z-buffer in the same right/up/eye frame
-// as SolidView. Triangle coordinates, pick points and stock are in world mm.
+// as SolidView. Triangle coordinates, pick points and overlays are in world mm.
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -31,6 +31,57 @@ struct Range {
     double mid() const { return (low+high)/2; }
 };
 
+struct Stroke {
+    int rgb[3];
+    double thickness, visible, hidden;
+};
+constexpr Stroke amber={{255,191,87},1.25,.95,.24}, turquoise={{22,255,212},1.85,1.,.43},
+                 violet={{197,152,255},1.85,1.,.5}, coral={{255,130,109},1.6,1.,.4};
+
+struct Box {
+    Vec centre;
+    double size[3];
+    const Stroke& stroke;
+    double extent(Vec d) const {
+        return .5*(std::abs(d.x)*size[0]+std::abs(d.y)*size[1]+std::abs(d.z)*size[2]);
+    }
+};
+
+struct Cylinder {
+    Vec centre;
+    int axis;
+    double diameter, length;
+    const Stroke& stroke;
+    double extent(Vec d) const {
+        const double axial=std::abs(dot(axes[axis],d));
+        return .5*(length*axial+diameter*std::sqrt(std::max(0.,1.-axial*axial)));
+    }
+};
+
+// Use the very same envelopes for fit and display. The teal feature marker
+// annotates an existing surface and never expands the fit.
+template<class Visit>
+void envelopes(const double* s, const double* tool, Visit visit) {
+    if (s[0]==1) visit(Box{read3(s+1),{s[4],s[5],s[6]},amber});
+    if (s[0]==2) visit(Cylinder{read3(s+1),static_cast<int>(s[4]),s[5],s[6],amber});
+    if (!tool || !tool[0]) return;
+    // A zero-filled tail means the optional fixture is absent.
+    if (tool[12]<tool[15]) {
+        const Vec lo=read3(tool+12), hi=read3(tool+15), span=hi-lo;
+        visit(Box{lo+span*.5,{span.x,span.y,span.z},coral});
+    }
+    // Tip at full depth. The signed axis points out of the bore.
+    const Vec tip=read3(tool+1);
+    const int i=static_cast<int>(tool[4]);
+    const Vec outward=axes[i]*tool[5];
+    auto section=[&](double start, double length, double diameter) {
+        if (length>0) visit(Cylinder{tip+outward*(start+length/2),i,diameter,length,violet});
+    };
+    section(0,tool[7],tool[6]);                     // flutes
+    section(tool[7],tool[9]-tool[7],tool[8]);      // exposed shank
+    section(tool[9],tool[11],tool[10]);            // holder
+}
+
 struct Camera {
     Vec right,up,eye,target;
     double cx,cy,span,pixels;
@@ -41,7 +92,7 @@ struct Camera {
         return {a.x+cx,cy-a.y,a.z};
     }
     Camera(int w, int h, double zoom, const double* view, const double* mesh, int count,
-           const double* stock) {
+           const double* stock, const double* tool) {
         right=unit(read3(view));
         eye=unit(cross(right,read3(view+3)));
         up=cross(eye,right);
@@ -57,15 +108,10 @@ struct Camera {
                 const Vec point=rotate(read3(mesh+6*i)-origin);
                 x.add(point.x); y.add(point.y); z.add(point.z);
             }
-            if (stock[0]) {
-                const Vec c=rotate(read3(stock+1)-origin);
-                auto extent=[&](Vec d) {
-                    if (stock[0]==1) return .5*(std::abs(d.x)*stock[4]+std::abs(d.y)*stock[5]+std::abs(d.z)*stock[6]);
-                    const double axial=std::abs(dot(axes[static_cast<int>(stock[4])],d));
-                    return .5*(stock[6]*axial+stock[5]*std::sqrt(std::max(0.,1.-axial*axial)));
-                };
-                x.add(c.x,extent(right)); y.add(c.y,extent(up)); z.add(c.z,extent(eye));
-            }
+            envelopes(stock,tool,[&](const auto& shape) {
+                const Vec c=rotate(shape.centre-origin);
+                x.add(c.x,shape.extent(right)); y.add(c.y,shape.extent(up)); z.add(c.z,shape.extent(eye));
+            });
             target=origin+world({x.mid(),y.mid(),z.mid()});
             span=std::max((x.high-x.low)*h/w,y.high-y.low)/.84;
         }
@@ -147,12 +193,8 @@ struct Frame {
         }
     }
 
-    // Neither overlay writes depth. A turquoise feature rim remains visible
-    // behind the part, but is fainter than the segment facing the viewer.
-    void line(Vec a, Vec b, bool feature=false) const {
-        constexpr int amber[]={255,191,87}, turquoise[]={22,255,212};
-        const int* colour=feature ? turquoise : amber;
-        const double thickness=feature ? 1.85 : 1.25;
+    // Wireframes fade behind the part. They never write depth or affect picking.
+    void line(Vec a, Vec b, const Stroke& ink) const {
         a=camera.screen(a); b=camera.screen(b);
         const bool vertical=std::abs(b.y-a.y)>std::abs(b.x-a.x);
         if (vertical) { std::swap(a.x,a.y); std::swap(b.x,b.y); }
@@ -169,68 +211,58 @@ struct Frame {
             for (int y=std::max(0,centre-2); y<=std::min(minor-1,centre+2); ++y) {
                 const int i=vertical ? x*width+y : y*width+x;
                 const bool visible=at.z>=depth[i]-.5;
-                const double opacity=(feature ? (visible ? 1. : .43) : (visible ? .95 : .24))
-                    *std::clamp(thickness-std::abs(y-at.y)*scale,0.,1.);
+                const double opacity=(visible ? ink.visible : ink.hidden)
+                    *std::clamp(ink.thickness-std::abs(y-at.y)*scale,0.,1.);
                 if (!opacity) continue;
                 Byte* pixel=rgba+4*i;
                 const double weight=(1-opacity)*pixel[3]/255.;
                 const double alpha=opacity+weight;
                 for (int channel=0; channel<3; ++channel)
-                    pixel[channel]=byte((opacity*colour[channel]+weight*pixel[channel])/alpha);
+                    pixel[channel]=byte((opacity*ink.rgb[channel]+weight*pixel[channel])/alpha);
                 pixel[3]=byte(alpha*255);
             }
         }
     }
 
-    void rims(const double* s, double low, double high, bool feature) const {
-        const int i=static_cast<int>(s[4]);
-        const Vec c=read3(s+1), d=axes[i]*(s[6]/2);
+    void rims(Vec c, int i, double length, double low, double high, const Stroke& ink,
+              bool sides=true) const {
+        const Vec d=axes[i]*(length/2);
         const Vec a=axes[(i+1)%3], b=axes[(i+2)%3];
         // Keep the projected chord error small even when zooming into a port.
         const double pixels=.5*std::max(low,high)*camera.pixels;
         const int segments=static_cast<int>(std::clamp(8*std::sqrt(pixels),48.,1024.));
-        // Link the two rims of a selected cylindrical land along its silhouette.
+        // Link equal rims along the cylinder silhouette.
         // This distinguishes a hidden exit ring from another candidate hole.
-        if (feature && low==high) {
+        if (sides && low==high) {
             const Vec normal=cross(camera.eye,axes[i]);
             if (dot(normal,normal)>1.e-12) for (double r : {low/2,-low/2}) {
                 const Vec offset=c+unit(normal)*r;
-                line(offset-d,offset+d,true);
+                line(offset-d,offset+d,ink);
             }
         }
         Vec prev=a;
         for (int j=1; j<=segments; ++j) {
             const double theta=2*std::numbers::pi*j/segments;
             const Vec next=a*std::cos(theta)+b*std::sin(theta);
-            line(c-d+prev*(low/2),c-d+next*(low/2),feature);
-            line(c+d+prev*(high/2),c+d+next*(high/2),feature);
+            line(c-d+prev*(low/2),c-d+next*(low/2),ink);
+            line(c+d+prev*(high/2),c+d+next*(high/2),ink);
             prev=next;
         }
     }
 
-    void blank(const double* s, double inside) const {
-        const Vec c=read3(s+1);
-        if (s[0]==1) {
-            for (int i=0; i<3; ++i) {
-                const int j=(i+1)%3, k=(i+2)%3;
-                const Vec d=axes[i]*(s[4+i]/2);
-                for (double u : {-.5,.5}) for (double v : {-.5,.5}) {
-                    const Vec edge=c+axes[j]*(s[4+j]*u)+axes[k]*(s[4+k]*v);
-                    line(edge-d,edge+d);
-                }
+    void draw(const Box& box) const {
+        for (int i=0; i<3; ++i) {
+            const int j=(i+1)%3, k=(i+2)%3;
+            const Vec d=axes[i]*(box.size[i]/2);
+            for (double u : {-.5,.5}) for (double v : {-.5,.5}) {
+                const Vec edge=box.centre+axes[j]*(box.size[j]*u)+axes[k]*(box.size[k]*v);
+                line(edge-d,edge+d,box.stroke);
             }
-        } else if (s[0]==2) {
-            const int i=static_cast<int>(s[4]);
-            const double radius=s[5]/2;
-            const Vec d=axes[i]*(s[6]/2);
-            const Vec normal=cross(camera.eye,axes[i]);
-            if (dot(normal,normal)>1.e-12) for (double r : {radius,-radius}) {
-                const Vec offset=c+unit(normal)*r;
-                line(offset-d,offset+d);
-            }
-            rims(s,s[5],s[5],false);
-            if (inside>0) rims(s,inside,inside,false);
         }
+    }
+
+    void draw(const Cylinder& part) const {
+        rims(part.centre,part.axis,part.length,part.diameter,part.diameter,part.stroke);
     }
 };
 } // namespace
@@ -244,9 +276,9 @@ struct Frame {
 // mesh.py validates counts, finite doubles and camera axes. No Qt/OpenGL context.
 static int render(const double* mesh, int count, int w, int h, double zoom,
                   const double* view, const double* stock, Byte* rgba, int px, int py,
-                  double* out, double inside, const double* marker) {
+                  double* out, double inside, const double* marker, const double* tool) {
     if (!mesh || !view || !stock || count<=0 || w<=0 || h<=0 || (!rgba && !out)) return -1;
-    const Camera camera(w,h,zoom,view,mesh,count,stock);
+    const Camera camera(w,h,zoom,view,mesh,count,stock,tool);
     if (!std::isfinite(camera.pixels) || camera.pixels<=0 || camera.pixels>1e18) return -1;
     try {
         Frame frame{w,h,rgba,px,py,camera,std::vector<double>(rgba ? w*h : 1,empty)};
@@ -254,8 +286,11 @@ static int render(const double* mesh, int count, int w, int h, double zoom,
         for (int i=0; i<count; ++i) frame.triangle(mesh+18*i);
         if (rgba) {
             frame.outline();
-            frame.blank(stock,inside);
-            if (marker && marker[0]==1) frame.rims(marker,marker[5],marker[7],true);
+            if (stock[0]==2 && inside>0)
+                frame.rims(read3(stock+1),static_cast<int>(stock[4]),stock[6],inside,inside,amber,false);
+            envelopes(stock,tool,[&](const auto& shape) { frame.draw(shape); });
+            if (marker && marker[0]==1)
+                frame.rims(read3(marker+1),static_cast<int>(marker[4]),marker[6],marker[5],marker[7],turquoise);
             return 0;
         }
         out[0]=camera.target.x; out[1]=camera.target.y; out[2]=camera.target.z; out[3]=camera.span;
@@ -273,7 +308,7 @@ static int render(const double* mesh, int count, int w, int h, double zoom,
 extern "C" PEAR_EXPORT int pear_mesh(const double* mesh, int count, int w, int h, double zoom,
                                     const double* view, const double* stock, Byte* rgba,
                                     int px, int py, double* out) {
-    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,0,nullptr);
+    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,0,nullptr,nullptr);
 }
 
 // The extended client supplies eight stock doubles followed by eight marker doubles.
@@ -281,5 +316,13 @@ extern "C" PEAR_EXPORT int pear_mesh_overlay(const double* mesh, int count, int 
                                             const double* view, const double* stock, Byte* rgba,
                                             int px, int py, double* out) {
     if (!stock) return -1;
-    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,stock[7],stock+8);
+    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,stock[7],stock+8,nullptr);
+}
+
+// Read the extra 18 tool and fixture doubles only through this entry point.
+extern "C" PEAR_EXPORT int pear_mesh_access(const double* mesh, int count, int w, int h, double zoom,
+                                           const double* view, const double* stock, Byte* rgba,
+                                           int px, int py, double* out) {
+    if (!stock) return -1;
+    return render(mesh,count,w,h,zoom,view,stock,rgba,px,py,out,stock[7],stock+8,stock+16);
 }

@@ -8,7 +8,7 @@ import tempfile
 from PySide6.QtCore import QObject, Property, QProcess, QTimer, QUrl, Signal, Slot
 
 import run
-from . import feature_plan, machine_presets, manufacturing, mesh, step_job, workshops
+from . import access_plan, feature_plan, machine_presets, manufacturing, mesh, step_job, workshops
 
 # Supplier examples for gross mass only. No strength, compatibility or stock
 # availability is implied. Values in kg/m³ = supplier g/cm³ × 1000.
@@ -97,8 +97,8 @@ class Shop(QObject):
         self.info, self.settings, self.tokens = {}, [], []
         self.index = 0
         self.books, self.presets, self.scope = [], [], None
-        self.feature_inputs = []
-        self.snapshot = dict(busy=False, dirty=False, error="", message="", loaded=False,
+        self.feature_inputs, self.access_inputs, self.sweeps = [], [], []
+        self.snapshot = dict(busy=False, checking=0, dirty=False, error="", message="", loaded=False,
                              parts=[], selected=0, part={}, values={}, result={}, stock=[0],
                              token="", invalid="", folder="", report="", ref={},
                              site="manual", setup={}, comparison=[], presets=[], featureInputs={},
@@ -172,16 +172,17 @@ class Shop(QObject):
     def _failed_start(self, error):
         if error == QProcess.FailedToStart:
             self.timer.stop()
-            self._update(error=self.process.errorString(), busy=False)
+            self._update(error=self.process.errorString(), busy=False, checking=0)
 
     def _timeout(self):
-        self.interrupted = "STEP import exceeded three minutes. Try exporting a single part."
+        task = "Tool test" if self.snapshot["checking"] else "STEP import"
+        self.interrupted = task + " exceeded three minutes. Try exporting a single part."
         self.process.kill()
 
     @Slot()
     def cancel(self):
         if self.snapshot["busy"]:
-            self.interrupted = "STEP import cancelled."
+            self.interrupted = "Tool test cancelled." if self.snapshot["checking"] else "STEP import cancelled."
             self.process.kill()
 
     def _finish(self, code, status):
@@ -192,7 +193,11 @@ class Shop(QObject):
             if code or status != QProcess.NormalExit:
                 path = self.pending/"error.json"
                 reason = run.read_json(path.read_bytes())["error"] if path.exists() else "CAD reader stopped."
-                raise ValueError(f"Import failed. {reason}")
+                label = "Tool test" if self.snapshot["checking"] else "Import"
+                raise ValueError(f"{label} failed. {reason}")
+            if self.snapshot["checking"]:
+                self._finish_access()
+                return
             info = run.read_json((self.pending/"geometry.json").read_bytes())
             settings = validate_settings(info)
             books = info.get("books", [workshops.new(v) for v in settings])
@@ -203,10 +208,14 @@ class Shop(QObject):
             features = info.get("feature_inputs", [feature_plan.defaults() for _ in settings])
             if not isinstance(features, list):
                 raise ValueError("Invalid feature input records.")
-            for part, raw, book, values in zip(info["parts"], features, books, settings, strict=True):
+            access = info.get("access_inputs", [{} for _ in settings])
+            sweeps = info.get("sweeps", [{} for _ in settings])
+            for part, raw, book, values, a, checks in zip(info["parts"], features, books, settings,
+                                                          access, sweeps, strict=True):
+                access_plan.validate(part, a)
                 feature_plan.validate(part, raw)
                 if "feature_inputs" in info:
-                    self._checked(part, values, book, raw)
+                    self._checked(part, values, book, raw, a, checks)
             index = info.get("selected", 0)
             if type(index) is not int or not 0 <= index < len(settings):
                 raise ValueError("Invalid saved selection.")
@@ -214,13 +223,14 @@ class Shop(QObject):
             self.tokens = [self.meshes.register(self.pending/f"part-{i}.npy", p["mesh_sha256"])
                            for i, p in enumerate(info["parts"])]
             self.books, self.scope, self.feature_inputs = books, None, features
+            self.access_inputs, self.sweeps = access, sweeps
             self.info, self.settings, self.index, self.folder = info, settings, index, self.pending
             self._refresh(busy=False, loaded=True, dirty=False, error="", report="",
                           parts=[p["name"] for p in info["parts"]], filename=info["filename"],
                           source=info["source_sha256"], folder=self.folder.as_uri(),
                           message="Plan recalculated from STEP." if "restored" in info else "")
         except (ValueError, KeyError, IndexError, TypeError, OSError, OverflowError) as exc:
-            self._update(busy=False, error=str(exc), message="")
+            self._update(busy=False, checking=0, error=str(exc), message="")
 
     def _refresh(self, **status):
         part, values = self.info["parts"][self.index], self.settings[self.index]
@@ -234,7 +244,8 @@ class Shop(QObject):
                 self.presets = []
                 status["error"] = "Cannot read local machine setups. Check the results directory."
         try:
-            result = workshops.assess(part, values, book, features=self.feature_inputs[self.index])
+            result = workshops.assess(part, values, book, features=self.feature_inputs[self.index],
+                                      access=self.access_inputs[self.index], sweeps=self.sweeps[self.index])
             stock = stock_frame(part, result)
             invalid = ""
         except (ValueError, OverflowError) as exc:
@@ -245,7 +256,8 @@ class Shop(QObject):
                      featureError=next(iter(result.get("feature_errors", [])), ""),
                      ref=reference(values), site=book["site"],
                      setup=workshops.details(book["site"], workshops.current(book, values), values["process"]),
-                     comparison=workshops.compare(part, values, book, self.feature_inputs[self.index]),
+                     comparison=workshops.compare(part, values, book, self.feature_inputs[self.index],
+                                                  self.access_inputs[self.index], self.sweeps[self.index]),
                      presets=[p["label"] for p in self.presets],
                      **status)
 
@@ -302,8 +314,8 @@ class Shop(QObject):
         self._edited()
 
     @staticmethod
-    def _checked(part, settings, book, raw):
-        result = workshops.assess(part, settings, book, features=raw)
+    def _checked(part, settings, book, raw, access, checks):
+        result = workshops.assess(part, settings, book, features=raw, access=access, sweeps=checks)
         if result["feature_errors"]:
             raise ValueError(result["feature_errors"][0])
         return result
@@ -311,10 +323,94 @@ class Shop(QObject):
     def _can_leave_features(self):
         try:
             feature_plan.validate(self.snapshot["part"], self.feature_inputs[self.index])
+            access_plan.validate(self.snapshot["part"], self.access_inputs[self.index])
         except ValueError as exc:
             self._update(error=f"{exc} Correct the feature or blank entry before switching.")
             return False
         return True
+
+    def _current_access(self, number):
+        rows = self.snapshot["result"].get("access", {}).get("rows", [])
+        if self.snapshot["busy"] or not 1 <= number <= len(rows):
+            return None
+        row = rows[number-1]
+        if not row["directions"]:
+            return None
+        return row
+
+    @Slot(int, str, str)
+    def accessEdit(self, number, field, text):
+        row = self._current_access(number)
+        if not row or len(text) > 80 or not text.isprintable():
+            return
+        raw = row["raw"].copy()
+        part = self.snapshot["part"]
+        bore = part["bores"][number-1]
+        entry = row["suggested"]
+        if field == "reset":
+            raw = access_plan.DEFAULT.copy()
+        elif field == "trial":
+            feature = self.snapshot["result"]["features"][number-1]
+            diameter = feature.get("tap_drill_mm", bore["diameter_mm"])
+            probe = next(d for d in row["directions"] if d["side"] == entry)
+            raw.update(access_plan.trial(bore, entry, diameter, probe["depth_mm"] or bore["length_mm"]))
+        elif field == "fixture" and text in ("off", "box"):
+            raw["entry"] = entry
+            if text == "box" and not any(raw[k] for k in access_plan.BOX):
+                raw.update(access_plan.trial_box(part, bore, entry))
+            else:
+                raw["fixture"] = text
+        elif field == "entry" and text in ("", *access_plan.sides(bore["axis"])):
+            raw["entry"] = text
+        elif field in (*access_plan.TOOL, *access_plan.BOX, "reference"):
+            raw["entry"] = entry
+            raw[field] = text
+        else:
+            return
+        if raw == row["raw"]:
+            return
+        raw["checked"] = False
+        site = self.books[self.index]["site"]
+        scope = feature_plan.scope(site, self.settings[self.index])
+        self.access_inputs[self.index].setdefault(scope, {})[str(number)] = raw
+        self.sweeps[self.index].get(scope, {}).pop(str(number), None)
+        record = self.books[self.index]["records"].get(scope)
+        if record is not None:
+            record.update(dict.fromkeys(workshops.CHECKS, "unknown"))
+        self._edited()
+
+    @Slot(int)
+    def checkAccess(self, number):
+        row = self._current_access(number)
+        if not row or not row["ready"]:
+            return
+        try:
+            count = sum(int(r["checked"]) for p in self.access_inputs for g in p.values() for r in g.values())
+            if not row["raw"]["checked"] and count >= access_plan.MAX_CHECKS:
+                raise ValueError("Maximum saved sweeps reached. Reset another trial or split the job.")
+            part = self.snapshot["part"]
+            self.pending = Path(tempfile.mkdtemp(dir=self.folder, prefix="sweep-"))
+            request = dict(index=self.index, name=part["name"], source=self.info["source_sha256"],
+                           geometry=part["geometry_sha256"], number=number, inputs=row["raw"])
+            step_job.write_json(self.pending/"request.json", request)
+            self.process.setStandardOutputFile(str(self.pending/"sweep.log"))
+            self.interrupted = ""
+            self._update(busy=True, checking=number, error="", message="")
+            self.timer.start(180_000)
+            self.process.start(sys.executable, ["-B", "-m", "desktop.sweep_job", str(self.pending)])
+        except (OSError, ValueError) as exc:
+            self._update(error=str(exc), busy=False, checking=0)
+
+    def _finish_access(self):
+        number = str(self.snapshot["checking"])
+        scope = feature_plan.scope(self.books[self.index]["site"], self.settings[self.index])
+        tested = run.read_json((self.pending/"sweep.json").read_bytes())
+        if tested["state"] not in ("conflict", "unknown", "clear"):
+            raise ValueError("Unexpected tool test response.")
+        self.access_inputs[self.index][scope][number]["checked"] = True
+        self.sweeps[self.index].setdefault(scope, {})[number] = tested
+        self._refresh(busy=False, checking=0, dirty=True, message=f"Approach checked for B{number}.",
+                      error="", report="", folder=self.folder.as_uri())
 
     @Slot(int, str, str)
     def featureEdit(self, number, field, text):
@@ -348,6 +444,13 @@ class Shop(QObject):
         if field in ("role", "stock_mode") and not self._can_leave_features():
             return
         target[field] = text
+        # A new function or pitch may change the pilot used for a trial.
+        # Keep entered dimensions, but a previous pass no longer verifies the callout.
+        if number and field in ("role", "tap"):
+            for scope, group in self.access_inputs[self.index].items():
+                if str(number) in group:
+                    group[str(number)]["checked"] = False
+                    self.sweeps[self.index].get(scope, {}).pop(str(number), None)
         # A shared part change affects both workshops. A proposed cutter only
         # affects its own site, orientation and process.
         for key, record in book["records"].items():
@@ -390,6 +493,8 @@ class Shop(QObject):
         book["records"][name] = workshops.blank() | self.presets[index]["values"]
         workshops.switch(book, values, book["site"])
         self.feature_inputs[self.index]["tools"].pop(name, None)
+        self.access_inputs[self.index].pop(name, None)
+        self.sweeps[self.index].pop(name, None)
         self._edited("Loaded limits. Re-enter feature tools and confirm job checks for this machine.")
 
     @Slot()
@@ -405,12 +510,14 @@ class Shop(QObject):
                     workshops.validate(book, settings)
                     raw = self.feature_inputs[i]
                     feature_plan.validate(part, raw)
-                    assessment = self._checked(part, settings, book, raw)
+                    access = self.access_inputs[i]
+                    access_plan.validate(part, access)
+                    assessment = self._checked(part, settings, book, raw, access, self.sweeps[i])
                 except ValueError:
                     self.select(i)
                     raise
                 items.append(dict(name=part["name"], geometry_sha256=part["geometry_sha256"],
-                                  settings=settings, workshop_inputs=book, feature_inputs=raw,
+                                  settings=settings, workshop_inputs=book, feature_inputs=raw, access_inputs=access,
                                   density_source=reference(settings),
                                   part=part, assessment=assessment))
             parent = self.folder
@@ -420,7 +527,7 @@ class Shop(QObject):
             record = dict(metadata, schema=step_job.PLAN_SCHEMA, selected=self.index, items=items,
                           saved_utc=datetime.now(timezone.utc).isoformat())
             directory = export_plan(parent, record)
-            self._update(dirty=False, error="", message="Saved PDF, feature list, cut list, STEP and plan.",
+            self._update(dirty=False, error="", message="Saved PDF, cut list, features, access checks, STEP and plan.",
                          report=(directory/"workshop.pdf").as_uri(), folder=directory.as_uri())
         except (OSError, ValueError, OverflowError, RuntimeError) as exc:
             self._update(error=str(exc), message="")

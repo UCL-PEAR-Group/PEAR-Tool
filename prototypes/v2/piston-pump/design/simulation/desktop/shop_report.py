@@ -8,7 +8,7 @@ from PySide6.QtCore import QFile, QIODevice, QMarginsF, QRectF, Qt
 from PySide6.QtGui import (QColor, QFont, QFontDatabase, QGuiApplication, QPageSize,
                            QPainter, QPdfWriter, QTextOption)
 
-from . import step_job, tube_stock, workshops
+from . import access_plan, step_job, tube_stock, workshops
 
 
 _ROUTES = {"mill": "Milling", "turn": "Turning", "turn_mill": "Turning + milling"}
@@ -109,6 +109,68 @@ def _feature_schedule(path, items):
                 writer.writerow(map(_cell, row))
 
 
+# Pairwise swept volumes can overlap. Keep each separate, including the
+# static check between the fixture box and the finished part.
+_PAIRS = ("fixture_part", *(component+"_"+target
+           for component in ("cutter", "shank", "holder") for target in ("part", "fixture")))
+
+
+def _access_schedule(path, items):
+    """One row per signed approach. Keep an unresolved row for inclined axes."""
+    fields = ("solid", "name", "drawing", "geometry_sha256", "workshop_id", "machine",
+              "process", "setup_axis", "feature_id", "bore_axis", "diameter_mm", "length_mm",
+              "limit_reach_mm", "direction", "sign", "probe_state", "probe_detail", "label",
+              "setback_mm", "depth_mm", "assigned", "group", "opposed", "selected", "reference",
+              *("tool_"+k+"_mm" for k in access_plan.TOOL), "fixture",
+              *("fixture_"+k+"_mm" for k in access_plan.BOX), "sweep_state", "sweep_detail",
+              *(pair+suffix for pair in _PAIRS for suffix in ("_state", "_volume_mm3")),
+              "bore_review")
+    with path.open("x", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(stream, fields, quoting=csv.QUOTE_NONNUMERIC)
+        writer.writeheader()
+        for i, item in enumerate(items, 1):
+            result = item["assessment"]
+            site, opts = result.get("workshop", {}), result["inputs"]
+            access = result.get("access", {})
+            groups = {g["side"]: n for n, g in enumerate(access.get("groups", ()), 1)}
+            for row in access.get("rows", ()):
+                common = dict(solid=i, name=item["name"], drawing=item.get("feature_inputs", {}).get("drawing"),
+                              geometry_sha256=item["geometry_sha256"], workshop_id=site.get("id", "manual"),
+                              machine=site.get("machine"), process=opts["process"], setup_axis=opts["axis"],
+                              feature_id=row["id"], bore_axis=row["axis"], diameter_mm=row["diameter_mm"],
+                              length_mm=row["length_mm"], limit_reach_mm=opts["limit_reach"],
+                              opposed="yes" if row["opposed"] else "no")
+                for direction in row["directions"] or [{}]:
+                    side = direction.get("side", "")
+                    selected = bool(side and side == row["selected"])
+                    assigned = side in row["assigned"]
+                    values = dict(common, direction=side, sign=(1 if side[0] == "+" else -1) if side else None,
+                                  probe_state=direction.get("state", "unknown"), probe_detail=direction.get("detail"),
+                                  label=direction.get("label"), setback_mm=direction.get("setback_mm"),
+                                  depth_mm=direction.get("depth_mm"), assigned="yes" if assigned else "no",
+                                  group=groups[side] if assigned else None, selected="yes" if selected else "no")
+                    if selected or not row["selected"]:
+                        values["bore_review"] = row["detail"]
+                    # A direction proposal is not a tool choice. Never attach the
+                    # selected tool or its result to an untested alternative.
+                    if selected:
+                        raw, sweep = row["raw"], row["sweep"] or {}
+                        values.update(reference=raw["reference"], fixture=raw["fixture"],
+                                      sweep_state=sweep.get("state", "pending"), sweep_detail=sweep.get("detail"))
+                        for key in access_plan.TOOL:
+                            if raw[key].strip():
+                                values["tool_"+key+"_mm"] = float(raw[key])
+                        if raw["fixture"] == "box":
+                            for key in access_plan.BOX:
+                                if raw[key].strip():
+                                    values["fixture_"+key+"_mm"] = float(raw[key])
+                        for check in sweep.get("checks", ()):
+                            pair = check["component"]+"_"+check["target"]
+                            values[pair+"_state"] = check["state"]
+                            values[pair+"_volume_mm3"] = check["volume_mm3"]
+                    writer.writerow({k: _cell(v) for k, v in values.items()})
+
+
 def _num(n, unit=""):
     return f"{n:.6g}{unit}" if n is not None else "unset"
 
@@ -132,6 +194,57 @@ def _tube_rows(result):
         yield "Tube blank", _stock_totals(result["stock_mm3"], result["mass_kg"], result["cost_gbp"])
         saving = _stock_totals(tube["saved_mm3"], tube["saved_kg"], tube["saved_gbp"])
         yield "Saving vs solid", f"{_num(tube['saved_pct'], '%')} by volume    ·    {saving}"
+
+
+def _approach_rows(access):
+    yield "Direction groups", (f"{access['count']} proposed    ·    Unassigned bores {access['unresolved']}\n"
+                               "Groups describe entry sides for bores and recesses. Confirm the actual setups.")
+    for n, group in enumerate(access["groups"], 1):
+        ids = group["ids"]
+        # Bound each PDF row even for a plate with hundreds of repeated holes.
+        for start in range(0, len(ids), 24):
+            yield f"Group {n}    {group['side']}", ", ".join(ids[start:start+24])
+    yield "Workholding", access["holding"]
+    yield "Scope", ("Entry names the exterior side. Depth runs from the outer plane to the far end of the land. "
+                    "Check stock, machine motion, breakout and clearance to other parts separately.")
+    if any(row["sweep"] for row in access["rows"]):
+        yield "Sweep limits", ("Cylindrical tools traverse the bore axis against the finished part and any entered "
+                               "fixture box. Review contacts and unresolved checks. Overlap volumes are per pair "
+                               "and must not be summed.")
+
+
+def _entry_rows(access):
+    for row in access["rows"]:
+        lines = []
+        for d in row["directions"]:
+            text = (f"{d['side']}    {d['label']}    ·    Setback {_num(d['setback_mm'], ' mm')}    "
+                    f"Depth {_num(d['depth_mm'], ' mm')}")
+            if d["state"] == "unknown":
+                text += "    "+d["detail"]
+            lines.append(text)
+        sweep, raw = row["sweep"], row["raw"]
+        if row["selected"]:
+            if raw["reference"].strip():
+                lines.append("Reference    "+raw["reference"])
+            if any(raw[k] for k in access_plan.TOOL):
+                dims = [raw[k].strip() or "unset" for k in access_plan.TOOL]
+                lines.append(("Tool in mm    Cutter Ø{}   Flute {}   Shank Ø{}\n"
+                              "Projection {}   Holder Ø{}   Holder length {}").format(*dims))
+            if raw["fixture"] == "box":
+                coords = [raw[k].strip() or "unset" for k in access_plan.BOX]
+                lines.append("Fixture XYZ in mm    Min "+", ".join(coords[:3])+"    Max "+", ".join(coords[3:]))
+            if sweep:
+                lines.append("Sweep    "+sweep["state"]+"    ·    "+sweep["detail"])
+                for check in sweep["checks"]:
+                    volume = _num(check["volume_mm3"], " mm³") if check["volume_mm3"] is not None else "unresolved"
+                    lines.append(f"{check['component'].capitalize()} / {check['target']}    {check['state']}    ·    {volume}")
+            else:
+                lines.append("No completed sweep.")
+        lines.extend(msg for msg in row["blockers"]+row["notes"] if not sweep or msg != sweep["detail"])
+        side = row["selected"] or " / ".join(row["assigned"]) or "Unassigned"
+        choice = "Selected" if row["selected"] else "Proposed" if row["assigned"] else "Review"
+        label = f"{row['id']}    {side}\n" + ("Blocked" if row["blockers"] else choice)
+        yield label, "\n".join(lines)
 
 
 def _sections(item):
@@ -190,6 +303,10 @@ def _sections(item):
     # Print their complete content once, alongside the corresponding dimensions.
     features = result.get("features", ())
     covered = {f["name"]+" · "+f[k] for f in features for k in ("detail", "operation")}
+    access = result.get("access", {})
+    for row in access.get("rows", ()):
+        covered.update(row["id"]+" · "+msg for msg in row["blockers"])
+        covered.add(row["id"]+" · "+" ".join(row["notes"]))
     checks.extend(("Blocked", s) for s in result["blockers"] if s not in covered)
     checks.extend(("Review", s) for s in result["notes"] if s not in covered)
     yield "Setup checks", checks
@@ -204,6 +321,9 @@ def _sections(item):
         yield "Feature review", rows
     elif result["holes"]:
         yield "Bore candidates", [(f"Bore {i}", h["detail"]) for i, h in enumerate(result["holes"], 1)]
+    if access:
+        yield "Approach and workholding", list(_approach_rows(access))
+        yield "Bore access", list(_entry_rows(access))
     sequence = []
     referenced = False
     for op in result["operations"]:
@@ -253,7 +373,7 @@ class _Report:
         self._line(36, 84, 263, f"{_ROUTES[opts['process']]}    /    Axis {opts['axis']}", 11, _MUTED)
         self._line(299, 84, 260, result["title"], 11, _STATUS[result["status"]], True, True)
         self.p.fillRect(QRectF(36, 751, 523, 1), QColor("#b3c9d0"))
-        self._line(36, 755, 523, "Screening only. See cut-list.csv and features.csv for values and PEAR-plan.json for sources.",
+        self._line(36, 755, 523, "Screening only. See cut-list.csv, features.csv and access.csv. Sources in PEAR-plan.json.",
                    9, _INK, True)
         self._line(36, 773, 213, r["filename"], 8, _MUTED)
         rev = (r["revision"] or "unknown")[:12]
@@ -351,6 +471,7 @@ def export_plan(parent: Path, record: dict) -> Path:
             raise ValueError("Plan exceeds the JSON import limit. Export fewer solids in the STEP file.")
         _cut_list(folder/"cut-list.csv", record["items"])
         _feature_schedule(folder/"features.csv", record["items"])
+        _access_schedule(folder/"access.csv", record["items"])
         _workshop(folder/"workshop.pdf", record)
         return folder
     except Exception:

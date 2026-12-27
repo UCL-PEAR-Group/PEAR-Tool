@@ -104,14 +104,15 @@ def check(cad):
     call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_worker",
          "desktop.test_actuation", "desktop.test_controller", "desktop.test_window",
          "desktop.test_drive_window", "desktop.test_parameters",
-         "desktop.test_feature_plan", "desktop.test_feature_export", "desktop.test_tube_stock",
+         "desktop.test_access_plan", "desktop.test_access_export", "desktop.test_feature_plan", "desktop.test_feature_export", "desktop.test_tube_stock",
          "desktop.test_workshops", "desktop.test_workshop_report", "desktop.test_machine_presets",
          "desktop.test_manufacturing", "desktop.test_mesh", "desktop.test_shop",
          "desktop.test_parts", "desktop.test_workbook", "desktop.test_design", "desktop.test_rendering", env=env)
     if cad:
         call(PYTHON, "-B", "test_cad.py")
         call(PYTHON, "-B", "-m", "unittest", "-v", "desktop.test_step_geometry",
-             "desktop.test_step_features", "desktop.test_step_window", env=env)
+             "desktop.test_step_features", "desktop.test_step_access", "desktop.test_step_sweep",
+             "desktop.test_step_window", env=env)
     with tempfile.TemporaryDirectory(prefix="PEAR check ") as tmp:
         folder = Path(tmp)/"example"
         extra = ["--features", "features.json"] if cad else []

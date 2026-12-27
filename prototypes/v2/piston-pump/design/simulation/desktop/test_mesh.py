@@ -111,11 +111,62 @@ class StepMesh(TestCase):
             self.assertLess(part.pixelColor(150, y).green(), hidden.pixelColor(150, y).green())
             self.assertLess(hidden.pixelColor(150, y).green(), front.pixelColor(150, y).green())
 
+    def test_tool_sections_and_fixture_are_visible_but_never_picked(self):
+        # 20 px/mm. Tip at screen centre and flutes, shank, holder extending
+        # along either Z direction. The tool sits in front of the part.
+        part = self.frame(view="0,0,1,1,0,0,100000000,3,0,10.05")
+        self.assertEqual(self.render(part), self.render(part+"/0/0"))
+        for sign in (-1, 1):
+            tool = part+f"/0/1,100000000,6,0,2,{sign},1,2,2,3,4,2"
+            setup = tool+",99999997,5,-5,99999998,7,-3"
+            image = self.render(setup)
+            for dx, y in ((20, 90), (50, 80), (80, 60)):
+                x = 150+dx*sign
+                self.assertEqual(image.pixelColor(x, y).name(), "#c598ff")
+                self.assertEqual(self.probe(setup, x/301, y/201), self.probe(part, x/301, y/201))
+            self.assertEqual(image.pixelColor(70, 160).name(), "#ff826d")
+            self.assertEqual(self.render(tool).pixelColor(70, 160).alpha(), 0)
+            self.assertEqual(self.probe(setup, 70/301, 160/201)["part"], 0)
+            self.assertEqual(self.probe(setup)["point"], [100000000, 4, 0])
+
+    def test_access_fit_follows_entry_and_fixture(self):
+        part = self.frame()+"/0"
+        for sign in (-1, 1):
+            tool = part+f"/1,100000000,3,0,0,{sign},1,2,2,3,4,2"
+            hit = self.probe(tool)
+            # Five mm from tip to back of holder. One mm of part opposite.
+            self.assertEqual(hit["target"], [100000000+2*sign, 3, 0])
+            self.assertAlmostEqual(hit["span"], 6/.84)
+            self.assertEqual(hit["part"], 0)
+        setup = tool+",99999997,1,-3,99999998,8,3"
+        hit = self.probe(setup)
+        self.assertEqual(hit["target"], [100000001, 4.5, 0])
+        self.assertAlmostEqual(hit["span"], 8/.84)
+        # End-on holder dominates the projected width. A projection equal
+        # to flute length is valid and leaves no visible shank.
+        end = part+"/1,100000000,3,0,1,1,1,2,20,2,6,2"
+        hit = self.probe(end)
+        self.assertAlmostEqual(hit["span"], 6/.84)
+        self.assertEqual(hit["target"], [100000000, 4.5, 0])
+        self.assertEqual(hit["point"], [100000000, 4, 0])
+
+    def test_invalid_tool_and_fixture_are_rejected_before_native_rendering(self):
+        tool = "1,100000000,3,0,2,1,1,2,2,3,4,2"
+        for access in ("", "0/0", tool+",0", tool[:-2], tool+",-1,0,0,1,1,0",
+                       tool+",-1,2,0,1,1,4", tool+",nan,0,0,1,1,1", "2"+tool[1:],
+                       tool.replace(",2,1,1,", ",3,1,1,"), tool.replace(",2,1,1,", ",2,0,1,"),
+                       tool.replace(",2,3,4,", ",2,1,4,"), tool+",0,0,0,1,1,1,1", tool+"e400",
+                       tool.replace(",3,4,", ",3,0,")):
+            with self.subTest(access=access):
+                frame = self.frame()+"/0/"+access
+                self.assertEqual(self.probe(frame), {})
+                self.assertTrue(self.provider.requestImage(frame, QSize(), QSize()).isNull())
+
     def test_invalid_overlay_is_rejected_before_native_rendering(self):
         for stock in ("2,0,0,0,0,5,4,0", "2,0,0,0,1,5,4,5", "2,0,0,0,2,5,4,6",
                       "1,0,0,0,1,5,4,2", "2,0,0,0,1,5,4,nan"):
             self.assertEqual(self.probe(self.frame(stock)), {})
-        for marker in ("", "0/0", "1,0,0,0,0,2,1", "2,0,0,0,1,2,1,1", "1,0,0,0,3,2,1,1",
+        for marker in ("", "0/0/0", "1,0,0,0,0,2,1", "2,0,0,0,1,2,1,1", "1,0,0,0,3,2,1,1",
                        "1,0,0,0,1,0,1,2", "1,0,0,0,0,1,-2,1", "1,0,0,0,0,1,2,inf"):
             frame = self.frame()+"/"+marker
             with self.subTest(marker=marker):
@@ -133,6 +184,17 @@ class StepMesh(TestCase):
             frame = stock+",2/1,100000000,3,0,1,3,2,2"
             self.assertEqual(self.render(frame), reference)
             self.assertEqual(self.probe(frame)["point"], [100000000, 4, 0])
+
+    def test_intermediate_renderer_retains_marker_without_tool(self):
+        frame = self.frame("2,100000000,3,0,1,6,8,4")+"/1,100000000,3,0,1,3,2,2"
+        reference, hit = self.render(frame), self.probe(frame)
+        old = SimpleNamespace(pear_mesh_overlay=C.CDLL(str(LIBRARY)).pear_mesh_overlay)
+        _renderer.cache_clear()
+        self.addCleanup(_renderer.cache_clear)
+        with patch.object(C, "CDLL", return_value=old), self.assertWarnsRegex(RuntimeWarning, "pear.py build"):
+            tool = frame+"/1,100000000,3,0,0,1,1,2,2,3,4,2"
+            self.assertEqual(self.render(tool), reference)
+            self.assertEqual(self.probe(tool), hit)
 
     def test_cache_and_input_validation(self):
         for frame in (self.frame("2,0,0,0,-1,1,1"), self.frame(view="0,0,1,0,0,1,0,0,0,0"),

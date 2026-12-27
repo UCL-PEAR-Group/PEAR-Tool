@@ -1,5 +1,6 @@
 """Exercise the optional STEP workflow with the real CAD process and Qt scene."""
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -109,6 +110,11 @@ class StepWindow(unittest.TestCase):
                 self.assertTrue(marker.startswith("1,"), marker)
                 click("nextFeature")
                 self.assertNotEqual(item("solidImage").property("target").split("/")[-1], marker)
+                click("reviewPage3")
+                self.assertEqual(item("accessBore").property("currentIndex"), 1)
+                click("prevBore")
+                click("reviewPage2")
+                self.assertEqual(item("featurePicker").property("currentIndex"), 0)
                 click("reviewPage0")
                 click("route1")
                 self.assertEqual(shop.state["result"]["status"], "blocked")
@@ -167,12 +173,43 @@ class StepWindow(unittest.TestCase):
                 shop.loadMachine(0)
                 self.assertEqual(shop.state["result"]["tool_inputs"]["ld"], "")
                 self.assertEqual(shop.state["setup"]["tools"], "unknown")
+                # A working tool can pass the hole while its holder hits the clamp.
+                def trial():
+                    return shop.state["result"]["access"]["rows"][0]
+
+                click("reviewPage3")
+                self.assertEqual(trial()["assigned"], ["+Z"])
+                click("approach-Z")
+                self.assertEqual(trial()["selected"], "-Z")
+                click("approach+Z")
+                click("trialTool")
+                self.assertEqual(item("access-diameter").property("text"), "12")
+                click("accessPage2")
+                click("fixtureMode1")
+                self.assertEqual(trial()["raw"]["fixture"], "box")
+                self.assertEqual(len(trial()["frame"]), 18)
+                self.assertEqual(len(item("solidImage").property("target").split("/")[-1].split(",")), 18)
+                shop.accessEdit(1, "projection", "1")
+                self.assertTrue(shop.state["featureError"])
+                self.assertFalse(item("runSweep").isEnabled())
+                shop.accessEdit(1, "projection", "16")
+                shop.accessEdit(1, "holder", "36")
+                self.assertTrue(item("runSweep").isEnabled())
+                click("runSweep")
+                loaded()
+                self.assertEqual(trial()["sweep"]["state"], "conflict")
+                self.assertEqual(shop.state["result"]["status"], "blocked")
+                self.assertIn("holder / fixture", trial()["detail"])
+                # The clamp clips both ends of the circular segment at y = ±8 mm.
+                r, d, h = 18, 15, 8
+                area = h*math.sqrt(r*r-h*h) + r*r*math.asin(h/r) - 2*d*h
+                self.assertAlmostEqual(trial()["sweep"]["checks"][-1]["volume_mm3"], 4*area, places=4)
                 shop.editWorkshop("access", "no")
                 self.assertEqual(shop.state["result"]["status"], "blocked")
                 click("savePlan")
                 self.assertFalse(shop.state["error"], shop.state["error"])
                 folder = Path(QUrl(shop.state["folder"]).toLocalFile())
-                for filename in ("workshop.pdf", "cut-list.csv", "source.step", "PEAR-plan.json", "features.csv"):
+                for filename in ("workshop.pdf", "cut-list.csv", "source.step", "PEAR-plan.json", "features.csv", "access.csv"):
                     self.assertGreater((folder/filename).stat().st_size, 0)
                 source_hash = shop.state["source"]
                 other = Path(root)/"another part.StP"
@@ -182,8 +219,14 @@ class StepWindow(unittest.TestCase):
                 self.assertEqual(shop.state["source"], source_hash)
                 self.assertEqual(shop.state["values"]["grip"], "0")
                 plan = QUrl.fromLocalFile(str(folder/"PEAR-plan.json"))
-                shop.openFile(plan)
+                # A saved conclusion is not evidence. Replay the sweep against source.step.
+                modified = json.loads((folder/"PEAR-plan.json").read_text(encoding="utf-8"))
+                modified["items"][rear]["assessment"]["access"]["rows"][0]["sweep"]["state"] = "clear"
+                replay = folder/"replay.json"
+                replay.write_text(json.dumps(modified), encoding="utf-8")
+                shop.openFile(QUrl.fromLocalFile(str(replay)))
                 loaded()
+                self.assertEqual(trial()["sweep"]["state"], "conflict")
                 self.assertEqual(shop.state["selected"], rear)
                 self.assertEqual(shop.state["site"], "mechspace")
                 self.assertEqual(shop.state["setup"]["machine"], "Example A")
@@ -196,6 +239,26 @@ class StepWindow(unittest.TestCase):
                 self.assertEqual(shop.state["featureInputs"]["bores"]["1"]["role"], "port")
                 barrel_index = shop.state["parts"].index("Barrel")
                 self.assertEqual(shop.feature_inputs[barrel_index]["tube_id"], "76")
+                shop.featureEdit(1, "role", "thread")
+                self.assertIsNone(trial()["sweep"])
+                shop.featureEdit(1, "tap", "M12 × 1.5")
+                self.assertIn("guide pilot", trial()["detail"])
+                shop.accessEdit(1, "holder", "20")
+                self.assertIsNone(trial()["sweep"])
+                self.assertEqual(shop.state["setup"]["access"], "unknown")
+                self.assertFalse(shop.state["report"])
+                self.assertEqual(shop.state["result"]["status"], "review")
+                # Version 3 restores drawing roles, with no assumed sweep or fixture.
+                modified["schema"] = "PEAR-manufacture-3"
+                for row in modified["items"]:
+                    del row["access_inputs"]
+                prior = folder/"prior.json"
+                prior.write_text(json.dumps(modified), encoding="utf-8")
+                shop.openFile(QUrl.fromLocalFile(str(prior)))
+                loaded()
+                self.assertEqual(shop.state["featureInputs"]["bores"]["1"]["role"], "port")
+                self.assertIsNone(trial()["sweep"])
+                self.assertEqual(trial()["raw"]["fixture"], "off")
                 # Version 2 stores workshops without drawing callouts.
                 previous = json.loads((folder/"PEAR-plan.json").read_text(encoding="utf-8"))
                 previous["schema"] = "PEAR-manufacture-2"

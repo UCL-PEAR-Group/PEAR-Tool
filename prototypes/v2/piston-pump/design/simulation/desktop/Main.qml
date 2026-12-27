@@ -215,7 +215,7 @@ ApplicationWindow {
             Label {
                 Layout.fillWidth: true; textFormat: Text.PlainText; elide: Text.ElideMiddle
                 font.pixelSize: 12; color: "#35566A"
-                text: win.work.busy ? "Inspecting STEP…" : win.work.message ||
+                text: win.work.checking ? "Testing approach…" : win.work.busy ? "Inspecting STEP…" : win.work.message ||
                       (win.work.loaded ? (win.work.dirty ? "Unsaved changes   /   " : "")+
                       "Local STEP   /   "+win.work.filename+"   /   SHA-256   "+win.work.source.slice(0,12) :
                       "Local files only   /   Independent of the motion case")

@@ -13,7 +13,8 @@ Rectangle {
     readonly property color accent: blocked || !!work.invalid ? "#A73824" : matched ? "#00736B" : "#885009"
     readonly property bool small: height<680
     property int tab: 0
-    readonly property var selectedFeature: tab===2 ? inspector.feature : ({})
+    readonly property var selectedFeature: tab===2 ? inspector.feature : tab===3 ? accessPane.selected : ({})
+    readonly property var overlay: tab===3 ? accessPane.row.frame || [0] : [0]
     onTabChanged: scroll.contentItem.contentY=0
     radius: 10; color: "white"; border.color: "#D4E1E7"
     function mass(kg) {
@@ -55,16 +56,27 @@ Rectangle {
         Note { visible: !!card.work.invalid; color: card.accent; text: card.work.invalid }
         Choices {
             objectName: "reviewPage"; Layout.fillWidth: true
-            options: ["Checks","Tools","Features "+(card.r.features || []).length]
-            current: card.tab; onChosen: i => card.tab=i
+            options: ["Checks","Tools",width<318 ? "Features" : "Features "+(card.r.features || []).length,"Access"]
+            current: card.tab
+            onChosen: i => {
+                if (i===3 && card.tab===2 && inspector.bore>0)
+                    accessPane.index=inspector.bore-1
+                if (i===2 && card.tab===3 && accessPane.row.number)
+                    inspector.index=accessPane.row.number-1
+                card.tab=i
+            }
         }
         Note { text: card.work.featureError; visible: !!text; color: "#A73824" }
+        AccessReview {
+            id: accessPane; visible: card.tab===3 && !card.work.invalid
+            shop: card.shop; small: card.small; Layout.fillWidth: true; Layout.fillHeight: true
+        }
         FeatureInspector {
             id: inspector; visible: card.tab===2 && !card.work.invalid
             shop: card.shop; Layout.fillWidth: true; Layout.fillHeight: true
         }
         ColumnLayout {
-            visible: card.tab!==2 && !card.work.invalid; Layout.fillWidth: true; Layout.fillHeight: true
+            visible: card.tab<2 && !card.work.invalid; Layout.fillWidth: true; Layout.fillHeight: true
             spacing: card.small ? 8 : 11
             ColumnLayout {
                 Layout.fillWidth: true; spacing: 4
